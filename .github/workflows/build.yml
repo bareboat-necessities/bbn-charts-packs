@@ -31,7 +31,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: pack-cohort-${{ github.ref }}-${{ (inputs.publish || github.event_name == 'schedule') && 'release' || inputs.selection }}
+  group: native-pack-cohort-${{ github.ref }}-${{ (inputs.publish || github.event_name == 'schedule') && 'release' || inputs.selection }}
   cancel-in-progress: ${{ github.event_name != 'schedule' && !inputs.publish }}
 
 jobs:
@@ -85,8 +85,55 @@ jobs:
           echo "pin=$(cat generator.sha)" >> "$GITHUB_OUTPUT"
           echo "publish=$PUBLISH" >> "$GITHUB_OUTPUT"
 
+  compiler:
+    runs-on: ubuntu-24.04
+    container: public.ecr.aws/docker/library/debian:trixie
+    outputs:
+      checksum: ${{ steps.bundle.outputs.checksum }}
+    steps:
+      - name: Install generation dependencies
+        run: |
+          test "$(uname -m)" = x86_64
+          df -h .
+          apt-get -o Acquire::Retries=3 update -qq
+          apt-get -o Acquire::Retries=3 install -y --no-install-recommends \
+            build-essential ca-certificates curl cmake fonts-dejavu-core fonts-noto-cjk git gh glslang-tools ninja-build \
+            pkg-config time \
+            libarchive-dev liblzma-dev libcairo2-dev libcurl4-openssl-dev libgdal-dev libgeos-dev libhdf5-dev liblua5.4-dev \
+            libnetcdf-dev libpng-dev libpango1.0-dev libfribidi-dev librsvg2-dev \
+            libsdl2-dev libsqlite3-dev libssl-dev libvulkan-dev libxml2-dev nlohmann-json3-dev libzstd-dev zlib1g-dev
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0
+        with:
+          persist-credentials: false
+      - id: pin
+        run: |
+          grep -Ex '[a-f0-9]{40}' generator.sha
+          echo "pin=$(cat generator.sha)" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0
+        with:
+          repository: bareboat-necessities/bbn-chartplotter
+          ref: ${{ steps.pin.outputs.pin }}
+          path: plotter
+          persist-credentials: false
+      - name: Compile BBN
+        run: |
+          test "$(git -c safe.directory='*' -C plotter rev-parse HEAD)" = "$(cat generator.sha)"
+          cmake -S plotter -B bin -G Ninja -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF
+          cmake --build bin --parallel 4 --target chartplotter bbn-support-export
+      - id: bundle
+        name: Bundle the pinned native BBN executables
+        run: |
+          tar czf compiler.tar.gz bin/chartplotter bin/bbn-support-export generator.sha
+          echo "checksum=$(sha256sum compiler.tar.gz | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: bbn-compiler
+          path: compiler.tar.gz
+          retention-days: 2
+          overwrite: true
+
   build:
-    needs: plan
+    needs: [plan, compiler]
     if: needs.plan.outputs.matrix != '[]'
     # Configure BBN_LARGE_X64_RUNNER with a Linux amd64 label for large cohorts.
     runs-on: ${{ vars.BBN_LARGE_X64_RUNNER || 'ubuntu-24.04' }}
@@ -126,19 +173,17 @@ jobs:
         run: |
           echo "$CHECKSUM  tools.tar.gz" | sha256sum -c -
           tar xzf tools.tar.gz
-      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0
-        if: "!endsWith(matrix.pack, '-raster')"
+      - uses: actions/download-artifact@v5
         with:
-          repository: bareboat-necessities/bbn-chartplotter
-          ref: ${{ needs.plan.outputs.pin }}
-          path: plotter
-          persist-credentials: false
-      - name: Compile BBN
-        if: "!endsWith(matrix.pack, '-raster')"
+          name: bbn-compiler
+      - name: Check compiler integrity and test installation
+        env:
+          CHECKSUM: ${{ needs.compiler.outputs.checksum }}
+          PIN: ${{ needs.plan.outputs.pin }}
         run: |
-          test "$(git -c safe.directory='*' -C plotter rev-parse HEAD)" = "$(cat generator.sha)"
-          cmake -S plotter -B bin -G Ninja -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF
-          cmake --build bin --parallel 4 --target chartplotter bbn-support-export
+          echo "$CHECKSUM  compiler.tar.gz" | sha256sum -c -
+          test "$(tar xOf compiler.tar.gz generator.sha)" = "$PIN"
+          tar xzf compiler.tar.gz bin
           BBN_READER="$PWD/bin/chartplotter" native/test_package
           native/terrain_e2e "$PWD/bin/chartplotter" "$PWD/bin/bbn-support-export"
       - name: Prepare, check coverage, package, install and verify
@@ -147,8 +192,17 @@ jobs:
         run: |
           set -eu
           mode=--incremental
-          if [ "$REBUILD" = true ]; then mode=; fi
+          if [ "$REBUILD" = true ] || [ "${{ github.event_name }}" = pull_request ]; then mode=; fi
           native/bbn-pack build --id "$ID" --binary bin/chartplotter $mode
+      - name: Test direct raster acquisition and offline reopening
+        if: github.event_name == 'pull_request' && endsWith(matrix.pack, '-raster')
+        run: |
+          /usr/bin/time -f 'wall=%e rss_kib=%M reads=%I writes=%O' -o report/install.time \
+            bin/chartplotter --packs-dir "$PWD/raster" --install-pack "$PWD/dist/$ID.manifest.json"
+          mv raster "relocated-海"
+          bin/chartplotter --packs-dir "$PWD/relocated-海" --offline --verify-pack "$ID"
+          du -sb "relocated-海" | tee report/raster.time
+          bin/chartplotter --packs-dir "$PWD/relocated-海" --offline --remove-pack "$ID"
       - name: Save generation report
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
