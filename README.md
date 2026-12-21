@@ -17,11 +17,17 @@ Supported pack types:
 - Virtual pack (for online vector tiles providers with local caching. Examples: FreeNauticalCharts, OpenSeaMap-vector-tiles)
 
 Requirements:
+
 - Keep each compressed downloadable pack under 3GB
 - Split provider data into geographical areas
 to satisfy the requirement above
+- 3D relief packs must follow exactly same geographical coverage of a corresponding chart pack 
 
 Suggested areas:
 
+- NOAA USA (not here) East Coast, Lakes, West Coast + North + Russia part, Pacific and Other World
+- Australia: East, West
+- Europe: Euro North, Euro South West, Euro South East, Africa and MidEast
+- Japan stays as one
 
 
