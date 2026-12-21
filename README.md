@@ -21,11 +21,12 @@ Requirements:
 - Keep each compressed downloadable pack under 3GB
 - Split provider data into geographical areas
 to satisfy the requirement above
-- 3D relief packs must follow exactly same geographical coverage of a corresponding chart pack 
+- 3D relief packs must follow exactly same geographical coverage of a corresponding chart pack
+- Do not lose any coverage areas from original sources 
 
 Suggested areas:
 
-- NOAA USA (not here) East Coast, Lakes, West Coast + North + Russia part, Pacific and Other World
+- NOAA USA East Coast, Lakes and rivers, West Coast + North + Russia part, Pacific and Other World
 - Australia: East, West
 - Europe: Euro North, Euro South West, Euro South East, Africa and MidEast
 - Japan stays as one
