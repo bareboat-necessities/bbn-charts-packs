@@ -15,6 +15,9 @@ Supported pack types:
 - Climatology 
 - Virtual pack (still instructs BBN chartplotter do one time preparation)
 - Virtual pack (for online vector tiles providers with local caching. Examples: FreeNauticalCharts, OpenSeaMap-vector-tiles)
+- Virtual pack (possibly) for satellite raster overlays
+- Virtual pack (possibly) online weather GRIBs
+- Virtual pack (possibly) online AIS data
 
 Requirements:
 
