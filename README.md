@@ -22,7 +22,10 @@ Requirements:
 - Split provider data into geographical areas
 to satisfy the requirement above
 - 3D relief packs must follow exactly same geographical coverage of a corresponding chart pack
-- Do not lose any coverage areas from original sources 
+- Do not lose any coverage areas from original sources
+- Automatically updated via periodic (weekly)
+GitHub CI actions 
+
 
 Suggested areas:
 
