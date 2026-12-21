@@ -36,7 +36,7 @@ GitHub CI actions
 Suggested areas:
 
 - NOAA USA East Coast, Lakes and rivers, West Coast + North + Russia part, Pacific and Other World
-- Australia: East, West
+- Australia: East, West, Surrounding areas
 - Europe: Euro North, Euro South West, Euro South East, Africa and MidEast
 - Japan stays as one
 
