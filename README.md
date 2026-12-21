@@ -15,4 +15,6 @@ Supported pack types:
 - TidesNCurrents
 - Climatology 
 - Virtual pack (still instructs BBN chartplotter do one time preparation)
+- Virtual pack (for online vector tiles providers with local caching. Examples: FreeNauticalCharts, OpenSeaMap-vector-tiles)
+
 
