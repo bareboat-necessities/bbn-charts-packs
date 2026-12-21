@@ -2,7 +2,7 @@
 Prepared packs for BBN chartplotter 
 
 This project is for creating prepared packs
-in BBN chartplotter format via GitHub CI actions. The packs are published in corresponding GitHub releases. 
+in BBN chartplotter format via GitHub CI actions. The packs are published in corresponding GitHub releases of this project. 
 
 
 Supported pack types:
