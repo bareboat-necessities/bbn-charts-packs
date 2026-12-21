@@ -27,7 +27,7 @@ Requirements:
 - Split provider data into geographical areas
 to satisfy the requirement above
 - 3D relief packs must follow exactly same geographical coverage of a corresponding chart pack
-- 3D relief packs (containing meshes) need to be prepared on a system which has all enc and relief/bathymetry and full world shapes data installed for best accuracy 
+- 3D relief packs (containing meshes) need to be prepared on a system which has all enc and .osea and relief/bathymetry and full world shapes data installed for best accuracy (for the coverage being prepared)
 - Do not lose any coverage areas from original sources
 - Automatically updated via periodic (weekly)
 GitHub CI actions
