@@ -6,7 +6,6 @@ in BBN chartplotter format via GitHub CI actions. The packs are published in cor
 
 Supported pack types:
 
-
 - World shapes
 - Relief and bathymetry
 - Vector charts (sea, inland)
@@ -16,5 +15,13 @@ Supported pack types:
 - Climatology 
 - Virtual pack (still instructs BBN chartplotter do one time preparation)
 - Virtual pack (for online vector tiles providers with local caching. Examples: FreeNauticalCharts, OpenSeaMap-vector-tiles)
+
+Requirements:
+- Keep each compressed downloadable pack under 3GB
+- Split provider data into geographical areas
+to satisfy the requirement above
+
+Suggested areas:
+
 
 
