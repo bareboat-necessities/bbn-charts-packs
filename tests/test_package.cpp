@@ -83,6 +83,31 @@ void checkStation(const fs::path& file) {
            sqlite3_step(raw) == SQLITE_DONE, "Lost station index or WAL checkpoint");
 }
 
+// Emulate an interrupted generator with committed pages still in the WAL.
+// The source connection stays open and idle while we copy the database pair.
+void walRecovery(const fs::path& base) {
+    auto dir=base/"unclean";
+    fs::create_directories(dir);
+    const auto file=base/"live.sqlite";
+    const auto copy=dir/"recovered.sqlite";
+    auto source=open(file,SQLITE_OPEN_READWRITE | SQLITE_OPEN_CREATE);
+    expect(sqlite3_exec(source.get(),
+        "PRAGMA journal_mode=WAL; PRAGMA wal_autocheckpoint=0;"
+        "CREATE TABLE data(id INTEGER PRIMARY KEY); INSERT INTO data VALUES(42);",
+        nullptr,nullptr,nullptr)==SQLITE_OK, "Cannot write WAL fixture");
+    fs::copy_file(file,copy);
+    fs::copy_file(file.string()+"-wal",copy.string()+"-wal");
+    const auto result=bbnpack::package(dir,{{"id","wal-test"},{"type","sample"}},base/"wal-output");
+    expect(result.at("file_count")==1 && !fs::exists(copy.string()+"-wal") &&
+           !fs::exists(copy.string()+"-shm"), "Packaged SQLite sidecars");
+    auto db=open(copy,SQLITE_OPEN_READONLY);
+    sqlite3_stmt* raw=nullptr;
+    const int rc=sqlite3_prepare_v2(db.get(),"SELECT id FROM data",-1,&raw,nullptr);
+    std::unique_ptr<sqlite3_stmt,decltype(&sqlite3_finalize)> stmt(raw,sqlite3_finalize);
+    expect(rc==SQLITE_OK && sqlite3_step(raw)==SQLITE_ROW && sqlite3_column_int(raw,0)==42,
+           "Lost committed pages during WAL checkpoint");
+}
+
 json metadata() {
     auto catalog = json::parse(std::ifstream(bbnpack::root() / "regions/catalog.json"));
     for (auto& entry : catalog.at("packs")) {
@@ -289,6 +314,7 @@ void testReader(const char* reader, const fs::path& base, const fs::path& cache,
 
 int main() try {
     Workspace workspace;
+    walRecovery(workspace.path);
     const auto cache = workspace.path / "cache";
     const auto usb = workspace.path / "usb";
     fs::create_directories(cache / "hydro");

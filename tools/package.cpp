@@ -3,9 +3,11 @@
 #include <sqlite3.h>
 #include <zstd.h>
 #include <array>
+#include <atomic>
 #include <cstdio>
 #include <ctime>
 #include <fstream>
+#include <future>
 #include <set>
 #include <thread>
 
@@ -38,6 +40,13 @@ bool portable(std::string_view name) {
 }
 
 static void checkpoint(const fs::path& file) {
+    if(fs::hard_link_count(file)!=1) throw std::runtime_error("Cannot checkpoint shared database "+file.string());
+    {
+        char header[16];
+        std::ifstream input(file,std::ios::binary);
+        if(!input.read(header,sizeof(header)) || std::memcmp(header,"SQLite format 3",16))
+            throw std::runtime_error("Invalid SQLite header "+file.string());
+    }
     sqlite3* raw=nullptr;
     int rc=sqlite3_open_v2(file.c_str(),&raw,SQLITE_OPEN_READWRITE,nullptr);
     std::unique_ptr<sqlite3,decltype(&sqlite3_close)> db(raw,sqlite3_close);
@@ -54,6 +63,31 @@ static void checkpoint(const fs::path& file) {
     expect("PRAGMA wal_checkpoint(TRUNCATE)","0");
     expect("PRAGMA journal_mode=DELETE","delete");
     expect("PRAGMA integrity_check","ok");
+}
+
+static bool databaseName(const fs::path& file) {
+    return file.extension()==".sqlite" || file.extension()==".sqlite3";
+}
+
+// The databases have no shared writers. Check each whole file on one
+// connection and join every worker before opening the first volume.
+static void validateDatabases(const fs::path& root,const std::vector<fs::path>& files) {
+    std::vector<fs::path> databases;
+    for(const auto& path:files)
+        if(databaseName(path)) databases.push_back(root/path);
+    std::atomic_size_t next{};
+    auto worker=[&] {
+        for(;;) {
+            const auto i=next.fetch_add(1);
+            if(i>=databases.size()) return;
+            checkpoint(databases[i]);
+        }
+    };
+    std::vector<std::future<void>> workers;
+    for(std::size_t i=1;i<std::min<std::size_t>(4,databases.size());++i)
+        workers.push_back(std::async(std::launch::async,worker));
+    worker();
+    for(auto& task:workers) task.get();
 }
 
 static std::vector<fs::path> snapshot(const fs::path& root) {
@@ -166,24 +200,22 @@ json package(const fs::path& root,json meta,const fs::path& output,int level,std
                            "features.sqlite.part-1.sqlite","features.sqlite.part-2.sqlite","features.sqlite.part-3.sqlite"})
                 if(!fs::is_regular_file(root/name)) throw std::runtime_error(std::string("Missing ")+name);
         }
+        const auto files=snapshot(root);
+        validateDatabases(root,files);
         encoder.send("BBNPAK1",8);
         std::vector<char> block(256<<10);
-        for(auto& path:snapshot(root)) {
+        for(auto& path:files) {
             const auto& name=path.native();
             auto file=root/path;
             std::ifstream input(file,std::ios::binary);
-            char prefix[16];
-            input.read(prefix,16);
-            bool database=input.gcount()==16 && !std::memcmp(prefix,"SQLite format 3",16);
-            if(database || name.ends_with(".sqlite") || name.ends_with(".sqlite3")) {
+            // Probe during the first sequential read. An extensionless database
+            // still needs a checkpoint before its byte count can be committed.
+            input.read(block.data(),block.size());
+            if(!databaseName(path) && input.gcount()>=16 && !std::memcmp(block.data(),"SQLite format 3",16)) {
                 input.close();
-                if(fs::hard_link_count(file)!=1) throw std::runtime_error("Cannot checkpoint shared database "+name);
-                if(!database) throw std::runtime_error("Invalid SQLite header "+name);
                 checkpoint(file);
                 input.open(file,std::ios::binary);
-            } else {
-                input.clear();
-                input.seekg(0);
+                input.read(block.data(),block.size());
             }
             const std::uint64_t size=fs::file_size(file);
             std::array<unsigned char,12> header{};
@@ -192,9 +224,10 @@ json package(const fs::path& root,json meta,const fs::path& output,int level,std
             encoder.send(header.data(),header.size());
             encoder.send(name.data(),name.size());
             std::uint64_t actual=0;
-            while(input) {
-                input.read(block.data(),block.size());
+            for(;;) {
                 if(auto n=input.gcount()) { encoder.send(block.data(),n); actual+=n; }
+                if(!input) break;
+                input.read(block.data(),block.size());
             }
             if(!input.eof() || input.bad() || actual!=size) throw std::runtime_error("Cache changed "+name);
             auto key=name.substr(0,name.find('/'));

@@ -23,3 +23,9 @@ Use an isolated closed cache. The writer checkpoints SQLite, returns databases t
 ## Portability checks still required
 
 SQLite must support R-tree and FTS5. Verify relative generation references and shard routing with the same fixture on every target. Binary page layouts have size and offset assertions. Pending native tests include full portrayal, terrain, shapes and predictions on both Windows targets and physical Raspberry Pi hardware. Review every change to persistent fields before advancing compatibility.
+
+## Release schemas
+
+The [manifest](../schemas/manifest-v1.json) and [catalogue](../schemas/catalog-v1.json) describe production JSON. The publisher also checks canonical identifiers, correspondence between volume names and IDs, contiguous numbering, sizes, checksums, rights and consistent source snapshots. The reader checks its supported subset and tests the installed databases. Test fixtures use synthetic revision labels and are ineligible for publication.
+
+The writer checks independent SQLite databases on up to four worker threads. Committed WAL pages are checkpointed before hashing. Database links are rejected because checkpointing modifies the database. Regular non-database source aliases are serialized as independent file records. Symbolic links and special files are rejected.

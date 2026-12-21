@@ -43,3 +43,26 @@ At level 9 the C++ writer reduced elapsed time by 48.6% while producing a 0.86% 
 The arm64 runner is hosted hardware. No Raspberry Pi results have been collected.
 
 [The first Japan preparation run](https://github.com/bareboat-necessities/bbn-charts-packs/actions/runs/50923460975/job/157202430439) assigned all 1,633 eligible cells, prepared 815,892 features, and recorded 3.63 seconds for chart acquisition, 51.73 seconds for cold preparation and 0.53 seconds warm. The previous packaging step failed on a locked database. These timings exclude installation and do not establish a usable release.
+
+## Follow-up measurements
+
+[NOAA East preparation](https://github.com/bareboat-necessities/bbn-charts-packs/actions/runs/50923460975/job/157202430572) assigned 3,675 charts from the 7,114-cell inventory, recording 2,058,057 features. The initial run used 18.07 seconds for acquisition and 308.37 / 1.18 seconds for cold / warm preparation. The same database lock blocked the earlier writer.
+
+On the same Tokyo Bay input used above, alternating the initial C++ writer and the version with parallel database checks yielded 1.385 / 1.062, 1.371 / 1.298 and 1.265 / 1.360 seconds. Median elapsed time decreased 5.3%. All six runs produced 118,060,369 bytes. These short timings vary with host load.
+
+## Full Japan native replay
+
+A Linux amd64 development run on memory-backed storage used 31 verified OSEA v6 source archives totaling 84,166,232 bytes. A local test adapter supplied the cached assets and official IHO ZIP instead of accessing the network. The test used the locally built reader and native writer. This private development artifact is ineligible for publication. The build had local changes beyond the generator pin. The test excludes network latency, physical device writes and real Raspberry Pi measurements.
+
+All 1,633 selected charts were prepared and found again after installation, with 815,892 features. The single level 9 volume measured 849,605,722 bytes. Its 6,572 files measured 1,217,977,415 bytes installed. Dataset generations occupied 598,563,439 bytes. The four feature shards occupied 137,572,352, 128,352,256, 128,282,624 and 135,122,944 bytes.
+
+| Step | Wall seconds | Peak KiB |
+| --- | ---: | ---: |
+| Shared symbol preparation | 4.12 | 122,948 |
+| Cold chart preparation | 38.44 | 263,084 |
+| Warm check | 0.48 | 84,716 |
+| Integrity checks and packaging | 9.28 | 120,900 |
+| Offline install with existing symbols | 5.93 | 70,300 |
+| Separate full verification | 3.30 | 36,304 |
+
+The [ten PNG comparisons](results/japan-visual.json) matched, with no chart preprocessing logged. Installed day snapshots including process startup, software Vulkan rendering and PNG output took 0.67 seconds for Tokyo Bay and 0.35 seconds for Osaka.

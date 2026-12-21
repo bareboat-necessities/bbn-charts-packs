@@ -1,0 +1,112 @@
+{
+  "osaka-day": {
+    "installed": {
+      "process_seconds": 0.36168401,
+      "sha256": "d6efa8f16ac5dcca4ee11227eb9ceceb64bb1b7b82e2e25b2b4c71f1d752296a"
+    },
+    "local": {
+      "process_seconds": 0.576983836,
+      "sha256": "d6efa8f16ac5dcca4ee11227eb9ceceb64bb1b7b82e2e25b2b4c71f1d752296a"
+    },
+    "match": true
+  },
+  "osaka-dusk": {
+    "installed": {
+      "process_seconds": 0.354494549,
+      "sha256": "71c64f96bdd97ae241bf8966a572331a1adc3681d93ecfd6f82c644b9fcac626"
+    },
+    "local": {
+      "process_seconds": 0.454565559,
+      "sha256": "71c64f96bdd97ae241bf8966a572331a1adc3681d93ecfd6f82c644b9fcac626"
+    },
+    "match": true
+  },
+  "osaka-night": {
+    "installed": {
+      "process_seconds": 0.473293638,
+      "sha256": "8ab8ba7f73b973892fda6eb9223bd92b77b55ad47f983997d7b432bdf1912c0c"
+    },
+    "local": {
+      "process_seconds": 0.521316615,
+      "sha256": "8ab8ba7f73b973892fda6eb9223bd92b77b55ad47f983997d7b432bdf1912c0c"
+    },
+    "match": true
+  },
+  "osaka-rotated": {
+    "installed": {
+      "process_seconds": 0.496295213,
+      "sha256": "59aa3a14565742b27b3fa1c544a7f915901fbd8f274b5e44461118622b377b63"
+    },
+    "local": {
+      "process_seconds": 0.66764313,
+      "sha256": "59aa3a14565742b27b3fa1c544a7f915901fbd8f274b5e44461118622b377b63"
+    },
+    "match": true
+  },
+  "osaka-tilted": {
+    "installed": {
+      "process_seconds": 0.520233139,
+      "sha256": "a76e8aedf80fb309f7e93d825a8ccb38f0e52fda4e8489062fb5ec49a2e086c9"
+    },
+    "local": {
+      "process_seconds": 0.695315317,
+      "sha256": "a76e8aedf80fb309f7e93d825a8ccb38f0e52fda4e8489062fb5ec49a2e086c9"
+    },
+    "match": true
+  },
+  "tokyo-day": {
+    "installed": {
+      "process_seconds": 0.683620467,
+      "sha256": "e4bf66c8d9440002412a57f948b420b59fcd6e9e6a434b18290b234063451b3d"
+    },
+    "local": {
+      "process_seconds": 0.524425858,
+      "sha256": "e4bf66c8d9440002412a57f948b420b59fcd6e9e6a434b18290b234063451b3d"
+    },
+    "match": true
+  },
+  "tokyo-dusk": {
+    "installed": {
+      "process_seconds": 0.531697378,
+      "sha256": "22159e57e1e9aa1d60e272b061512786595f232f1015bd095ec930ae35de8a97"
+    },
+    "local": {
+      "process_seconds": 0.558452892,
+      "sha256": "22159e57e1e9aa1d60e272b061512786595f232f1015bd095ec930ae35de8a97"
+    },
+    "match": true
+  },
+  "tokyo-night": {
+    "installed": {
+      "process_seconds": 0.597703324,
+      "sha256": "be72265584faf930120a40063cd301d5972a96c36328129b828c0c3f2a66872e"
+    },
+    "local": {
+      "process_seconds": 0.496825856,
+      "sha256": "be72265584faf930120a40063cd301d5972a96c36328129b828c0c3f2a66872e"
+    },
+    "match": true
+  },
+  "tokyo-rotated": {
+    "installed": {
+      "process_seconds": 0.577026779,
+      "sha256": "834cd67e9763a0306034fac17f7f5c6ac7de4c128f64f5fb852accc1ba377645"
+    },
+    "local": {
+      "process_seconds": 0.718263107,
+      "sha256": "834cd67e9763a0306034fac17f7f5c6ac7de4c128f64f5fb852accc1ba377645"
+    },
+    "match": true
+  },
+  "tokyo-tilted": {
+    "installed": {
+      "process_seconds": 0.411581557,
+      "sha256": "192919a357ec0bf4e9efbe815e90bb50f9fda4a18088ef25043cb5615ddcafc9"
+    },
+    "local": {
+      "process_seconds": 0.559251754,
+      "sha256": "192919a357ec0bf4e9efbe815e90bb50f9fda4a18088ef25043cb5615ddcafc9"
+    },
+    "match": true
+  }
+}

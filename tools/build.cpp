@@ -4,6 +4,7 @@
 #include "coverage_geometry.hpp"
 #include "package.hpp"
 #include "support.hpp"
+#include "visual.hpp"
 
 #include <sys/resource.h>
 #include <cstdlib>
@@ -300,9 +301,12 @@ void build(const Options& opts) {
     const auto revision = timestamp("%Y%m%d%H%M%S") + "-" + digest.substr(0, 12);
     item["revision"] = revision;
     fs::path payload;
+    const bool compare = item.at("type")=="vector" && std::getenv("BBN_COMPARE") &&
+                         std::string_view(std::getenv("BBN_COMPARE"))=="1";
     if (item.at("type") == "virtual") item["redistribution"] = false;
     else {
         assemble(opts, work, data, item);
+        if (compare) snapshots(opts.binary,opts.id,work/"cache",{},opts.report);
         payload = work / "payload";
         exportCache(work / "cache", payload, item.at("type").get<std::string>());
     }
@@ -329,6 +333,7 @@ void build(const Options& opts) {
         if (item.at("type") == "vector" && verifyInventory(location / opts.id / revision, data.expected)
             != readJson(opts.report / "prepared.json"))
             throw std::runtime_error("Installed inventory differs from prepared data");
+        if (compare) snapshots(opts.binary,opts.id,work/"cache",location,opts.report);
     }
     fs::copy_file(path, opts.report / path.filename(), fs::copy_options::overwrite_existing);
     std::cout << opts.id << " " << revision << " download=" << manifest.at("compressed_size")

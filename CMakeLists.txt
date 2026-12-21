@@ -13,7 +13,7 @@ add_library(pack_core STATIC tools/common.cpp tools/package.cpp tools/coverage.c
 target_include_directories(pack_core PUBLIC tools "${NLOHMANN_INCLUDE_DIR}")
 target_link_libraries(pack_core PUBLIC PkgConfig::DEPS SQLite::SQLite3 OpenSSL::Crypto Threads::Threads)
 target_compile_definitions(pack_core PRIVATE BBN_PACK_ROOT="${CMAKE_CURRENT_SOURCE_DIR}")
-add_executable(bbn-pack tools/main.cpp tools/build.cpp tools/publish.cpp tools/benchmark.cpp)
+add_executable(bbn-pack tools/main.cpp tools/build.cpp tools/publish.cpp tools/benchmark.cpp tools/visual.cpp)
 target_link_libraries(bbn-pack PRIVATE pack_core)
 add_executable(coverage tools/coverage_main.cpp)
 target_link_libraries(coverage PRIVATE pack_core)
