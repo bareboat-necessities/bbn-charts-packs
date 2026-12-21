@@ -1,0 +1,162 @@
+name: Universal prepared packs
+on:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      selection:
+        description: Pack ID, region:japan, provider, category, collection, weekly or all
+        type: string
+        default: osea-japan
+      rebuild:
+        description: Rebuild unchanged inputs too
+        type: boolean
+        default: false
+      publish:
+        description: Publish reviewed revisions and promote the catalogue
+        type: boolean
+        default: false
+  workflow_call:
+    inputs:
+      selection:
+        type: string
+        required: true
+      rebuild:
+        type: boolean
+        default: false
+      publish:
+        type: boolean
+        default: false
+  schedule:
+    - cron: '23 5 * * *'
+permissions:
+  contents: read
+concurrency:
+  group: pack-cohort-${{ github.ref }}-${{ (inputs.publish || github.event_name == 'schedule') && 'release' || inputs.selection }}
+  cancel-in-progress: ${{ github.event_name != 'schedule' && !inputs.publish }}
+
+jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    outputs:
+      matrix: ${{ steps.select.outputs.matrix }}
+      pin: ${{ steps.select.outputs.pin }}
+      publish: ${{ steps.select.outputs.publish }}
+    steps:
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0
+        with:
+          persist-credentials: false
+      - id: select
+        env:
+          SELECTION: ${{ inputs.selection || 'weekly' }}
+          PUBLISH: ${{ (inputs.publish || github.event_name == 'schedule') && github.ref == 'refs/heads/main' && github.repository == 'bareboat-necessities/bbn-charts-packs' }}
+        run: |
+          set -eu
+          grep -Ex '[a-f0-9]{40}' generator.sha
+          if [ "${{ github.event_name }}" = pull_request ]; then
+            matrix='["osea-japan","noaa-east","brazil-raster","peru-raster"]'
+          else
+            matrix=$(python3 tools/jobs.py "$SELECTION")
+          fi
+          echo "matrix=$matrix" >> "$GITHUB_OUTPUT"
+          echo "pin=$(cat generator.sha)" >> "$GITHUB_OUTPUT"
+          echo "publish=$PUBLISH" >> "$GITHUB_OUTPUT"
+
+  build:
+    needs: plan
+    if: needs.plan.outputs.matrix != '[]'
+    # Configure BBN_LARGE_X64_RUNNER with a Linux amd64 label for large cohorts.
+    runs-on: ${{ vars.BBN_LARGE_X64_RUNNER || 'ubuntu-24.04' }}
+    container: public.ecr.aws/docker/library/debian:trixie
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        pack: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    permissions:
+      contents: write
+    env:
+      ID: ${{ matrix.pack }}
+      DEBIAN_FRONTEND: noninteractive
+    steps:
+      - name: Install generation dependencies
+        run: |
+          test "$(uname -m)" = x86_64
+          df -h .
+          apt-get -o Acquire::Retries=3 update -qq
+          apt-get -o Acquire::Retries=3 install -y --no-install-recommends \
+            build-essential ca-certificates curl cmake fonts-dejavu-core fonts-noto-cjk git gh glslang-tools ninja-build \
+            pkg-config time python3 python3-shapely python3-zstandard python3-defusedxml \
+            libarchive-dev liblzma-dev libcairo2-dev libcurl4-openssl-dev libgdal-dev libgeos-dev libhdf5-dev liblua5.4-dev \
+            libnetcdf-dev libpng-dev libpango1.0-dev libfribidi-dev librsvg2-dev \
+            libsdl2-dev libsqlite3-dev libssl-dev libvulkan-dev libxml2-dev nlohmann-json3-dev libzstd-dev zlib1g-dev
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0
+        if: "!endsWith(matrix.pack, '-raster')"
+        with:
+          repository: bareboat-necessities/bbn-chartplotter
+          ref: ${{ needs.plan.outputs.pin }}
+          path: plotter
+          persist-credentials: false
+      - name: Compile BBN
+        if: "!endsWith(matrix.pack, '-raster')"
+        run: |
+          test "$(git -c safe.directory='*' -C plotter rev-parse HEAD)" = "$(cat generator.sha)"
+          cmake -S plotter -B bin -G Ninja -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF
+          cmake --build bin --parallel 4 --target chartplotter bbn-support-export
+          BBN_READER="$PWD/bin/chartplotter" python3 tests/test_package.py
+      - name: Prepare, check coverage, package, install and verify
+        env:
+          REBUILD: ${{ inputs.rebuild }}
+        run: |
+          set -eu
+          mode=--incremental
+          if [ "$REBUILD" = true ]; then mode=; fi
+          python3 tools/build.py --id "$ID" --binary bin/chartplotter $mode
+      - name: Save generation report
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: report-${{ matrix.pack }}
+          path: |
+            report/*.manifest.json
+            report/*.time
+            report/metrics.json
+            report/coverage.json
+            report/unchanged
+          retention-days: 7
+      - name: Check approvals and release digests
+        if: needs.plan.outputs.publish == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 tools/publish.py upload
+      - if: always()
+        run: df -h .
+
+  catalogue:
+    needs: [plan, build]
+    if: always() && needs.plan.outputs.publish == 'true' && (needs.build.result == 'success' || needs.plan.outputs.matrix == '[]')
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v5
+        if: needs.plan.outputs.matrix != '[]'
+        with:
+          pattern: report-*
+          path: reports
+      - name: Promote verified snapshot or perform Sunday maintenance
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MAINTAIN: ${{ needs.plan.outputs.matrix == '[]' }}
+        run: |
+          if [ "$MAINTAIN" = true ]; then
+            python3 tools/publish.py maintain
+          else
+            python3 tools/publish.py promote --folder reports
+          fi

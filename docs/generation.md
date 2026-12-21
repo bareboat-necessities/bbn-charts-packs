@@ -1,0 +1,48 @@
+# Generating and releasing a pack
+
+The [generation workflow](../.github/workflows/build.yml) runs the Linux amd64 compiler identified by [generator.sha](../generator.sha). Each job handles one logical pack. The input to native installation is the same manifest and ordered sequence of volumes on every consumer. The [canonical definitions](../regions/catalog.json) contain all 32 selections. Only released and validated entries belong in the [public catalogue](https://github.com/bareboat-necessities/bbn-charts-packs/releases/download/catalog-v1/catalog.json).
+
+## Manual builds
+
+Use **Actions → Universal prepared packs → Run workflow**. Select an exact ID such as `osea-japan`, a region such as `region:japan` (including terrain), a collection such as `europe`, a provider such as `osea`, a type such as `terrain`, or `all`. Choose **rebuild** to ignore the prior input fingerprint. Publication defaults to off. The reusable workflow accepts the same inputs. The weekly clock is UTC.
+
+| Day at 05:23 UTC | Cohort |
+| --- | --- |
+| Monday | NOAA and accompanying terrain, Peru and Brazil virtual manifests |
+| Tuesday | OSEA Japan and terrain |
+| Wednesday | World shapes and hydrography |
+| Thursday | OSEA Europe and terrain |
+| Friday | NOAA retry and changed inputs, Brazil and Peru terrain |
+| Saturday | OSEA Australia and terrain |
+| Sunday | Verify active manifests and uploaded digests, clean eligible managed releases |
+
+Keeping the NOAA vectors and terrain together prevents advancing one against the other. Incomplete upstream OSEA publication aborts the job. Rerun after upstream publication completes. The input digest includes the region definition, compiler commit, data identities, tooling and licence notices. Network terrain products and predictions also include the ISO week to refresh dynamic inputs. A matching active revision skips data download and preparation after source metadata checks. The current update unit is an entire logical pack.
+
+For a local rehearsal, use an isolated checkout of the pinned BBN tree at `plotter` on Linux amd64. Install the Debian dependencies listed in the workflow. With the working directory at the root of this repository, run the following.
+
+```sh
+test "$(git -C plotter rev-parse HEAD)" = "$(cat generator.sha)"
+cmake -S plotter -B bin -G Ninja -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF
+cmake --build bin --parallel 4 --target chartplotter bbn-support-export
+python3 -m unittest discover -s tests
+python3 tools/jobs.py region:japan
+python3 tools/build.py --binary bin/chartplotter --id osea-japan --incremental
+```
+
+Keep a separate empty output directory for each attempt. Set `--output` and `--report` to change the defaults of `dist` and `report`. The isolated temporary cache is removed when the build exits. All public generation must run in GitHub Actions. Never publish a rehearsal build or a user's cache.
+
+## Verification and resource requirements
+
+BBN downloads the consolidated NOAA archive. The complete active catalogue and the ISO polygon catalogue must agree. OSEA acquisition checks each selected physical asset and optional depth companion against the upstream byte count and SHA-256. Multiple bands can share a single downloaded asset. The original package and catalogue are retained. BBN's `--prepare-cached --prepare-cell-list FILE` compiles the requested logical identities from these assets. The selection file contains one ID per line. The compiler rejects missing and duplicate IDs.
+
+The report includes coverage by source, cold and warm runs, wall time, peak RSS in KiB, filesystem block I/O and installation and verification timings. In the work tree, `expected.json` records the selected input identities and `prepared.json` records published generation fingerprints. The builder requires every expected ID and publication manifest, checks the warm log for rebuilding, verifies generation stability and checks the installed inventory after native installation in a different directory. The build checks do not establish native Windows, Raspberry Pi, visual or offline rendering compatibility. A public revision additionally needs those reviews.
+
+[GitHub release limits](https://docs.github.com/en/repositories/releasing-projects-on-github/about-releases) allow up to 1,000 assets per release, each below 2 GiB. No aggregate release-size or bandwidth ceiling is stated there. BBN reserves one asset for the manifest and limits each volume to 1,800 MiB. [Standard public Linux runners](https://docs.github.com/en/actions/reference/runners/github-hosted-runners) advertise 14 GB storage, with a [six-hour hosted job limit](https://docs.github.com/en/actions/reference/limits). The workflow prints disk use and limits each job to 350 minutes. Configure the repository variable `BBN_LARGE_X64_RUNNER` to a provisioned Linux amd64 label when the source, working cache and compressed data exceed runner capacity. Plan especially for GEBCO and overlapping vector sources in terrain jobs. A larger disk does not extend the hosted job limit. Missing inputs or exhausted resources must fail the build. Never trim coverage to hide a failure.
+
+## Release controls and recovery
+
+The main-branch publication job checks [reviews.json](../reviews.json) against the exact generator SHA. Each generator entry must include a `platform_reports` object mapping `linux-amd64`, `linux-arm64`, `windows-amd64`, `windows-arm64`, `pi4` and `pi5` to native evidence URLs. Check that each result used identical input hashes and operated offline without local regeneration. Under `packs`, each pack ID must have a `review_url` covering [source rights](redistribution.md), attribution, geometry and runtime evidence and the matching `input_sha256` from its build report. These records point to evidence reviewed by maintainers. The uploader checks their presence and identity, not the contents of the linked reports. An empty review registry blocks publication. Unreviewed source changes produce a candidate report and fail publication until the evidence is updated.
+
+The workflow uploads to a draft, compares each server-reported asset digest and size, then publishes a uniquely named release. Promotion checks the released manifests again, preserves unchanged catalogue entries, rejects incompatible source cohorts and verifies the pending catalogue asset. A stable GitHub asset cannot be replaced atomically. The prior asset moves to `previous.json` immediately before renaming the verified candidate. The publisher attempts to restore the old name if the second rename fails. If the process is interrupted between renames, restore `previous.json` to `catalog.json` through the Releases API before resuming. A failed matrix leaves the old catalogue in place. A valid release can exist before it appears in the catalogue.
+
+Sunday checks examine only the latest 100 releases for cleanup. They retain the current and previous catalogue entries and ignore unrelated tags, unmarked releases and candidates under 14 days old. Cleanup never deletes tags. This is deliberately conservative and can retain additional older assets.

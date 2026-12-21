@@ -1,0 +1,96 @@
+# Regional coverage
+
+[Catalogue](catalog.json) · [Selection map](coverage.svg) · [Planner](../tools/coverage.py)
+
+![Region masks by collection with a longitude and latitude grid](coverage.svg)
+
+Every geographical entry and its relief entry share the same GeoJSON MultiPolygon,
+in WGS 84 longitude and latitude degrees. The masks select charts. Availability,
+survey quality and detail depend on the upstream data. Use an approved system for navigation.
+
+## Source inventory check on 21 December 2026
+
+The planner checked the following upstream snapshots before compilation. Counts
+refer to logical chart cells. Prepared and installed coverage need independent
+checks against the plan. A shared reference counts each additional assignment
+of a cell to a neighbouring region.
+
+| Source | Unique cells | Additional shared references | Unassigned | Catalogue SHA-256 |
+|---|---:|---:|---:|---|
+| [NOAA ENC](https://www.charts.noaa.gov/ENCs/ENCProdCat_19115.xml) | 7,114 | 783 | 0 | `9169c111a16bd0219dc2414a193280cec0bc4f10f6f01d459822ce9d9e3913b8` |
+| [OSEA Europe](https://github.com/bareboat-necessities/osm-chart-tiles/releases/download/tiles-europe-catalog-v6/catalog.json) | 19,281 | 649 | 0 | `0c4ffdc7812034704408fb9fed7937c6720344aec3e0afa5d204c937b8b73e38` |
+| [OSEA Japan](https://github.com/bareboat-necessities/osm-chart-tiles/releases/download/tiles-japan-catalog-v6/catalog.json) | 1,633 | 0 | 0 | `681a8166fc2f90afb86598ad5609ac525e529a246a821a032056c3a08572c427` |
+| [OSEA Australia](https://github.com/bareboat-necessities/osm-chart-tiles/releases/download/tiles-australia-catalog-v6/catalog.json) | 3,582 | 77 | 0 | `ce19bc5c28a8793a65a276570da7e95719910d1abcf8707cd246292dce32f765` |
+
+| Region | Logical cells or indexed raster sheets | Matching relief |
+|---|---:|---|
+| noaa-east | 3,675 | noaa-east-3d |
+| noaa-lakes-rivers | 1,662 | noaa-lakes-rivers-3d |
+| noaa-west-north | 2,116 | noaa-west-north-3d |
+| noaa-pacific | 444 | noaa-pacific-3d |
+| osea-europe-north | 7,527 | osea-europe-north-3d |
+| osea-europe-northwest | 4,184 | osea-europe-northwest-3d |
+| osea-europe-southwest | 5,702 | osea-europe-southwest-3d |
+| osea-europe-southeast | 2,222 | osea-europe-southeast-3d |
+| osea-africa-mideast | 295 | osea-africa-mideast-3d |
+| osea-australia-east | 1,490 | osea-australia-east-3d |
+| osea-australia-west | 1,908 | osea-australia-west-3d |
+| osea-australia-other | 261 | osea-australia-other-3d |
+| osea-japan | 1,633 | osea-japan-3d |
+| brazil-raster | 616 | brazil-3d |
+| peru-raster | 104 | peru-3d |
+
+Upstream catalogue sizes sum to 789,319,963 bytes of active individual NOAA
+ZIPs, 84,166,232 bytes of Japan packages, 79,292,667 bytes of Australia
+packages and 810,590,182 bytes of Europe packages plus 2,301,457 bytes
+of unique depth assets. These totals exclude catalogue files. The consolidated
+NOAA archive and the prepared BBN downloads have different sizes.
+
+The two worldwide entries are `world-shapes` and `tides-currents`.
+The virtual entries use BBN's indexed sheet envelopes. Each original provider
+controls availability. A missing size means that acquisition has yet to be measured.
+
+## Reproduce the checks
+
+Use Python 3.11 or later. Run from the repository root.
+
+```sh
+python3 -m pip install 'shapely>=2.1,<3'
+python3 tools/regions.py ../bbn-chartplotter
+python3 tools/region_map.py
+python3 -m unittest discover -s tests -p test_coverage.py
+curl -fLO https://www.charts.noaa.gov/ENCs/ENCProdCat_19115.xml
+curl -fLO https://www.charts.noaa.gov/ENCs/ENCProdCat.xml
+python3 tools/coverage.py --collection noaa --source ENCProdCat_19115.xml \
+    --active ENCProdCat.xml --output noaa-plan.json
+for collection in japan australia europe
+do
+    curl -fL "https://github.com/bareboat-necessities/osm-chart-tiles/releases/download/tiles-${collection}-catalog-v6/catalog.json" -o "${collection}.json"
+    python3 tools/coverage.py --collection "${collection}" --source "${collection}.json" --output "${collection}-plan.json"
+done
+```
+
+The [NOAA active list](https://www.charts.noaa.gov/ENCs/ENCProdCat.xml)
+has 124 cancelled entries in this snapshot. The ISO catalogue marks those
+entries as completed but supplies no polygons. The planner requires matching
+active IDs and edition/update numbers before accepting the result. It uses
+GML rings, holes and exclusions, unwraps consecutive longitudes, and splits
+at the date line. The BBN version 2 cached WKB index is also accepted.
+
+OSEA band 4 and 5 views share the same tile and optional depth asset. The
+planner reconstructs tile footprints from the integer grid in the v6 reader.
+Shared source packages can be fetched once per build by asset digest.
+The live Japan and Australia catalogues checked above contained no depth
+references. New depth references appear in the plan when providers publish them.
+
+Each chart with positive-area intersection belongs in every intersected
+region. A chart is always kept whole. Expansion beyond the existing masks
+fails planning and requires revising the masks in `tools/regions.py` and
+rerunning both generators. A newly published source must never silently
+disappear from a pack. The masks are deliberately conservative near borders.
+
+Use `--prepared records.json` to compare a complete set of independently
+exported records. The file must map each regional pack ID to its cells, each
+keyed by logical ID with `revision`, `bands`, `depth` (asset name or null)
+and `footprint_sha256` (normalized little-endian WKB). A revision, band,
+footprint, depth reference, missing cell or extra cell mismatch fails the check.
