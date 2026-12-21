@@ -1,6 +1,6 @@
 # Regional coverage
 
-[Catalogue](catalog.json) · [Selection map](coverage.svg) · [Planner](../tools/coverage.py)
+[Catalogue](catalog.json) · [Selection map](coverage.svg) · [Planner](../tools/coverage.cpp)
 
 ![Region masks by collection with a longitude and latitude grid](coverage.svg)
 
@@ -50,23 +50,45 @@ The two worldwide entries are `world-shapes` and `tides-currents`.
 The virtual entries use BBN's indexed sheet envelopes. Each original provider
 controls availability. A missing size means that acquisition has yet to be measured.
 
+## Coverage planner performance
+
+One timed run per collection on a shared Linux amd64 development machine,
+including process startup, parsing, hashing, partitioning and writing the plan.
+Inputs were the local snapshots above. Peak resident memory comes from Linux
+wait4. The C++20 build used GCC with -O2 and GEOS 3.13.1. The previous
+implementation used Python 3.12 and Shapely with GEOS 3.14.1. The complete
+parsed plans were equal, including every revision and normalized footprint hash.
+These measurements cover planning only. Downloads, chart compilation,
+installation and Raspberry Pi performance require separate measurements.
+
+| Collection | Previous time | C++ time | Previous peak KiB | C++ peak KiB |
+|---|---:|---:|---:|---:|
+| NOAA | 5.348 s | 0.715 s | 207,928 | 18,116 |
+| Europe | 1.066 s | 0.561 s | 67,128 | 62,112 |
+| Japan | 0.231 s | 0.048 s | 33,492 | 14,132 |
+| Australia | 0.365 s | 0.112 s | 37,400 | 19,492 |
+
 ## Reproduce the checks
 
-Use Python 3.11 or later. Run from the repository root.
+The native coverage tools require C++20, libxml2, GEOS C (3.13 or newer for
+the map generator), OpenSSL and nlohmann JSON. Install the repository build
+dependencies and run from the project root. Passing a chartplotter checkout to
+`region_map` also refreshes the indexed raster masks and the corresponding
+terrain geometry. Without that argument it only redraws the map.
 
 ```sh
-python3 -m pip install 'shapely>=2.1,<3'
-python3 tools/regions.py ../bbn-chartplotter
-python3 tools/region_map.py
-python3 -m unittest discover -s tests -p test_coverage.py
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build --target region_map coverage test_coverage
+build/region_map ../bbn-chartplotter
+ctest --test-dir build -R '^coverage$' --output-on-failure
 curl -fLO https://www.charts.noaa.gov/ENCs/ENCProdCat_19115.xml
 curl -fLO https://www.charts.noaa.gov/ENCs/ENCProdCat.xml
-python3 tools/coverage.py --collection noaa --source ENCProdCat_19115.xml \
+build/coverage --collection noaa --source ENCProdCat_19115.xml \
     --active ENCProdCat.xml --output noaa-plan.json
 for collection in japan australia europe
 do
     curl -fL "https://github.com/bareboat-necessities/osm-chart-tiles/releases/download/tiles-${collection}-catalog-v6/catalog.json" -o "${collection}.json"
-    python3 tools/coverage.py --collection "${collection}" --source "${collection}.json" --output "${collection}-plan.json"
+    build/coverage --collection "${collection}" --source "${collection}.json" --output "${collection}-plan.json"
 done
 ```
 
@@ -85,8 +107,8 @@ references. New depth references appear in the plan when providers publish them.
 
 Each chart with positive-area intersection belongs in every intersected
 region. A chart is always kept whole. Expansion beyond the existing masks
-fails planning and requires revising the masks in `tools/regions.py` and
-rerunning both generators. A newly published source must never silently
+fails planning and requires revising the masks in `regions/catalog.json` and
+rerunning the map generator with the chartplotter checkout. A newly published source must never silently
 disappear from a pack. The masks are deliberately conservative near borders.
 
 Use `--prepared records.json` to compare a complete set of independently

@@ -1,5 +1,5 @@
-__pycache__/
-*.pyc
+/native/
+/.bbn-work-*/
 /dist/
 /report/
 /bin/

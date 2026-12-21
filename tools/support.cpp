@@ -1,0 +1,308 @@
+#include "support.hpp"
+#include "common.hpp"
+
+#include <geos_c.h>
+#include <sqlite3.h>
+
+#include <algorithm>
+#include <array>
+#include <charconv>
+#include <cmath>
+#include <cstdlib>
+#include <fstream>
+#include <format>
+#include <map>
+#include <memory>
+#include <numbers>
+#include <stdexcept>
+#include <string>
+#include <utility>
+
+namespace bbnpack {
+namespace {
+namespace fs = std::filesystem;
+using Json = nlohmann::json;
+using Box = std::array<double,4>;
+using Span = std::pair<int,int>;
+using Database = std::unique_ptr<sqlite3,decltype(&sqlite3_close)>;
+
+int setting(const char* key, int fallback, int minimum, int maximum) {
+    const auto* value = std::getenv(key);
+    if (!value) return fallback;
+    const auto* end = value + std::char_traits<char>::length(value);
+    int n{};
+    auto [ptr,err] = std::from_chars(value,end,n);
+    if (err != std::errc{} || ptr != end || n < minimum || n > maximum)
+        throw std::runtime_error(std::string("Invalid ") + key);
+    return n;
+}
+
+Database openReadOnly(const fs::path& path) {
+    sqlite3* raw{};
+    int result = sqlite3_open_v2(path.string().c_str(), &raw, SQLITE_OPEN_READONLY, nullptr);
+    Database db(raw,sqlite3_close);
+    if (result != SQLITE_OK) throw std::runtime_error("Cannot read " + path.string());
+    sqlite3_db_config(db.get(),SQLITE_DBCONFIG_TRUSTED_SCHEMA,0,nullptr);
+    return db;
+}
+
+class Statement {
+    std::unique_ptr<sqlite3_stmt,decltype(&sqlite3_finalize)> stmt{nullptr,sqlite3_finalize};
+public:
+    Statement(const Database& db, const char* sql) {
+        sqlite3_stmt* query{};
+        if (sqlite3_prepare_v2(db.get(),sql,-1,&query,nullptr) != SQLITE_OK)
+            throw std::runtime_error(sqlite3_errmsg(db.get()));
+        stmt.reset(query);
+    }
+    bool next() {
+        const auto result = sqlite3_step(stmt.get());
+        if (result != SQLITE_ROW && result != SQLITE_DONE)
+            throw std::runtime_error(sqlite3_errmsg(sqlite3_db_handle(stmt.get())));
+        return result == SQLITE_ROW;
+    }
+    std::int64_t integer(int column) const {
+        if (sqlite3_column_type(stmt.get(),column) != SQLITE_INTEGER)
+            throw std::runtime_error("Expected integer database field");
+        return sqlite3_column_int64(stmt.get(),column);
+    }
+    std::string text(int column) const {
+        const auto* value = sqlite3_column_text(stmt.get(),column);
+        if (!value || !*value) throw std::runtime_error("Missing database metadata");
+        return reinterpret_cast<const char*>(value);
+    }
+};
+
+std::int64_t scalar(const Database& db,const char* sql) {
+    Statement stmt(db,sql);
+    if (!stmt.next()) throw std::runtime_error("Missing database result");
+    return stmt.integer(0);
+}
+
+Box bounds(int z,int x,int y) {
+    const double width = 1 << z;
+    auto latitude = [width](int row) {
+        constexpr auto pi = std::numbers::pi;
+        return 180/pi * std::atan(std::sinh(pi * (1 - 2*row/width)));
+    };
+    return {360.*x/width-180,latitude(y+1),360.*(x+1)/width-180,latitude(y)};
+}
+
+struct Context {
+    GEOSContextHandle_t handle = GEOS_init_r();
+    ~Context() { GEOS_finish_r(handle); }
+};
+
+// Visit every boundary cell only once. A tile fully inside the region covers
+// a contiguous span on each descendant row. The one-tile halo wraps east/west.
+class Quadtree {
+    GEOSContextHandle_t ctx;
+    const GEOSPreparedGeometry* region;
+    int zoom;
+    std::map<std::pair<int,int>,std::vector<Span>> rows;
+
+    void visit(int z,int x,int y) {
+        auto [w,s,e,n] = bounds(z,x,y);
+        auto* rect = GEOSGeom_createRectangle_r(ctx,w,s,e,n);
+        if (!rect) throw std::runtime_error("Cannot create tile");
+        int intersects = GEOSPreparedIntersects_r(ctx,region,rect);
+        int inside = intersects && z<zoom ? GEOSPreparedCovers_r(ctx,region,rect) : 0;
+        GEOSGeom_destroy_r(ctx,rect);
+        if (intersects > 1 || inside > 1) throw std::runtime_error("Terrain intersection failed");
+        if (!intersects) return;
+        for (int level=z; level <= (inside ? zoom : z); ++level) {
+            const int size = 1 << level, scale = 1 << (level-z);
+            const int left = x*scale-1, right = (x+1)*scale;
+            for (int row=std::max(0,y*scale-1); row<=std::min(size-1,(y+1)*scale); ++row) {
+                auto& spans = rows[{level,row}];
+                spans.emplace_back(std::max(0,left),std::min(size-1,right));
+                if (left<0) spans.emplace_back(size-1,size-1);
+                if (right>=size) spans.emplace_back(0,0);
+            }
+        }
+        if (z<zoom && !inside)
+            for (int dy:{0,1}) for (int dx:{0,1}) visit(z+1,2*x+dx,2*y+dy);
+    }
+public:
+    Quadtree(GEOSContextHandle_t handle,const GEOSPreparedGeometry* mask,int last)
+        : ctx(handle),region(mask),zoom(last) {}
+    std::vector<TerrainRun> index() {
+        visit(0,0,0);
+        std::vector<TerrainRun> result;
+        for (auto& [key,spans]:rows) {
+            const auto [z,y] = key;
+            std::ranges::sort(spans);
+            for (const auto& [first,last]:spans) {
+                if (!result.empty() && result.back().zoom==z && result.back().row==y &&
+                    first<=result.back().last+1)
+                    result.back().last=std::max(last,result.back().last);
+                else result.push_back({z,y,first,last});
+            }
+        }
+        if (result.empty() || result.size()>1'000'000) throw std::runtime_error("Invalid terrain coverage");
+        return result;
+    }
+};
+
+void acquireRegion(const fs::path& binary,const fs::path& cache,Box extent) {
+    const auto [w,s,e,n] = extent;
+    auto log = cache/"relief-download.log";
+    std::exception_ptr failure;
+    try {
+        run({binary.string(),"--cache-dir",cache.string(),"--download-relief-bbox",
+             std::format("{},{},{},{}",w,s,e,n)},log);
+    } catch (...) { failure = std::current_exception(); }
+    std::ifstream stream(log);
+    if (!stream) throw std::runtime_error("Missing relief transfer report");
+    bool capped = false;
+    for (std::string line; std::getline(stream,line);)
+        if (line.find("exceeds the tile limit") != std::string::npos) capped = true;
+    if (!capped) {
+        if (failure) std::rethrow_exception(failure);
+        return;
+    }
+    if (std::max(e-w,n-s)<0.001) throw std::runtime_error("Relief provider request remains capped");
+    for (auto [a,b] : {std::pair{w,(w+e)/2},std::pair{(w+e)/2,e}})
+        for (auto [c,d] : {std::pair{s,(s+n)/2},std::pair{(s+n)/2,n}})
+            acquireRegion(binary,cache,{a,c,b,d});
+}
+} // namespace
+
+std::vector<TerrainRun> terrainRuns(const Json& geometry,int zoom) {
+    if (zoom<0 || zoom>17) throw std::runtime_error("Invalid terrain zoom");
+    Context context;
+    auto ctx = context.handle;
+    auto destroyReader = [ctx](auto* reader) { GEOSGeoJSONReader_destroy_r(ctx,reader); };
+    auto destroyGeometry = [ctx](auto* geom) { GEOSGeom_destroy_r(ctx,geom); };
+    auto destroyPrepared = [ctx](const auto* mask) { GEOSPreparedGeom_destroy_r(ctx,mask); };
+    std::unique_ptr<GEOSGeoJSONReader,decltype(destroyReader)> reader(GEOSGeoJSONReader_create_r(ctx),destroyReader);
+    if (!reader) throw std::runtime_error("GEOS reader creation failed");
+    std::unique_ptr<GEOSGeometry,decltype(destroyGeometry)> geom(
+        GEOSGeoJSONReader_readGeometry_r(ctx,reader.get(),geometry.dump().c_str()),destroyGeometry);
+    if (!geom || GEOSisValid_r(ctx,geom.get())!=1 || GEOSGeom_getDimensions_r(ctx,geom.get())!=2)
+        throw std::runtime_error("Invalid terrain polygon");
+    std::unique_ptr<const GEOSPreparedGeometry,decltype(destroyPrepared)> mask(
+        GEOSPrepare_r(ctx,geom.get()),destroyPrepared);
+    if (!mask) throw std::runtime_error("Cannot prepare terrain region");
+    return Quadtree(ctx,mask.get(),zoom).index();
+}
+
+Json verifyTerrain(const fs::path& directory,const std::vector<TerrainRun>& expected) {
+    const auto db = openReadOnly(directory/"pack.sqlite3");
+    if (expected.empty() || scalar(db,"PRAGMA application_id")!=0x42424e54 ||
+        scalar(db,"PRAGMA user_version")!=3)
+        throw std::runtime_error("Missing or incompatible terrain database");
+    // Walk the insertion sequence, avoiding a multigigabyte spatial sort.
+    Statement rows(db,"SELECT zoom,y,x,generation FROM terrain_tiles ORDER BY id");
+    std::int64_t count{};
+    for (auto [z,y,first,last]:expected) {
+        for (int x=first; x<=last; ++x) {
+            if (!rows.next() || rows.integer(0)!=z || rows.integer(1)!=y || rows.integer(2)!=x ||
+                rows.text(3)!="bbn-pack-v1")
+                throw std::runtime_error(std::format("Missing terrain tile {}/{}/{}",z,x,y));
+            ++count;
+        }
+    }
+    if (rows.next()) throw std::runtime_error("Unexpected extra terrain tiles");
+    Statement sources(db,"SELECT DISTINCT source,version,datum FROM terrain_tiles ORDER BY 1,2,3");
+    Json items=Json::array();
+    while (sources.next()) items.push_back({sources.text(0),sources.text(1),sources.text(2)});
+    return {{"terrain_tiles",count},{"maximum_zoom",expected.back().zoom},{"terrain_sources",items}};
+}
+
+Json verifyHydro(const fs::path& directory,int days) {
+    if (days<1 || days>90) throw std::runtime_error("Invalid prediction window");
+    auto db = openReadOnly(directory/"hydro.sqlite");
+    Json counts = Json::object();
+    Statement groups(db,"SELECT product,count(*) FROM stations GROUP BY product");
+    while (groups.next()) counts[std::to_string(groups.integer(0))] = groups.integer(1);
+    if (!counts.contains("0") || !counts.contains("1"))
+        throw std::runtime_error("Incomplete hydrographic catalogue");
+    const auto unavailable = scalar(db,"SELECT count(*) FROM unavailable");
+    if (scalar(db,R"(
+        SELECT count(*) FROM stations s
+        LEFT JOIN bounds b ON b.id=s.id
+        LEFT JOIN unavailable u ON s.id=u.station
+        LEFT JOIN products p ON p.station=s.id AND p.kind=0
+        LEFT JOIN files f ON f.path=p.path
+        LEFT JOIN supplemental e ON e.station=s.id AND e.kind=3
+        WHERE b.id IS NULL OR b.x0<>s.lon OR b.y0<>s.lat
+        OR (s.subordinate=0 AND f.path IS NULL AND u.station IS NULL)
+        OR (s.subordinate=1 AND e.station IS NULL)
+        OR (u.station IS NOT NULL AND (s.product<>1 OR f.path IS NOT NULL))
+    )")) throw std::runtime_error("Missing station forecasts or invalid spatial index");
+    Statement files(db,"SELECT path,bytes,start,end FROM files");
+    std::int64_t begin{},end=INT64_MAX;
+    while (files.next()) {
+        const auto path=files.text(0);
+        if (path.size()!=25 || !path.starts_with("noaa/") || !path.ends_with(".bin") ||
+            path.substr(5,16).find_first_not_of("0123456789abcdef")!=std::string::npos ||
+            files.integer(1)<32 || files.integer(1)>2*1024*1024 ||
+            files.integer(1)%16 || files.integer(1)/16*600!=files.integer(3)-files.integer(2)+600 ||
+            fs::file_size(directory/path)!=static_cast<std::uint64_t>(files.integer(1)))
+            throw std::runtime_error("Invalid forecast series " + path);
+        begin=std::max(begin,files.integer(2));
+        end=std::min(end,files.integer(3));
+    }
+    if (!begin || end-begin<days*86400) throw std::runtime_error("Insufficient forecast availability");
+    Statement events(db,"SELECT station,kind FROM supplemental");
+    while (events.next()) {
+        const auto path=directory/"noaa"/std::format("{}-3.bin",events.integer(0));
+        if (events.integer(1)!=3 || !fs::file_size(path)) throw std::runtime_error("Invalid event product");
+    }
+    return {{"station_counts",counts},{"unavailable",unavailable},{"forecast_days",days},
+            {"valid_from",begin},{"expires",end},{"hydro_provider","NOAA CO-OPS"},{"tide_datum","MLLW"}};
+}
+
+Json prepareSupport(const fs::path& binary,const fs::path& cache,const Json& item) {
+    const auto id=item.at("id").get<std::string>();
+    fs::create_directories(cache);
+    const auto exporter=(binary.parent_path()/"bbn-support-export").string();
+    if (id=="tides-currents") {
+        const int days=setting("BBN_HYDRO_DAYS",90,1,90);
+        run({exporter,cache.string(),"hydro",std::to_string(days)});
+        return verifyHydro(cache/"hydro",days);
+    }
+    if (id!="world-shapes" && !id.ends_with("-3d")) throw std::runtime_error("Unsupported support pack");
+    const auto cli = [&](std::vector<std::string> args) {
+        args.insert(args.begin(),{binary.string(),"--cache-dir",cache.string()});
+        run(args);
+    };
+    cli({"--install-basemap","all"});
+    constexpr std::array levels{"crude","low","medium","high","full"};
+    Json versions=Json::object();
+    for (std::size_t i=0;i<levels.size();++i) {
+        const auto level=levels[i];
+        auto db=openReadOnly(cache/"basemap/prepared"/level/"mesh.sqlite");
+        const auto version=scalar(db,"PRAGMA user_version");
+        if (scalar(db,"PRAGMA application_id")!=0x42424d50 || (version!=2 && (version!=3 || i!=4)))
+            throw std::runtime_error(std::string("Incompatible basemap mesh ")+level);
+        Statement metadata(db,"SELECT resolution,version,fingerprint,pages,frames FROM metadata WHERE rowid=1");
+        if (!metadata.next() || metadata.integer(0)!=static_cast<int>(i) || metadata.integer(3)<=0 ||
+            metadata.integer(3)!=scalar(db,"SELECT count(*) FROM pages") || metadata.integer(4)<=0 ||
+            metadata.integer(4)!=scalar(db,"SELECT count(*) FROM frames"))
+            throw std::runtime_error(std::string("Incomplete basemap ")+level);
+        versions[level]={{"version",metadata.text(1)},{"fingerprint",metadata.text(2)}};
+    }
+    if (id=="world-shapes") return {{"basemap_levels",levels},{"basemap_sources",versions}};
+
+    int zoom=setting("BBN_TERRAIN_ZOOM",12,0,17);
+    auto spans=terrainRuns(item.at("coverage"),zoom);
+    const auto directory=cache/"normalized-terrain-v3";
+    fs::create_directories(directory);
+    const auto index=directory/"runs.txt";
+    std::ofstream out(index);
+    out.exceptions(std::ios::failbit|std::ios::badbit);
+    for (auto [z,row,first,last]:spans) out << z << ' ' << row << ' ' << first << ' ' << last << '\n';
+    out.close();
+    cli({"--download-relief-world","--relief-resolution","full"});
+    for (auto [z,row,first,last]:spans) {
+        if (z!=std::min(7,zoom)) continue;
+        for (int x=first; x<=last;++x) acquireRegion(binary,cache,bounds(z,x,row));
+    }
+    cli({"--prepare-cached-relief","--offline"});
+    cli({"--relief-cache-verify"});
+    run({exporter,cache.string(),"terrain",index.string()});
+    return verifyTerrain(directory,spans);
+}
+} // namespace bbnpack

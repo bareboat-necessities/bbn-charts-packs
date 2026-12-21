@@ -1,0 +1,223 @@
+#include "package.hpp"
+#include "digest.hpp"
+#include <sqlite3.h>
+#include <zstd.h>
+#include <array>
+#include <cstdio>
+#include <ctime>
+#include <fstream>
+#include <set>
+#include <thread>
+
+namespace bbnpack {
+namespace fs=std::filesystem;
+using nlohmann::json;
+
+static std::string lower(std::string_view name) {
+    std::string result(name);
+    for(auto& c:result) if(c>='A' && c<='Z') c+='a'-'A';
+    return result;
+}
+
+bool portable(std::string_view name) {
+    if(name.size()>1024) return false;
+    for(;;) {
+        auto end=name.find('/');
+        auto part=name.substr(0,end);
+        if(part.empty() || part.size()>200 || part.back()=='.' || part.back()==' ' ||
+           part.find_first_not_of("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_.@+ =,-")!=part.npos)
+            return false;
+        auto stem=lower(part.substr(0,part.find('.')));
+        while(stem.ends_with(' ')) stem.pop_back();
+        if(stem=="con" || stem=="prn" || stem=="nul" || stem=="aux" ||
+           (stem.size()==4 && (stem.starts_with("com") || stem.starts_with("lpt")) &&
+            stem.back()>='0' && stem.back()<='9')) return false;
+        if(end==name.npos) return true;
+        name.remove_prefix(end+1);
+    }
+}
+
+static void checkpoint(const fs::path& file) {
+    sqlite3* raw=nullptr;
+    int rc=sqlite3_open_v2(file.c_str(),&raw,SQLITE_OPEN_READWRITE,nullptr);
+    std::unique_ptr<sqlite3,decltype(&sqlite3_close)> db(raw,sqlite3_close);
+    if(rc!=SQLITE_OK) throw std::runtime_error("Cannot open "+file.string());
+    sqlite3_busy_timeout(raw,5000);
+    auto expect=[&](const char* sql,std::string_view value) {
+        sqlite3_stmt* stmt=nullptr;
+        const auto status=sqlite3_prepare_v2(raw,sql,-1,&stmt,nullptr);
+        std::unique_ptr<sqlite3_stmt,decltype(&sqlite3_finalize)> hold(stmt,sqlite3_finalize);
+        if(status!=SQLITE_OK || sqlite3_step(stmt)!=SQLITE_ROW || !sqlite3_column_text(stmt,0) ||
+           value!=reinterpret_cast<const char*>(sqlite3_column_text(stmt,0)) || sqlite3_step(stmt)!=SQLITE_DONE)
+            throw std::runtime_error(file.string()+" failed "+sql);
+    };
+    expect("PRAGMA wal_checkpoint(TRUNCATE)","0");
+    expect("PRAGMA journal_mode=DELETE","delete");
+    expect("PRAGMA integrity_check","ok");
+}
+
+static std::vector<fs::path> snapshot(const fs::path& root) {
+    std::set<std::string> seen;
+    std::vector<fs::path> files;
+    for(auto& entry:fs::recursive_directory_iterator(root)) {
+        auto path=entry.path().lexically_relative(root);
+        auto key=lower(path.native());
+        if(entry.is_symlink() || !portable(path.native()) || !seen.insert(key).second)
+            throw std::runtime_error("Unsafe or duplicate path "+path.string());
+        if(entry.is_directory()) continue;
+        if(!entry.is_regular_file())
+            throw std::runtime_error("Unexpected file type "+path.string());
+        bool skip=key.starts_with("fingerprints/");
+        for(auto suffix:{"-wal","-shm","-journal",".lock",".log",".tmp",".part",".validator",".pipeline",".pid",".lease"})
+            if(key.ends_with(suffix)) skip=true;
+        if(!skip) files.push_back(path);
+    }
+    if(files.empty() || files.size()>2000000) throw std::runtime_error("Invalid file count");
+    std::sort(files.begin(),files.end());
+    return files;
+}
+
+static size_t checked(size_t result) {
+    if(ZSTD_isError(result)) throw std::runtime_error(ZSTD_getErrorName(result));
+    return result;
+}
+
+// One frame spans all volumes. Only compressed bytes cross volume boundaries.
+class Encoder {
+    std::unique_ptr<ZSTD_CCtx,decltype(&ZSTD_freeCCtx)> ctx{ZSTD_createCCtx(),ZSTD_freeCCtx};
+    std::vector<char> buffer=std::vector<char>(ZSTD_CStreamOutSize());
+    const fs::path output;
+    const std::string id;
+    const std::uint64_t limit;
+    std::string name;
+    struct Close { void operator()(FILE* stream) const { fclose(stream); } };
+    std::unique_ptr<FILE,Close> file;
+    Digest part;
+    std::uint64_t used=0;
+
+    void close() {
+        if(!file) return;
+        if(fclose(file.release())) throw std::runtime_error("Volume close failed");
+        volumes.push_back({{"name",name},{"size",used},{"sha256",part.finish()}});
+        used=0;
+    }
+    void write(const char* data,size_t bytes) {
+        while(bytes) {
+            if(!file) {
+                if(volumes.size()>=999) throw std::runtime_error("Release asset limit exceeded");
+                name=id+".bbnpak."+std::to_string(1001+volumes.size()).substr(1);
+                file.reset(fopen((output/name).c_str(),"wbx"));
+                if(!file) throw std::runtime_error("Cannot create "+name);
+                part=Digest{};
+            }
+            const auto n=std::min<std::uint64_t>(bytes,limit-used);
+            if(fwrite(data,1,n,file.get())!=n) throw std::runtime_error("Volume write failed");
+            part.add(data,n);
+            bytes-=n;
+            data+=n;
+            used+=n;
+            compressed+=n;
+            if(used==limit) close();
+        }
+    }
+public:
+    Digest content;
+    json volumes=json::array();
+    std::uint64_t compressed=0;
+    Encoder(const fs::path& out,std::string pack,std::uint64_t size,int level):
+        output(out),id(std::move(pack)),limit(size) {
+        if(!ctx) throw std::bad_alloc();
+        auto param=[&](ZSTD_cParameter key,int value){ checked(ZSTD_CCtx_setParameter(ctx.get(),key,value)); };
+        param(ZSTD_c_compressionLevel,level);
+        param(ZSTD_c_checksumFlag,1);
+        param(ZSTD_c_windowLog,level>=19?23:22);
+        param(ZSTD_c_nbWorkers,std::min(level>=15?2u:4u,std::thread::hardware_concurrency()));
+        param(ZSTD_c_jobSize,4<<20);
+    }
+    void send(const void* data=nullptr,size_t size=0) {
+        if(size) content.add(data,size);
+        ZSTD_inBuffer in{data,size,0};
+        size_t remaining;
+        do {
+            ZSTD_outBuffer out{buffer.data(),buffer.size(),0};
+            remaining=checked(ZSTD_compressStream2(ctx.get(),&out,&in,data?ZSTD_e_continue:ZSTD_e_end));
+            write(buffer.data(),out.pos);
+        } while(in.pos<size || (!data && remaining));
+        if(!data) close();
+    }
+};
+
+json package(const fs::path& root,json meta,const fs::path& output,int level,std::uint64_t limit) {
+    auto id=meta.at("id").get<std::string>();
+    if(id.empty() || id.size()>100 || id.find_first_not_of("abcdefghijklmnopqrstuvwxyz0123456789-")!=id.npos ||
+       !limit || limit>(1800ULL<<20) || (level!=6 && level!=9 && level!=12 && level!=15 && level!=19))
+        throw std::invalid_argument("Invalid ID, level or volume size");
+    if(root.empty()!=(meta.at("type")=="virtual")) throw std::invalid_argument("Only virtual packs omit the root");
+    fs::create_directories(output);
+    Encoder encoder(output,id,limit,level);
+    json components=json::object();
+    std::uint64_t total=0,count=0;
+    if(!root.empty()) {
+        auto rel=fs::canonical(output).lexically_relative(fs::canonical(root));
+        if(rel.empty() || *rel.begin()!=".." || fs::is_symlink(root))
+            throw std::invalid_argument("Invalid cache or output location");
+        if(meta.at("type")=="vector") {
+            for(auto name:{"chart-inventory.sqlite","features.sqlite","features.sqlite.part-0.sqlite",
+                           "features.sqlite.part-1.sqlite","features.sqlite.part-2.sqlite","features.sqlite.part-3.sqlite"})
+                if(!fs::is_regular_file(root/name)) throw std::runtime_error(std::string("Missing ")+name);
+        }
+        encoder.send("BBNPAK1",8);
+        std::vector<char> block(256<<10);
+        for(auto& path:snapshot(root)) {
+            const auto& name=path.native();
+            auto file=root/path;
+            std::ifstream input(file,std::ios::binary);
+            char prefix[16];
+            input.read(prefix,16);
+            bool database=input.gcount()==16 && !std::memcmp(prefix,"SQLite format 3",16);
+            if(database || name.ends_with(".sqlite") || name.ends_with(".sqlite3")) {
+                input.close();
+                if(fs::hard_link_count(file)!=1) throw std::runtime_error("Cannot checkpoint shared database "+name);
+                if(!database) throw std::runtime_error("Invalid SQLite header "+name);
+                checkpoint(file);
+                input.open(file,std::ios::binary);
+            } else {
+                input.clear();
+                input.seekg(0);
+            }
+            const std::uint64_t size=fs::file_size(file);
+            std::array<unsigned char,12> header{};
+            for(unsigned i=0;i<4;i++) header[i]=name.size()>>(8*i);
+            for(unsigned i=0;i<8;i++) header[i+4]=size>>(8*i);
+            encoder.send(header.data(),header.size());
+            encoder.send(name.data(),name.size());
+            std::uint64_t actual=0;
+            while(input) {
+                input.read(block.data(),block.size());
+                if(auto n=input.gcount()) { encoder.send(block.data(),n); actual+=n; }
+            }
+            if(!input.eof() || input.bad() || actual!=size) throw std::runtime_error("Cache changed "+name);
+            auto key=name.substr(0,name.find('/'));
+            components[key]=components.value(key,std::uint64_t{})+size;
+            total+=size;
+            ++count;
+        }
+        encoder.send();
+    }
+    auto now=std::time(nullptr);
+    std::tm utc{};
+    char timestamp[32];
+    std::strftime(timestamp,sizeof(timestamp),"%FT%TZ",gmtime_r(&now,&utc));
+    meta.update({{"format","bbn-pack"},{"version",1},{"portable",true},{"byte_order","little"},
+                 {"feature_shards",4},{"depth_shades",4},{"file_count",count},{"installed_size",total},
+                 {"generated_utc",timestamp},{"compressed_size",encoder.compressed},{"volumes",encoder.volumes},
+                 {"content_sha256",encoder.content.finish()},{"components",components}});
+    auto tmp=output/(id+".manifest.tmp");
+    std::ofstream writer(tmp);
+    writer.exceptions(std::ios::failbit|std::ios::badbit);
+    writer<<meta;
+    writer.close();
+    fs::rename(tmp,output/(id+".manifest.json"));
+    return meta;
+}
+}

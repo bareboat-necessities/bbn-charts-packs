@@ -1,0 +1,110 @@
+#include "support.hpp"
+#include <sqlite3.h>
+#include <chrono>
+#include <filesystem>
+#include <fstream>
+#include <iostream>
+#include <set>
+#include <stdexcept>
+#include <tuple>
+
+namespace {
+namespace fs=std::filesystem;
+using namespace bbnpack;
+struct Fixture {
+    fs::path path=fs::temp_directory_path()/("bbn-support-"+std::to_string(
+        std::chrono::steady_clock::now().time_since_epoch().count()));
+    Fixture() {
+        if (!fs::create_directory(path)) throw std::runtime_error("Fixture path unavailable");
+    }
+    ~Fixture() {
+        std::error_code ec;
+        fs::remove_all(path,ec);
+    }
+    void sql(const char* name,const char* text) const {
+        sqlite3* raw{};
+        int result=sqlite3_open((path/name).string().c_str(),&raw);
+        std::unique_ptr<sqlite3,decltype(&sqlite3_close)> db(raw,sqlite3_close);
+        if (result!=SQLITE_OK || sqlite3_exec(raw,text,nullptr,nullptr,nullptr)!=SQLITE_OK)
+            throw std::runtime_error("Cannot populate test database");
+    }
+};
+
+void check(bool ok) {
+    if (!ok) throw std::runtime_error("Unexpected support result");
+}
+void rejects(auto test) {
+    try { test(); }
+    catch (const std::runtime_error&) { return; }
+    throw std::runtime_error("Invalid support data accepted");
+}
+void coverage() {
+    auto mask=nlohmann::json::parse(R"({"type":"Polygon","coordinates":[[[179.99,0.1],[180,0.1],
+        [180,0.2],[179.99,0.2],[179.99,0.1]]]})");
+    std::set<std::tuple<int,int,int>> points;
+    for (auto [z,y,first,last]:terrainRuns(mask,10)) {
+        for (int x=first; x<=last; ++x) {
+            if (z) check(points.contains({z-1,y/2,x/2}));
+            check(points.emplace(z,y,x).second);
+        }
+    }
+    check(points.contains({10,511,1023}) && points.contains({10,511,0}));
+    auto world=nlohmann::json::parse(R"({"type":"Polygon","coordinates":[[[-180,-90],[180,-90],
+        [180,90],[-180,90],[-180,-90]]]})");
+    int count{};
+    for (auto span:terrainRuns(world,5)) count+=span.last-span.first+1;
+    check(count==1365);
+    rejects([&] { (void)terrainRuns(mask,18); });
+    rejects([&] { (void)terrainRuns(nlohmann::json::object(),5); });
+}
+void terrain() {
+    Fixture fixture;
+    fixture.sql("pack.sqlite3",R"(
+        PRAGMA user_version=3;
+        PRAGMA application_id=0x42424e54;
+        CREATE TABLE terrain_tiles(id INTEGER PRIMARY KEY,zoom,y,x,generation,source,version,datum);
+        INSERT INTO terrain_tiles VALUES(1,0,0,0,'bbn-pack-v1','GEBCO','2026','MSL');
+    )");
+    std::vector<TerrainRun> spans{{0,0,0,0}};
+    check(verifyTerrain(fixture.path,spans).at("terrain_tiles")==1);
+    rejects([&] { (void)verifyTerrain(fixture.path,{{0,0,0,0},{1,1,0,1}}); });
+    fixture.sql("pack.sqlite3","UPDATE terrain_tiles SET generation='bad'");
+    rejects([&] { (void)verifyTerrain(fixture.path,spans); });
+}
+void hydro() {
+    Fixture fixture;
+    fixture.sql("hydro.sqlite",R"(
+        CREATE TABLE stations(id INTEGER PRIMARY KEY,product,subordinate,lon,lat);
+        CREATE VIRTUAL TABLE bounds USING rtree_i32(id,x0,x1,y0,y1);
+        CREATE TABLE unavailable(station,reason);
+        CREATE TABLE products(station,kind,path);
+        CREATE TABLE files(path,bytes,start,end);
+        CREATE TABLE supplemental(station,kind);
+        INSERT INTO stations VALUES(1,0,0,2,2),(2,1,1,3,3),(3,1,0,4,4);
+        INSERT INTO bounds VALUES(1,2,2,2,2),(2,3,3,3,3),(3,4,4,4,4);
+        INSERT INTO unavailable VALUES(3,'Unavailable');
+        INSERT INTO products VALUES(1,0,'noaa/0123456789abcdef.bin');
+        INSERT INTO files VALUES('noaa/0123456789abcdef.bin',2320,100,86500);
+        INSERT INTO supplemental VALUES(2,3);
+    )");
+    fs::create_directory(fixture.path/"noaa");
+    std::ofstream(fixture.path/"noaa/0123456789abcdef.bin",std::ios::binary) << std::string(2320,'a');
+    std::ofstream(fixture.path/"noaa/2-3.bin",std::ios::binary) << "fixture";
+    check(verifyHydro(fixture.path,1).at("unavailable")==1);
+    rejects([&] { (void)verifyHydro(fixture.path,2); });
+    fs::resize_file(fixture.path/"noaa/0123456789abcdef.bin",32);
+    rejects([&] { (void)verifyHydro(fixture.path,1); });
+    fixture.sql("hydro.sqlite","DELETE FROM bounds WHERE id=2");
+    rejects([&] { (void)verifyHydro(fixture.path,1); });
+}
+} // namespace
+
+int main() try {
+    coverage();
+    terrain();
+    hydro();
+    std::cout<<"Terrain coverage, database and hydro verification passed\n";
+} catch (const std::exception& error) {
+    std::cerr<<error.what()<<'\n';
+    return 1;
+}

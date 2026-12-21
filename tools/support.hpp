@@ -1,0 +1,19 @@
+#pragma once
+
+#include <filesystem>
+#include <nlohmann/json.hpp>
+#include <vector>
+
+namespace bbnpack {
+struct TerrainRun {
+    int zoom, row, first, last;
+    bool operator==(const TerrainRun&) const = default;
+};
+
+std::vector<TerrainRun> terrainRuns(const nlohmann::json& geometry, int zoom);
+nlohmann::json verifyTerrain(const std::filesystem::path& directory,
+                             const std::vector<TerrainRun>& expected);
+nlohmann::json verifyHydro(const std::filesystem::path& directory, int days);
+nlohmann::json prepareSupport(const std::filesystem::path& binary, const std::filesystem::path& cache,
+                              const nlohmann::json& item);
+} // namespace bbnpack

@@ -1,6 +1,6 @@
 # Generating and releasing a pack
 
-The [generation workflow](../.github/workflows/build.yml) runs the Linux amd64 compiler identified by [generator.sha](../generator.sha). Each job handles one logical pack. The input to native installation is the same manifest and ordered sequence of volumes on every consumer. The [canonical definitions](../regions/catalog.json) contain all 32 selections. Only released and validated entries belong in the [public catalogue](https://github.com/bareboat-necessities/bbn-charts-packs/releases/download/catalog-v1/catalog.json).
+The C++20 generator uses GEOS to select intersecting vector sources, SQLite to check prepared inventories and up to four concurrent downloads for OSEA assets. The [generation workflow](../.github/workflows/build.yml) runs the Linux amd64 compiler identified by [generator.sha](../generator.sha). The planning job compiles the generation tool once, runs its tests and transfers the same SHA-256-checked executable to each build and publication job. Each build handles one logical pack. The input to native installation is the same manifest and ordered sequence of volumes on every consumer. The [canonical definitions](../regions/catalog.json) contain all 32 selections. Only released and validated entries belong in the [public catalogue](https://github.com/bareboat-necessities/bbn-charts-packs/releases/download/catalog-v1/catalog.json).
 
 ## Manual builds
 
@@ -24,9 +24,11 @@ For a local rehearsal, use an isolated checkout of the pinned BBN tree at `plott
 test "$(git -C plotter rev-parse HEAD)" = "$(cat generator.sha)"
 cmake -S plotter -B bin -G Ninja -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF
 cmake --build bin --parallel 4 --target chartplotter bbn-support-export
-python3 -m unittest discover -s tests
-python3 tools/jobs.py region:japan
-python3 tools/build.py --binary bin/chartplotter --id osea-japan --incremental
+cmake -S . -B native -G Ninja -DCMAKE_BUILD_TYPE=Release
+cmake --build native --parallel 3
+ctest --test-dir native --output-on-failure
+native/bbn-pack jobs region:japan
+native/bbn-pack build --binary bin/chartplotter --id osea-japan --incremental
 ```
 
 Keep a separate empty output directory for each attempt. Set `--output` and `--report` to change the defaults of `dist` and `report`. The isolated temporary cache is removed when the build exits. All public generation must run in GitHub Actions. Never publish a rehearsal build or a user's cache.

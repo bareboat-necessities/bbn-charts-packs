@@ -24,3 +24,20 @@ The current export defaults to zoom 12. `BBN_TERRAIN_ZOOM` controls the level us
 The generation path requests ten-minute samples from reference stations. It requests regular currents in segments of at most 27 days plus the shared boundary date and removes the duplicate overlap. NOAA applies subordinate corrections. Subordinate products carry extrema and slack events only. An explicit provider statement that a station lacks predictions is stored in the `unavailable` table. Other missing prediction series or missing subordinate events block generation. Observations are excluded. Local products have precedence over packed products for the same station. Expired series cannot supply a present-time sample.
 
 The 21 December 2026 metadata check returned 3,502 tide records and 4,448 current station/bin records. The latter include 279 entries marked W. NOAA explicitly reported predictions unavailable for ACT0261 bin 1. These are catalogue observations, not a count of successfully prepared predictions. Canadian and XTide data are excluded pending product-specific rights review. A full prediction run and component-level update measurements remain outstanding.
+
+## Local Linux amd64 measurements
+
+The C++ quadtree constructed all 15 terrain indexes through zoom 12 in 0.253 s on the development machine. The earlier Python implementation took 2.444 s, including interpreter startup. Concatenating indexes in catalogue order produced the same 29,515 spans and 9,678,258 tile references. SHA-256 was `4c18ac71dfc8e49d005189c87eb74799efd03af4c7534a2079e81dd81c3c489d` for both outputs. Counts include halos and overlap between packs.
+
+A separate native exporter test used the bundled GEBCO grid and all 1,365 world tiles at zooms 0 through 5. The Linux amd64 build used GCC 14 at -O1, eight workers, fresh output directories on tmpfs and no network. The three runs include process startup. They exclude chart and regional source acquisition.
+
+| Export path | Elapsed times (s) | Median (s) | Pack SQLite bytes | Additional world SQLite bytes |
+| --- | --- | --- | --- | --- |
+| Serial with intermediate cache | 1.677, 1.447, 1.370 | 1.447 | 5,414,912 | 5,623,808 |
+| Concurrent sampling and ordered publication | 0.566, 0.456, 0.427 | 0.456 | 5,414,912 | 0 |
+
+The comparison checked every tile's key, error, provenance, resolution, uncertainty and compressed samples. All six outputs matched on these fields. The exporter writes batches of 16 directly to the destination and limits pending terrain work to 16 plus twice the worker count. These results describe coarse-grid export only. Full provider-backed generation and Raspberry Pi installation require separate measurements.
+
+The network-free `terrain_e2e` test takes the paths to `chartplotter` and `bbn-support-export`. It exports every span of the Peru mask through zoom 12 from the bundled grid, forces 256 KiB volumes, installs offline, moves the registry and its contents to a Unicode path, verifies the result and compares installed file hashes. In one local run, 2,454 tiles took 1.029 s to export and 0.122 s to check and compress. The 12 volumes totalled 2,936,363 bytes, with 4,207,829 bytes installed. Installation took 0.115 s and relocation plus verification took 0.116 s. This fixture does not include regional grids or chart-derived details, and is not a production Peru release.
+
+A second run also reopened every installed tile through BBN’s read-only terrain path. It decoded all 2,454 tiles with nonempty provenance in 0.109 s, using no local normalization. Generation applies the same `check-terrain` command after installation. The hydro tests also verify that offline lookups against an installed station pack leave the ordinary hydro cache directory absent on a fresh machine.

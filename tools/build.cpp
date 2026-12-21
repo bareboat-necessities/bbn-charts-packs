@@ -1,0 +1,362 @@
+// Universal prepared packs are generated once with the pinned native BBN compiler.
+#include "generation.hpp"
+#include "coverage.hpp"
+#include "coverage_geometry.hpp"
+#include "package.hpp"
+#include "support.hpp"
+
+#include <sys/resource.h>
+#include <cstdlib>
+#include <ctime>
+#include <iostream>
+#include <iterator>
+#include <utility>
+
+namespace bbnpack::generation {
+namespace {
+using Clock = std::chrono::steady_clock;
+const std::string noaaBase = "https://www.charts.noaa.gov/ENCs/";
+const std::string shapesUrl = "https://raw.githubusercontent.com/chartcatalogs/catalogs/master/OSMSHP_Catalog.xml";
+const std::string catalogueUrl = "https://github.com/bareboat-necessities/bbn-charts-packs/releases/download/catalog-v1/catalog.json";
+
+std::tm utc() {
+    auto now = std::time(nullptr);
+    std::tm tm{};
+    if (!gmtime_r(&now, &tm)) throw std::runtime_error("Cannot read UTC");
+    return tm;
+}
+
+std::string timestamp(const char* format) {
+    auto now = utc();
+    char buffer[48]{};
+    if (!std::strftime(buffer, sizeof buffer, format, &now)) throw std::runtime_error("Invalid timestamp");
+    return buffer;
+}
+
+std::string contents(const fs::path& file) {
+    std::ifstream input(file, std::ios::binary);
+    if (!input) throw std::runtime_error("Cannot read " + file.string());
+    return {std::istreambuf_iterator<char>(input), {}};
+}
+
+struct Scratch {
+    fs::path path;
+    Scratch() {
+        auto pattern = (fs::current_path() / ".bbn-work-XXXXXX").string();
+        if (!mkdtemp(pattern.data())) throw std::runtime_error("Cannot create isolated generation cache");
+        path = pattern;
+    }
+    ~Scratch() {
+        std::error_code ignored;
+        fs::remove_all(path, ignored);
+    }
+};
+
+struct Options {
+    std::string id;
+    fs::path binary, output = "dist", report = "report";
+    bool incremental = false;
+};
+
+struct Snapshot {
+    Json sources = Json::object(), selected = Json::object(), coverage = Json::object();
+    Ids expected;
+};
+
+// Terrain is prepared with neighbouring sources, then clipped by the support exporter.
+std::map<std::string, Ids> vectorInputs(const Json& index, const Json& item) {
+    std::map<std::string, Ids> result;
+    if (item.at("type") == "vector") {
+        result[item.at("collection").get<std::string>()].insert(item.at("id").get<std::string>());
+    } else if (item.at("type") == "terrain") {
+        const auto area = geo::read(item.at("coverage"));
+        const auto halo = geo::checked(GEOSBuffer_r(geo::ctx(), area.get(), 0.25, 8));
+        for (auto& [id, entry] : index.items()) {
+            if (entry.at("type") != "vector") continue;
+            if (geo::predicate(GEOSIntersects_r(geo::ctx(), halo.get(), geo::read(entry.at("coverage")).get())))
+                result[entry.at("collection").get<std::string>()].insert(id);
+        }
+    }
+    return result;
+}
+
+Snapshot snapshot(const Json& index, const Json& item, const fs::path& work) {
+    Snapshot data;
+    for (const auto& [group, ids] : vectorInputs(index, item)) {
+        const bool noaa = group == "noaa";
+        const auto url = noaa ? noaaBase + "ENCProdCat_19115.xml" :
+                                oseaBase + "tiles-" + group + "-catalog-v6/catalog.json";
+        auto source = work / (group + (noaa ? ".xml" : ".json"));
+        fetch(url, source);
+        fs::path active;
+        if (noaa) {
+            active = work / "active.xml";
+            fetch(noaaBase + "ENCProdCat.xml", active);
+        }
+        const Json partition = plan(group, source, active);
+        const auto& upstream = partition.at("inventory");
+        Ids seen;
+        for (const auto& cells : partition.at("packs"))
+            for (const auto& cell : cells) seen.insert(cell.get<std::string>());
+        if (upstream.empty() || seen.size() != upstream.size() ||
+            !std::ranges::all_of(seen, [&](const auto& cell){ return upstream.contains(cell); }))
+            throw std::runtime_error("Incomplete partition for " + group);
+        auto& selected = data.selected[group];
+        for (const auto& id : ids) {
+            for (const auto& chart : partition.at("packs").at(id)) {
+                const auto key = chart.get<std::string>();
+                selected[key] = upstream.at(key);
+                data.expected.insert(noaa ? key : "openseamap:" + key);
+            }
+        }
+        if (selected.empty()) throw std::runtime_error("Empty regional source selection");
+        data.coverage[group] = {{"eligible", upstream.size()}, {"assigned", selected.size()}, {"unassigned", 0}};
+        data.sources[group] = {{"url", url}, {"sha256", sha256(source)}};
+        if (noaa) data.sources[group]["active_sha256"] = sha256(active);
+        else data.sources[group]["generation"] = readJson(source).at("generation");
+    }
+    auto& type = item.at("type");
+    if (type == "terrain" || type == "shapes") {
+        auto path = work / "shapes.xml";
+        fetch(shapesUrl, path);
+        data.sources["shapes"] = {{"url", shapesUrl}, {"sha256", sha256(path)}};
+    }
+    if (type == "terrain" || type == "hydro") data.sources["refresh_week"] = timestamp("%G-W%V");
+    if (type == "virtual") {
+        if (item.at("id") == "peru-raster") {
+            const std::vector<std::string> urls = {"https://www.dhn.mil.pe/portal/cartas-raster",
+                "https://www.dhn.mil.pe/sehinav/index.php?seccion=carta_bsb"};
+            data.sources["catalogues"] = urls;
+            for (std::size_t i = 0; i < urls.size(); ++i) {
+                auto path = work / ("peru-" + std::to_string(i) + ".html");
+                fetch(urls[i], path);
+                data.sources["page_" + std::to_string(i)] = sha256(path);
+            }
+        } else if (item.at("id") == "brazil-raster") {
+            data.sources["catalogues"] = {"https://github.com/chartcatalogs/br_rnc_archive/releases/tag/2025-11-13"};
+        } else throw std::runtime_error("Unknown virtual pack");
+    }
+    return data;
+}
+
+void timed(const fs::path& report, const std::string& phase, const std::vector<std::string>& args) {
+    std::vector<std::string> command;
+    if (fs::exists("/usr/bin/time"))
+        command = {"/usr/bin/time", "-f", "wall=%e rss_kib=%M reads=%I writes=%O", "-o", report / (phase + ".time")};
+    command.insert(command.end(), args.begin(), args.end());
+    const auto log = report / (phase + ".log");
+    run(command, log);
+}
+
+void assemble(const Options& opts, const fs::path& work, const Snapshot& data, Json& item) {
+    const auto cache = work / "cache";
+    fs::create_directories(cache);
+    if (!data.expected.empty()) {
+        timed(opts.report, "portrayal", {opts.binary, "--cache-dir", cache, "--prepare-catalogue"});
+        const auto start = Clock::now();
+        for (const auto& [group, records] : data.selected.items()) {
+            if (group == "noaa") {
+                timed(opts.report, "noaa", {opts.binary, "--cache-dir", cache, "--download-noaa-usa"});
+                const auto directory = cache / "noaa";
+                const auto live = plan(group, directory / "catalog-v1.txt");
+                for (auto& [id, record] : records.items())
+                    if (!live.at("inventory").contains(id)) throw std::runtime_error("NOAA inventory changed for " + id);
+                fetch(noaaBase + "ENCProdCat_19115.xml", work / "recheck.xml");
+                if (sha256(work / "recheck.xml") != data.sources.at(group).at("sha256").get<std::string>())
+                    throw std::runtime_error("NOAA release changed during preparation");
+                for (auto& file : fs::directory_iterator(directory)) {
+                    if (file.path().extension() == ".zip" && !records.contains(file.path().stem().string()))
+                        fs::remove(file.path());
+                }
+            } else {
+                const auto source = work / (group + ".json");
+                const auto directory = cache / "providers/openseamap";
+                Ids assets;
+                for (auto& cell : records) assets.insert(cell.at("asset").get<std::string>());
+                fetchOsea(source, directory / "packages", assets);
+                fs::copy_file(source, directory / (group + "-catalog-v6-shared.json"));
+            }
+        }
+        const double elapsed = std::chrono::duration<double>(Clock::now() - start).count();
+        std::uint64_t bytes{};
+        for (auto& file : fs::recursive_directory_iterator(cache))
+            if (file.path().extension() == ".pack" || file.path().extension() == ".zip") bytes += file.file_size();
+        std::string names;
+        for (const auto& id : data.expected) names += id + "\n";
+        const auto selection = work / "selection.txt";
+        writeText(selection, names);
+        const std::vector<std::string> args = {opts.binary, "--cache-dir", cache, "--offline", "--prepare-cached",
+            "--profile", "--prepare-jobs", "4", "--depth-shades", "4", "--prepare-cell-list", selection};
+        timed(opts.report, "cold", args);
+        const auto actual = verifyInventory(cache, data.expected);
+        timed(opts.report, "warm", args);
+        std::ifstream warm(opts.report / "warm.log");
+        std::string line;
+        while (std::getline(warm, line)) {
+            if (line.find("Preprocessing ") != line.npos || line.find("Preparing safety portrayal ") != line.npos)
+                throw std::runtime_error("Warm run unexpectedly rebuilt meshes");
+        }
+        if (!warm.eof() || verifyInventory(cache, data.expected) != actual)
+            throw std::runtime_error("Invalid warm run or changed generation identity");
+        writeText(opts.report / "prepared.json", actual.dump());
+        std::int64_t features{};
+        for (int i = 0; i < 4; ++i) {
+            auto shard = cache / ("features.sqlite.part-" + std::to_string(i) + ".sqlite");
+            features += Query(shard, "SELECT count(*) FROM dataset_record WHERE record_kind=0").count();
+        }
+        Json metrics = {{"download_seconds", elapsed}, {"source_bytes", bytes},
+                        {"chart_count", actual.size()}, {"feature_count", features}};
+        item.update(metrics);
+        writeText(opts.report / "metrics.json", metrics.dump());
+    }
+    if (item.at("type") != "vector") item.update(prepareSupport(opts.binary, cache, item));
+}
+
+void exportCache(const fs::path& cache, const fs::path& payload, const std::string& type) {
+    std::vector<std::string> paths;
+    if (type == "vector") {
+        paths = {"features.sqlite", "chart-inventory.sqlite", "dataset-generations"};
+        for (int i = 0; i < 4; ++i) paths.push_back("features.sqlite.part-" + std::to_string(i) + ".sqlite");
+        for (auto name : {"noaa", "providers/openseamap"}) if (fs::exists(cache / name)) paths.emplace_back(name);
+    } else if (type == "terrain") paths = {"normalized-terrain-v3/pack.sqlite3", "normalized-terrain-v3/runs.txt"};
+    else if (type == "shapes") paths = {"basemap/prepared"};
+    else if (type == "hydro") paths = {"hydro"};
+    else throw std::runtime_error("Unknown pack type");
+    for (auto& name : paths) {
+        fs::create_directories((payload / name).parent_path());
+        // Preserve any committed frames until the writer checkpoints the database.
+        if (fs::is_regular_file(cache / name)) {
+            for (auto suffix : {"-wal", "-shm", "-journal"}) {
+                if (fs::exists(cache / (name + suffix)))
+                    fs::rename(cache / (name + suffix), payload / (name + suffix));
+            }
+        }
+        fs::rename(cache / name, payload / name);
+    }
+    for (auto& file : fs::recursive_directory_iterator(payload)) {
+        if (file.is_symlink()) throw std::runtime_error("Symlink in prepared tree");
+        if (!file.is_regular_file()) continue;
+        auto ext = file.path().extension();
+        if (ext == ".lease" || ext == ".lock" || ext == ".tmp" || ext == ".incoming") fs::remove(file.path());
+    }
+    fs::copy(root() / "LICENSES", payload / "LICENSES", fs::copy_options::recursive);
+}
+
+void build(const Options& opts) {
+#if !defined(__linux__) || !defined(__x86_64__)
+    throw std::runtime_error("Production exporter requires Linux amd64");
+#endif
+    const Scratch scratch;
+    const auto& work = scratch.path;
+    const auto index = catalogue();
+    Json item = index.at(opts.id);
+    std::string generator;
+    std::ifstream(root() / "generator.sha") >> generator;
+    if (generator.size() != 40 || generator.find_first_not_of("0123456789abcdef") != generator.npos)
+        throw std::runtime_error("Missing pinned generator");
+    fs::create_directories(opts.report);
+    auto data = snapshot(index, item, work);
+    writeText(opts.report / "coverage.json", data.coverage.dump());
+    writeText(opts.report / "expected.json", data.selected.dump());
+    item.update(Json{
+        {"generator", generator}, {"compatibility", "bbn-cache-1"}, {"sources", data.sources},
+        {"feature_schema", 11}, {"inventory_schema", 5}, {"mesh_format", "enc-pages-16"}, {"terrain_schema", 3},
+        {"portrayal_catalogue", "33cd0ac8bb883eb4484ab8c7e538f6701247e28ce02abd45326d50412bbbce6c"},
+        {"safety_profile", {{"shallow_contour", 5}, {"safety_depth", 30}, {"safety_contour", 30}, {"deep_contour", 30}}},
+        {"attribution", item.value("attribution", contents(root() / "LICENSES/credits.md"))}
+    });
+    Json fingerprints = Json::object();
+    for (auto dir : {"tools", "LICENSES"}) {
+        for (auto& file : fs::directory_iterator(root() / dir)) {
+            const auto ext = file.path().extension();
+            if (file.is_regular_file() && (ext == ".cpp" || ext == ".hpp" || ext == ".md"))
+                fingerprints[file.path().lexically_relative(root()).generic_string()] = sha256(file.path());
+        }
+    }
+    writeText(work / "source.json", Json::array({item, fingerprints}).dump());
+    const auto digest = sha256(work / "source.json");
+    item["input_sha256"] = digest;
+    if (opts.incremental) {
+        const auto current = work / "current.json";
+        try {
+            fetch(catalogueUrl, current);
+        } catch (const std::exception& e) {
+            // Bootstrap or unavailable release metadata means a full build. Publication
+            // independently requires an authenticated reading of the current release.
+            std::cerr << "Prior catalogue unavailable. Rebuilding " << opts.id << ". " << e.what() << '\n';
+            fs::remove(current);
+        }
+        if (fs::exists(current)) {
+            const auto catalog = readJson(current);
+            for (auto& old : catalog.at("packs")) {
+                if (old.at("id") == opts.id && old.value("input_sha256", "") == digest) {
+                    writeText(opts.report / "unchanged", old.at("revision").get<std::string>());
+                    std::cout << "Unchanged " << opts.id << '\n';
+                    return;
+                }
+            }
+        }
+    }
+    const auto revision = timestamp("%Y%m%d%H%M%S") + "-" + digest.substr(0, 12);
+    item["revision"] = revision;
+    fs::path payload;
+    if (item.at("type") == "virtual") item["redistribution"] = false;
+    else {
+        assemble(opts, work, data, item);
+        payload = work / "payload";
+        exportCache(work / "cache", payload, item.at("type").get<std::string>());
+    }
+    fs::create_directories(opts.output);
+    rusage before{}, after{};
+    getrusage(RUSAGE_SELF, &before);
+    const auto start = Clock::now();
+    const auto manifest = package(payload, item, opts.output);
+    getrusage(RUSAGE_SELF, &after);
+    writeText(opts.report / "compress.time",
+        "wall=" + std::to_string(std::chrono::duration<double>(Clock::now() - start).count()) +
+        " process_peak_kib=" + std::to_string(after.ru_maxrss) +
+        " reads=" + std::to_string(after.ru_inblock - before.ru_inblock) +
+        " writes=" + std::to_string(after.ru_oublock - before.ru_oublock) + "\n");
+    const auto path = opts.output / (opts.id + ".manifest.json");
+    if (!payload.empty()) {
+        fs::remove_all(payload);
+        const auto location = work / "relocated-海";
+        timed(opts.report, "install", {opts.binary, "--cache-dir", work / "cache", "--offline", "--packs-dir", location, "--install-pack", path});
+        timed(opts.report, "verify", {opts.binary, "--cache-dir", work / "cache", "--offline", "--packs-dir", location, "--verify-pack", opts.id});
+        if (item.at("type") == "terrain")
+            timed(opts.report, "decode", {opts.binary.parent_path() / "bbn-support-export", location,
+                "check-terrain", location / opts.id / revision / "normalized-terrain-v3/runs.txt"});
+        if (item.at("type") == "vector" && verifyInventory(location / opts.id / revision, data.expected)
+            != readJson(opts.report / "prepared.json"))
+            throw std::runtime_error("Installed inventory differs from prepared data");
+    }
+    fs::copy_file(path, opts.report / path.filename(), fs::copy_options::overwrite_existing);
+    std::cout << opts.id << " " << revision << " download=" << manifest.at("compressed_size")
+              << " installed=" << manifest.at("installed_size") << '\n';
+}
+} // namespace
+} // namespace bbnpack::generation
+
+int generate(int argc, char** argv) {
+    using namespace bbnpack::generation;
+    if (argc == 3 && std::string_view(argv[1]) == "jobs") {
+        std::cout << select(catalogue(), argv[2], utc().tm_wday).dump() << '\n';
+        return 0;
+    }
+    if (argc < 2 || std::string_view(argv[1]) != "build")
+        throw std::invalid_argument("Use jobs SELECTION or build --id ID --binary BINARY");
+    Options opts;
+    for (int i = 2; i < argc; ++i) {
+        std::string arg = argv[i];
+        if (arg == "--incremental") opts.incremental = true;
+        else if (++i == argc) throw std::invalid_argument("Missing argument for " + arg);
+        else if (arg == "--id") opts.id = argv[i];
+        else if (arg == "--binary") opts.binary = fs::absolute(argv[i]);
+        else if (arg == "--output") opts.output = fs::absolute(argv[i]);
+        else if (arg == "--report") opts.report = fs::absolute(argv[i]);
+        else throw std::invalid_argument("Unknown option " + arg);
+    }
+    if (opts.id.empty() || opts.binary.empty()) throw std::invalid_argument("--id and --binary required");
+    build(opts);
+    return 0;
+}

@@ -1,0 +1,119 @@
+#include "common.hpp"
+#include "digest.hpp"
+#include <array>
+#include <curl/curl.h>
+#include <fstream>
+#include <thread>
+#include <spawn.h>
+#include <sys/wait.h>
+#include <fcntl.h>
+#include <unistd.h>
+
+namespace bbnpack {
+namespace fs=std::filesystem;
+const fs::path& root() {
+    static const fs::path path=BBN_PACK_ROOT;
+    return path;
+}
+std::string sha256(const fs::path& file) {
+    Digest digest;
+    std::ifstream in(file,std::ios::binary);
+    std::array<char,262144> block;
+    while(in) {
+        in.read(block.data(),block.size());
+        digest.add(block.data(),in.gcount());
+    }
+    if(!in.eof() || in.bad()) throw std::runtime_error("Cannot hash "+file.string());
+    return digest.finish();
+}
+
+struct Sink {
+    std::ofstream stream;
+    std::uint64_t left;
+    static size_t write(char* ptr,size_t n,size_t size,void* user) {
+        auto& self=*static_cast<Sink*>(user);
+        const auto bytes=n*size;
+        if(bytes>self.left || !self.stream.write(ptr,bytes)) return 0;
+        self.left-=bytes;
+        return bytes;
+    }
+};
+void fetch(const std::string& url,const fs::path& file,std::uint64_t limit) {
+    static const auto init=curl_global_init(CURL_GLOBAL_DEFAULT);
+    if(init!=CURLE_OK) throw std::runtime_error("curl initialization failed");
+    thread_local std::unique_ptr<CURL,decltype(&curl_easy_cleanup)> handle(curl_easy_init(),curl_easy_cleanup);
+    auto c=handle.get();
+    if(!c) throw std::runtime_error("curl handle failed");
+    auto tmp=file;
+    tmp+=".part";
+    for(int attempt=0;attempt<4;++attempt) {
+        Sink sink{std::ofstream(tmp,std::ios::binary),limit};
+        if(!sink.stream) throw std::runtime_error("Cannot create "+tmp.string());
+        curl_easy_reset(c);
+        curl_easy_setopt(c,CURLOPT_URL,url.c_str());
+        curl_easy_setopt(c,CURLOPT_PROTOCOLS_STR,"https");
+        curl_easy_setopt(c,CURLOPT_REDIR_PROTOCOLS_STR,"https");
+        curl_easy_setopt(c,CURLOPT_FOLLOWLOCATION,1L);
+        curl_easy_setopt(c,CURLOPT_MAXREDIRS,5L);
+        curl_easy_setopt(c,CURLOPT_NOSIGNAL,1L);
+        curl_easy_setopt(c,CURLOPT_CONNECTTIMEOUT,30L);
+        curl_easy_setopt(c,CURLOPT_LOW_SPEED_TIME,90L);
+        curl_easy_setopt(c,CURLOPT_LOW_SPEED_LIMIT,1024L);
+        curl_easy_setopt(c,CURLOPT_FAILONERROR,1L);
+        curl_easy_setopt(c,CURLOPT_USERAGENT,"BBN-Pack/1");
+        curl_easy_setopt(c,CURLOPT_WRITEFUNCTION,Sink::write);
+        curl_easy_setopt(c,CURLOPT_WRITEDATA,&sink);
+        auto status=curl_easy_perform(c);
+        long code=0;
+        curl_easy_getinfo(c,CURLINFO_RESPONSE_CODE,&code);
+        sink.stream.close();
+        if(status==CURLE_OK && code==200 && sink.stream) { fs::rename(tmp,file); return; }
+        fs::remove(tmp);
+        if(attempt==3 || status==CURLE_WRITE_ERROR || (code>=400 && code<500 && code!=429 && code!=408))
+            throw std::runtime_error("Download failed "+url+" HTTP "+std::to_string(code)+" "+curl_easy_strerror(status));
+        std::this_thread::sleep_for(std::chrono::seconds(1<<attempt));
+    }
+}
+
+static void invoke(const std::vector<std::string>& args,const fs::path& log,bool merge) {
+    if(args.empty()) throw std::invalid_argument("Empty command");
+    std::vector<char*> argv;
+    for(auto& s:args) argv.push_back(const_cast<char*>(s.c_str()));
+    argv.push_back(nullptr);
+    posix_spawn_file_actions_t actions;
+    if(posix_spawn_file_actions_init(&actions)) throw std::runtime_error("spawn init failed");
+    int rc=0;
+    if(!log.empty()) {
+        rc=posix_spawn_file_actions_addopen(&actions,1,log.c_str(),O_WRONLY|O_CREAT|O_TRUNC,0600);
+        if(!rc && merge) rc=posix_spawn_file_actions_adddup2(&actions,1,2);
+    }
+    pid_t pid;
+    if(!rc) rc=posix_spawnp(&pid,argv[0],&actions,nullptr,argv.data(),environ);
+    posix_spawn_file_actions_destroy(&actions);
+    if(rc) throw std::system_error(rc,std::generic_category(),args.front());
+    int status;
+    while(waitpid(pid,&status,0)<0)
+        if(errno!=EINTR) throw std::system_error(errno,std::generic_category(),"waitpid");
+    if(!WIFEXITED(status) || WEXITSTATUS(status)!=0) {
+        std::string tail;
+        if(!log.empty() && merge) {
+            std::ifstream input(log);
+            if(fs::file_size(log)>4096) input.seekg(-4096,std::ios::end);
+            tail.assign(std::istreambuf_iterator<char>(input),{});
+        }
+        throw std::runtime_error(args.front()+" failed "+tail);
+    }
+}
+void run(const std::vector<std::string>& args,const fs::path& log) { invoke(args,log,true); }
+std::string capture(const std::vector<std::string>& args) {
+    auto tmp=(fs::temp_directory_path()/"bbn-capture-XXXXXX").string();
+    int fd=mkstemp(tmp.data());
+    if(fd<0) throw std::runtime_error("Cannot create capture");
+    close(fd);
+    try { invoke(args,tmp,false); } catch(...) { fs::remove(tmp); throw; }
+    std::ifstream input(tmp);
+    fs::remove(tmp);
+    if(!input) throw std::runtime_error("Cannot read capture");
+    return {std::istreambuf_iterator<char>(input),{}};
+}
+}

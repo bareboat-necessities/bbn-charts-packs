@@ -1,0 +1,479 @@
+// Copyright (c) 2026 Mikhail Grushinskiy
+#include "common.hpp"
+
+#include <nlohmann/json.hpp>
+#include <algorithm>
+#include <chrono>
+#include <filesystem>
+#include <fstream>
+#include <iomanip>
+#include <iostream>
+#include <map>
+#include <random>
+#include <regex>
+#include <set>
+#include <sstream>
+#include <stdexcept>
+#include <string>
+#include <vector>
+
+namespace {
+using Json = nlohmann::json;
+using Args = std::vector<std::string>;
+using Index = std::map<std::string, Json>;
+namespace fs = std::filesystem;
+
+const std::string repo = "bareboat-necessities/bbn-charts-packs";
+const std::string releases = "repos/" + repo + "/releases";
+const std::string marker = "BBN universal chart packs v1";
+const std::string stable = "catalog-v1";
+constexpr const char* platforms[]{"linux-amd64", "linux-arm64", "windows-amd64", "windows-arm64", "pi4", "pi5"};
+const std::regex revisionPattern("[0-9]{14}-[a-f0-9]{12}");
+const std::regex digestPattern("[a-f0-9]{64}");
+
+void check(bool ok, const std::string& message) {
+    if (!ok) throw std::runtime_error(message);
+}
+
+Json readJson(const fs::path& path) {
+    check(!fs::is_symlink(path) && fs::is_regular_file(path) && fs::file_size(path) <= (8u << 20),
+          "Invalid or oversized metadata " + path.string());
+    return Json::parse(std::ifstream(path, std::ios::binary));
+}
+
+std::string field(const Json& value, const char* key) {
+    return value.at(key).get<std::string>();
+}
+
+std::string pin() {
+    std::ifstream input(bbnpack::root() / "generator.sha");
+    std::string sha, extra;
+    input >> sha;
+    check(std::regex_match(sha, std::regex("[0-9a-f]{40}")) && !(input >> extra), "Invalid generator pin");
+    return sha;
+}
+
+Index indexPacks(const Json& source) {
+    Index result;
+    check(source.at("packs").is_array(), "Invalid pack list");
+    for (const auto& pack : source.at("packs"))
+        check(result.emplace(field(pack, "id"), pack).second, "Duplicate pack ID");
+    return result;
+}
+
+const Index& definitions() {
+    static const Index index = indexPacks(readJson(bbnpack::root() / "regions/catalog.json"));
+    check(index.size() == 32, "Expected 32 logical packs");
+    return index;
+}
+
+std::string tag(const Json& item) {
+    return field(item, "id") + "-v1-" + field(item, "revision");
+}
+
+std::string manifestName(const Json& item) { return field(item, "id") + ".manifest.json"; }
+
+void validateFormat(const Json& item) {
+    const auto id = field(item, "id");
+    const auto& expected = definitions().at(id);
+    for (const auto& [key, value] : expected.items())
+        check(item.at(key) == value, "Catalogue mismatch for " + id + " field " + key);
+    for (auto key : {"architecture", "os", "platform", "gpu"})
+        check(!item.contains(key), "Non-universal pack");
+    check(item.at("compatibility") == "bbn-cache-1" &&
+          std::regex_match(field(item, "revision"), revisionPattern), "Invalid revision or compatibility");
+    for (auto key : {"input_sha256", "content_sha256"})
+        check(std::regex_match(field(item, key), digestPattern), "Invalid digest");
+    const auto& volumes = item.at("volumes");
+    const bool raster = item.at("type") == "virtual";
+    check(volumes.is_array() && volumes.size() <= 999 && raster == volumes.empty(), "Invalid volume count");
+    std::uint64_t total = 0;
+    unsigned part = 0;
+    for (const auto& volume : volumes) {
+        std::ostringstream name;
+        name << id << ".bbnpak." << std::setfill('0') << std::setw(3) << ++part;
+        check(volume.at("name") == name.str() && volume.at("size").is_number_unsigned() &&
+              volume.at("size") > 0 && volume.at("size") <= (1800ULL << 20) &&
+              std::regex_match(field(volume, "sha256"), digestPattern), "Unexpected volume");
+        total += volume.at("size").get<std::uint64_t>();
+    }
+    check(item.at("compressed_size") == total, "Incorrect compressed size");
+    if (raster) {
+        check(item.at("installed_size") == 0 && item.at("file_count") == 0 && item.at("operation") == id,
+              "Virtual packs cannot contain raster data or custom operations");
+    } else {
+        check(item.at("installed_size").is_number_unsigned() && item.at("installed_size") > 0 &&
+              item.at("installed_size") <= (1ULL << 40) && item.at("file_count").is_number_unsigned() &&
+              item.at("file_count") > 0 && item.at("file_count") <= 2000000, "Invalid installed size or file count");
+    }
+}
+
+void validate(const Json& item, const Json& reviews) {
+    validateFormat(item);
+    const auto generator = field(item, "generator");
+    check(generator == pin(), "Unreviewed generator");
+    check(reviews.contains(generator), "Missing generator approval");
+    const auto& review = reviews.at(generator);
+    const auto https = [](const Json& object, const char* key) {
+        return std::regex_match(object.value(key, ""), std::regex("https://[^/[:space:]]+[^[:space:]]*"));
+    };
+    for (auto platform : platforms)
+        check(https(review.at("platform_reports"), platform), std::string("Missing native report for ") + platform);
+    auto id = field(item, "id");
+    check(review.at("packs").contains(id), "Missing redistribution approval for " + id);
+    const auto& approval = review.at("packs").at(id);
+    check(https(approval, "review_url"), "Missing redistribution and coverage review");
+    check(approval.at("input_sha256") == item.at("input_sha256"), "Changed sources require review");
+}
+
+void consistent(const Index& packs) {
+    Index references;
+    for (const auto& [id, item] : packs) {
+        for (const auto& dep : item.at("dependencies"))
+            check(packs.contains(dep.get<std::string>()), "Missing dependency for " + id);
+        const auto group = field(item, "collection");
+        if ((item.at("type") == "terrain" || item.at("type") == "vector") &&
+            (group == "japan" || group == "australia" || group == "noaa" || group == "europe")) {
+            const auto& source = item.at("sources").at(group);
+            check(!source.empty() && references.emplace(group, source).first->second == source,
+                  "Inconsistent " + group + " snapshot, rebuild the cohort");
+        }
+    }
+}
+
+Json api(const std::string& suffix, Args options = {}) {
+    Args command{"gh", "api", releases + suffix};
+    command.insert(command.end(), options.begin(), options.end());
+    auto output = bbnpack::capture(command);
+    if (output.find_first_not_of(" \r\n\t") == std::string::npos) {
+        check(options == Args{"-X", "DELETE"}, "Missing GitHub API response");
+        return nullptr;
+    }
+    return Json::parse(output);
+}
+
+std::string resource(const Json& object) {
+    auto id = object.at("id").get<std::uint64_t>();
+    check(object.at("id").is_number_unsigned() && id > 0, "Invalid GitHub resource ID");
+    return "/" + std::to_string(id);
+}
+
+void managed(const Json& info, const std::string& expected) {
+    check(info.at("tag_name") == expected && info.at("body") == marker,
+          "Refusing to modify an unmanaged release " + expected);
+}
+
+// A failed 'gh api' may mean denied access, rate limiting or an outage.
+// Only a successful query with a visible repository and explicit null release
+// may start a new draft. Never turn command failure into permission to create.
+Json findRelease(const std::string& name) {
+    const auto response = Json::parse(bbnpack::capture({"gh", "api", "graphql", "-f",
+        R"(query=query($tag:String!){repository(owner:"bareboat-necessities",name:"bbn-charts-packs"){nameWithOwner release(tagName:$tag){databaseId tagName}}})",
+        "-f", "tag=" + name}));
+    check(!response.contains("errors"), "GitHub release query failed");
+    const auto& repository = response.at("data").at("repository");
+    check(repository.at("nameWithOwner") == repo, "Repository unavailable");
+    const auto& result = repository.at("release");
+    if (result.is_null()) return nullptr;
+    check(result.at("tagName") == name, "Unexpected release tag");
+    auto info = api(resource({{"id", result.at("databaseId")}}));
+    managed(info, name);
+    return info;
+}
+
+Json draft(const std::string& name) {
+    auto info = api("", {"-f", "tag_name=" + name, "-f", "body=" + marker,
+                         "-F", "draft=true", "-f", "make_latest=false"});
+    managed(info, name);
+    check(info.at("draft") == true, "New release is not a draft");
+    return info;
+}
+
+void publishDraft(const Json& info) {
+    auto result = api(resource(info), {"-X", "PATCH", "-F", "draft=false", "-f", "make_latest=false"});
+    managed(result, field(info, "tag_name"));
+    check(result.at("draft") == false, "Release remained a draft");
+}
+
+Index assets(const Json& info) {
+    Index result;
+    for (unsigned i = 1; i <= 10; ++i) {
+        const auto page = api(resource(info) + "/assets?per_page=100&page=" + std::to_string(i));
+        check(page.is_array() && page.size() <= 100, "Invalid release asset response");
+        for (const auto& a : page)
+            check(result.emplace(field(a, "name"), a).second, "Duplicate release asset");
+        if (page.size() < 100) break;
+    }
+    return result;
+}
+
+struct Digest { std::uintmax_t size; std::string hash; };
+using Files = std::map<std::string, Digest>;
+
+Digest digest(const fs::path& path) {
+    check(!fs::is_symlink(path) && fs::is_regular_file(path), "Invalid file " + path.string());
+    return {fs::file_size(path), bbnpack::sha256(path)};
+}
+
+void verifyAssets(const Index& actual, const Files& expected) {
+    for (const auto& [name, d] : expected) {
+        check(actual.contains(name), "Missing release asset " + name);
+        const auto& a = actual.at(name);
+        check(a.at("state") == "uploaded" && a.at("size") == d.size &&
+              a.at("digest") == "sha256:" + d.hash, "Release asset integrity failure " + name);
+    }
+}
+
+Files expectedFiles(const Json& item, const fs::path& manifest) {
+    check(manifest.filename() == manifestName(item), "Unexpected manifest filename");
+    Files files{{manifestName(item), digest(manifest)}};
+    for (const auto& v : item.at("volumes"))
+        files.emplace(field(v, "name"), Digest{v.at("size").get<std::uint64_t>(), field(v, "sha256")});
+    return files;
+}
+
+void checkRelease(const Json& item, const fs::path& manifest) {
+    auto info = api("/tags/" + tag(item));
+    managed(info, tag(item));
+    check(info.at("draft") == false, "Release is still a draft");
+    auto actual = assets(info);
+    auto expected = expectedFiles(item, manifest);
+    check(actual.size() == expected.size(), "Unexpected pack release assets");
+    verifyAssets(actual, expected);
+}
+
+void upload(const Json& item, const fs::path& manifest) {
+    auto files = expectedFiles(item, manifest);
+    for (const auto& [name, d] : files) {
+        if (name == manifestName(item)) continue;
+        auto local = digest(manifest.parent_path() / name);
+        check(local.size == d.size && local.hash == d.hash, "Local volume integrity failure " + name);
+    }
+    auto name = tag(item);
+    auto info = findRelease(name);
+    if (info.is_null()) info = draft(name);
+    if (info.at("draft") == true) {
+        auto existing = assets(info);
+        for (const auto& [file, d] : files) {
+            if (existing.contains(file)) verifyAssets(existing, {{file,d}});
+            else bbnpack::run({"gh", "release", "upload", name,
+                               fs::absolute(manifest.parent_path() / file).string(), "--repo", repo});
+        }
+        auto uploaded = assets(info);
+        check(uploaded.size() == files.size(), "Unexpected draft assets");
+        verifyAssets(uploaded, files);
+        publishDraft(info);
+    }
+    checkRelease(item, manifest);
+}
+
+struct Workspace {
+    fs::path path = fs::temp_directory_path() / ("bbn-release-" + std::to_string(std::random_device{}()));
+    Workspace() { check(fs::create_directory(path), "Cannot create temporary directory"); }
+    ~Workspace() { std::error_code ec; fs::remove_all(path, ec); }
+};
+
+void download(const std::string& name, const fs::path& path) {
+    bbnpack::run({"gh", "release", "download", name, "--repo", repo,
+                  "-p", path.filename().string(), "--dir", path.parent_path().string()});
+}
+
+Index getCatalogue(const Json& info, const Workspace& work, std::string filename = "catalog.json") {
+    if (info.is_null()) return {};
+    managed(info, stable);
+    auto path = work.path / filename;
+    download(stable, path);
+    verifyAssets(assets(info), {{filename, digest(path)}});
+    auto data = readJson(path);
+    check(data.at("version") == 1, "Unknown catalogue schema");
+    auto index = indexPacks(data);
+    check(!index.empty(), "Empty catalogue");
+    for (const auto& [id, item] : index) validateFormat(item);
+    consistent(index);
+    return index;
+}
+
+void renameAsset(const Json& asset, const std::string& name) {
+    auto response = api("/assets" + resource(asset), {"-X", "PATCH", "-f", "name=" + name});
+    check(response.at("name") == name && response.at("id") == asset.at("id"), "Failed to rename asset");
+}
+
+void promote(const Index& changes, const std::map<std::string, fs::path>& files) {
+    Workspace work;
+    auto info = findRelease(stable);
+    Index current;
+    if (!info.is_null() && (info.at("draft") == false || assets(info).contains("catalog.json")))
+        current = getCatalogue(info, work);
+    auto proposed = current;
+    for (const auto& [id, item] : changes) {
+        checkRelease(item, files.at(id));
+        if (current.contains(id) && current.at(id) != item)
+            check(field(item,"revision") > field(current.at(id),"revision"), "Refusing catalogue regression " + id);
+        proposed[id] = item;
+    }
+    if (proposed == current) {
+        if (!info.is_null() && info.at("draft") == true) publishDraft(info);
+        return;
+    }
+    consistent(proposed);
+    Json entries = Json::array();
+    for (const auto& [id, item] : proposed) entries.push_back(item);
+    auto candidate = work.path / "pending.json";
+    {
+        std::ofstream stream;
+        stream.exceptions(std::ios::badbit | std::ios::failbit);
+        stream.open(candidate, std::ios::binary);
+        stream << Json{{"version", 1}, {"packs", entries}};
+        stream.close();
+    }
+    auto expected = digest(candidate);
+    check(expected.size <= (8u << 20), "Catalogue exceeds reader limit");
+    if (info.is_null()) info = draft(stable);
+    bbnpack::run({"gh", "release", "upload", stable, candidate.string(), "--repo", repo, "--clobber"});
+    auto actual = assets(info);
+    verifyAssets(actual, {{"pending.json", expected}});
+    if (!current.empty()) {
+        // Detect a concurrent change before rotating the rollback copy.
+        verifyAssets(actual, {{"catalog.json", digest(work.path / "catalog.json")}});
+        if (actual.contains("previous.json"))
+            api("/assets" + resource(actual.at("previous.json")), {"-X", "DELETE"});
+        renameAsset(actual.at("catalog.json"), "previous.json");
+    }
+    try {
+        renameAsset(actual.at("pending.json"), "catalog.json");
+    } catch (...) {
+        if (!current.empty() && !assets(info).contains("catalog.json"))
+            renameAsset(actual.at("catalog.json"), "catalog.json");
+        throw;
+    }
+    verifyAssets(assets(info), {{"catalog.json", expected}});
+    if (info.at("draft") == true) publishDraft(info);
+}
+
+bool obsolete(const Json& release, const Index& current, const Index& previous,
+              const std::set<std::string>& retained) {
+    if (!release.contains("body") || release.at("body") != marker) return false;
+    const auto name = field(release, "tag_name");
+    static const std::regex pattern("([a-z0-9-]+)-v1-([0-9]{14}-[a-f0-9]{12})");
+    std::smatch parsed;
+    if (!std::regex_match(name, parsed, pattern) || retained.contains(name)) return false;
+    const auto id = parsed[1].str(), revision = parsed[2].str();
+    if (!definitions().contains(id)) return false;
+    std::tm utc{};
+    std::istringstream time(field(release, "created_at"));
+    time >> std::get_time(&utc, "%Y-%m-%dT%H:%M:%SZ");
+    if (time.fail() || time.peek() != std::char_traits<char>::eof()) return false;
+    using namespace std::chrono;
+    auto date = year{utc.tm_year+1900}/(utc.tm_mon+1)/utc.tm_mday;
+    if (!date.ok()) return false;
+    auto created = sys_days(date) + hours(utc.tm_hour) + minutes(utc.tm_min) + seconds(utc.tm_sec);
+    if (created + days(14) > system_clock::now()) return false;
+    if (release.at("draft") == true) return true;
+    if (!current.contains(id) || !previous.contains(id)) return false;
+    const auto a = field(current.at(id), "revision"), b = field(previous.at(id), "revision");
+    return release.at("draft") == false && a != b && revision < std::min(a,b);
+}
+
+void maintain() {
+    auto info = findRelease(stable);
+    if (info.is_null()) return;
+    check(info.at("draft") == false, "Catalogue unavailable");
+    Workspace work;
+    auto current = getCatalogue(info, work);
+    for (const auto& [id, item] : current) {
+        auto manifest = work.path / manifestName(item);
+        download(tag(item), manifest);
+        check(readJson(manifest) == item, "Manifest mismatch " + id);
+        checkRelease(item, manifest);
+    }
+    if (!assets(info).contains("previous.json")) return;
+    auto previous = getCatalogue(info, work, "previous.json");
+    std::set<std::string> retained;
+    for (const auto* index : {&current, &previous})
+        for (const auto& [id, item] : *index) retained.insert(tag(item));
+    // Bound cleanup to one page and recheck ownership immediately before deletion.
+    auto page = api("?per_page=100");
+    check(page.is_array() && page.size() <= 100, "Invalid maintenance response");
+    for (const auto& release : page) {
+        if (!obsolete(release, current, previous, retained)) continue;
+        auto latest = api(resource(release));
+        managed(latest, field(release, "tag_name"));
+        if (obsolete(latest, current, previous, retained)) api(resource(release), {"-X", "DELETE"});
+    }
+}
+
+void selftest() {
+    auto reject = [](auto test) {
+        try { test(); } catch (const std::exception&) { return; }
+        throw std::runtime_error("Publication safety check accepted an invalid candidate");
+    };
+    auto item = definitions().at("brazil-raster");
+    const std::string hash(64,'a');
+    item.update({{"generator",pin()}, {"revision","20261221000000-abcdefabcdef"},
+                 {"input_sha256",hash}, {"content_sha256",hash}, {"compatibility","bbn-cache-1"},
+                 {"volumes",Json::array()}, {"compressed_size",0}, {"installed_size",0}, {"file_count",0}});
+    Json reviews;
+    reject([&]{ validate(item, reviews); });
+    auto& review = reviews[pin()];
+    for (auto platform : platforms) review["platform_reports"][platform] = "https://example.org/native";
+    review["packs"]["brazil-raster"] = {{"review_url","https://example.org/rights"},{"input_sha256",hash}};
+    validate(item, reviews);
+    item["input_sha256"] = std::string(64,'c');
+    reject([&]{ validate(item, reviews); });
+    item["input_sha256"] = hash;
+    item["operation"] = "script";
+    reject([&]{ validate(item, reviews); });
+    item["operation"] = "brazil-raster";
+    item["os"] = "linux";
+    reject([&]{ validate(item, reviews); });
+    item.erase("os");
+    review["platform_reports"].erase("windows-arm64");
+    reject([&]{ validate(item, reviews); });
+    Index actual{{"x", {{"size",1},{"state","uploaded"},{"digest","sha256:"+hash}}}};
+    verifyAssets(actual, {{"x",{1,hash}}});
+    reject([&]{ verifyAssets(actual, {{"x",{1,"bad"}}}); });
+    reject([&]{ verifyAssets(actual, {{"x",{2,hash}}}); });
+    auto chart = definitions().at("osea-japan"), terrain = definitions().at("osea-japan-3d");
+    chart["sources"]["japan"] = "a";
+    terrain["sources"]["japan"] = "b";
+    reject([&]{ consistent({{"osea-japan",chart},{"osea-japan-3d",terrain}}); });
+    terrain["sources"]["japan"] = "a";
+    consistent({{"osea-japan",chart},{"osea-japan-3d",terrain}});
+    Json retired{{"body",marker},{"tag_name",tag(item)},{"draft",true},{"created_at","2000-01-01T00:00:00Z"}};
+    check(obsolete(retired,{},{},{}), "Old managed draft retained");
+    check(!obsolete(retired,{},{},{tag(item)}), "Rollback asset unprotected");
+    retired["body"] = "unrelated";
+    check(!obsolete(retired,{},{},{}), "Foreign release targeted");
+    std::cout << "Release review, digest, source cohort and retention tests passed\n";
+}
+} // namespace
+
+int publish(int argc, char** argv) {
+    check(argc == 3 || (argc == 5 && std::string(argv[3]) == "--folder"),
+          "Usage: publish upload|promote|maintain|selftest [--folder DIR]");
+    const std::string op = argv[2];
+    if (op == "selftest") { selftest(); return 0; }
+    if (op == "maintain") { maintain(); return 0; }
+    check(op == "upload" || op == "promote", "Unknown publication command");
+    fs::path folder = argc == 5 ? argv[4] : "dist";
+    const auto reviews = readJson(bbnpack::root() / "reviews.json");
+    Index changes;
+    std::map<std::string, fs::path> paths;
+    if (fs::exists(folder)) for (const auto& entry : fs::recursive_directory_iterator(folder)) {
+        if (op == "upload" && entry.path().parent_path() != folder) continue;
+        if (!entry.path().filename().string().ends_with(".manifest.json")) continue;
+        const auto item = readJson(entry.path());
+        validate(item, reviews);
+        auto id = field(item, "id");
+        check(changes.emplace(id, item).second, "Duplicate candidate " + id);
+        paths.emplace(id, entry.path());
+    }
+    if (changes.empty()) {
+        std::cout << "No changed manifests\n";
+        return 0;
+    }
+    consistent(changes);
+    if (op == "promote") promote(changes, paths);
+    else for (const auto& [id, item] : changes) upload(item, paths.at(id));
+    return 0;
+}

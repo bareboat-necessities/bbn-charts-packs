@@ -37,14 +37,38 @@ concurrency:
 jobs:
   plan:
     runs-on: ubuntu-24.04
+    container: public.ecr.aws/docker/library/debian:trixie
     outputs:
       matrix: ${{ steps.select.outputs.matrix }}
+      checksum: ${{ steps.compile.outputs.checksum }}
       pin: ${{ steps.select.outputs.pin }}
       publish: ${{ steps.select.outputs.publish }}
     steps:
+      - name: Install generation toolchain
+        run: |
+          test "$(uname -m)" = x86_64
+          apt-get -o Acquire::Retries=3 update -qq
+          apt-get -o Acquire::Retries=3 install -y --no-install-recommends \
+            ca-certificates git build-essential cmake ninja-build pkg-config \
+            libcurl4-openssl-dev libssl-dev libgeos-dev libxml2-dev \
+            libsqlite3-dev nlohmann-json3-dev libzstd-dev
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0
         with:
           persist-credentials: false
+      - id: compile
+        name: Compile and test generation tools once
+        run: |
+          cmake -S . -B native -G Ninja -DCMAKE_BUILD_TYPE=Release
+          cmake --build native --parallel 3
+          ctest --test-dir native --output-on-failure
+          find native -maxdepth 1 -type f -executable -print0 | tar --null -T - -czf tools.tar.gz
+          echo "checksum=$(sha256sum tools.tar.gz | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: generation-tools
+          path: tools.tar.gz
+          retention-days: 2
+          overwrite: true
       - id: select
         env:
           SELECTION: ${{ inputs.selection || 'weekly' }}
@@ -55,7 +79,7 @@ jobs:
           if [ "${{ github.event_name }}" = pull_request ]; then
             matrix='["osea-japan","noaa-east","brazil-raster","peru-raster"]'
           else
-            matrix=$(python3 tools/jobs.py "$SELECTION")
+            matrix=$(native/bbn-pack jobs "$SELECTION")
           fi
           echo "matrix=$matrix" >> "$GITHUB_OUTPUT"
           echo "pin=$(cat generator.sha)" >> "$GITHUB_OUTPUT"
@@ -86,13 +110,22 @@ jobs:
           apt-get -o Acquire::Retries=3 update -qq
           apt-get -o Acquire::Retries=3 install -y --no-install-recommends \
             build-essential ca-certificates curl cmake fonts-dejavu-core fonts-noto-cjk git gh glslang-tools ninja-build \
-            pkg-config time python3 python3-shapely python3-zstandard python3-defusedxml \
+            pkg-config time \
             libarchive-dev liblzma-dev libcairo2-dev libcurl4-openssl-dev libgdal-dev libgeos-dev libhdf5-dev liblua5.4-dev \
             libnetcdf-dev libpng-dev libpango1.0-dev libfribidi-dev librsvg2-dev \
             libsdl2-dev libsqlite3-dev libssl-dev libvulkan-dev libxml2-dev nlohmann-json3-dev libzstd-dev zlib1g-dev
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0
         with:
           persist-credentials: false
+      - uses: actions/download-artifact@v5
+        with:
+          name: generation-tools
+      - name: Verify and extract generation tools
+        env:
+          CHECKSUM: ${{ needs.plan.outputs.checksum }}
+        run: |
+          echo "$CHECKSUM  tools.tar.gz" | sha256sum -c -
+          tar xzf tools.tar.gz
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0
         if: "!endsWith(matrix.pack, '-raster')"
         with:
@@ -106,7 +139,8 @@ jobs:
           test "$(git -c safe.directory='*' -C plotter rev-parse HEAD)" = "$(cat generator.sha)"
           cmake -S plotter -B bin -G Ninja -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF
           cmake --build bin --parallel 4 --target chartplotter bbn-support-export
-          BBN_READER="$PWD/bin/chartplotter" python3 tests/test_package.py
+          BBN_READER="$PWD/bin/chartplotter" native/test_package
+          native/terrain_e2e "$PWD/bin/chartplotter" "$PWD/bin/bbn-support-export"
       - name: Prepare, check coverage, package, install and verify
         env:
           REBUILD: ${{ inputs.rebuild }}
@@ -114,7 +148,7 @@ jobs:
           set -eu
           mode=--incremental
           if [ "$REBUILD" = true ]; then mode=; fi
-          python3 tools/build.py --id "$ID" --binary bin/chartplotter $mode
+          native/bbn-pack build --id "$ID" --binary bin/chartplotter $mode
       - name: Save generation report
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
@@ -131,7 +165,7 @@ jobs:
         if: needs.plan.outputs.publish == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
-        run: python3 tools/publish.py upload
+        run: native/bbn-pack publish upload
       - if: always()
         run: df -h .
 
@@ -139,12 +173,27 @@ jobs:
     needs: [plan, build]
     if: always() && needs.plan.outputs.publish == 'true' && (needs.build.result == 'success' || needs.plan.outputs.matrix == '[]')
     runs-on: ubuntu-24.04
+    container: public.ecr.aws/docker/library/debian:trixie
     permissions:
       contents: write
     steps:
+      - name: Install publication dependencies
+        run: |
+          apt-get -o Acquire::Retries=3 update -qq
+          apt-get -o Acquire::Retries=3 install -y --no-install-recommends \
+            ca-certificates git gh libcurl4-openssl-dev libssl-dev libgeos-dev libxml2-dev libsqlite3-dev libzstd-dev
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0
         with:
           persist-credentials: false
+      - uses: actions/download-artifact@v5
+        with:
+          name: generation-tools
+      - name: Verify and extract generation tools
+        env:
+          CHECKSUM: ${{ needs.plan.outputs.checksum }}
+        run: |
+          echo "$CHECKSUM  tools.tar.gz" | sha256sum -c -
+          tar xzf tools.tar.gz
       - uses: actions/download-artifact@v5
         if: needs.plan.outputs.matrix != '[]'
         with:
@@ -156,7 +205,7 @@ jobs:
           MAINTAIN: ${{ needs.plan.outputs.matrix == '[]' }}
         run: |
           if [ "$MAINTAIN" = true ]; then
-            python3 tools/publish.py maintain
+            native/bbn-pack publish maintain
           else
-            python3 tools/publish.py promote --folder reports
+            native/bbn-pack publish promote --folder reports
           fi
