@@ -210,6 +210,12 @@ void hydro() {
         INSERT INTO unavailable VALUES(4,'NOAA returned no MLLW high/low events for this window');
     )");
     check(verifyHydro(fixture.path,1).at("unavailable")==2);
+    fixture.sql("hydro.sqlite","UPDATE unavailable SET reason='NOAA returned no MLLW samples or events for this window' WHERE station=4");
+    rejects([&]{(void)verifyHydro(fixture.path,1);});
+    fixture.sql("hydro.sqlite","UPDATE stations SET subordinate=0 WHERE id=4");
+    check(verifyHydro(fixture.path,1).at("unavailable")==2);
+    fixture.sql("hydro.sqlite","UPDATE unavailable SET reason='NOAA returned no MLLW high/low events for this window' WHERE station=4");
+    rejects([&]{(void)verifyHydro(fixture.path,1);});
     fixture.sql("hydro.sqlite","UPDATE unavailable SET reason='Network timeout' WHERE station=4");
     rejects([&] { (void)verifyHydro(fixture.path,1); });
     fixture.sql("hydro.sqlite","DELETE FROM unavailable WHERE station=4");

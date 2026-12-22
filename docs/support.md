@@ -77,3 +77,9 @@ The job saves measurements in `report/hydro.time`. The child memory figure is th
 Before deciding whether to rebuild, the generator hashes both NOAA station catalogues and the IWLS inventory and records the configured forecast length and UTC refresh week. The exporter reads those exact downloaded catalogues. A changed inventory or prediction window invalidates the previous build, and an expired revision cannot be skipped as unchanged.
 
 Production manifests record the common regular sample interval as `valid_from` and `expires` in UTC Unix seconds. Publication rejects sample data, incomplete windows, future start times and expired forecasts at upload and promotion. The availability of subordinate events is checked separately because their times vary by station.
+
+## Confirming NOAA product availability
+
+The December 22 90-day trial retained Malakal Harbor (1841275) as a subordinate station without high/low events. Eugene Island (8764311) is a reference station. It returned an explicit MLLW denial both for regular samples and for high/low events. The [exporter](https://github.com/bareboat-necessities/bbn-chartplotter/pull/235) checks the whole range and disjoint shorter requests for both products before recording that status. The paired pack validator requires the reference-station reason and rejects a subordinate-only reason on a reference station. A usable event response without samples or a partially populated series fails the build. No datum or station substitution is permitted.
+
+A resumed hydro-only Linux amd64 diagnostic retained the two station identities and processed nearby 8764314 separately with 13,104 ten-minute samples and 284 high/low events across inclusive calendar days. This result covers the specific cases, not the entire 90-day inventory.

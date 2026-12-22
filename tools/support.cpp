@@ -368,6 +368,8 @@ Json verifyHydro(const fs::path& directory,int days) {
             p.station IS NOT NULL OR e.station IS NOT NULL OR u.reason IS NULL OR
             NOT ((s.product=1 AND u.reason='NOAA does not provide current predictions for this station')
               OR (s.product=2 AND u.reason='CHS returned no WLP predictions for this inactive station and window')
+              OR (s.product=0 AND s.subordinate=0 AND
+                  u.reason='NOAA returned no MLLW samples or events for this window')
               OR (s.product=0 AND s.subordinate=1 AND
                   u.reason='NOAA returned no MLLW high/low events for this window'))))
     )")) throw std::runtime_error("Missing station forecasts or invalid spatial index");
