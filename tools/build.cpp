@@ -132,6 +132,7 @@ Snapshot snapshot(const Json& index, const Json& item, const fs::path& work) {
             data.sources[group]["active_sha256"] = sha256(active);
             data.sources[group]["terms_url"] = encTerms;
             data.sources[group]["terms_sha256"] = reviewedEncTerms();
+            data.sources[group]["original_terms_sha256"] = encOriginalTermsSha256;
         }
         else data.sources[group]["generation"] = readJson(source).at("generation");
     }
@@ -191,6 +192,9 @@ void assemble(const Options& opts, const fs::path& work, const Snapshot& data, J
             if (group == "noaa") {
                 timed(opts.report, "noaa", {opts.binary, "--cache-dir", cache, "--download-noaa-usa"});
                 const auto directory = cache / "noaa";
+                const auto agreement = directory / "USERAGREEMENT.TXT";
+                if (!fs::is_regular_file(agreement) || sha256(agreement)!=encOriginalTermsSha256)
+                    throw std::runtime_error("NOAA exchange-set agreement is missing or changed. Review the original notice before packaging.");
                 const auto live = plan(group, directory / "catalog-v1.txt");
                 for (auto& [id, record] : records.items())
                     if (!live.at("inventory").contains(id)) throw std::runtime_error("NOAA inventory changed for " + id);
@@ -312,7 +316,7 @@ void build(const Options& opts) {
         "Unofficial BBN derivative for evaluation. Not for navigation or safety at sea. Preserve source notices and attribution. See LICENSES in the installed pack.";
     if (data.sources.contains("noaa"))
         item["disclosure"] = item.at("disclosure").get<std::string>() +
-            " Source: NOAA ENC https://charts.noaa.gov/ENCs/ENCs.shtml. Accept the NOAA User Agreement before access. "
+            " Source: NOAA ENC https://charts.noaa.gov/ENCs/ENCs.shtml. Read and accept the NOAA User Agreement https://charts.noaa.gov/ENCs/Agreement.shtml before extracting or accessing the chart data through any software. "
             "BBN modifies these data. No official status or federal carriage compliance. Check current editions and survey dates.";
     if (opts.id == "brazil-raster")
         item["disclosure"] = "Brazilian Navy DHN/CHM. BBN downloads the chartcatalogs snapshot dated 2025-11-13. "

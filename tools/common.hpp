@@ -10,6 +10,7 @@ namespace bbnpack {
 const std::filesystem::path& root();
 std::string sha256(const std::filesystem::path& file);
 // BBN publisher assent covers this exact display text. Changes require review.
+inline constexpr std::string_view encOriginalTermsSha256 = "27b503af0727216809c8cc9cd73a8895073f43535f4e1bdba8b0b14c599f848f";
 inline constexpr std::string_view encTerms = "https://charts.noaa.gov/ENCs/Agreement.shtml";
 inline std::string reviewedEncTerms() {
     auto digest = sha256(root() / "LICENSES/NOAA-ENC.txt");
