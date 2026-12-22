@@ -1,0 +1,57 @@
+#!/bin/bash
+set -euo pipefail
+generator=$1
+planner=$2
+scripts=$3
+work=$(mktemp -d)
+trap 'rm -rf -- "$work"' EXIT
+cd "$work"
+"$generator" jobs all | "$planner" > plan
+[[ $(grep -o '"name":' plan | wc -l) == 12 ]]
+[[ $(grep -o '"terrain-[0-9]*"' plan | wc -l) == 7 ]]
+[[ $(echo '[]' | "$planner") == '[]' ]]
+for selection in noaa vector virtual terrain region:japan osea-japan world-3d weekly; do
+    "$generator" jobs "$selection" | "$planner" > subset
+done
+if echo '["noaa-east","noaa-east"]' | "$planner"; then exit 1; fi
+
+# Failure must not prevent the next pack from being tried. No scratch data,
+# provider files or write tokens should leak into another pack or report.
+mkdir native
+ln -s "$scripts" ci
+export PATH="$work/native:$PATH" GITHUB_STEP_SUMMARY="$work/summary" REBUILD=false
+export PUBLISH=true GH_TOKEN=test-token GITHUB_EVENT_NAME=workflow_dispatch
+cat > native/xvfb-run <<'EOF'
+#!/bin/bash
+shift 3
+exec "$@"
+EOF
+cat > native/bbn-pack <<'EOF'
+#!/bin/bash
+set -eu
+if [[ $1 == publish ]]; then
+    test "$GH_TOKEN" = test-token
+    test -f "$4/osea-japan.manifest.json"
+    echo uploaded > uploaded
+    exit 0
+fi
+test -z "${GH_TOKEN:-}"
+test "$5" = "$(dirname "$PWD")/bin/chartplotter"
+test "$6" = --incremental
+touch report/private.log dist/volume
+case $3 in
+  noaa-pacific) exit 1 ;;
+  noaa-east) echo old > report/unchanged ;;
+  osea-japan) echo '{}' > "dist/$3.manifest.json"; cp "dist/$3.manifest.json" report/ ;;
+  *) exit 2 ;;
+esac
+EOF
+chmod +x native/*
+if bash ci/batch.sh noaa-pacific osea-japan; then exit 1; fi
+test -f uploaded
+test ! -e reports/report-noaa-pacific/verified.txt
+test "$(cat reports/report-osea-japan/verified.txt)" = osea-japan
+PUBLISH=false bash ci/batch.sh noaa-east
+test -s reports/report-noaa-east/unchanged
+test ! -e reports/report-noaa-east/verified.txt
+test -z "$(find . -name '.batch-*' -o -name private.log -o -name volume)"
