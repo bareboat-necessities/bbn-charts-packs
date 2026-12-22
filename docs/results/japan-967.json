@@ -1,0 +1,177 @@
+{
+  "coverage": {
+    "japan": {
+      "references": 1633,
+      "snapshot": {
+        "bands": {
+          "1": 9,
+          "2": 81,
+          "3": 93,
+          "4": 725,
+          "5": 725
+        },
+        "eligible": 1633,
+        "generator": "c0145c6797b38a598570e612bae721e6ee283570",
+        "inventory_sha256": "ca9001c3e924c74f54423939b70ebeebed852d21ee96e95b619981aa9b9625fb",
+        "regions": {
+          "osea-japan": 1633
+        },
+        "shared_references": 0,
+        "source": {
+          "generation": "73db961621d6bf28263d94cfec0686b58b82f99744ddd4cd6371dcde954c3643",
+          "sha256": "536bea488fff1e567b1a96abb7399fd660b36c742338b01e89d865fd47255e4f",
+          "url": "https://github.com/bareboat-necessities/osm-chart-tiles/releases/download/tiles-japan-catalog-v6/catalog.json"
+        }
+      },
+      "unique_installed": 1633
+    }
+  },
+  "visual": {
+    "osaka-day": {
+      "installed": {
+        "process_seconds": 0.657611437,
+        "selection": "Ready with 6 ENC cell(s), 849 render batches and 206754 triangles",
+        "sha256": "d6efa8f16ac5dcca4ee11227eb9ceceb64bb1b7b82e2e25b2b4c71f1d752296a"
+      },
+      "local": {
+        "process_seconds": 0.600198098,
+        "selection": "Ready with 6 ENC cell(s), 849 render batches and 206754 triangles",
+        "sha256": "d6efa8f16ac5dcca4ee11227eb9ceceb64bb1b7b82e2e25b2b4c71f1d752296a"
+      },
+      "match": true
+    },
+    "osaka-dusk": {
+      "installed": {
+        "process_seconds": 0.783623432,
+        "selection": "Ready with 6 ENC cell(s), 849 render batches and 206754 triangles",
+        "sha256": "71c64f96bdd97ae241bf8966a572331a1adc3681d93ecfd6f82c644b9fcac626"
+      },
+      "local": {
+        "process_seconds": 1.103792234,
+        "selection": "Ready with 6 ENC cell(s), 849 render batches and 206754 triangles",
+        "sha256": "71c64f96bdd97ae241bf8966a572331a1adc3681d93ecfd6f82c644b9fcac626"
+      },
+      "match": true
+    },
+    "osaka-night": {
+      "installed": {
+        "process_seconds": 0.570220591,
+        "selection": "Ready with 6 ENC cell(s), 849 render batches and 206754 triangles",
+        "sha256": "8ab8ba7f73b973892fda6eb9223bd92b77b55ad47f983997d7b432bdf1912c0c"
+      },
+      "local": {
+        "process_seconds": 0.730898743,
+        "selection": "Ready with 6 ENC cell(s), 849 render batches and 206754 triangles",
+        "sha256": "8ab8ba7f73b973892fda6eb9223bd92b77b55ad47f983997d7b432bdf1912c0c"
+      },
+      "match": true
+    },
+    "osaka-rotated": {
+      "installed": {
+        "process_seconds": 0.711164586,
+        "selection": "Ready with 11 ENC cell(s), 1526 render batches and 400353 triangles",
+        "sha256": "59aa3a14565742b27b3fa1c544a7f915901fbd8f274b5e44461118622b377b63"
+      },
+      "local": {
+        "process_seconds": 0.899319931,
+        "selection": "Ready with 11 ENC cell(s), 1526 render batches and 400353 triangles",
+        "sha256": "59aa3a14565742b27b3fa1c544a7f915901fbd8f274b5e44461118622b377b63"
+      },
+      "match": true
+    },
+    "osaka-tilted": {
+      "installed": {
+        "process_seconds": 0.65754258,
+        "selection": "Ready with 8 ENC cell(s), 1184 render batches and 332597 triangles",
+        "sha256": "a76e8aedf80fb309f7e93d825a8ccb38f0e52fda4e8489062fb5ec49a2e086c9"
+      },
+      "local": {
+        "process_seconds": 0.618950293,
+        "selection": "Ready with 8 ENC cell(s), 1184 render batches and 332597 triangles",
+        "sha256": "a76e8aedf80fb309f7e93d825a8ccb38f0e52fda4e8489062fb5ec49a2e086c9"
+      },
+      "match": true
+    },
+    "tokyo-day": {
+      "installed": {
+        "process_seconds": 1.098086395,
+        "selection": "Ready with 6 ENC cell(s), 1158 render batches and 403548 triangles",
+        "sha256": "e4bf66c8d9440002412a57f948b420b59fcd6e9e6a434b18290b234063451b3d"
+      },
+      "local": {
+        "process_seconds": 0.71832353,
+        "selection": "Ready with 6 ENC cell(s), 1158 render batches and 403548 triangles",
+        "sha256": "e4bf66c8d9440002412a57f948b420b59fcd6e9e6a434b18290b234063451b3d"
+      },
+      "match": true
+    },
+    "tokyo-dusk": {
+      "installed": {
+        "process_seconds": 0.716651734,
+        "selection": "Ready with 6 ENC cell(s), 1158 render batches and 403548 triangles",
+        "sha256": "22159e57e1e9aa1d60e272b061512786595f232f1015bd095ec930ae35de8a97"
+      },
+      "local": {
+        "process_seconds": 1.071636841,
+        "selection": "Ready with 6 ENC cell(s), 1158 render batches and 403548 triangles",
+        "sha256": "22159e57e1e9aa1d60e272b061512786595f232f1015bd095ec930ae35de8a97"
+      },
+      "match": true
+    },
+    "tokyo-night": {
+      "installed": {
+        "process_seconds": 0.906573787,
+        "selection": "Ready with 6 ENC cell(s), 1158 render batches and 403548 triangles",
+        "sha256": "be72265584faf930120a40063cd301d5972a96c36328129b828c0c3f2a66872e"
+      },
+      "local": {
+        "process_seconds": 0.720353589,
+        "selection": "Ready with 6 ENC cell(s), 1158 render batches and 403548 triangles",
+        "sha256": "be72265584faf930120a40063cd301d5972a96c36328129b828c0c3f2a66872e"
+      },
+      "match": true
+    },
+    "tokyo-rotated": {
+      "installed": {
+        "process_seconds": 0.78995693,
+        "selection": "Ready with 9 ENC cell(s), 1394 render batches and 475579 triangles",
+        "sha256": "834cd67e9763a0306034fac17f7f5c6ac7de4c128f64f5fb852accc1ba377645"
+      },
+      "local": {
+        "process_seconds": 1.013976159,
+        "selection": "Ready with 9 ENC cell(s), 1394 render batches and 475579 triangles",
+        "sha256": "834cd67e9763a0306034fac17f7f5c6ac7de4c128f64f5fb852accc1ba377645"
+      },
+      "match": true
+    },
+    "tokyo-tilted": {
+      "installed": {
+        "process_seconds": 0.582115284,
+        "selection": "Ready with 7 ENC cell(s), 1205 render batches and 418092 triangles",
+        "sha256": "192919a357ec0bf4e9efbe815e90bb50f9fda4a18088ef25043cb5615ddcafc9"
+      },
+      "local": {
+        "process_seconds": 0.792228213,
+        "selection": "Ready with 7 ENC cell(s), 1205 render batches and 418092 triangles",
+        "sha256": "192919a357ec0bf4e9efbe815e90bb50f9fda4a18088ef25043cb5615ddcafc9"
+      },
+      "match": true
+    }
+  },
+  "volumes": [
+    {
+      "name": "osea-japan.bbnpak.001",
+      "sha256": "2b3f0a28ceed9a10ae2d7eeb93877d81d134937e293f56fd047888dfe38c2608",
+      "size": 875658652
+    }
+  ],
+  "source": {
+    "japan": {
+      "generation": "73db961621d6bf28263d94cfec0686b58b82f99744ddd4cd6371dcde954c3643",
+      "sha256": "536bea488fff1e567b1a96abb7399fd660b36c742338b01e89d865fd47255e4f",
+      "url": "https://github.com/bareboat-necessities/osm-chart-tiles/releases/download/tiles-japan-catalog-v6/catalog.json"
+    }
+  },
+  "inventory_sha256": "4844501cff2cf19a3395f59b9439658dd9ddf155b6aea08ae296c0ef3b2abe57",
+  "input_sha256": "3462b55b2e72cd246c0f9343fbad988dc38c1832fc31ed8b5123ae72b225105a"
+}
