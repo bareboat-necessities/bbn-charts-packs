@@ -36,6 +36,7 @@ inline bool retryHttp(std::string_view url, long code) {
 }
 void fetch(const std::string& url,const std::filesystem::path& file,std::uint64_t limit=64ULL<<20);
 void run(const std::vector<std::string>& args,const std::filesystem::path& log={});
+int measureChild(int argc,char** argv);
 void runTimed(const std::vector<std::string>& args,const std::filesystem::path& log,
               const std::filesystem::path& metrics);
 std::string capture(const std::vector<std::string>& args);

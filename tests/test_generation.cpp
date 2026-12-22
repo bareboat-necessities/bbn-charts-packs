@@ -243,7 +243,11 @@ void inventory(const fs::path& dir) {
 }
 } // namespace
 
-int main() {
+int main(int argc,char** argv) {
+    if(argc>1 && std::string_view(argv[1])=="measure-child") {
+        try { return bbnpack::measureChild(argc,argv); }
+        catch(const std::exception&) { return 1; }
+    }
     rights();
     schedule();
     check(bbnpack::retryHttp("https://www.charts.noaa.gov/ENCs/ENCProdCat_19115.xml", 404) &&
@@ -256,6 +260,8 @@ int main() {
     try {
         const auto log=fs::path(work)/"phase.log";
         const auto metrics=fs::path(work)/"phase.time";
+        // The short-lived echo and false children must not inherit this peak.
+        std::vector<char> resident(96U<<20,1);
         bbnpack::runTimed({"echo","two words"},log,metrics);
         std::string line;
         std::getline(std::ifstream(log),line);
@@ -269,6 +275,8 @@ int main() {
             check(line.starts_with("wall=") && line.find(" rss_kib=")!=line.npos &&
                   line.find(" reads=")!=line.npos && line.find(" writes=")!=line.npos,
                   "Missing child resource measurements");
+            check(std::stoull(line.substr(line.find(" rss_kib=")+9)) < resident.size()/1024,
+                  "Timed child inherited generator memory");
         }
         installedUnion(work);
         assets(work);

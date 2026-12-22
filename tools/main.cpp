@@ -1,3 +1,4 @@
+#include "common.hpp"
 #include "package.hpp"
 #include <charconv>
 #include <fstream>
@@ -17,6 +18,7 @@ template<class T> T number(std::string_view text) {
 
 int main(int argc,char** argv) try {
     std::string_view action=argc>1?argv[1]:"";
+    if(action=="measure-child") return bbnpack::measureChild(argc,argv);
     if(action=="audit" || action=="jobs" || action=="build") return generate(argc,argv);
     if(action=="publish") return publish(argc,argv);
     if(action=="benchmark") return benchmark(argc,argv);

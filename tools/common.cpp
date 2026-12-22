@@ -121,7 +121,19 @@ static void invoke(const std::vector<std::string>& args,const fs::path& log,bool
 }
 void run(const std::vector<std::string>& args,const fs::path& log) { invoke(args,log,true); }
 void runTimed(const std::vector<std::string>& args,const fs::path& log,const fs::path& metrics) {
-    invoke(args,log,true,metrics);
+    if(args.empty() || metrics.empty()) throw std::invalid_argument("Missing timed command or metrics path");
+    // Linux includes the parent's resident pages at spawn in the new process's
+    // high-water mark. Launch from a clean image so the packer's working set
+    // cannot inflate the installer's or verifier's peak memory measurement.
+    std::vector<std::string> observer{"/proc/self/exe","measure-child",metrics.string()};
+    observer.insert(observer.end(),args.begin(),args.end());
+    invoke(observer,log,true);
+}
+int measureChild(int argc,char** argv) {
+    if(argc<4 || !*argv[2]) throw std::invalid_argument("Expected metrics path and command");
+    // stdout and stderr already point to the caller's phase log.
+    invoke(std::vector<std::string>(argv+3,argv+argc),{},true,argv[2]);
+    return 0;
 }
 std::string capture(const std::vector<std::string>& args) {
     auto tmp=(fs::temp_directory_path()/"bbn-capture-XXXXXX").string();

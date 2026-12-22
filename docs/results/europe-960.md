@@ -46,3 +46,5 @@ The move to Britain brought Norway to 1,963,352,975 bytes, with 36,647,025 bytes
 | 257.37 | 3.55 | 29.67 | 19.37 | 11.94 | 69,544 | 34,936 |
 
 This trial used disk-backed Linux amd64 workspace storage, verified cached source archives and an independent measurement process. The production volume limit yielded parts of 1,887,436,800 and 75,916,175 bytes.
+
+Britain including the Faroes and Shetland also passed. The single verified volume measured 1,614,724,695 bytes for 2,205,269,693 installed bytes. The 3,942 chart IDs matched the native plan, prepared and installed lists, with 1,174,080 features. The two lists hashed to `80dc2e8e2d0c9e4b661993bb92169b34ca6b191461c16e486637f288eaa17c22`. All five PNG pairs matched. Warm decoding and mesh preparation stayed at zero. On the same disk-backed system, cold preparation took 74.59 s, warm preparation 2.59 s, compression 21.20 s, installation 27.81 s and verification 11.55 s. Installation peaked at 69,580 KiB and verification at 36,072 KiB. Other pilots were using this disk concurrently.
