@@ -44,8 +44,8 @@ inline Json catalogue() {
     for (const auto& item : catalog.at("packs")) {
         result[item.at("id").get<std::string>()] = item;
     }
-    if (result.size() != 31 || catalog.at("packs").size() != 31)
-        throw std::runtime_error("Expected exactly 31 unique pack IDs");
+    if (result.size() != 33 || catalog.at("packs").size() != 33)
+        throw std::runtime_error("Expected exactly 33 unique pack IDs");
     return result;
 }
 

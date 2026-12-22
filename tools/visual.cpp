@@ -15,6 +15,7 @@ constexpr Case locations[] = {
     {"noaa-east", "ny-harbor", "-74.16,40.55,-73.91,40.77"},
     {"noaa-east", "liberty", "-74.067,40.668,-74.023,40.706"},
     {"noaa-east", "chesapeake", "-76.55,38.91,-76.32,39.05"},
+    {"noaa-gulf", "tampa-bay", "-82.78,27.55,-82.46,27.91"},
     {"noaa-lakes-rivers", "hudson", "-74.03,41.64,-73.89,41.76"},
     {"noaa-lakes-rivers", "great-lakes", "-87.73,41.79,-87.49,41.98"},
     {"noaa-west-north", "california", "-122.54,37.75,-122.32,37.9"},

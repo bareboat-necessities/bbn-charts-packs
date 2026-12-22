@@ -33,7 +33,16 @@ void catalog() {
     auto rows = Json::parse(std::ifstream(root()/"regions/catalog.json"));
     std::map<std::string, Json> index;
     for (auto& item : rows.at("packs")) index.emplace(item.at("id").get<std::string>(), item);
-    require(index.size() == 31 && rows.at("packs").size() == 31, "Unexpected catalogue size");
+    require(index.size() == 33 && rows.at("packs").size() == 33, "Unexpected catalogue size");
+    // Check the full area, including offshore waters without a chart fixture.
+    auto original = read(Json::parse(R"({"type":"Polygon","coordinates":[[
+        [-102,35],[-102,18],[-85,9],[-55,9],[-50,42],[-64,48],
+        [-76,44],[-80,40],[-83,36],[-92,33],[-102,35]]]})"));
+    auto east = read(index.at("noaa-east").at("coverage"));
+    auto gulf = read(index.at("noaa-gulf").at("coverage"));
+    auto both = checked(GEOSUnion_r(ctx(), east.get(), gulf.get()));
+    require(GEOSEquals_r(ctx(), original.get(), both.get()) == 1 &&
+            GEOSTouches_r(ctx(), east.get(), gulf.get()) == 1, "Gap or overlap in NOAA East/Gulf split");
     for (const auto* id : {"brazil-raster", "peru-raster"}) {
         const auto& row = index.at(id);
         require(!row.contains("terrain"), "Unexpected raster-specific relief");
@@ -59,10 +68,11 @@ void catalog() {
             ++relief;
         }
     }
-    require(relief == 14, "Expected 14 terrain selections");
+    require(relief == 15, "Expected 15 terrain selections");
     const std::map<std::string, std::vector<std::pair<double,double>>> points = {
         {"world-3d", {{-179.9,-70},{179.9,75},{-77,-12},{140,35},{0,0}}},
-        {"noaa-east", {{-76.4,38.1},{-66.1,18.4},{-89.9,29.9}}},
+        {"noaa-east", {{-76.4,38.1},{-66.1,18.4},{-80.14,25.77}}},
+        {"noaa-gulf", {{-89.9,29.9},{-82.6,27.7},{-94.8,29.3},{-81.8,24.45}}},
         {"noaa-lakes-rivers", {{-73.92,41.25},{-87,44},{-122.8,45.63}}},
         {"noaa-west-north", {{179.9,52},{-179.9,52},{-122,37}}},
         {"noaa-pacific", {{-157.84,21.3},{144.75,13.4}}},
