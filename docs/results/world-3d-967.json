@@ -1,0 +1,84 @@
+{
+  "id": "world-3d",
+  "generator": "c0145c6797b38a598570e612bae721e6ee283570",
+  "revision": "20261222160201-2894e227f6f8",
+  "sources": {
+    "maximum_zoom": 9,
+    "refresh_week": "2026-W52",
+    "world_grid": "GEBCO_2026"
+  },
+  "terrain_sources": [
+    [
+      "GEBCO",
+      "2026",
+      "Approximate mean sea level"
+    ]
+  ],
+  "terrain_tiles": 349525,
+  "terrain_index_sha256": "a384d44a34954cce26e611732d3fd266c18692a14ccc14290ce8200830bcfa08",
+  "detail_max_zoom": {
+    "full": 9,
+    "high": 7,
+    "low": 3,
+    "medium": 5
+  },
+  "tiles_per_zoom": [
+    1,
+    4,
+    16,
+    64,
+    256,
+    1024,
+    4096,
+    16384,
+    65536,
+    262144
+  ],
+  "compressed_size": 609300224,
+  "installed_size": 956672163,
+  "content_sha256": "7183fb6e861167b00e8aaa96079cb14f9692946b7f98de946a79ee1a1e70711a",
+  "notice_sha256": {
+    "NOAA-ENC.txt": "3b42f5da884a8b4bd4c93b2b22a9dd93a25c8eb1feadd3d0fcc1b9347ca677ca",
+    "OSEA-NOTICES.md": "06b3d91b022b4e3a127e673e5f336d22a47f5a2a0e6efbdff8a9dd09919f7510",
+    "TERRAIN.md": "eaab94e9e8cc600ef87c26b37f669e922447a629047287f056abd744e66f0ff3",
+    "credits.md": "e8564adac4702c716f321cd4f896361d122367b41f49afd2c5674fd46a0111b3"
+  },
+  "input_sha256": "2894e227f6f8906bcaca5954ce47bab1e2e11bcf8ebf6fde0453fd5c01398510",
+  "volumes": [
+    {
+      "name": "world-3d.bbnpak.001",
+      "sha256": "2cb5b104b8d3b4cebd8df7e1858c3271da7ce1138f86df4826ca2878d4e111bb",
+      "size": 609300224
+    }
+  ],
+  "verified_manifest_sha256": "3079b0ab60d39f0725dcaae5d7b5ac5a41b696426fc176a536d248da434c9e53",
+  "installed": {
+    "maximum_zoom": 9,
+    "terrain_index_sha256": "a384d44a34954cce26e611732d3fd266c18692a14ccc14290ce8200830bcfa08",
+    "terrain_sources": [
+      [
+        "GEBCO",
+        "2026",
+        "Approximate mean sea level"
+      ]
+    ],
+    "terrain_tiles": 349525,
+    "tiles_per_zoom": [
+      1,
+      4,
+      16,
+      64,
+      256,
+      1024,
+      4096,
+      16384,
+      65536,
+      262144
+    ]
+  },
+  "grid_sha256": {
+    "full": "71ceeb56a4b917a3f2d9fe3c6da8e7c5c5e6d8185b373eca6bac9a4d61cb3223",
+    "stride64": "52ed630e1d5d0b5ae04838456afc07f57b2b13b9dae4bde43dda55b4668b184c",
+    "stride16": "c37c96fea27c4fe5b05a1fec3df2d6bf2c67a8c551ba0d6bd9c7598adaa6a60e"
+  }
+}

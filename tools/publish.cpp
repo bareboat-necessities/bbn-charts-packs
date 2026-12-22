@@ -752,13 +752,22 @@ void maintain() {
     }
 }
 
-void verifiedReport(const fs::path& dir, const std::string& id) {
+void installedTerrainReport(const Json& item, const Json& installed) {
+    // Require every field from verifyTerrain, including the source and datum
+    // inventory read back from the installed database.
+    for (const char* key:{"maximum_zoom","terrain_index_sha256","terrain_tiles","tiles_per_zoom","terrain_sources"})
+        check(installed.at(key)==item.at(key), "Installed terrain mismatch for "+field(item,"id")+" / "+key);
+}
+
+void verifiedReport(const fs::path& dir, const Json& item) {
+    const auto id=field(item,"id");
     const auto path=dir/"verified.txt";
     check(!fs::is_symlink(path) && fs::is_regular_file(path) &&
           fs::file_size(path)==id.size()+1, "Missing verification record for "+id);
     std::ifstream record(path,std::ios::binary);
     const std::string bytes{std::istreambuf_iterator<char>(record),{}};
     check(bytes==id+"\n","Incorrect verification record for "+id);
+    if (item.at("type")=="terrain") installedTerrainReport(item,readJson(dir/"installed.json"));
 }
 
 // Report every requested pack even when some runners failed before creating a manifest.
@@ -774,7 +783,7 @@ void inventory(const fs::path& folder) {
         const auto dir=folder/("report-"+id);
         try {
             const auto item=readJson(dir/manifestName(definition));
-            verifiedReport(dir,id);
+            verifiedReport(dir,item);
             check(item.at("id")==id, "Incorrect report identity");
             candidate(item);
             revisions.report(item,dir);
@@ -841,6 +850,13 @@ void selftest() {
     area["terrain_sources"]=Json::array({"fixture"});
     area.update(bbnpack::terrainCoverage(bbnpack::terrainRuns(area.at("coverage"),9)));
     checkTerrainCoverage(area);
+    auto installed=area;
+    installedTerrainReport(area,installed);
+    installed.erase("terrain_index_sha256");
+    reject([&]{installedTerrainReport(area,installed);});
+    installed=area;
+    installed["terrain_sources"]=Json::array({"different"});
+    reject([&]{installedTerrainReport(area,installed);});
     auto altered=area;
     altered["terrain_index_sha256"]=std::string(64,'0');
     reject([&]{ checkTerrainCoverage(altered); });
@@ -869,12 +885,13 @@ void selftest() {
     {
         Workspace report;
         const auto path=report.path/"verified.txt";
-        reject([&]{verifiedReport(report.path,"brazil-raster");});
+        reject([&]{verifiedReport(report.path,item);});
         std::ofstream(path,std::ios::binary)<<"brazil-raster\n";
-        verifiedReport(report.path,"brazil-raster");
-        reject([&]{verifiedReport(report.path,"brazil-rastex");});
+        verifiedReport(report.path,item);
+        std::ofstream(path,std::ios::binary)<<"brazil-rastex\n";
+        reject([&]{verifiedReport(report.path,item);});
         std::ofstream(path)<<"brazil-raster\nextra\n";
-        reject([&]{verifiedReport(report.path,"brazil-raster");});
+        reject([&]{verifiedReport(report.path,item);});
         auto retained=item;
         retained["generator"]=std::string(40,'b');
         validateEntry(retained);
@@ -1157,7 +1174,7 @@ int publish(int argc, char** argv) {
         if (!entry.path().filename().string().ends_with(".manifest.json")) continue;
         const auto item = readJson(entry.path());
         if (op=="check" && awaitingReview(item,reviews)) return 3;
-        if (op=="promote") verifiedReport(entry.path().parent_path(),field(item,"id"));
+        if (op=="promote") verifiedReport(entry.path().parent_path(),item);
         if (op=="promote" && fs::exists(entry.path().parent_path()/"held.txt")) {
             check(awaitingReview(item,reviews),"Reviewed pack marked held");
             continue;
