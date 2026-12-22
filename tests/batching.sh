@@ -110,3 +110,29 @@ PUBLISH=false bash ci/batch.sh test-images
 test -f reports/report-test-images/screenshots/local/frame.png
 test -f reports/report-test-images/screenshots/installed/frame.png
 test -z "$(find reports -name 'private.log' -o -type l)"
+
+# Staged regional relief never goes through the expensive generator twice.
+mkdir -p docs/results/staged/noaa-east-3d
+cd docs/results/staged/noaa-east-3d
+printf '{}' > noaa-east-3d.manifest.json
+printf '{}' > installed.json
+printf 'noaa-east-3d\n' > verified.txt
+cd ../../../..
+# Use a separate fake native command to prove no generation or upload occurs.
+mkdir resume
+cd resume
+ln -s ../ci ci
+ln -s ../docs docs
+mkdir native
+cat > native/bbn-pack <<'MOCK'
+#!/bin/bash
+set -eu
+test "$1" = publish && test "$2" = verify-staged
+test "$GH_TOKEN" = test-token
+test -s "$4/noaa-east-3d.manifest.json"
+test -s "$4/installed.json"
+test "$(cat "$4/verified.txt")" = noaa-east-3d
+MOCK
+chmod +x native/bbn-pack
+STAGED_PACKS=noaa-east-3d GITHUB_EVENT_NAME=push bash ci/batch.sh noaa-east-3d
+test -s reports/report-noaa-east-3d/verified.txt
