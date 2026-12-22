@@ -22,6 +22,12 @@ Add its reviewed source IDs, input digest, sources, terrain sources and review
 URL to the pinned generator's ledger. Also record the exact report manifest's
 SHA-256 as `staged_manifest_sha256`. Commit the unchanged report manifest,
 `installed.json`, and `verified.txt` in `docs/results/staged/<pack-id>/`.
+The PR planner verifies the committed manifest digest, installation report
+and completion marker before it skips generation. A rebuilt pack with
+different manifest bytes requires a fresh review, even when the source
+catalogues and terrain source list match. The same manifest check runs
+before upload and again before promotion.
+
 The publication workflow on main rechecks the exact review, report and
 staged asset digests, avoiding a second terrain build. The normal promotion
 checks, including shared catalogue snapshots, dependencies, public release
