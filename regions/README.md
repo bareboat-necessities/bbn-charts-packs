@@ -139,7 +139,7 @@ footprint, depth reference, missing cell or extra cell mismatch fails the check.
 The December 22 repartition uses the existing v6 grid, logical band pairs,
 source archive sizes and feature counts to distribute the work. A densely
 charted Dutch tile can contain far more features than an offshore tile.
-The [enriched European catalogue](../docs/results/europe-74.md) contains 19,283 IDs.
+The [enriched European catalogue](../docs/results/europe-72.md) contains 19,283 IDs.
 The new masks retain all five bands and all depth references across 20,103 regional
 entries, including 820 shared references. The seven vectors and their seven
 relief packs use identical paired masks. Earlier tables above describe prior snapshots.
@@ -157,8 +157,8 @@ relief packs use identical paired masks. Earlier tables above describe prior sna
 * Norway includes Iceland and the Norwegian Atlantic coast.
 * Straits includes both shores of the Skagerrak, Oslofjord, Denmark, Sweden and the western Baltic. Stavanger and its approaches stay in Norway.
 * Finland covers the eastern Baltic, Finnish lakes, Ladoga, Onega and Arctic Russia.
-* Britain includes Shetland, the Faroes, Ireland, the Channel, northern France and Paris.
-* North Sea covers the Netherlands, Germany and central European waterways.
+* Britain includes Shetland, the Faroes, Ireland, the Channel, northern France and Paris. It also covers the western Dutch approaches off Zeeland and Rotterdam west of 4° E.
+* North Sea covers Amsterdam, the Dutch coast east of 4° E, Germany and central European waterways. For all [Dutch grid coverage](../docs/results/north-sea-967.md), select both Britain and North Sea.
 * Southwest includes Iberia, the Atlantic islands and the western Mediterranean.
 * Southeast includes the Adriatic, Black Sea, Africa and the Middle East.
 
