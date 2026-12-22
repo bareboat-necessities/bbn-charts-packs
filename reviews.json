@@ -7848,6 +7848,85 @@
         "source_ids": [
           "peru-instructions"
         ]
+      },
+      "osea-japan": {
+        "review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/3c60b6946455b3f27a558f94a25c4925e149604c/docs/results/pacific-963.md",
+        "input_sha256": "46e62c4f54d28af2d3dc1b3cec1a4f6b9b3e90287ccc4e46d298a26b1771d4b2",
+        "sources": {
+          "japan": {
+            "generation": "68e5c35a10da83f3f912796e6b8fec1a81e0dfb16ebead7e73ffaabe19885b48",
+            "sha256": "b0dd2fc586bc79eaad0a1496c09bfe738f14bc2f25db9544f7757a1cc6d572fd",
+            "url": "https://github.com/bareboat-necessities/osm-chart-tiles/releases/download/tiles-japan-catalog-v6/catalog.json"
+          }
+        },
+        "source_ids": [
+          "osm-odbl",
+          "osea-v6",
+          "portrayal",
+          "osmshp",
+          "nied-gttm-2020",
+          "gebco-2026"
+        ]
+      },
+      "osea-australia-east": {
+        "review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/3c60b6946455b3f27a558f94a25c4925e149604c/docs/results/pacific-963.md",
+        "input_sha256": "2691f4b62e1b0e14c7225a5558d341b380f9226efe996816c8e166a8126c327d",
+        "sources": {
+          "australia": {
+            "generation": "3a1893f74dc64e19d1a443210ab7a0b5fefdae157a04ae330ecddace742d7d26",
+            "sha256": "52a0f409e95844ea380717a4c4bd3642c0a45d41807a46d61d2dd0ed85912d75",
+            "url": "https://github.com/bareboat-necessities/osm-chart-tiles/releases/download/tiles-australia-catalog-v6/catalog.json"
+          }
+        },
+        "source_ids": [
+          "osm-odbl",
+          "osea-v6",
+          "portrayal",
+          "osmshp",
+          "ga-australia-2026",
+          "ga-perth-2026",
+          "gebco-2026"
+        ]
+      },
+      "osea-australia-west": {
+        "review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/3c60b6946455b3f27a558f94a25c4925e149604c/docs/results/pacific-963.md",
+        "input_sha256": "ea78985f584294999f4276c3a7446d87b3b13cbc046a918992a1e8457ce6844d",
+        "sources": {
+          "australia": {
+            "generation": "3a1893f74dc64e19d1a443210ab7a0b5fefdae157a04ae330ecddace742d7d26",
+            "sha256": "52a0f409e95844ea380717a4c4bd3642c0a45d41807a46d61d2dd0ed85912d75",
+            "url": "https://github.com/bareboat-necessities/osm-chart-tiles/releases/download/tiles-australia-catalog-v6/catalog.json"
+          }
+        },
+        "source_ids": [
+          "osm-odbl",
+          "osea-v6",
+          "portrayal",
+          "osmshp",
+          "ga-australia-2026",
+          "ga-perth-2026",
+          "gebco-2026"
+        ]
+      },
+      "osea-australia-other": {
+        "review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/3c60b6946455b3f27a558f94a25c4925e149604c/docs/results/pacific-963.md",
+        "input_sha256": "27eee1a9cea85e066108cf1ddd3e81d932176625d37bb13d3391fd7f608ddb98",
+        "sources": {
+          "australia": {
+            "generation": "3a1893f74dc64e19d1a443210ab7a0b5fefdae157a04ae330ecddace742d7d26",
+            "sha256": "52a0f409e95844ea380717a4c4bd3642c0a45d41807a46d61d2dd0ed85912d75",
+            "url": "https://github.com/bareboat-necessities/osm-chart-tiles/releases/download/tiles-australia-catalog-v6/catalog.json"
+          }
+        },
+        "source_ids": [
+          "osm-odbl",
+          "osea-v6",
+          "portrayal",
+          "osmshp",
+          "ga-australia-2026",
+          "ga-perth-2026",
+          "gebco-2026"
+        ]
       }
     },
     "reference_sha256": "647ee458760949cf8c4343583fde26af69556af507f15138853164ec7b0a73dd",
