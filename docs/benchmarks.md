@@ -370,3 +370,16 @@ Offline planning on Linux amd64 used the compiler from [run 51000870383](https:/
 | osea-japan-3d | 475542 | 297693 |
 
 The counts guide job ordering only. Neither the planner's source selection nor the packaged detail levels change with scheduling.
+
+### Additional measurements from run 51000870383
+
+The independent union audit of the [four chart batches](https://github.com/bareboat-necessities/bbn-charts-packs/actions/runs/51000870383) found 19,281 of 19,281 unique European IDs across 20,094 regional references, and 7,114 of 7,114 NOAA IDs across 7,935 references. The seven European vector downloads totalled 11,150,583,311 bytes. The largest was Norway at 1,959,622,198 bytes. All seven volume sums matched their manifests and were strictly below 2,000,000,000 bytes. These results apply to the pilot using 187a0f41.
+
+The following older-generator terrain attempts reached complete chart preparation including neighboring vectors. They failed regional acquisition. Times cover the indicated phase only. Neither produced a verified terrain volume.
+
+| Attempt | Input charts | Features | Source bytes | Cold preparation s | Regional requests | Incomplete | Elapsed from plan to error |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| [Southwest Europe](https://github.com/bareboat-necessities/bbn-charts-packs/actions/runs/51000870383/job/157459283240) | 11,961 | 4,284,510 | 580,834,013 | 302.18 | 206,962 | 82 | 2 h 55 m 35 s |
+| [Gulf](https://github.com/bareboat-necessities/bbn-charts-packs/actions/runs/51000870383/job/157459283488) | 4,813 | 2,461,728 | 452,900,310 | 469.32 | 73,988 | 60 | 1 h 09 m 36 s |
+
+Southwest Europe's first failure was the GLO-30 crop 11/927/845. A local GDAL replay of [the source granule](https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N30_00_W017_00_DEM/Copernicus_DSM_COG_10_N30_00_W017_00_DEM.tif) (SHA-256 `2073fb1eb794b2fded2552ec0d4fa54f14ac795acf1ea59bfb6ec4a3de093e03`) reproduced a valid Float32 crop with 0% valid samples. Its northern edge at 30.000138° falls just south of the granule's southern edge. The Gulf's first failure was a GEBCO HTTP 429. The logs identify only the first failure in each set. Do not assume one fix covers all requests. Australia East and NOAA Pacific then failed while looking up the same overlapping Australian OSEA cell on the old reader.
