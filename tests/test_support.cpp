@@ -179,6 +179,11 @@ void hydro() {
     std::ofstream(series,std::ios::binary) << samples;
     std::ofstream(fixture.path/"noaa/2-3.bin",std::ios::binary) << "fixture";
     check(verifyHydro(fixture.path,1).at("unavailable")==1);
+    fixture.sql("hydro.sqlite","UPDATE unavailable SET reason='NOAA reports weak and variable currents for this bin' WHERE station=3");
+    check(verifyHydro(fixture.path,1).at("unavailable")==1);
+    fixture.sql("hydro.sqlite","UPDATE unavailable SET reason='No current data' WHERE station=3");
+    rejects([&]{(void)verifyHydro(fixture.path,1);});
+    fixture.sql("hydro.sqlite","UPDATE unavailable SET reason='NOAA does not provide current predictions for this station' WHERE station=3");
     fixture.sql("hydro.sqlite",R"(
         INSERT INTO stations VALUES(5,2,0,6,6);
         INSERT INTO bounds VALUES(5,6,6,6,6);

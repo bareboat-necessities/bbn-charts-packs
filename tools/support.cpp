@@ -367,7 +367,8 @@ Json verifyHydro(const fs::path& directory,int days) {
         OR (s.subordinate=1 AND e.station IS NULL AND u.station IS NULL)
         OR (u.station IS NOT NULL AND (
             p.station IS NOT NULL OR e.station IS NOT NULL OR u.reason IS NULL OR
-            NOT ((s.product=1 AND u.reason='NOAA does not provide current predictions for this station')
+            NOT ((s.product=1 AND u.reason IN ('NOAA does not provide current predictions for this station',
+                                              'NOAA reports weak and variable currents for this bin'))
               OR (s.product=2 AND u.reason='CHS returned no WLP predictions for this inactive station and window')
               OR (s.product=0 AND s.subordinate=0 AND
                   u.reason='NOAA returned no MLLW samples or events for this window')
