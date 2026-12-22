@@ -4406,8 +4406,8 @@
         "conditions": "Ship catalogue, ODbL notices, visible attribution and reusable database. Separate decisions required for supplements. Exclude rendered tiles and restricted exchanges.",
         "review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/d09c2b603667519b6d4b0e0a254ff36d36889581/docs/december-source-review.md#osea",
         "catalogue_sha256": {
-          "australia": "1d0f29bdbe3798154d07c6ccd656db2c4d34375bf7805e247baf46ee4c9903fc",
-          "japan": "681a8166fc2f90afb86598ad5609ac525e529a246a821a032056c3a08572c427",
+          "australia": "52a0f409e95844ea380717a4c4bd3642c0a45d41807a46d61d2dd0ed85912d75",
+          "japan": "1ee708c254f32a01f142b9289fa59cfef95ad7064ce6c09c616ab9b4e6046638",
           "europe": "0c4ffdc7812034704408fb9fed7937c6720344aec3e0afa5d204c937b8b73e38"
         }
       },
@@ -4481,6 +4481,13 @@
         "terms_url": "https://ecat.ga.gov.au/geonetwork/srv/api/records/61a348f7-077f-476a-b8a2-b8e3feb2a304",
         "scope": "Derived MSL contours and depth areas from AusBathyTopo Perth 30 m 2026, DOI 10.26186/151514, as identified by the reviewed Australian OSEA catalogue.",
         "conditions": "CC BY 4.0. Retain Geoscience Australia, Australian Hydrographic Office and CSIRO credits, source and licence links, changes, disclaimer and no-navigation warning. No redistribution of individual survey material."
+      },
+      "nied-gttm-2020": {
+        "decision": "approved",
+        "terms_url": "https://kiyuu.bosai.go.jp/GtTM/",
+        "scope": "OSEA modelled depth derivatives of the three GtTM regional grids for eastern Japan, Japan Sea and Nankai Trough in the reviewed Japanese catalogue.",
+        "conditions": "CC BY 4.0. Credit N. Chikasada (2020), NIED, doi:10.17598/NIED.0021, Cabinet Office and GEBCO 2019. Retain licence, changes, mixed resolution, unspecified vertical datum and no-navigation warning. No surveyed sounding or endorsement claims.",
+        "review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/9d2a470fe2830846f53283ad168681de23d2794d/docs/results/pacific-and-iwls.md"
       }
     },
     "source_requirements": {
@@ -4530,7 +4537,8 @@
         "osmshp",
         "osea-v6",
         "ga-australia-2026",
-        "ga-perth-2026"
+        "ga-perth-2026",
+        "nied-gttm-2020"
       ],
       "osea-europe-southwest": [
         "osm-odbl",
@@ -4636,7 +4644,9 @@
         "osm-odbl",
         "osea-v6",
         "portrayal",
-        "osmshp"
+        "osmshp",
+        "nied-gttm-2020",
+        "gebco-2026"
       ],
       "osea-japan-3d": [
         "osm-odbl",
@@ -4647,7 +4657,8 @@
         "osmshp",
         "copernicus-dem",
         "noaa-enc",
-        "noaa-public-download"
+        "noaa-public-download",
+        "nied-gttm-2020"
       ],
       "brazil-raster": [
         "brazil-instructions"
@@ -4710,7 +4721,8 @@
         "copernicus-dem",
         "osm-odbl",
         "osmshp",
-        "osea-v6"
+        "osea-v6",
+        "nied-gttm-2020"
       ],
       "osea-europe-norway": [
         "osm-odbl",
@@ -4816,8 +4828,8 @@
     },
     "packs": {
       "peru-raster": {
-        "review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/b34ea81ec72c1459303f3c965cfa0eed125cbc1e/docs/results/reader-66ebf8f.md",
-        "input_sha256": "b051a9e53f0a3017a1dc96903b02d8a5a2f3278a59481233a26245ae0ebdb6b6",
+        "review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/9d2a470fe2830846f53283ad168681de23d2794d/docs/results/reader-66ebf8f.md#regenerated-instructions-after-the-hydro-inventory-changes",
+        "input_sha256": "521d041c8a8955a3d77cdde8c2dcb13b98b233edb2f261c726ce7678596143fa",
         "sources": {
           "catalogues": [
             "https://www.dhn.mil.pe/portal/cartas-raster",
@@ -4831,8 +4843,8 @@
         ]
       },
       "brazil-raster": {
-        "review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/b34ea81ec72c1459303f3c965cfa0eed125cbc1e/docs/results/reader-66ebf8f.md",
-        "input_sha256": "7ca8f27d242940961f526cc9388a82c659fc3bf17dd70bb573104c118c922dce",
+        "review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/9d2a470fe2830846f53283ad168681de23d2794d/docs/results/reader-66ebf8f.md#regenerated-instructions-after-the-hydro-inventory-changes",
+        "input_sha256": "e8269406609cc6c300f9d5de34c5c838a30378ccdc9ddb122784c52d3c2e1359",
         "sources": {
           "catalogues": [
             "https://github.com/chartcatalogs/br_rnc_archive/releases/tag/2025-11-13"
@@ -4840,6 +4852,85 @@
         },
         "source_ids": [
           "brazil-instructions"
+        ]
+      },
+      "osea-australia-east": {
+        "review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/dcac7ced0918506f083e5157fcf4411cea72155a/docs/results/pacific-and-iwls.md#rebuilt-vector-packs",
+        "input_sha256": "9c77af8fe8a6b2d06a94679af84a732c9537da20f5dcd8547f6d9a19cf4cdb0d",
+        "sources": {
+          "australia": {
+            "generation": "3a1893f74dc64e19d1a443210ab7a0b5fefdae157a04ae330ecddace742d7d26",
+            "sha256": "52a0f409e95844ea380717a4c4bd3642c0a45d41807a46d61d2dd0ed85912d75",
+            "url": "https://github.com/bareboat-necessities/osm-chart-tiles/releases/download/tiles-australia-catalog-v6/catalog.json"
+          }
+        },
+        "source_ids": [
+          "osm-odbl",
+          "osea-v6",
+          "portrayal",
+          "osmshp",
+          "ga-australia-2026",
+          "ga-perth-2026",
+          "gebco-2026"
+        ]
+      },
+      "osea-australia-other": {
+        "review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/dcac7ced0918506f083e5157fcf4411cea72155a/docs/results/pacific-and-iwls.md#rebuilt-vector-packs",
+        "input_sha256": "7fd574b716478b9a52b840303f770b900350d1ac953a62157f176175948f33d3",
+        "sources": {
+          "australia": {
+            "generation": "3a1893f74dc64e19d1a443210ab7a0b5fefdae157a04ae330ecddace742d7d26",
+            "sha256": "52a0f409e95844ea380717a4c4bd3642c0a45d41807a46d61d2dd0ed85912d75",
+            "url": "https://github.com/bareboat-necessities/osm-chart-tiles/releases/download/tiles-australia-catalog-v6/catalog.json"
+          }
+        },
+        "source_ids": [
+          "osm-odbl",
+          "osea-v6",
+          "portrayal",
+          "osmshp",
+          "ga-australia-2026",
+          "ga-perth-2026",
+          "gebco-2026"
+        ]
+      },
+      "osea-australia-west": {
+        "review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/dcac7ced0918506f083e5157fcf4411cea72155a/docs/results/pacific-and-iwls.md#rebuilt-vector-packs",
+        "input_sha256": "e2695b3e3c1e293a61a045af80db35f551ed3ece325d22e9762e5b04c3080b58",
+        "sources": {
+          "australia": {
+            "generation": "3a1893f74dc64e19d1a443210ab7a0b5fefdae157a04ae330ecddace742d7d26",
+            "sha256": "52a0f409e95844ea380717a4c4bd3642c0a45d41807a46d61d2dd0ed85912d75",
+            "url": "https://github.com/bareboat-necessities/osm-chart-tiles/releases/download/tiles-australia-catalog-v6/catalog.json"
+          }
+        },
+        "source_ids": [
+          "osm-odbl",
+          "osea-v6",
+          "portrayal",
+          "osmshp",
+          "ga-australia-2026",
+          "ga-perth-2026",
+          "gebco-2026"
+        ]
+      },
+      "osea-japan": {
+        "review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/dcac7ced0918506f083e5157fcf4411cea72155a/docs/results/pacific-and-iwls.md#rebuilt-vector-packs",
+        "input_sha256": "0814ad9758288ba19a18e7b63a8394f375915c6c093dd4423bc21d6b8d630a70",
+        "sources": {
+          "japan": {
+            "generation": "a5fa45615bf0cac5049e10a9bccb7d198e6473b4f6ee0e9e4cdabdb33396317e",
+            "sha256": "1ee708c254f32a01f142b9289fa59cfef95ad7064ce6c09c616ab9b4e6046638",
+            "url": "https://github.com/bareboat-necessities/osm-chart-tiles/releases/download/tiles-japan-catalog-v6/catalog.json"
+          }
+        },
+        "source_ids": [
+          "osm-odbl",
+          "osea-v6",
+          "portrayal",
+          "osmshp",
+          "nied-gttm-2020",
+          "gebco-2026"
         ]
       }
     },
