@@ -1,5 +1,6 @@
 // Universal prepared packs are generated once with the pinned native BBN compiler.
 #include "generation.hpp"
+#include "audit.hpp"
 #include "coverage.hpp"
 #include "coverage_geometry.hpp"
 #include "package.hpp"
@@ -12,11 +13,12 @@
 #include <iostream>
 #include <iterator>
 #include <utility>
+#include <thread>
 
 namespace bbnpack::generation {
 namespace {
 using Clock = std::chrono::steady_clock;
-const std::string noaaBase = "https://www.charts.noaa.gov/ENCs/";
+const std::string noaaBaseUrl(noaaBase);
 const std::string shapesUrl = "https://raw.githubusercontent.com/chartcatalogs/catalogs/master/OSMSHP_Catalog.xml";
 const std::string catalogueUrl = "https://github.com/bareboat-necessities/bbn-charts-packs/releases/download/catalog-v1/catalog.json";
 
@@ -81,19 +83,26 @@ std::map<std::string, Ids> vectorInputs(const Json& index, const Json& item) {
     return result;
 }
 
+// Independent NOAA endpoints. Join both transfers before planning or checking
+// the revision, including when one transfer fails.
+void noaaCatalogues(const fs::path& polygons, const fs::path& active) {
+    auto list = std::async(std::launch::async, [&] { fetch(noaaBaseUrl + "ENCProdCat.xml", active); });
+    fetch(noaaBaseUrl + "ENCProdCat_19115.xml", polygons);
+    list.get();
+}
+
 Snapshot snapshot(const Json& index, const Json& item, const fs::path& work) {
     Snapshot data;
     for (const auto& [group, ids] : vectorInputs(index, item)) {
         const bool noaa = group == "noaa";
-        const auto url = noaa ? noaaBase + "ENCProdCat_19115.xml" :
+        const auto url = noaa ? noaaBaseUrl + "ENCProdCat_19115.xml" :
                                 oseaBase + "tiles-" + group + "-catalog-v6/catalog.json";
         auto source = work / (group + (noaa ? ".xml" : ".json"));
-        fetch(url, source);
         fs::path active;
         if (noaa) {
             active = work / "active.xml";
-            fetch(noaaBase + "ENCProdCat.xml", active);
-        }
+            noaaCatalogues(source, active);
+        } else fetch(url, source);
         const Json partition = plan(group, source, active);
         const auto& upstream = partition.at("inventory");
         Ids seen;
@@ -114,7 +123,7 @@ Snapshot snapshot(const Json& index, const Json& item, const fs::path& work) {
         std::map<std::string, std::size_t> selectedBands;
         for (const auto& record : selected)
             for (const auto& band : record.at("bands")) ++selectedBands[band.dump()];
-        data.coverage[group] = {{"eligible", upstream.size()}, {"assigned", selected.size()},
+        data.coverage[group] = {{"inventory_sha256", inventoryHash(upstream)}, {"eligible", upstream.size()}, {"assigned", selected.size()},
             {"unassigned", upstream.size() - seen.size()}, {"source_sha256", partition.at("source_sha256")},
             {"collection_bands", partition.at("bands")}, {"selected_bands", selectedBands},
             {"regional_counts", partition.at("counts")}, {"shared_references", partition.at("shared_references")}};
@@ -168,10 +177,9 @@ void assemble(const Options& opts, const fs::path& work, const Snapshot& data, J
                 const auto live = plan(group, directory / "catalog-v1.txt");
                 for (auto& [id, record] : records.items())
                     if (!live.at("inventory").contains(id)) throw std::runtime_error("NOAA inventory changed for " + id);
-                fetch(noaaBase + "ENCProdCat_19115.xml", work / "recheck.xml");
+                noaaCatalogues(work / "recheck.xml", work / "recheck-active.xml");
                 if (sha256(work / "recheck.xml") != data.sources.at(group).at("sha256").get<std::string>())
                     throw std::runtime_error("NOAA release changed during preparation");
-                fetch(noaaBase + "ENCProdCat.xml", work / "recheck-active.xml");
                 if (sha256(work / "recheck-active.xml") != data.sources.at(group).at("active_sha256").get<std::string>())
                     throw std::runtime_error("NOAA active catalogue changed during preparation");
                 for (auto& file : fs::directory_iterator(directory)) {
@@ -195,8 +203,10 @@ void assemble(const Options& opts, const fs::path& work, const Snapshot& data, J
         for (const auto& id : data.expected) names += id + "\n";
         const auto selection = work / "selection.txt";
         writeText(selection, names);
+        const auto workers = std::clamp(std::thread::hardware_concurrency(), 1u, 16u);
+        std::cout << "Chart preparation workers: " << workers << '\n';
         const std::vector<std::string> args = {opts.binary, "--cache-dir", cache, "--offline", "--prepare-cached",
-            "--profile", "--prepare-jobs", "4", "--depth-shades", "4", "--prepare-cell-list", selection};
+            "--profile", "--prepare-jobs", std::to_string(workers), "--depth-shades", "4", "--prepare-cell-list", selection};
         timed(opts.report, "cold", args);
         const auto actual = verifyInventory(cache, data.expected);
         timed(opts.report, "warm", args);
@@ -209,11 +219,15 @@ void assemble(const Options& opts, const fs::path& work, const Snapshot& data, J
         if (!warm.eof() || verifyInventory(cache, data.expected) != actual)
             throw std::runtime_error("Invalid warm run or changed generation identity");
         writeText(opts.report / "prepared.json", actual.dump());
-        std::int64_t features{};
+        std::vector<std::future<std::int64_t>> counts;
         for (int i = 0; i < 4; ++i) {
             auto shard = cache / ("features.sqlite.part-" + std::to_string(i) + ".sqlite");
-            features += Query(shard, "SELECT count(*) FROM dataset_record WHERE record_kind=0").count();
+            counts.push_back(std::async(std::launch::async, [shard] {
+                return Query(shard, "SELECT count(*) FROM dataset_record WHERE record_kind=0").count();
+            }));
         }
+        std::int64_t features{};
+        for (auto& count : counts) features += count.get();
         Json metrics = {{"download_seconds", elapsed}, {"source_bytes", bytes},
                         {"chart_count", actual.size()}, {"feature_count", features}};
         item.update(metrics);
@@ -336,12 +350,20 @@ void build(const Options& opts) {
         const auto location = work / "relocated-海";
         timed(opts.report, "install", {opts.binary, "--cache-dir", work / "cache", "--offline", "--packs-dir", location, "--install-pack", path});
         timed(opts.report, "verify", {opts.binary, "--cache-dir", work / "cache", "--offline", "--packs-dir", location, "--verify-pack", opts.id});
+        if (item.at("type") == "hydro") {
+            const auto reopened = verifyHydro(location / opts.id / revision / "hydro", item.at("forecast_days").get<int>());
+            for (const auto& [key, value] : reopened.items())
+                if (manifest.at(key) != value) throw std::runtime_error("Installed hydro metadata mismatch for " + key);
+        }
         if (item.at("type") == "terrain")
             timed(opts.report, "decode", {opts.binary.parent_path() / "bbn-support-export", location,
                 "check-terrain", location / opts.id / revision / "normalized-terrain-v3/runs.txt"});
-        if (item.at("type") == "vector" && verifyInventory(location / opts.id / revision, data.expected)
-            != readJson(opts.report / "prepared.json"))
-            throw std::runtime_error("Installed inventory differs from prepared data");
+        if (item.at("type") == "vector") {
+            const auto installed = verifyInventory(location / opts.id / revision, data.expected);
+            writeText(opts.report / "installed.json", installed.dump());
+            if (installed != readJson(opts.report / "prepared.json"))
+                throw std::runtime_error("Installed inventory differs from prepared data");
+        }
         if (compare) snapshots(opts.binary,opts.id,work/"cache",location,opts.report);
     }
     fs::copy_file(path, opts.report / path.filename(), fs::copy_options::overwrite_existing);
@@ -353,6 +375,10 @@ void build(const Options& opts) {
 
 int generate(int argc, char** argv) {
     using namespace bbnpack::generation;
+    if (argc == 3 && std::string_view(argv[1]) == "audit") {
+        std::cout << audit(catalogue(), argv[2]).dump(2) << '\n';
+        return 0;
+    }
     if (argc == 3 && std::string_view(argv[1]) == "jobs") {
         std::cout << select(catalogue(), argv[2], utc().tm_wday).dump() << '\n';
         return 0;

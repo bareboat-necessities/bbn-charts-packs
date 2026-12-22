@@ -1,5 +1,32 @@
 # Measurements
 
+## Regional validation at 929d785
+
+[Run 50945331997](https://github.com/bareboat-necessities/bbn-charts-packs/actions/runs/50945331997) used Chartplotter 2215743 on hosted Linux amd64. All nine OSEA packs passed, including the previously failing Helsinki and Adriatic views and the new Melilla, Fremantle and Cocos Islands cases. All 75 OSEA comparisons and 30 NOAA comparisons matched exactly. These views used the existing portrayal catalogue and disabled relief and basemap. Neither physical Raspberry Pi performance nor full terrain rendering was measured here.
+
+| Region | Chart references | Features | Compressed bytes | Installed bytes | Cold prep (s) | Install (s) | Verify (s) | Installer KiB | PNG matches |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| [noaa-east](https://github.com/bareboat-necessities/bbn-charts-packs/actions/runs/50945331997/job/157274473301) | 3675 | 2058057 | 3331282422 | 5067174077 | 306.99 | 28.77 | 14.93 | 93864 | 15 |
+| [noaa-pacific](https://github.com/bareboat-necessities/bbn-charts-packs/actions/runs/50945331997/job/157274473302) | 444 | 204540 | 357797515 | 532756778 | 24.48 | 2.28 | 1.47 | 93960 | 5 |
+| [noaa-west-north](https://github.com/bareboat-necessities/bbn-charts-packs/actions/runs/50945331997/job/157274473295) | 2116 | 1407336 | 2601548704 | 3730910211 | 185.29 | 19.17 | 9.42 | 93584 | 10 |
+| [osea-africa-mideast](https://github.com/bareboat-necessities/bbn-charts-packs/actions/runs/50945331997/job/157274473390) | 295 | 14536 | 140257728 | 164061358 | 6.63 | 0.55 | 0.26 | 94436 | 5 |
+| [osea-australia-east](https://github.com/bareboat-necessities/bbn-charts-packs/actions/runs/50945331997/job/157274473582) | 1490 | 325652 | 481155437 | 649448576 | 22.38 | 2.80 | 1.45 | 93480 | 10 |
+| [osea-australia-other](https://github.com/bareboat-necessities/bbn-charts-packs/actions/runs/50945331997/job/157274475957) | 261 | 5702 | 36047284 | 43966003 | 4.77 | 0.42 | 0.17 | 94096 | 5 |
+| [osea-australia-west](https://github.com/bareboat-necessities/bbn-charts-packs/actions/runs/50945331997/job/157274475811) | 1908 | 160962 | 332906273 | 441286876 | 16.31 | 2.52 | 1.00 | 94268 | 5 |
+| [osea-europe-north](https://github.com/bareboat-necessities/bbn-charts-packs/actions/runs/50945331997/job/157274473487) | 7527 | 3185803 | 4585194684 | 6285068246 | 244.98 | 33.33 | 12.75 | 94008 | 20 |
+| [osea-europe-northwest](https://github.com/bareboat-necessities/bbn-charts-packs/actions/runs/50945331997/job/157274473447) | 4184 | 2425229 | 2871102910 | 4081440591 | 167.19 | 18.90 | 10.72 | 93932 | 5 |
+| [osea-europe-southeast](https://github.com/bareboat-necessities/bbn-charts-packs/actions/runs/50945331997/job/157274473365) | 2222 | 787343 | 1132036937 | 1534079641 | 60.09 | 7.00 | 3.74 | 94588 | 10 |
+| [osea-europe-southwest](https://github.com/bareboat-necessities/bbn-charts-packs/actions/runs/50945331997/job/157274473425) | 5702 | 1211639 | 1524129971 | 2087484657 | 62.54 | 9.51 | 4.55 | 93888 | 5 |
+| [osea-japan](https://github.com/bareboat-necessities/bbn-charts-packs/actions/runs/50945331997/job/157274473314) | 1633 | 815892 | 851045333 | 1217825863 | 36.99 | 4.17 | 2.30 | 93876 | 10 |
+
+The 5 European regions total 10,252,722,230 compressed bytes, 14,152,134,493 installed bytes and 69.29 seconds for sequential installations. All 9 OSEA jobs together total 11,953,876,557 compressed bytes, 16,504,661,811 installed bytes and 79.20 seconds of summed install time, excluding downloads. The source plans reported zero unassigned cells. Their 25,222 regional references comprise 24,496 distinct OSEA identities plus 649 additional European and 77 additional Australian references. An independent C++ comparison of the nine downloaded `prepared.json` reports against the exact catalogue digests confirmed all 1,633 Japanese, 3,582 Australian and 19,281 European identities, including correct regional assignment. Each job compared its installed fingerprints to prepared ones locally. The new audit step will also compare the downloaded installation reports together.
+
+[NOAA Lakes and Rivers](https://github.com/bareboat-necessities/bbn-charts-packs/actions/runs/50945331997/job/157274473359) stopped before compilation when the ISO catalogue returned HTTP 404. Three other NOAA regions passed with the same source digest. Do not combine the previous run's Lakes and Rivers data with this run to claim a complete USA result.
+
+[Brazil](https://github.com/bareboat-necessities/bbn-charts-packs/actions/runs/50945331997/job/157274473255) peaked at 93,616 KiB and occupied 537,230,043 bytes after relocation. The earlier values were 204,840 KiB and 784,967,160 bytes. [Peru](https://github.com/bareboat-necessities/bbn-charts-packs/actions/runs/50945331997/job/157274473319) peaked at 94,208 KiB and occupied 319,527,753 bytes. Direct acquisition and installation took 25.94 and 6.92 seconds respectively. Both passed offline verification and removal.
+
+[World shapes](https://github.com/bareboat-necessities/bbn-charts-packs/actions/runs/50945331997/job/157274475939) measured 1214408011 bytes compressed and 1295020667 bytes installed. Installation took 2.23 seconds and verification took 1.07 seconds.
+
 ## Expanded pilot at 26d65d3
 
 [Run 50938392607](https://github.com/bareboat-necessities/bbn-charts-packs/actions/runs/50938392607) used hosted Linux amd64 with Chartplotter 2a2b353. Times are wall seconds. The vector install excludes downloading and uses an existing symbol catalogue. RSS is the installer process peak. These are CI measurements, with no physical Pi results.

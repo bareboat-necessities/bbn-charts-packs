@@ -51,7 +51,7 @@ jobs:
           apt-get -o Acquire::Retries=3 install -y --no-install-recommends \
             ca-certificates git build-essential cmake ninja-build pkg-config \
             libcurl4-openssl-dev libssl-dev libgeos-dev libxml2-dev \
-            libsqlite3-dev nlohmann-json3-dev libzstd-dev
+            libsqlite3-dev nlohmann-json3-dev libxxhash0 libzstd-dev
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0
         with:
           persist-credentials: false
@@ -59,7 +59,7 @@ jobs:
         name: Compile and test generation tools once
         run: |
           cmake -S . -B native -G Ninja -DCMAKE_BUILD_TYPE=Release
-          cmake --build native --parallel 3
+          cmake --build native --parallel "$(nproc)"
           ctest --test-dir native --output-on-failure
           find native -maxdepth 1 -type f -executable -print0 | tar --null -T - -czf tools.tar.gz
           echo "checksum=$(sha256sum tools.tar.gz | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
@@ -77,7 +77,7 @@ jobs:
           set -eu
           grep -Ex '[a-f0-9]{40}' generator.sha
           if [ "${{ github.event_name }}" = pull_request ]; then
-            matrix='["brazil-raster","peru-raster","osea-japan","noaa-east","noaa-lakes-rivers","noaa-west-north","noaa-pacific","osea-europe-north","osea-europe-northwest","osea-europe-southwest","osea-europe-southeast","osea-africa-mideast","osea-australia-east","osea-australia-west","osea-australia-other","world-shapes"]'
+            matrix='["noaa-east","osea-europe-north","noaa-west-north","osea-europe-northwest","osea-europe-southwest","noaa-lakes-rivers","world-shapes","osea-europe-southeast","osea-japan","noaa-pacific","osea-australia-east","osea-australia-west","brazil-raster","peru-raster","osea-africa-mideast","osea-australia-other"]'
           else
             matrix=$(native/bbn-pack jobs "$SELECTION")
           fi
@@ -101,7 +101,7 @@ jobs:
             pkg-config time xvfb xauth mesa-vulkan-drivers \
             libarchive-dev liblzma-dev libcairo2-dev libcurl4-openssl-dev libgdal-dev libgeos-dev libhdf5-dev liblua5.4-dev \
             libnetcdf-dev libpng-dev libpango1.0-dev libfribidi-dev librsvg2-dev \
-            libsdl2-dev libsqlite3-dev libssl-dev libvulkan-dev libxml2-dev nlohmann-json3-dev libzstd-dev zlib1g-dev
+            libsdl2-dev libsqlite3-dev libssl-dev libvulkan-dev libxml2-dev nlohmann-json3-dev libxxhash0 libzstd-dev zlib1g-dev
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0
         with:
           persist-credentials: false
@@ -119,7 +119,7 @@ jobs:
         run: |
           test "$(git -c safe.directory='*' -C plotter rev-parse HEAD)" = "$(cat generator.sha)"
           cmake -S plotter -B bin -G Ninja -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF
-          cmake --build bin --parallel 4 --target chartplotter bbn-support-export
+          cmake --build bin --parallel "$(nproc)" --target chartplotter bbn-support-export
       - id: bundle
         name: Bundle the pinned native BBN executables and offline terrain fixture
         run: |
@@ -143,7 +143,6 @@ jobs:
     timeout-minutes: 350
     strategy:
       fail-fast: false
-      max-parallel: 3
       matrix:
         pack: ${{ fromJSON(needs.plan.outputs.matrix) }}
     permissions:
@@ -152,17 +151,16 @@ jobs:
       ID: ${{ matrix.pack }}
       DEBIAN_FRONTEND: noninteractive
     steps:
-      - name: Install generation dependencies
+      - name: Install pack runtime dependencies
         run: |
           test "$(uname -m)" = x86_64
           df -h .
           apt-get -o Acquire::Retries=3 update -qq
           apt-get -o Acquire::Retries=3 install -y --no-install-recommends \
-            build-essential ca-certificates curl cmake fonts-dejavu-core fonts-noto-cjk git gh glslang-tools ninja-build \
-            pkg-config time xvfb xauth mesa-vulkan-drivers \
-            libarchive-dev liblzma-dev libcairo2-dev libcurl4-openssl-dev libgdal-dev libgeos-dev libhdf5-dev liblua5.4-dev \
-            libnetcdf-dev libpng-dev libpango1.0-dev libfribidi-dev librsvg2-dev \
-            libsdl2-dev libsqlite3-dev libssl-dev libvulkan-dev libxml2-dev nlohmann-json3-dev libzstd-dev zlib1g-dev
+            ca-certificates fonts-dejavu-core fonts-noto-cjk git gh time xvfb xauth mesa-vulkan-drivers \
+            libarchive13t64 liblzma5 libcairo2 libcurl4t64 libgdal36 libgeos-c1t64 libhdf5-310 liblua5.4-0 \
+            libnetcdf22 libpng16-16t64 libpango-1.0-0 libpangocairo-1.0-0 libfribidi0 librsvg2-2 \
+            libsdl2-2.0-0 libsqlite3-0 libssl3t64 libvulkan1 libxml2 libxxhash0 libzstd1 libproj25 proj-data zlib1g
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0
         with:
           persist-credentials: false
@@ -188,10 +186,11 @@ jobs:
           tar xzf compiler.tar.gz bin share/bbn-chartplotter
           test -s share/bbn-chartplotter/gebco-2026-medium.nc
           test -s share/bbn-chartplotter/gebco-2026-bootstrap.sqlite3
-          BBN_READER="$PWD/bin/chartplotter" native/test_package
-      - name: Verify all fifteen offline terrain regions together
+      - name: Verify native installation and all fifteen terrain fixtures once per matrix
         if: strategy.job-index == 0
-        run: native/terrain_e2e "$PWD/bin/chartplotter" "$PWD/bin/bbn-support-export"
+        run: |
+          BBN_READER="$PWD/bin/chartplotter" native/test_package
+          native/terrain_e2e "$PWD/bin/chartplotter" "$PWD/bin/bbn-support-export"
       - name: Prepare, check coverage, package, install and verify
         env:
           REBUILD: ${{ inputs.rebuild }}
@@ -223,6 +222,7 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: report-${{ matrix.pack }}
+          overwrite: true
           path: |
             report/*.manifest.json
             report/*.time
@@ -241,9 +241,44 @@ jobs:
       - if: always()
         run: df -h .
 
-  catalogue:
+  audit:
     needs: [plan, build]
-    if: always() && needs.plan.outputs.publish == 'true' && (needs.build.result == 'success' || needs.plan.outputs.matrix == '[]')
+    if: github.event_name == 'pull_request' || (inputs.rebuild && (inputs.selection == 'all' || inputs.selection == 'vector'))
+    runs-on: ubuntu-24.04
+    container: ${{ github.run_attempt == '1' && 'docker.io/library/debian:trixie' || 'public.ecr.aws/docker/library/debian:trixie' }}
+    steps:
+      - name: Install audit dependencies
+        run: |
+          apt-get -o Acquire::Retries=3 update -qq
+          apt-get -o Acquire::Retries=3 install -y --no-install-recommends \
+            ca-certificates git libcurl4t64 libssl3t64 libgeos-c1t64 libxml2 libsqlite3-0 libxxhash0 libzstd1
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v5
+        with:
+          name: generation-tools
+      - uses: actions/download-artifact@v5
+        with:
+          pattern: report-*
+          path: reports
+      - name: Compare all installed chart identities against upstream
+        env:
+          CHECKSUM: ${{ needs.plan.outputs.checksum }}
+        run: |
+          echo "$CHECKSUM  tools.tar.gz" | sha256sum -c -
+          tar xzf tools.tar.gz
+          native/bbn-pack audit reports > coverage-union.json
+          cat coverage-union.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: coverage-union
+          path: coverage-union.json
+          retention-days: 7
+
+  catalogue:
+    needs: [plan, build, audit]
+    if: always() && (needs.audit.result == 'success' || needs.audit.result == 'skipped') && needs.plan.outputs.publish == 'true' && (needs.build.result == 'success' || needs.plan.outputs.matrix == '[]')
     runs-on: ubuntu-24.04
     container: ${{ github.run_attempt == '1' && 'docker.io/library/debian:trixie' || 'public.ecr.aws/docker/library/debian:trixie' }}
     permissions:
@@ -253,7 +288,7 @@ jobs:
         run: |
           apt-get -o Acquire::Retries=3 update -qq
           apt-get -o Acquire::Retries=3 install -y --no-install-recommends \
-            ca-certificates git gh libcurl4-openssl-dev libssl-dev libgeos-dev libxml2-dev libsqlite3-dev libzstd-dev
+            ca-certificates git gh libcurl4t64 libssl3t64 libgeos-c1t64 libxml2 libsqlite3-0 libxxhash0 libzstd1
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0
         with:
           persist-credentials: false

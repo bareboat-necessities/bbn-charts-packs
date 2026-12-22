@@ -6,6 +6,7 @@
 
 #include <algorithm>
 #include <array>
+#include <bit>
 #include <charconv>
 #include <cmath>
 #include <cstdlib>
@@ -18,6 +19,10 @@
 #include <string>
 #include <utility>
 #include <tuple>
+
+// Linux generator uses the stable libxxhash0 C ABI to check BBN's seeded
+// product checksums. Pack volumes still use SHA-256.
+extern "C" std::uint64_t XXH64(const void*, std::size_t, std::uint64_t);
 
 namespace bbnpack {
 namespace {
@@ -236,13 +241,26 @@ Json verifyTerrain(const fs::path& directory,const std::vector<TerrainRun>& expe
     return {{"terrain_tiles",count},{"maximum_zoom",expected.back().zoom},{"terrain_sources",items}};
 }
 
+namespace {
+std::vector<char> checkProduct(const fs::path& path, std::int64_t checksum, std::size_t limit) {
+    const auto size = fs::file_size(path);
+    if (!size || size > limit) throw std::runtime_error("Invalid product length " + path.string());
+    std::vector<char> bytes(size);
+    std::ifstream input(path, std::ios::binary);
+    if (!input.read(bytes.data(), bytes.size()) || input.peek() != std::char_traits<char>::eof() ||
+        XXH64(bytes.data(), bytes.size(), 0) != std::bit_cast<std::uint64_t>(checksum))
+        throw std::runtime_error("Hydro product checksum mismatch " + path.string());
+    return bytes;
+}
+}
+
 Json verifyHydro(const fs::path& directory,int days) {
     if (days<1 || days>90) throw std::runtime_error("Invalid prediction window");
     auto db = openReadOnly(directory/"hydro.sqlite");
     Json counts = Json::object();
     Statement groups(db,"SELECT product,count(*) FROM stations GROUP BY product");
     while (groups.next()) counts[std::to_string(groups.integer(0))] = groups.integer(1);
-    if (!counts.contains("0") || !counts.contains("1"))
+    if (counts.size()!=2 || !counts.contains("0") || !counts.contains("1"))
         throw std::runtime_error("Incomplete hydrographic catalogue");
     const auto unavailable = scalar(db,"SELECT count(*) FROM unavailable");
     if (scalar(db,R"(
@@ -252,29 +270,53 @@ Json verifyHydro(const fs::path& directory,int days) {
         LEFT JOIN products p ON p.station=s.id AND p.kind=0
         LEFT JOIN files f ON f.path=p.path
         LEFT JOIN supplemental e ON e.station=s.id AND e.kind=3
-        WHERE b.id IS NULL OR b.x0<>s.lon OR b.y0<>s.lat
+        WHERE b.id IS NULL OR b.x0<>s.lon OR b.y0<>s.lat OR b.x1<>s.lon OR b.y1<>s.lat
+        OR s.subordinate IS NULL OR s.subordinate NOT IN (0,1)
         OR (s.subordinate=0 AND f.path IS NULL AND u.station IS NULL)
         OR (s.subordinate=1 AND e.station IS NULL)
         OR (u.station IS NOT NULL AND (s.product<>1 OR f.path IS NOT NULL))
     )")) throw std::runtime_error("Missing station forecasts or invalid spatial index");
-    Statement files(db,"SELECT path,bytes,start,end FROM files");
+    if (scalar(db,"SELECT count(*) FROM products p LEFT JOIN stations s ON p.station=s.id "
+                  "LEFT JOIN files f ON p.path=f.path WHERE s.id IS NULL OR f.path IS NULL OR p.kind<>0") ||
+        scalar(db,"SELECT count(*) FROM files WHERE path NOT IN (SELECT path FROM products)") ||
+        scalar(db,"SELECT count(*) FROM supplemental e LEFT JOIN stations s ON e.station=s.id WHERE s.id IS NULL") ||
+        scalar(db,"SELECT count(*) FROM unavailable u LEFT JOIN stations s ON u.station=s.id WHERE s.id IS NULL"))
+        throw std::runtime_error("Unbound hydro products or unexpected live data");
+    Statement files(db,"SELECT path,bytes,start,end,checksum FROM files");
     std::int64_t begin{},end=INT64_MAX;
     while (files.next()) {
         const auto path=files.text(0);
-        if (path.size()!=25 || !path.starts_with("noaa/") || !path.ends_with(".bin") ||
-            path.substr(5,16).find_first_not_of("0123456789abcdef")!=std::string::npos ||
+        if (path!=std::format("noaa/{:016x}.bin",std::bit_cast<std::uint64_t>(files.integer(4))) ||
+            files.integer(2)<=0 || files.integer(3)<=files.integer(2) ||
             files.integer(1)<32 || files.integer(1)>2*1024*1024 ||
-            files.integer(1)%16 || files.integer(1)/16*600!=files.integer(3)-files.integer(2)+600 ||
+            files.integer(1)%16 || (files.integer(1)/16-1)*600!=files.integer(3)-files.integer(2) ||
             fs::file_size(directory/path)!=static_cast<std::uint64_t>(files.integer(1)))
             throw std::runtime_error("Invalid forecast series " + path);
+        const auto bytes=checkProduct(directory/path,files.integer(4),2u<<20);
+        // Each 16-byte sample stores UTC seconds and two IEEE binary32 values.
+        for (std::size_t offset=0;offset<bytes.size();offset+=16) {
+            const auto little = [&](std::size_t pos,unsigned n) {
+                std::uint64_t value{};
+                for (unsigned i=0;i<n;++i)
+                    value |= std::uint64_t(static_cast<unsigned char>(bytes[offset+pos+i]))<<(i*8);
+                return value;
+            };
+            const auto component = [&](unsigned pos) {
+                return std::bit_cast<float>(static_cast<std::uint32_t>(little(pos,4)));
+            };
+            if (little(0,8)!=std::uint64_t(files.integer(2))+(offset/16)*600 ||
+                !std::isfinite(component(8)) || !std::isfinite(component(12)))
+                throw std::runtime_error("Invalid ten-minute forecast sample " + path);
+        }
         begin=std::max(begin,files.integer(2));
         end=std::min(end,files.integer(3));
     }
     if (!begin || end-begin<days*86400) throw std::runtime_error("Insufficient forecast availability");
-    Statement events(db,"SELECT station,kind FROM supplemental");
+    Statement events(db,"SELECT station,kind,checksum FROM supplemental");
     while (events.next()) {
         const auto path=directory/"noaa"/std::format("{}-3.bin",events.integer(0));
-        if (events.integer(1)!=3 || !fs::file_size(path)) throw std::runtime_error("Invalid event product");
+        if (events.integer(1)!=3) throw std::runtime_error("Invalid event product");
+        checkProduct(path,events.integer(2),1u<<18);
     }
     return {{"station_counts",counts},{"unavailable",unavailable},{"forecast_days",days},
             {"valid_from",begin},{"expires",end},{"hydro_provider","NOAA CO-OPS"},{"tide_datum","MLLW"}};

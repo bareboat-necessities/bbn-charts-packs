@@ -1,4 +1,5 @@
 #include "generation.hpp"
+#include "audit.hpp"
 #include "visual.hpp"
 
 #include <cstdlib>
@@ -57,6 +58,41 @@ void assets(const fs::path& dir) {
     reject([&]{ fetchOsea(file, dir, {name}); });
 }
 
+void installedUnion(const fs::path& dir) {
+    Json index;
+    const Json coverage = {{"source_sha256", "release"}, {"unassigned", 0}, {"assigned", 2},
+        {"regional_counts", {{"north", 2}, {"south", 2}}}, {"eligible", 3}, {"shared_references", 1},
+        {"collection_bands", {{"1", 3}}}, {"inventory_sha256", identityHash({"a", "b", "c"})}};
+    for (std::string id : {"north", "south"}) {
+        index[id] = {{"type", "vector"}, {"collection", "europe"}};
+        const auto root = dir / ("report-" + id);
+        fs::create_directory(root);
+        Json manifest = {{"id", id}, {"generator", "compiler"}, {"type", "vector"}, {"chart_count", 2}};
+        manifest["sources"]["europe"]["sha256"] = "release";
+        writeText(root / (id + ".manifest.json"), manifest.dump());
+        writeText(root / "coverage.json", Json{{"europe", coverage}}.dump());
+        Json records = {{"openseamap:b", "shared"}, {id == "north" ? "openseamap:a" : "openseamap:c", "local"}};
+        writeText(root / "prepared.json", records.dump());
+        writeText(root / "installed.json", records.dump());
+    }
+    check(audit(index, dir).at("europe").at("unique_installed") == 3, "Shared identity not deduplicated");
+    const auto south = dir / "report-south";
+    const auto manifest = south / "south.manifest.json";
+    auto changed = readJson(manifest);
+    changed["sources"]["europe"]["generation"] = "newer";
+    writeText(manifest, changed.dump());
+    reject([&]{ audit(index, dir); });
+    changed["sources"]["europe"].erase("generation");
+    writeText(manifest, changed.dump());
+    auto records = readJson(south / "installed.json");
+    records.erase("openseamap:c");
+    records["openseamap:unexpected"] = "local";
+    writeText(south / "installed.json", records.dump());
+    reject([&]{ audit(index, dir); });
+    writeText(south / "prepared.json", records.dump());
+    reject([&]{ audit(index, dir); }); // same counts, wrong union
+}
+
 void inventory(const fs::path& dir) {
     sqlite3* db{};
     check(sqlite3_open((dir / "chart-inventory.sqlite").c_str(), &db) == SQLITE_OK, "Open fixture");
@@ -77,9 +113,15 @@ void inventory(const fs::path& dir) {
 
 int main() {
     schedule();
+    check(bbnpack::retryHttp("https://www.charts.noaa.gov/ENCs/ENCProdCat_19115.xml", 404) &&
+          bbnpack::retryHttp("https://www.charts.noaa.gov/ENCs/ENCProdCat.xml", 404) &&
+          !bbnpack::retryHttp("https://www.charts.noaa.gov/ENCs/missing.zip", 404) &&
+          !bbnpack::retryHttp("https://www.charts.noaa.gov/ENCs/ENCProdCat.xml", 403) &&
+          bbnpack::retryHttp("https://example.org", 429), "Unexpected HTTP retry policy");
     auto work = (fs::temp_directory_path() / "bbnpak-test-XXXXXX").string();
     if (!mkdtemp(work.data())) throw std::runtime_error("Cannot create test directory");
     try {
+        installedUnion(work);
         assets(work);
         inventory(work);
     } catch (...) {

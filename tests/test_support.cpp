@@ -99,22 +99,40 @@ void hydro() {
         CREATE VIRTUAL TABLE bounds USING rtree_i32(id,x0,x1,y0,y1);
         CREATE TABLE unavailable(station,reason);
         CREATE TABLE products(station,kind,path);
-        CREATE TABLE files(path,bytes,start,end);
-        CREATE TABLE supplemental(station,kind);
+        CREATE TABLE files(path,bytes,start,end,checksum);
+        CREATE TABLE supplemental(station,kind,checksum);
         INSERT INTO stations VALUES(1,0,0,2,2),(2,1,1,3,3),(3,1,0,4,4);
         INSERT INTO bounds VALUES(1,2,2,2,2),(2,3,3,3,3),(3,4,4,4,4);
         INSERT INTO unavailable VALUES(3,'Unavailable');
-        INSERT INTO products VALUES(1,0,'noaa/0123456789abcdef.bin');
-        INSERT INTO files VALUES('noaa/0123456789abcdef.bin',2320,100,86500);
-        INSERT INTO supplemental VALUES(2,3);
+        INSERT INTO products VALUES(1,0,'noaa/4f00c3653735bf83.bin');
+        INSERT INTO files VALUES('noaa/4f00c3653735bf83.bin',2320,100,86500,5692764768481689475);
+        INSERT INTO supplemental VALUES(2,3,2059373364059512389);
     )");
     fs::create_directory(fixture.path/"noaa");
-    std::ofstream(fixture.path/"noaa/0123456789abcdef.bin",std::ios::binary) << std::string(2320,'a');
+    // 145 ten-minute UTC samples with two zero-valued float components.
+    std::string samples(2320,0);
+    for (unsigned i=0;i<145;++i)
+        for (unsigned j=0;j<8;++j)
+            samples[i*16+j]=static_cast<char>((std::uint64_t(100+i*600)>>(j*8))&255);
+    const auto series=fixture.path/"noaa/4f00c3653735bf83.bin";
+    std::ofstream(series,std::ios::binary) << samples;
     std::ofstream(fixture.path/"noaa/2-3.bin",std::ios::binary) << "fixture";
     check(verifyHydro(fixture.path,1).at("unavailable")==1);
     rejects([&] { (void)verifyHydro(fixture.path,2); });
-    fs::resize_file(fixture.path/"noaa/0123456789abcdef.bin",32);
+    fixture.sql("hydro.sqlite","UPDATE files SET start=start+600,end=end+600");
     rejects([&] { (void)verifyHydro(fixture.path,1); });
+    fixture.sql("hydro.sqlite","UPDATE files SET start=start-600,end=end-600");
+    std::ofstream(fixture.path/"noaa/2-3.bin",std::ios::binary) << "fiXture";
+    rejects([&] { (void)verifyHydro(fixture.path,1); });
+    std::ofstream(fixture.path/"noaa/2-3.bin",std::ios::binary) << "fixture";
+    samples.back()=1;
+    std::ofstream(series,std::ios::binary) << samples;
+    rejects([&] { (void)verifyHydro(fixture.path,1); });
+    fs::resize_file(series,32);
+    rejects([&] { (void)verifyHydro(fixture.path,1); });
+    samples.back()=0;
+    std::ofstream(series,std::ios::binary) << samples;
+    check(verifyHydro(fixture.path,1).at("unavailable")==1);
     fixture.sql("hydro.sqlite","DELETE FROM bounds WHERE id=2");
     rejects([&] { (void)verifyHydro(fixture.path,1); });
 }

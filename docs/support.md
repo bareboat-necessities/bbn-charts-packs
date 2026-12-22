@@ -25,6 +25,8 @@ The current export defaults to zoom 12. `BBN_TERRAIN_ZOOM` controls the level us
 
 The generation path requests ten-minute samples from reference stations. It requests regular currents in segments of at most 27 days plus the shared boundary date and removes the duplicate overlap. NOAA applies subordinate corrections. Subordinate products carry extrema and slack events only. An explicit provider statement that a station lacks predictions is stored in the `unavailable` table. Other missing prediction series or missing subordinate events block generation. Observations are excluded. Local products have precedence over packed products for the same station. Expired series cannot supply a present-time sample.
 
+The generator verifies station links, both endpoints of the spatial index bounds and each product checksum before packaging and again after installation. It uses Debian's `libxxhash0` to match the existing BBN XXH64 file keys. The manifest and archive use SHA-256. Verification reads one product at a time with a 2 MiB series limit and a 256 KiB event limit. It rejects orphaned records, observations, regular series with gaps in the recorded time range and mismatches in the installed validity window.
+
 The 21 December 2026 metadata check returned 3,502 tide records and 4,448 current station/bin records. The latter include 279 entries marked W. NOAA explicitly reported predictions unavailable for ACT0261 bin 1. These are catalogue observations, not a count of successfully prepared predictions. Canadian and XTide data are excluded pending product-specific rights review. A full prediction run and component-level update measurements remain outstanding.
 
 ## Local Linux amd64 measurements

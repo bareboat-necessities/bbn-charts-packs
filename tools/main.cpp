@@ -17,7 +17,7 @@ template<class T> T number(std::string_view text) {
 
 int main(int argc,char** argv) try {
     std::string_view action=argc>1?argv[1]:"";
-    if(action=="jobs" || action=="build") return generate(argc,argv);
+    if(action=="audit" || action=="jobs" || action=="build") return generate(argc,argv);
     if(action=="publish") return publish(argc,argv);
     if(action=="benchmark") return benchmark(argc,argv);
     if(action=="package") {
@@ -35,7 +35,7 @@ int main(int argc,char** argv) try {
         std::cout<<result.dump()<<'\n';
         return 0;
     }
-    std::cerr<<"bbn-pack jobs SELECTION\n"
+    std::cerr<<"bbn-pack jobs SELECTION\nbbn-pack audit REPORTS\n"
         "bbn-pack build --id ID --binary PATH [--incremental] [--report DIR] [--output DIR]\n"
         "bbn-pack package --metadata FILE --output DIR [--root CACHE] [--level N] [--volume-size BYTES]\n"
         "bbn-pack benchmark CACHE [--level N]\n"

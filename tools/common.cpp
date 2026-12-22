@@ -51,6 +51,7 @@ void fetch(const std::string& url,const fs::path& file,std::uint64_t limit) {
         if(!sink.stream) throw std::runtime_error("Cannot create "+tmp.string());
         curl_easy_reset(c);
         curl_easy_setopt(c,CURLOPT_URL,url.c_str());
+        if(attempt) curl_easy_setopt(c,CURLOPT_FRESH_CONNECT,1L);
         curl_easy_setopt(c,CURLOPT_PROTOCOLS_STR,"https");
         curl_easy_setopt(c,CURLOPT_REDIR_PROTOCOLS_STR,"https");
         curl_easy_setopt(c,CURLOPT_FOLLOWLOCATION,1L);
@@ -69,9 +70,9 @@ void fetch(const std::string& url,const fs::path& file,std::uint64_t limit) {
         sink.stream.close();
         if(status==CURLE_OK && code==200 && sink.stream) { fs::rename(tmp,file); return; }
         fs::remove(tmp);
-        if(attempt==3 || status==CURLE_WRITE_ERROR || (code>=400 && code<500 && code!=429 && code!=408))
+        if(attempt==3 || status==CURLE_WRITE_ERROR || !retryHttp(url,code))
             throw std::runtime_error("Download failed "+url+" HTTP "+std::to_string(code)+" "+curl_easy_strerror(status));
-        std::this_thread::sleep_for(std::chrono::seconds(1<<attempt));
+        std::this_thread::sleep_for(std::chrono::seconds((code==404 ? 5 : 1)<<attempt));
     }
 }
 
