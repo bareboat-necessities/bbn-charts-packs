@@ -15,12 +15,12 @@ namespace {
 // Other values use prior pilot estimates. Unknown IDs remain schedulable.
 int weight(const std::string& id) {
     static const std::map<std::string,int> seconds{
-        {"noaa-east",243},{"noaa-gulf",127},{"noaa-west",111},{"noaa-north",267},{"noaa-lakes-rivers",165},{"noaa-pacific",59},
+        {"noaa-east",243},{"noaa-gulf",153},{"noaa-west",111},{"noaa-north",267},{"noaa-lakes-rivers",165},{"noaa-pacific",59},
         {"osea-europe-norway",155},{"osea-europe-straits",131},{"osea-europe-finland",144},
-        {"osea-europe-britain",110},{"osea-europe-north-sea",130},{"osea-europe-southwest",129},
+        {"osea-europe-britain",124},{"osea-europe-north-sea",120},{"osea-europe-southwest",129},
         {"osea-europe-southeast",65},{"osea-japan",65},{"osea-australia-east",40},
         {"osea-australia-west",25},{"osea-australia-other",10},
-        {"brazil-raster",33},{"peru-raster",12},{"world-3d",17},{"world-shapes",7}
+        {"brazil-raster",33},{"peru-raster",7},{"world-3d",17},{"world-shapes",7}
     };
     auto it=seconds.find(id);
     return it==seconds.end() ? 60 : it->second;

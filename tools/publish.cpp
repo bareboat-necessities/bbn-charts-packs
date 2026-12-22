@@ -230,6 +230,10 @@ void sourceApproval(const Json& item, const Json& review) {
         if (!sources.contains(group)) continue;
         needs("osea-v6");
         needs("osm-odbl");
+        if (std::string_view(group)=="japan") {
+            needs("nied-gttm-2020");
+            needs("gebco-2026");
+        }
         if (std::string_view(group)=="australia") {
             needs("ga-australia-2026");
             needs("ga-perth-2026");
@@ -796,7 +800,7 @@ void selftest() {
     combined["type"]="terrain";
     combined["sources"]={{"noaa",Json::object()},{"japan",{{"sha256",hash}}}};
     combined["terrain_sources"]=Json::array({"fixture"});
-    Json rights=Json::array({"noaa-enc","noaa-public-download","osm-odbl","osea-v6"});
+    Json rights=Json::array({"noaa-enc","noaa-public-download","osm-odbl","osea-v6","nied-gttm-2020","gebco-2026"});
     for (const auto& key:rights) mixed["source_reviews"][key.get<std::string>()]=record;
     mixed["source_reviews"]["osea-v6"]["catalogue_sha256"]["japan"]=hash;
     mixed["source_requirements"]["osea-japan-3d"]=rights;
@@ -815,7 +819,7 @@ void selftest() {
         auto& sources=au["source_requirements"]["osea-japan-3d"];
         auto& build=au["packs"]["osea-japan-3d"];
         build["sources"]=coastal.at("sources");
-        for (const char* key:{"ga-australia-2026","ga-perth-2026","gebco-2026"}) {
+        for (const char* key:{"ga-australia-2026","ga-perth-2026"}) {
             reject([&]{sourceApproval(coastal,au);});
             au["source_reviews"][key]=record;
             sources.push_back(key);

@@ -126,6 +126,33 @@ void noaaInventory() {
         << R"({"count":3,"stations":[{"id":"A","currbin":0,"type":"H"},{"id":"A","currbin":2,"type":"S"},{"id":"A","currbin":2,"type":"S"}]})";
     rejects(verify);
 }
+void iwlsInventory() {
+    Fixture f;
+    f.sql("hydro.sqlite",R"(
+        CREATE TABLE stations(id,product,external,reference);
+        CREATE TABLE unavailable(station,reason);
+        INSERT INTO stations VALUES(1,2,'04380','diana/wlp1');
+        INSERT INTO unavailable VALUES(1,'CHS returned no WLP predictions for this inactive station and window');
+    )");
+    auto verify=[&]{verifyIwlsStations(f.path/"hydro.sqlite",f.path);};
+    nlohmann::json row={{"code","04380"},{"id","diana"},{"operating",false},
+        {"timeSeries",nlohmann::json::array({{{"code","wlp"},{"owner","CHS-SHC"},{"id","wlp1"}}})}};
+    auto write=[&]{std::ofstream(f.path/"iwls.json")<<nlohmann::json::array({row});};
+    write();
+    verify();
+    row["operating"]=true;
+    write();
+    rejects(verify);
+    row.erase("operating");
+    write();
+    rejects(verify);
+    f.sql("hydro.sqlite","DELETE FROM unavailable");
+    verify();
+    f.sql("hydro.sqlite","UPDATE stations SET reference='diana/other'");
+    rejects(verify);
+    f.sql("hydro.sqlite","DELETE FROM stations");
+    rejects(verify);
+}
 void hydro() {
     Fixture fixture;
     fixture.sql("hydro.sqlite",R"(
@@ -165,6 +192,15 @@ void hydro() {
     fs::copy_file(iwlsNoticePath(),fixture.path/"CHS-NOTICE.txt",fs::copy_options::overwrite_existing);
     auto combined=verifyHydro(fixture.path,1);
     check(combined.at("station_counts").at("2")==1 && combined.at("iwls_datum")=="station datum");
+    fixture.sql("hydro.sqlite",R"(
+        INSERT INTO stations VALUES(6,2,0,6,6);
+        INSERT INTO bounds VALUES(6,6,6,6,6);
+        INSERT INTO unavailable VALUES(6,'CHS returned no WLP predictions for this inactive station and window');
+    )");
+    check(verifyHydro(fixture.path,1).at("iwls_unavailable")==1);
+    fixture.sql("hydro.sqlite","UPDATE unavailable SET reason='Network error' WHERE station=6");
+    rejects([&]{(void)verifyHydro(fixture.path,1);});
+    fixture.sql("hydro.sqlite","DELETE FROM stations WHERE id=6; DELETE FROM bounds WHERE id=6; DELETE FROM unavailable WHERE station=6");
     fixture.sql("hydro.sqlite","UPDATE products SET path='noaa/4f00c3653735bf83.bin' WHERE station=5");
     rejects([&]{(void)verifyHydro(fixture.path,1);});
     fixture.sql("hydro.sqlite","UPDATE products SET path='canada/4f00c3653735bf83.bin' WHERE station=5");
@@ -204,6 +240,7 @@ int main() try {
     regionalCoverage();
     terrain();
     noaaInventory();
+    iwlsInventory();
     hydro();
     std::cout<<"Terrain coverage, database and hydro verification passed\n";
 } catch (const std::exception& error) {

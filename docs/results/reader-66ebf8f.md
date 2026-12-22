@@ -19,3 +19,12 @@ Both manifests specify zero files, zero payload bytes, zero volumes, redistribut
 | peru-raster | `b051a9e53f0a3017a1dc96903b02d8a5a2f3278a59481233a26245ae0ebdb6b6` |
 
 The second local test initially pointed verification at an old, empty registry because the move reused a destination directory. Moving the nested installation to a fresh directory and using its registry yielded the offline results above without downloading or preparing the charts again.
+
+## Regenerated instructions after the hydro inventory changes
+
+The generator input includes the C++ support code. Rebuilt both virtual manifests with the same reader after changing the hydro audit. Canonical JSON matched the preceding review after excluding only the revision, generation time and input digest. Both instructions still have zero files, zero installed payload bytes, no volumes, redistribution disabled and a single built-in operation equal to their pack ID. Both direct downloads passed installation, relocation to a fresh Unicode directory, offline verification and independent removal.
+
+| Provider | Direct acquisition and install s | Verify s | Local bytes with registry | Updated input SHA-256 |
+| --- | ---: | ---: | ---: | --- |
+| Brazil | 42.438 | 0.523 | 537230073 | `e8269406609cc6c300f9d5de34c5c838a30378ccdc9ddb122784c52d3c2e1359` |
+| Peru | 36.214 | 0.205 | 319527893 | `521d041c8a8955a3d77cdde8c2dcb13b98b233edb2f261c726ce7678596143fa` |

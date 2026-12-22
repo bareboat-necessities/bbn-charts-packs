@@ -2,6 +2,35 @@
 
 Earlier 15-mask, Peru-only and five-level shoreline measurements below predate the four-tier global base. See [current terrain fixtures](support.md) for the 14-mask catalogue.
 
+## Seven European regions and six NOAA regions
+
+[Run 51000870383](https://github.com/bareboat-necessities/bbn-charts-packs/actions/runs/51000870383) used Chartplotter 187a0f41 on hosted Linux amd64. The following 16 candidates passed individual installation and verification. Brazil and Peru also passed as instruction-only manifests. The two virtual manifests add no chart payload. This is partial run evidence, separate from releases, newer Pacific bathymetry trials and physical Raspberry Pi measurements. Missing timings are marked with a dash.
+
+| Candidate | Charts | Compressed bytes | Installed bytes | Cold prep s | Compress s | Install s | Verify s |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| noaa-east | 2601 | 2370531199 | 3585476140 | 170.28 | 26.10 | 19.57 | 8.58 |
+| noaa-gulf | 1110 | 1031599186 | 1586691981 | 109.84 | 15.31 | 8.72 | 5.54 |
+| noaa-lakes-rivers | 1662 | 1219497071 | 1879207106 | 119.51 | 16.16 | 9.69 | 6.19 |
+| noaa-north | 1193 | 1743184184 | 2467642115 | 206.82 | 24.12 | 13.35 | 8.25 |
+| noaa-pacific | 444 | 357923329 | 532760048 | 36.85 | 4.80 | 3.04 | 1.85 |
+| noaa-west | 925 | 875470184 | 1291578367 | 76.63 | 10.72 | 6.58 | 3.99 |
+| osea-europe-britain | 3762 | 1550266230 | 2125525033 | 87.66 | 14.12 | 10.83 | 5.16 |
+| osea-europe-finland | 2984 | 1715465904 | 2333005802 | 104.56 | 16.76 | 10.23 | 5.13 |
+| osea-europe-north-sea | 444 | 1584114844 | 2278793080 | 82.18 | 15.70 | 10.94 | 5.21 |
+| osea-europe-norway | 3068 | 1959622198 | 2641730970 | 110.03 | 19.44 | 11.99 | 6.26 |
+| osea-europe-southeast | 2497 | 1181118955 | 1590069989 | 42.16 | 9.51 | 5.99 | 2.90 |
+| osea-europe-southwest | 5702 | 1525768238 | 2087544233 | 89.93 | 14.61 | 12.62 | 5.45 |
+| osea-europe-straits | 1637 | 1634226942 | 2230560179 | 92.89 | 16.00 | 9.69 | 5.40 |
+| osea-japan | 1633 | 851043557 | 1217856767 | 44.24 | 8.48 | 5.21 | 3.00 |
+| world-3d | — | 609305259 | 956655779 | — | 5.40 | 1.89 | 1.19 |
+| world-shapes | — | 1213267522 | 1293986611 | — | 4.07 | 2.66 | 1.13 |
+
+The totals were **21,422,404,802 compressed bytes** and **30,099,084,200 installed bytes**. NOAA East used two volumes of 1,887,436,800 and 483,094,399 bytes. Europe totalled 11,150,583,311 bytes in seven single-volume packs. Norway had the smallest headroom at 40,377,802 bytes below the strict 2,000,000,000-byte ceiling.
+
+The native coverage audit run separately over completed groups matched all 7,114 NOAA IDs across six bands and 19,281 European IDs across five. The regional totals of 7,935 and 20,094 include 821 and 813 shared references respectively. Japan matched 1,633 IDs on the earlier source snapshot. All 110 available local and installed image hash pairs matched.
+
+[North Sea terrain](https://github.com/bareboat-necessities/bbn-charts-packs/actions/runs/51000870383/job/157459283330) failed acquisition with four incomplete requests out of 49,322. The first was HTTP 429 for GEBCO tile 8/144/89. The plan contained 6,432 GEBCO, 24,024 GLO-90 and 18,866 GLO-30 requests. No terrain size is inferred from the partial download.
+
 ## Hosted runner results, 22 December 2026
 
 [Reader 42301a92](https://github.com/bareboat-necessities/bbn-chartplotter/commit/42301a929d959cb0df28253b4a953cfe576d57b5) passed [all four hosted targets](https://github.com/bareboat-necessities/bbn-chartplotter/actions/runs/50981023652). One Linux amd64 artifact, manifest list SHA-256 `2ede4875b9fbc18244d310d75b1a0355575398a21061a2a7ad551e79a8220a6d`, reopened after relocation on Linux and Windows amd64 and arm64. Each target checked 127 synthetic vector meshes, four geographic shards, terrain, Low through Full basemap levels, 90 days of tide data, two current bins and transport recovery.

@@ -19,6 +19,7 @@ nlohmann::json verifyTerrain(const std::filesystem::path& directory,
 int terrainZoom();
 int forecastDays();
 bool forecastCurrent(const nlohmann::json& manifest, std::int64_t now);
+void verifyIwlsStations(const std::filesystem::path& database, const std::filesystem::path& snapshot);
 void verifyNoaaStations(const std::filesystem::path& database, const std::filesystem::path& snapshot);
 nlohmann::json verifyHydro(const std::filesystem::path& directory, int days);
 nlohmann::json prepareSupport(const std::filesystem::path& binary, const std::filesystem::path& cache,

@@ -309,6 +309,36 @@ void verifyNoaaStations(const fs::path& database,const fs::path& snapshot) {
     }
 }
 
+// An inactive gauge can still have predictions. Never omit its catalogue
+// entry, and only accept an explicit denial for a confirmed inactive site.
+void verifyIwlsStations(const fs::path& database,const fs::path& snapshot) {
+    const auto stations=Json::parse(std::ifstream(snapshot/"iwls.json"));
+    struct Site { std::string reference; bool inactive; };
+    std::map<std::string,Site> expected;
+    for (const auto& row:stations)
+        for (const auto& ts:row.at("timeSeries")) {
+            if (ts.at("code")!="wlp" || ts.at("owner")!="CHS-SHC") continue;
+            const Site site{row.at("id").get<std::string>()+"/"+ts.at("id").get<std::string>(),
+                            row.contains("operating") && row.at("operating")==false};
+            if (!expected.emplace(row.at("code").get<std::string>(),site).second)
+                throw std::runtime_error("Duplicate Canadian station");
+        }
+    if (expected.empty()) throw std::runtime_error("Empty Canadian station inventory");
+    auto db=openReadOnly(database);
+    Statement canadian(db,R"(
+        SELECT s.external,s.reference,u.station IS NOT NULL
+        FROM stations s LEFT JOIN unavailable u ON s.id=u.station WHERE s.product=2
+    )");
+    while (canadian.next()) {
+        const auto entry=expected.find(canadian.text(0));
+        if (entry==expected.end() || entry->second.reference!=canadian.text(1) ||
+            (canadian.integer(2) && !entry->second.inactive))
+            throw std::runtime_error("Unexpected IWLS station, series or unavailability "+canadian.text(0));
+        expected.erase(entry);
+    }
+    if (!expected.empty()) throw std::runtime_error("Missing Canadian station "+expected.begin()->first);
+}
+
 Json verifyHydro(const fs::path& directory,int days) {
     if (days<1 || days>90) throw std::runtime_error("Invalid prediction window");
     auto db = openReadOnly(directory/"hydro.sqlite");
@@ -320,7 +350,7 @@ Json verifyHydro(const fs::path& directory,int days) {
         throw std::runtime_error("Incomplete hydrographic catalogue");
     if (canadian && (sha256(directory/"CHS-NOTICE.txt")!=iwlsNoticeHash ||
         scalar(db,"SELECT count(*) FROM stations s LEFT JOIN products p ON p.station=s.id AND p.kind=0 "
-                  "WHERE s.product=2 AND (s.subordinate<>0 OR p.path IS NULL OR p.path NOT LIKE 'canada/%')")))
+                  "WHERE s.product=2 AND (s.subordinate<>0 OR (p.station IS NOT NULL AND p.path NOT LIKE 'canada/%'))")))
         throw std::runtime_error("Incomplete IWLS database or notice");
     const auto unavailable = scalar(db,"SELECT count(*) FROM unavailable");
     if (scalar(db,R"(
@@ -337,6 +367,7 @@ Json verifyHydro(const fs::path& directory,int days) {
         OR (u.station IS NOT NULL AND (
             p.station IS NOT NULL OR e.station IS NOT NULL OR u.reason IS NULL OR
             NOT ((s.product=1 AND u.reason='NOAA does not provide current predictions for this station')
+              OR (s.product=2 AND u.reason='CHS returned no WLP predictions for this inactive station and window')
               OR (s.product=0 AND s.subordinate=1 AND
                   u.reason='NOAA returned no MLLW high/low events for this window'))))
     )")) throw std::runtime_error("Missing station forecasts or invalid spatial index");
@@ -390,6 +421,7 @@ Json verifyHydro(const fs::path& directory,int days) {
             {"valid_from",begin},{"expires",end},{"hydro_provider","NOAA CO-OPS"},{"tide_datum","MLLW"}};
     if (canadian) {
         result["hydro_provider"]="NOAA CO-OPS + CHS IWLS";
+        result["iwls_unavailable"]=scalar(db,"SELECT count(*) FROM unavailable u JOIN stations s ON s.id=u.station WHERE s.product=2");
         result["iwls_datum"]="station datum";
         result["iwls_quality"]={{"qcFlagCode","2"},{"reviewed",false},{"units","m"},{"clock","UTC"}};
     }
@@ -415,23 +447,7 @@ Json prepareSupport(const fs::path& binary,const fs::path& cache,const Json& ite
         fs::copy_file(iwlsNoticePath(),cache/"hydro/CHS-NOTICE.txt");
         run({exporter,cache.string(),"iwls-snapshot",std::to_string(days),snapshot.string()});
         auto result=verifyHydro(cache/"hydro",days);
-        auto db=openReadOnly(cache/"hydro/hydro.sqlite");
-        std::map<std::string,std::string> expected;
-        std::ifstream input(snapshot/"iwls.json");
-        const auto stations=Json::parse(input);
-        for (const auto& row:stations)
-            for (const auto& ts:row.at("timeSeries"))
-                if (ts.at("code")=="wlp" && ts.at("owner")=="CHS-SHC")
-                    expected.emplace(row.at("code").get<std::string>(),
-                        row.at("id").get<std::string>()+"/"+ts.at("id").get<std::string>());
-        Statement canadian(db,"SELECT external,reference FROM stations WHERE product=2");
-        while (canadian.next()) {
-            const auto entry=expected.find(canadian.text(0));
-            if (entry==expected.end() || entry->second!=canadian.text(1))
-                throw std::runtime_error("Unexpected Canadian station or prediction series");
-            expected.erase(entry);
-        }
-        if (!expected.empty()) throw std::runtime_error("Missing Canadian stations");
+        verifyIwlsStations(cache/"hydro/hydro.sqlite",snapshot);
         if (result.at("station_counts").at("2")!=iwls.at("stations"))
             throw std::runtime_error("Incomplete Canadian coverage");
         return result;
