@@ -27,3 +27,16 @@ A Linux amd64 test with reader 66ebf8f reopened and verified Japan with all 1,63
 Checked all four paragraphs of [CHS clause 10](https://www.tides.gc.ca/en/licence-agreement) against the stored template hash after removing the surrounding quotation marks and HTML markup. The publisher's substitution of Bareboat Necessities yielded an exact match for [the shipped notice](../CHS-NOTICE.txt) with SHA-256 `909a9631b21f7f83c4472acdedb84a415815daa47d57b3bf33357df656e684a2`. Preserve CHS rights, non-endorsement and the prohibition on navigation, sale and commercial use. This notice check does not approve a particular forecast database.
 
 For December 22 through March 22 UTC, a focused native hydro test stored 12,961 ten-minute samples at 00490 and kept 04380 indexed with an explicit unavailable reason. Diana Bay returned empty WLP arrays for the full three 30-day windows and both halves of each. The exporter must reject incomplete windows, active sites without data and network errors. Check each unavailable entry against the pinned inventory before and after installation. The full NOAA and CHS run remains a separate requirement.
+
+## Rebuilt vector packs
+
+Local Linux amd64 pilots used the [same staged generator inputs](https://github.com/bareboat-necessities/bbn-charts-packs/tree/9d2a470fe2830846f53283ad168681de23d2794d) with the [66ebf8f reader and hosted platform evidence](reader-66ebf8f.md). Each candidate passed installation and verification. Rehashing each single volume matched the manifest. Each manifest identifies four shards, four shades, a portable little-endian format and the reviewed OSEA notice. The native union audit matched all 3,582 Australian IDs across five bands, with 77 consistent overlaps among 3,659 references. All 1,633 Japanese IDs matched across five bands.
+
+| Pack | Charts | Features | Compressed bytes | Installed bytes | Generator input SHA-256 |
+| --- | ---: | ---: | ---: | ---: | --- |
+| osea-australia-east | 1490 | 345294 | 504462909 | 685276432 | `9c77af8fe8a6b2d06a94679af84a732c9537da20f5dcd8547f6d9a19cf4cdb0d` |
+| osea-australia-other | 261 | 33558 | 80181901 | 110271893 | `7fd574b716478b9a52b840303f770b900350d1ac953a62157f176175948f33d3` |
+| osea-australia-west | 1908 | 207781 | 374394858 | 509422839 | `e2695b3e3c1e293a61a045af80db35f551ed3ece325d22e9762e5b04c3080b58` |
+| osea-japan | 1633 | 832631 | 874985971 | 1257626275 | `0814ad9758288ba19a18e7b63a8394f375915c6c093dd4423bc21d6b8d630a70` |
+
+The table covers source and redistribution review for these specific inputs on 66ebf8f. It does not cover a different Chartplotter commit, different catalogue, a public release or the terrain packs. The pilot used the environment TLS trust store and did not run the CI image comparisons. The hosted workflow must still pass validation. Each released volume needs its own final SHA-256 and size check.
