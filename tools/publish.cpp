@@ -174,6 +174,37 @@ void candidate(const Json& item) {
             std::chrono::system_clock::now()).time_since_epoch().count());
 }
 
+// A rights decision only covers the documented use. The second gate binds
+// that decision to a concrete source inventory and a reviewed generation.
+void sourceApproval(const Json& item, const Json& review) {
+    const auto id=field(item,"id");
+    const auto& required=review.at("source_requirements").at(id);
+    check(required.is_array() && !required.empty(), "No source inventory for "+id);
+    for (const auto& key:required) {
+        const auto name=key.get<std::string>();
+        const auto& record=review.at("source_reviews").at(name);
+        check(record.at("decision")=="approved" && field(record,"terms_url").starts_with("https://") &&
+              !field(record,"scope").empty() && !field(record,"conditions").empty(),
+              "Source review outstanding for "+id+" / "+name);
+    }
+    const auto& sources=item.at("sources");
+    if (item.at("type")=="virtual")
+        check(item.at("redistribution")==false && item.at("volumes").empty(),
+              "Only provider instructions are approved");
+    if (id=="world-3d")
+        check(sources.at("world_grid")=="GEBCO_2026" &&
+              item.at("terrain_sources")==Json::array({Json::array({"GEBCO","2026","Approximate mean sea level"})}),
+              "Worldwide relief contains unreviewed inputs");
+    if (id=="tides-currents")
+        check(item.at("hydro_provider")=="NOAA CO-OPS", "Unreviewed hydro provider");
+    check(review.at("packs").contains(id), "No reviewed build for "+id);
+    const auto& approval=review.at("packs").at(id);
+    check(approval.at("sources")==sources && approval.at("source_ids")==required &&
+          approval.at("input_sha256")==item.at("input_sha256"),"Changed sources require review");
+    if (item.at("type")=="terrain")
+        check(approval.at("terrain_sources")==item.at("terrain_sources"),"Changed terrain inventory");
+}
+
 void validate(const Json& item, const Json& reviews) {
     candidate(item);
     const auto generator = field(item, "generator");
@@ -182,13 +213,12 @@ void validate(const Json& item, const Json& reviews) {
     const auto https = [](const Json& object, const char* key) {
         return std::regex_match(object.value(key, ""), std::regex("https://[^/[:space:]]+[^[:space:]]*"));
     };
+    sourceApproval(item,review);
     for (auto platform : platforms)
         check(https(review.at("platform_reports"), platform), std::string("Missing native report for ") + platform);
     auto id = field(item, "id");
-    check(review.at("packs").contains(id), "Missing redistribution approval for " + id);
     const auto& approval = review.at("packs").at(id);
     check(https(approval, "review_url"), "Missing redistribution and coverage review");
-    check(approval.at("input_sha256") == item.at("input_sha256"), "Changed sources require review");
 }
 
 void consistent(const Index& packs) {
@@ -557,7 +587,24 @@ void selftest() {
     reject([&]{ validate(item, reviews); });
     auto& review = reviews[pin()];
     for (auto platform : platforms) review["platform_reports"][platform] = "https://example.org/native";
-    review["packs"]["brazil-raster"] = {{"review_url","https://example.org/rights"},{"input_sha256",hash}};
+    item["redistribution"]=false;
+    item["sources"]={{"catalogues",Json::array({"fixture"})}};
+    const auto required=Json::array({"raster-instructions"});
+    review["source_requirements"]["brazil-raster"]=required;
+    auto& record=review["source_reviews"]["raster-instructions"];
+    record={{"decision","approved"},{"scope","metadata only"},{"conditions","No charts"},
+            {"terms_url","https://example.org/terms"}};
+    review["packs"]["brazil-raster"] = {{"review_url","https://example.org/rights"},{"input_sha256",hash},
+                                         {"source_ids",required},{"sources",item.at("sources")}};
+    record["decision"]="pending";
+    reject([&]{ validate(item,reviews); });
+    record["decision"]="approved";
+    item["redistribution"]=true;
+    reject([&]{ validate(item,reviews); });
+    item["redistribution"]=false;
+    item["sources"]["other"]="unreviewed";
+    reject([&]{ validate(item,reviews); });
+    item["sources"].erase("other");
     validate(item, reviews);
     item["input_sha256"] = std::string(64,'c');
     reject([&]{ validate(item, reviews); });

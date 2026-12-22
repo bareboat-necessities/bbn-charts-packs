@@ -15,6 +15,30 @@ The inputs of a particular build determine its release eligibility. Neither an u
 | [IHO S-101 portrayal catalogue](https://github.com/iho-ohi/S-101_Portrayal-Catalogue/tree/05063500e898544c90078ab78a61efc72b7e62f3), symbols, fonts | Record the reference hash. The exporter excludes the portrayal directory, raw symbols, font files, and device-specific caches. | Review rights for any embedded derived representations and ensure offline operation before clearing a revision. |
 | [Brazil snapshot](https://github.com/chartcatalogs/br_rnc_archive/releases/tag/2025-11-13), [Peru DHN](https://www.dhn.mil.pe/portal/cartas-raster), [SEHINAV terms](https://www.dhn.mil.pe/sehinav/index.php?seccion=carta_raster) | Original chart rights remain with the providers. | Virtual manifests contain no raster payloads. Source-specific terms apply on direct acquisition. |
 
+## Source decisions for the four-level generator
+
+The [review registry](../reviews.json) uses the [pinned reader](https://github.com/bareboat-necessities/bbn-chartplotter/commit/ec5f23de2857e877600168ad53d6bdf4fa49ef14). Source decisions describe permitted uses. A build record additionally binds the exact generator, pack, complete source object, source requirements, input fingerprint and, for relief, the observed terrain source list. A change in any of these needs another review. A pending source blocks distribution even with a matching fingerprint.
+
+### Brazil metadata only
+
+Reviewed the [Brazilian Navy restrictions](https://www.marinha.mil.br/chm/dados-do-segnav/cartas-raster) and the [2025-11-13 acquisition reference](https://github.com/chartcatalogs/br_rnc_archive/releases/tag/2025-11-13). Approve publication of BBN's declarative provider instructions, identifiers, footprint index and notices only. No permission is claimed for redistribution of the provider images, extracted rasters, archive, or a commercially derived chart product. A reference to the snapshot does not certify that the snapshot is current or authorize the host's redistribution.
+
+The local C++ generator produced input fingerprint `b1b199b9f129380c3b173e596ded63f70163750ca53e54ae36ded36888ab707f`. The manifest has 550 distinct supported IDs and 616 indexed footprints, zero files, zero volumes and zero payload bytes. The operation is restricted to `brazil-raster` with redistribution disabled. The [earlier hosted acquisition](https://github.com/bareboat-necessities/bbn-charts-packs/actions/runs/50960799025/job/157327264139) verified all 550 supported IDs after relocation. The earlier result provides context only. Each release must pass its own acquisition and offline verification checks. Coverage is limited to the supported snapshot index.
+
+### Peru metadata only
+
+Approve BBN instructions and catalogue references only. Retain [DHN](https://www.dhn.mil.pe/portal/cartas-raster) and [SEHINAV](https://www.dhn.mil.pe/sehinav/index.php?seccion=carta_raster) credits and restrictions. Bind a build only after checking both provider page digests and reconciling supported IDs against the downloaded catalogue. No image redistribution is approved.
+
+### Worldwide GEBCO relief
+
+The [GEBCO grid terms](https://www.gebco.net/data-products/gridded-bathymetry/terms-of-use) allow adaptation and redistribution of the published [2026 grid](https://www.gebco.net/data-products-gridded-bathymetry-data/gebco2026-grid). Preserve the citation, approximate sea-level datum, transformation notice, endorsement exclusions and navigation warning in [credits](../LICENSES/credits.md) and [terrain notices](../LICENSES/TERRAIN.md). Only the GEBCO 2026 grid is in scope. Imported, independently acquired and blended regional layers need separate review. Require the production grid and the complete 349,525-tile pyramid before approving a specific build.
+
+### Other sources
+
+The approved scope for [NOAA CO-OPS](https://tidesandcurrents.noaa.gov/disclaimers.html) covers unannotated government station and prediction products only. Inspect each release for restrictions, dates, transformed fields and credit. Live observations, Canadian predictions and third-party harmonics are excluded. The approval for [OSM data](https://www.openstreetmap.org/copyright) requires attribution, an [ODbL](https://opendatacommons.org/licenses/odbl/1-0/) notice and access to the applicable adapted database. It cannot clear an entire mixed-source OSEA package. NOAA producer assent does not resolve third-party ENC rights or demonstrate recipient assent for direct downloads.
+
+The platform report URLs identify native reference-pack jobs only. Hosted ARM64 results cannot fill either physical Raspberry Pi entry. No approval in this ledger is an endorsement by a provider.
+
 ## NOAA ENC derivatives
 
 The publisher accepted the producer obligations in [section 3](https://charts.noaa.gov/ENCs/Agreement.shtml) on 21 December 2026, including full liability for the modified product. The [bundled agreement](../LICENSES/NOAA-ENC.txt) reproduces the NOAA exchange-set text with normalized whitespace and registered marks. The original `ENC_ROOT/USERAGREEMENT.TXT` from US1EEZ1M had SHA-256 `27b503af0727216809c8cc9cd73a8895073f43535f4e1bdba8b0b14c599f848f`. Check current upstream terms and third-party notices on every source review. The reviewed display text has a separate digest in the build and manifest.
