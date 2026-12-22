@@ -32,7 +32,7 @@ const std::string marker = R"(BBN universal chart packs v1
 
 Read the matching manifest for the exact data sources, transformations, revision, attribution and validity. Preserve the notices under LICENSES when sharing. [Source credits and terms](https://github.com/bareboat-necessities/bbn-charts-packs/tree/main/LICENSES).
 
-Where applicable, © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), including OpenSeaMap. The adapted OSM databases in the downloads are available under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). NOAA ENC and CO-OPS data are processed by BBN. Terrain may include the [GEBCO_2026 Grid](https://doi.org/10.5285/4f68d5c7-45eb-f999-e063-7086abc036fa), GEBCO Bathymetric Compilation Group 2026. Interpolated grid values are not surveyed soundings. Virtual raster manifests contain no chart images.)";
+Where applicable, © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), including OpenSeaMap. The adapted OSM databases in the downloads are available under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). NOAA CO-OPS predictions are processed by BBN. Before accessing any modified [NOAA ENC](https://charts.noaa.gov/ENCs/ENCs.shtml) content, read and accept the [NOAA User Agreement](https://charts.noaa.gov/ENCs/Agreement.shtml) in BBN. Do not access or redistribute ENC data without preserving the origin and obtaining acceptance. Terrain may include the [GEBCO_2026 Grid](https://doi.org/10.5285/4f68d5c7-45eb-f999-e063-7086abc036fa), GEBCO Bathymetric Compilation Group 2026. Interpolated grid values are not surveyed soundings. Virtual raster manifests contain no chart images.)";
 const std::string stable = "catalog-v1";
 constexpr const char* platforms[]{"linux-amd64", "linux-arm64", "windows-amd64", "windows-arm64", "pi4", "pi5"};
 const std::regex revisionPattern("[0-9]{14}-[a-f0-9]{12}");
@@ -131,12 +131,22 @@ void currentHydro(const Json& item, std::int64_t now) {
     check(bbnpack::forecastCurrent(item,now), "Expired, incomplete or future prediction window");
 }
 
+void checkEncAgreement(const Json& item) {
+    const auto& sources = item.at("sources");
+    if (!field(item,"id").starts_with("noaa-") && !sources.contains("noaa")) return;
+    const auto& enc = sources.at("noaa");
+    check(field(enc,"terms_url")==bbnpack::encTerms &&
+          field(enc,"terms_sha256")==bbnpack::reviewedEncTerms(),
+          "Missing or changed NOAA ENC agreement");
+}
+
 void candidate(const Json& item) {
     validateFormat(item);
     check(field(item,"generator")==pin(), "Mismatched compiler");
     check(!field(item,"attribution").empty() && field(item,"disclosure").find("Not for navigation")!=std::string::npos,
           "Missing attribution or navigation warning");
     if (item.at("type")!="virtual") {
+        checkEncAgreement(item);
         for (const auto& notice : fs::directory_iterator(bbnpack::root()/"LICENSES")) {
             if (!notice.is_regular_file()) continue;
             const auto name=notice.path().filename().string();
@@ -500,6 +510,14 @@ void selftest() {
     forecast["expires"]=86500u;
     forecast["sources"]["pilot"]=true;
     reject([&]{ currentHydro(forecast,100); });
+    Json encItem{{"id","noaa-east"},{"sources",{{"noaa",{{"terms_url",bbnpack::encTerms},{"terms_sha256",bbnpack::reviewedEncTerms()}}}}}};
+    checkEncAgreement(encItem);
+    encItem["sources"]["noaa"]["terms_sha256"]="unreviewed";
+    reject([&]{ checkEncAgreement(encItem); });
+    encItem["id"]="osea-japan-3d";
+    reject([&]{ checkEncAgreement(encItem); });
+    encItem["sources"].erase("noaa");
+    checkEncAgreement(encItem);
     auto item = definitions().at("brazil-raster");
     const std::string hash(64,'a');
     item.update({{"generator",pin()}, {"revision","20261221000000-abcdefabcdef"},

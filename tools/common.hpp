@@ -1,6 +1,7 @@
 #pragma once
 #include <cstdint>
 #include <filesystem>
+#include <stdexcept>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -8,6 +9,14 @@
 namespace bbnpack {
 const std::filesystem::path& root();
 std::string sha256(const std::filesystem::path& file);
+// BBN publisher assent covers this exact display text. Changes require review.
+inline constexpr std::string_view encTerms = "https://charts.noaa.gov/ENCs/Agreement.shtml";
+inline std::string reviewedEncTerms() {
+    auto digest = sha256(root() / "LICENSES/NOAA-ENC.txt");
+    if (digest != "3b42f5da884a8b4bd4c93b2b22a9dd93a25c8eb1feadd3d0fcc1b9347ca677ca")
+        throw std::runtime_error("NOAA ENC agreement changed. Review before using publisher assent.");
+    return digest;
+}
 // NOAA can transiently return 404 while replacing its rolling catalogues.
 inline constexpr std::string_view noaaBase = "https://www.charts.noaa.gov/ENCs/";
 inline bool retryHttp(std::string_view url, long code) {

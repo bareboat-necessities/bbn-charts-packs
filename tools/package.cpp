@@ -22,7 +22,8 @@ static std::string lower(std::string_view name) {
 }
 
 bool portable(std::string_view name) {
-    if(name.size()>1024) return false;
+    // The installer owns its verification index on every platform.
+    if(name.size()>1024 || lower(name.substr(0,name.find('/')))==".bbn-index") return false;
     for(;;) {
         auto end=name.find('/');
         auto part=name.substr(0,end);

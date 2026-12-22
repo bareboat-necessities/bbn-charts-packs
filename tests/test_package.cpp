@@ -134,7 +134,7 @@ void testWriter(const fs::path& base, const fs::path& cache, const fs::path& usb
     }
     expect(total == manifest.at("compressed_size"), "Incorrect compressed byte count");
     checkStation(cache / "hydro/hydro.sqlite");
-    for (auto name : {"../x", "C:/data", "/root", "a//b", "con.db", "a/PRN", "file.", "NUL",
+    for (auto name : {".bbn-index", ".BBN-INDEX/sub", "../x", "C:/data", "/root", "a//b", "con.db", "a/PRN", "file.", "NUL",
                       "sub/../x", "a\\b", "COM1.txt", "x/Lpt9", "file ", ".", "a/", ""})
         expect(!bbnpack::portable(name), std::string("Accepted unsafe path ") + name);
     expect(bbnpack::portable("hydro/points"), "Valid payload path rejected");
@@ -233,7 +233,7 @@ void testReader(const char* reader, const fs::path& base, const fs::path& cache,
     invoke({"--prune-packs"});
     active("test-1");
     for (const auto& names : std::vector<std::vector<std::string>>{
-            {"../escaped"}, {"hydro/../../escaped"}, {"C:/data"}, {"hydro/CON"}, {"a//b"},
+            {".BBN-INDEX"}, {"../escaped"}, {"hydro/../../escaped"}, {"C:/data"}, {"hydro/CON"}, {"a//b"},
             {"hydro\\data"}, {"same", "same"}, {"broken.sqlite"}}) {
         customFrame(bad, first, names);
         rejected("malformed record " + names.front(), [&] { install(bad / file); });

@@ -15,6 +15,16 @@ The inputs of a particular build determine its release eligibility. Neither an u
 | [IHO S-101 portrayal catalogue](https://github.com/iho-ohi/S-101_Portrayal-Catalogue/tree/05063500e898544c90078ab78a61efc72b7e62f3), symbols, fonts | Record the reference hash. The exporter excludes the portrayal directory, raw symbols, font files, and device-specific caches. | Review rights for any embedded derived representations and ensure offline operation before clearing a revision. |
 | [Brazil snapshot](https://github.com/chartcatalogs/br_rnc_archive/releases/tag/2025-11-13), [Peru DHN](https://www.dhn.mil.pe/portal/cartas-raster), [SEHINAV terms](https://www.dhn.mil.pe/sehinav/index.php?seccion=carta_raster) | Original chart rights remain with the providers. | Virtual manifests contain no raster payloads. Source-specific terms apply on direct acquisition. |
 
+## NOAA ENC derivatives
+
+The publisher accepted the producer obligations in [section 3](https://charts.noaa.gov/ENCs/Agreement.shtml) on 21 December 2026, including full liability for the modified product. The [bundled agreement](../LICENSES/NOAA-ENC.txt) reproduces the NOAA exchange-set text with normalized whitespace and registered marks. The original `ENC_ROOT/USERAGREEMENT.TXT` from US1EEZ1M had SHA-256 `27b503af0727216809c8cc9cd73a8895073f43535f4e1bdba8b0b14c599f848f`. Check current upstream terms and third-party notices on every source review. The reviewed display text has a separate digest in the build and manifest.
+
+The generator uses publisher assent only for its own installation check. BBN shows the agreement before downloading or activating ENC content, including terrain built with overlapping NOAA cells. Each recipient must agree in the viewer or explicitly pass `--accept-noaa-enc` after reading the terms. CO-OPS forecasts alone do not trigger this requirement. Keep the NOAA source link and notices with offline transfers. A public GitHub asset link permits direct retrieval outside the installer. Verify that distribution path satisfies the acceptance condition before clearing such an asset. Do not treat producer assent as recipient assent.
+
+## Raster restrictions
+
+[Brazil DHN/CHM](https://www.marinha.mil.br/chm/dados-do-segnav/cartas-raster) retains copyright. Commercial reproduction, compilation and derivative use require separate authorization. The BBN acquisition path uses a dated third-party snapshot. Confirm the snapshot against the provider before relying on it. Peru DHN and SEHINAV prohibit commercial reproduction, compilation and transactions covering any part of their charts. BBN publishes acquisition instructions only. No image licence is conveyed by either manifest.
+
 ## Evidence accompanying a release
 
 The manifest records the disclosure and SHA-256 of each accompanying notice. The release command compares these with the repository notices, checks the pinned generator and source fingerprint against the reviewed record, and refuses missing evidence. The GitHub release description identifies unofficial status, carriage limitations and source terms. Raster manifests contain credits and disclosure directly. Source approval for an adapted grid does not extend to every observation or chart used by its producer.

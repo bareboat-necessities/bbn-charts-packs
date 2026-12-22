@@ -128,7 +128,11 @@ Snapshot snapshot(const Json& index, const Json& item, const fs::path& work) {
             {"collection_bands", partition.at("bands")}, {"selected_bands", selectedBands},
             {"regional_counts", partition.at("counts")}, {"shared_references", partition.at("shared_references")}};
         data.sources[group] = {{"url", url}, {"sha256", sha256(source)}};
-        if (noaa) data.sources[group]["active_sha256"] = sha256(active);
+        if (noaa) {
+            data.sources[group]["active_sha256"] = sha256(active);
+            data.sources[group]["terms_url"] = encTerms;
+            data.sources[group]["terms_sha256"] = reviewedEncTerms();
+        }
         else data.sources[group]["generation"] = readJson(source).at("generation");
     }
     auto& type = item.at("type");
@@ -303,6 +307,16 @@ void build(const Options& opts) {
     item["disclosure"] = item.at("type") == "virtual" ?
         "Provider acquisition only. No chart image rights are granted by this manifest. Check edition, datum and local terms before use. Not for navigation." :
         "Unofficial BBN derivative for evaluation. Not for navigation or safety at sea. Preserve source notices and attribution. See LICENSES in the installed pack.";
+    if (data.sources.contains("noaa"))
+        item["disclosure"] = item.at("disclosure").get<std::string>() +
+            " Source: NOAA ENC https://charts.noaa.gov/ENCs/ENCs.shtml. Accept the NOAA User Agreement before access. "
+            "BBN modifies these data. No official status or federal carriage compliance. Check current editions and survey dates.";
+    if (opts.id == "brazil-raster")
+        item["disclosure"] = "Brazilian Navy DHN/CHM. BBN downloads the chartcatalogs snapshot dated 2025-11-13. "
+            "Commercial reproduction, compilation or derivation requires separate authorization. Check current editions and terms at https://www.marinha.mil.br/chm/dados-do-segnav/cartas-raster. Not for navigation.";
+    if (opts.id == "peru-raster")
+        item["disclosure"] = "Marina de Guerra del Peru, DHN and SEHINAV. No commercial reproduction, compilation or transaction in whole or in part. "
+            "Check https://www.dhn.mil.pe/portal/cartas-raster and https://www.dhn.mil.pe/sehinav/index.php?seccion=carta_raster. Not for navigation.";
     item["notice_sha256"] = Json::object();
     if (item.at("type") != "virtual")
         for (const auto& notice : fs::directory_iterator(root()/"LICENSES"))
@@ -371,7 +385,14 @@ void build(const Options& opts) {
     if (!payload.empty()) {
         fs::remove_all(payload);
         const auto location = work / "relocated-海";
-        timed(opts.report, "install", {opts.binary, "--cache-dir", work / "cache", "--offline", "--packs-dir", location, "--install-pack", path});
+        std::vector<std::string> install{opts.binary, "--cache-dir", work / "cache", "--offline", "--packs-dir", location, "--install-pack", path};
+        // Only the publisher's isolated round-trip test. End users consent independently.
+        if (data.sources.contains("noaa") && data.sources.at("noaa").at("terms_sha256") == reviewedEncTerms())
+            install.emplace_back("--accept-noaa-enc");
+        timed(opts.report, "install", install);
+        if (data.sources.contains("noaa") &&
+            contents(opts.report / "install.log").find(contents(root() / "LICENSES/NOAA-ENC.txt")) == std::string::npos)
+            throw std::runtime_error("Installed reader did not display the reviewed NOAA ENC agreement");
         timed(opts.report, "verify", {opts.binary, "--cache-dir", work / "cache", "--offline", "--packs-dir", location, "--verify-pack", opts.id});
         if (item.at("type") == "hydro") {
             const auto reopened = verifyHydro(location / opts.id / revision / "hydro", item.at("forecast_days").get<int>());

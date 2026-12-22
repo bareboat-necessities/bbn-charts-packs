@@ -1,5 +1,24 @@
 # Measurements
 
+## NOAA East in the all-pack run at 4122eaf
+
+[Hosted Linux amd64 job](https://github.com/bareboat-necessities/bbn-charts-packs/actions/runs/50960799025/job/157327264160) used Chartplotter 02d70b6. The [report](https://github.com/bareboat-necessities/bbn-charts-packs/actions/runs/50960799025/artifacts/17507243257) records 3,675 charts in six usage bands, 2,058,057 features and 25,500 files. The NOAA partition assigned all 7,114 eligible cells with 783 shared references. The East prepared and installed inventories had the same SHA-256, `4a7355f773665b660b96fe40251cced51e6e00d498fc56d9d0058ade43769666`. All 15 rendered comparisons matched at Chesapeake, New York Harbor and Liberty in day, dusk, night, rotated and tilted views.
+
+| Measurement | Result |
+| --- | ---: |
+| Selected source bytes | 378,147,507 |
+| Source acquisition | 6.69 s |
+| Cold preparation | 241.80 s |
+| Warm preparation | 0.87 s |
+| Compression | 38.11 s |
+| Volume bytes | 1,887,436,800 + 1,443,100,895 |
+| Installed bytes | 5,066,679,066 |
+| Local installation | 29.40 s |
+| Installer maximum RSS | 93,852 KiB |
+| Verification | 14.09 s |
+
+The job retained reports only. This build predates the NOAA acceptance changes and cannot be promoted as the reviewed revision. These measurements do not establish Raspberry Pi performance.
+
 ## Parallel pilot at 2a7da4c
 
 [Hosted Linux amd64 run 50953152223](https://github.com/bareboat-necessities/bbn-charts-packs/actions/runs/50953152223) used Chartplotter 2215743. All 16 jobs passed. The compiler started at 02:21:31 UTC and the installed coverage audit finished at 02:35:45 UTC on 22 December 2026, a span of 14 min 14 s. The [audit](https://github.com/bareboat-necessities/bbn-charts-packs/actions/runs/50953152223/job/157304518327) matched all 31,610 eligible charts after deduplication. These measurements describe temporary CI packs. The publication job was skipped.
