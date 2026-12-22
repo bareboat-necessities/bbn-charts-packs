@@ -254,4 +254,22 @@ json package(const fs::path& root,json meta,const fs::path& output,int level,std
     fs::rename(tmp,output/(id+".manifest.json"));
     return meta;
 }
+
+json packageForRelease(const fs::path& root, const json& meta, const fs::path& output,
+                       std::uint64_t retryAt) {
+    const auto first = package(root, meta, output);
+    if (meta.at("type") != "vector" || meta.at("collection") != "europe" ||
+        first.at("compressed_size").get<std::uint64_t>() < retryAt)
+        return first;
+
+    // Keep the chart mask and prepared bytes intact. Reclaim only volumes
+    // this call just created, before opening their names again exclusively.
+    fs::remove(output / (meta.at("id").get<std::string>() + ".manifest.json"));
+    for (const auto& volume : first.at("volumes"))
+        fs::remove(output / volume.at("name").get<std::string>());
+    auto retry = package(root, meta, output, 19);
+    if (retry.at("content_sha256") != first.at("content_sha256"))
+        throw std::runtime_error("Prepared payload changed during compression retry");
+    return retry;
+}
 }
