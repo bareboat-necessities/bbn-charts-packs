@@ -31,6 +31,22 @@ The [NOAA agreement reader revision](https://github.com/bareboat-necessities/bbn
 
 The [selected-installation reader](https://github.com/bareboat-necessities/bbn-chartplotter/commit/a65ff873b0a910d4fc24699335680c02799a9f22) preserves catalogue browsing and installation of unrelated packs when an offered NOAA agreement changes. Native Linux transport and reference reader tests passed, including rejection of unknown NOAA terms and mixed USB selection. Brazil virtual metadata regenerated with fingerprint `f0c1791fb3d610c2baa1854973a91513cf426c2b359a0a0e21492979f21b8030`, 550 supported IDs, 616 footprints, and no payload. The [four current native jobs](https://github.com/bareboat-necessities/bbn-chartplotter/actions/runs/50981023652) passed with identical input. See [measurements](benchmarks.md). The Linux generator with exchange-set auditing reproduced Brazil's 550 identifiers, 616 footprints and zero payload bytes under input fingerprint `90a4ee71a90db32634eb213c43166bdc14ed428f25ce9686917366c14bde4fb8`. The first chart batch verified the previously reviewed Peru page digests and Australia West source catalogue. Each approval is limited to its exact recorded input. NOAA East matched the original national agreement digest but that alone does not clear per-cell materials.
 
+### December 22 input review for reader 42301a92
+
+[Batch 1](https://github.com/bareboat-necessities/bbn-charts-packs/actions/runs/50983450114/job/157397872471) and [batch 2](https://github.com/bareboat-necessities/bbn-charts-packs/actions/runs/50983450114/job/157397872600) verified the following OSEA inventories. Counts are per pack and can overlap. Times are hosted Linux amd64 seconds and exclude network transfer.
+
+| Pack | Charts | Download bytes | Installed bytes | Cold preparation | Install |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| osea-africa-mideast | 295 | 140276665 | 164067686 | 5.85 | 0.73 |
+| osea-australia-east | 1490 | 481228367 | 649487672 | 23.12 | 2.94 |
+| osea-australia-west | 1908 | 332926721 | 441227668 | 11.30 | 2.04 |
+| osea-europe-north | 7527 | 4587093895 | 6285553806 | 276.62 | 35.83 |
+| osea-europe-southeast | 2222 | 1132391821 | 1534262097 | 57.11 | 7.00 |
+
+The Australian and European catalogue digests match the [reviewed editions](december-source-review.md#osea). Retain the ODbL notices, reusable database and attribution, including both Keller et al. credits for the European collection. This decision excludes subsequent catalogue changes and all relief derivatives.
+
+For these five packs and the Peru instructions, `evidence_input_sha256` in [reviews.json](../reviews.json) identifies the original hosted evidence. Replaying the metadata and file fingerprint steps from [1c18d58](https://github.com/bareboat-necessities/bbn-charts-packs/commit/1c18d586beb384f456ee51a67125e9b2a4c68960) against the reported sources reproduced all six keys. The [updated tooling](https://github.com/bareboat-necessities/bbn-charts-packs/compare/1c18d586beb384f456ee51a67125e9b2a4c68960...81e737f0b80179527c4b5b5f304c8242a31b8e04) changes file fingerprints through the NOAA audit and utility exclusions. The six inputs have no NOAA content. Their metadata including notice hashes was identical before fingerprinting. Only the recomputed `input_sha256` is eligible for publication. The publisher must still receive a fresh verified build matching that key. The evidence key cannot authorize an upload.
+
 ### Review of overlapping terrain inputs
 
 The acquisition halo selects NOAA for Japan and Australia Other. NOAA West North uses Japanese inputs, and NOAA Pacific uses both Japanese and Australian inputs. Every regional terrain build uses the OSMSHP basemap. Check actual source keys in the manifest against the relevant reviewed catalogue hashes. A new upstream bathymetry release, including [Pacific additions](https://github.com/bareboat-necessities/osm-chart-tiles/pull/70), requires an independent review of the new notices and consumer support.

@@ -2028,7 +2028,8 @@
       },
       "osea-australia-west": {
         "review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/actions/runs/50983450114/job/157397872471",
-        "input_sha256": "867294c7cae5424a6f8266e0ed9a86c55445b6cb1d0b975141a6fa49bdd7fe44",
+        "input_sha256": "5ab6f6f0f8fb221c5efc1dd4028c6822e54b4542e677d1892d79bce332f92825",
+        "evidence_input_sha256": "867294c7cae5424a6f8266e0ed9a86c55445b6cb1d0b975141a6fa49bdd7fe44",
         "sources": {
           "australia": {
             "generation": "31e4c1faa96269b98b9af070cb1f70a30814719266d52761c4b4fc63eb4fa83e",
@@ -2045,7 +2046,8 @@
       },
       "peru-raster": {
         "review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/actions/runs/50983450114/job/157397872471",
-        "input_sha256": "13ea19956405b00fac23dc678ddac4cd2a63ce6940f1a1224d1dd6c2d3a4d2ed",
+        "input_sha256": "9676162429b21dc88ea007e162978d949e8cc4817786f2527b38212bb7bf1104",
+        "evidence_input_sha256": "13ea19956405b00fac23dc678ddac4cd2a63ce6940f1a1224d1dd6c2d3a4d2ed",
         "sources": {
           "catalogues": [
             "https://www.dhn.mil.pe/portal/cartas-raster",
@@ -2056,6 +2058,84 @@
         },
         "source_ids": [
           "peru-instructions"
+        ]
+      },
+      "osea-africa-mideast": {
+        "review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/actions/runs/50983450114/job/157397872600",
+        "input_sha256": "f705eeddf40d416c7433ec9ea09cce2fcd9713e76202c627e31b9ccf04e94bf3",
+        "evidence_input_sha256": "ea97a4b4e97080c5e7d4b43fdd0af9452969194dae25ecf8d27d684aca3935fb",
+        "sources": {
+          "europe": {
+            "generation": "23975d5d84031436b3c958920d097c8b0158247fa70768304a48482844778b2c",
+            "sha256": "0c4ffdc7812034704408fb9fed7937c6720344aec3e0afa5d204c937b8b73e38",
+            "url": "https://github.com/bareboat-necessities/osm-chart-tiles/releases/download/tiles-europe-catalog-v6/catalog.json"
+          }
+        },
+        "source_ids": [
+          "osm-odbl",
+          "osea-v6",
+          "portrayal",
+          "osmshp",
+          "pangaea-972152",
+          "pangaea-972153"
+        ]
+      },
+      "osea-australia-east": {
+        "review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/actions/runs/50983450114/job/157397872600",
+        "input_sha256": "523e5228712d55c5ff9fcb414686c502745e7e11631cd137001783e01aed4eab",
+        "evidence_input_sha256": "0fe05cf31ca61a94dae633ff574798d7782989fddb8aa2e0f5e992dea1176a92",
+        "sources": {
+          "australia": {
+            "generation": "31e4c1faa96269b98b9af070cb1f70a30814719266d52761c4b4fc63eb4fa83e",
+            "sha256": "ce19bc5c28a8793a65a276570da7e95719910d1abcf8707cd246292dce32f765",
+            "url": "https://github.com/bareboat-necessities/osm-chart-tiles/releases/download/tiles-australia-catalog-v6/catalog.json"
+          }
+        },
+        "source_ids": [
+          "osm-odbl",
+          "osea-v6",
+          "portrayal",
+          "osmshp"
+        ]
+      },
+      "osea-europe-north": {
+        "review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/actions/runs/50983450114/job/157397872600",
+        "input_sha256": "0f3cc956491b42e88b4e1e1510422a4bcfb1302a6a365d8b87ea1e55fb6f85a3",
+        "evidence_input_sha256": "5844435037f714b5cbbe6ae9bfc267f3b381141c33f797c46b80d3f90e109b38",
+        "sources": {
+          "europe": {
+            "generation": "23975d5d84031436b3c958920d097c8b0158247fa70768304a48482844778b2c",
+            "sha256": "0c4ffdc7812034704408fb9fed7937c6720344aec3e0afa5d204c937b8b73e38",
+            "url": "https://github.com/bareboat-necessities/osm-chart-tiles/releases/download/tiles-europe-catalog-v6/catalog.json"
+          }
+        },
+        "source_ids": [
+          "osm-odbl",
+          "osea-v6",
+          "portrayal",
+          "osmshp",
+          "pangaea-972152",
+          "pangaea-972153"
+        ]
+      },
+      "osea-europe-southeast": {
+        "review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/actions/runs/50983450114/job/157397872600",
+        "input_sha256": "e50821d1c6f94308cba5adc30968228466329f8fa650361a86e4e624afd1ca1f",
+        "evidence_input_sha256": "aeee62a36543c185e829e78f13e9bd77c2bd124885b13918188572ea25185719",
+        "sources": {
+          "europe": {
+            "generation": "23975d5d84031436b3c958920d097c8b0158247fa70768304a48482844778b2c",
+            "sha256": "0c4ffdc7812034704408fb9fed7937c6720344aec3e0afa5d204c937b8b73e38",
+            "url": "https://github.com/bareboat-necessities/osm-chart-tiles/releases/download/tiles-europe-catalog-v6/catalog.json"
+          }
+        },
+        "source_ids": [
+          "osm-odbl",
+          "osea-v6",
+          "portrayal",
+          "osmshp",
+          "pangaea-972152",
+          "pangaea-972153"
         ]
       }
     }
