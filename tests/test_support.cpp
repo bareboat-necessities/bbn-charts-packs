@@ -70,7 +70,7 @@ void regionalCoverage() {
         ranges+=runs.size();
         for (const auto& run:runs) tiles+=run.last-run.first+1;
     }
-    check(regions==15);
+    check(regions==14);
     std::cout<<regions<<" terrain masks, "<<ranges<<" ranges, "<<tiles<<" tile references including parents and halo\n";
     rejects([]{verifyHierarchy({});});
     rejects([]{verifyHierarchy({{0,0,0,0},{2,0,0,0}});});

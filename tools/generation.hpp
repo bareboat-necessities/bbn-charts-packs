@@ -44,8 +44,8 @@ inline Json catalogue() {
     for (const auto& item : catalog.at("packs")) {
         result[item.at("id").get<std::string>()] = item;
     }
-    if (result.size() != 32 || catalog.at("packs").size() != 32)
-        throw std::runtime_error("Expected exactly 32 unique pack IDs");
+    if (result.size() != 31 || catalog.at("packs").size() != 31)
+        throw std::runtime_error("Expected exactly 31 unique pack IDs");
     return result;
 }
 
@@ -62,7 +62,7 @@ inline Json select(const Json& index, const std::string& selector, int weekday) 
             case 2: matches = group == "japan"; break;
             case 3: matches = type == "hydro" || type == "shapes"; break;
             case 4: matches = group == "europe"; break;
-            case 5: matches = group == "noaa" || group == "brazil" || group == "peru"; break;
+            case 5: matches = group == "noaa" || group == "latam"; break;
             case 6: matches = group == "australia"; break;
             }
         } else {
@@ -72,6 +72,10 @@ inline Json select(const Json& index, const std::string& selector, int weekday) 
         if (matches) ids.push_back(id);
     }
     if (ids.empty() && selector != "weekly") throw std::invalid_argument("Unknown pack, region or category");
+    // Start smaller jobs before the long terrain builds in a full matrix.
+    std::stable_partition(ids.begin(), ids.end(), [&](const Json& id) {
+        return index.at(id.get<std::string>()).at("type") != "terrain";
+    });
     return ids;
 }
 

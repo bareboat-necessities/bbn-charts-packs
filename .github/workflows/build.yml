@@ -226,7 +226,7 @@ jobs:
           tar xzf compiler.tar.gz bin share/bbn-chartplotter
           test -s share/bbn-chartplotter/gebco-2026-medium.nc
           test -s share/bbn-chartplotter/gebco-2026-bootstrap.sqlite3
-      - name: Verify native installation and all fifteen terrain fixtures once per matrix
+      - name: Verify native installation and all fourteen terrain fixtures once per matrix
         if: strategy.job-index == 0
         run: |
           BBN_READER="$PWD/bin/chartplotter" native/test_package
@@ -318,7 +318,7 @@ jobs:
         run: |
           echo "$CHECKSUM  tools.tar.gz" | sha256sum -c -
           tar xzf tools.tar.gz
-      - name: Report all 32 production candidates, including missing jobs
+      - name: Report all 31 production candidates, including missing jobs
         if: github.event_name == 'pull_request' || inputs.selection == 'all'
         run: native/bbn-pack publish inventory --folder reports >> "$GITHUB_STEP_SUMMARY"
       - name: Compare all installed chart identities against upstream

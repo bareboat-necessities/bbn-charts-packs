@@ -1,5 +1,7 @@
 # Measurements
 
+The earlier 15-mask and Peru-only measurements below predate consolidation. See [current terrain fixtures](support.md) for the 14-mask catalogue including shared Latin America relief.
+
 ## Terrain coverage and recovery
 
 The C++ generator and Chartplotter index reader agreed on all 15 masks at zoom 12, covering 29,515 row intervals and 9,678,258 tile references including parents and edge support. This offline comparison checked range endpoints, SHA-256, zoom and tile counts. Generating the corresponding full-resolution heights and comparing the seams across regions are separate checks.

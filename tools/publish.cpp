@@ -70,7 +70,7 @@ Index indexPacks(const Json& source) {
 
 const Index& definitions() {
     static const Index index = indexPacks(readJson(bbnpack::root() / "regions/catalog.json"));
-    check(index.size() == 32, "Expected 32 logical packs");
+    check(index.size() == 31, "Expected 31 logical packs");
     return index;
 }
 
@@ -499,8 +499,8 @@ void inventory(const fs::path& folder) {
             std::cout << "| " << id << " | missing or failed | — | — | blocked |\n";
         }
     }
-    std::cout << "\nVerified " << built.size() << "/32. Release evidence accepted for " << approved
-              << "/32. Virtual manifests exclude provider downloads. This check publishes nothing.\n";
+    std::cout << "\nVerified " << built.size() << "/31. Release evidence accepted for " << approved
+              << "/31. Virtual manifests exclude provider downloads. This check publishes nothing.\n";
     check(built.size()==definitions().size(), "Incomplete full pack build");
     consistent(built);
 }
@@ -527,7 +527,7 @@ void selftest() {
     reject([&]{ checkEncAgreement(encItem); });
     encItem["sources"].erase("noaa");
     checkEncAgreement(encItem);
-    auto area=definitions().at("peru-3d");
+    auto area=definitions().at("latam-3d");
     area["sources"]["maximum_zoom"]=12;
     area["terrain_sources"]=Json::array({"fixture"});
     area.update(bbnpack::terrainCoverage(bbnpack::terrainRuns(area.at("coverage"),12)));
@@ -580,15 +580,15 @@ void selftest() {
     reject([&]{ consistent({{"osea-japan",chart},{"osea-japan-3d",terrain}}); });
     terrain["sources"]["japan"] = chart["sources"]["japan"];
     consistent({{"osea-japan",chart},{"osea-japan-3d",terrain}});
-    auto other = definitions().at("brazil-3d");
+    auto other = definitions().at("latam-3d");
     other["sources"]["shapes"] = terrain["sources"]["shapes"];
     other["sources"]["noaa"] = {{"sha256",hash}};
     terrain["sources"]["noaa"] = {{"sha256",std::string(64,'b')}};
-    reject([&]{ consistent({{"brazil-3d",other},{"osea-japan-3d",terrain}}); });
+    reject([&]{ consistent({{"latam-3d",other},{"osea-japan-3d",terrain}}); });
     other["sources"]["noaa"] = terrain["sources"]["noaa"];
-    consistent({{"brazil-3d",other},{"osea-japan-3d",terrain}});
+    consistent({{"latam-3d",other},{"osea-japan-3d",terrain}});
     other["sources"]["shapes"]["sha256"] = std::string(64,'b');
-    reject([&]{ consistent({{"brazil-3d",other},{"osea-japan-3d",terrain}}); });
+    reject([&]{ consistent({{"latam-3d",other},{"osea-japan-3d",terrain}}); });
     Json retired{{"body",marker},{"tag_name",tag(item)},{"draft",true},{"created_at","2000-01-01T00:00:00Z"}};
     check(obsolete(retired,{},{},{}), "Old managed draft retained");
     check(!obsolete(retired,{},{},{tag(item)}), "Rollback asset unprotected");

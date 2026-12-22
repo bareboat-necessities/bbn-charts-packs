@@ -2,7 +2,7 @@
 
 This repository builds portable caches for [BBN Chartplotter](https://github.com/bareboat-necessities/bbn-chartplotter). A Linux amd64 worker generates one set of volumes per revision. Linux, Windows, Raspberry Pi 4 and Raspberry Pi 5 all receive those exact bytes. No CPU, OS, driver or GPU selector exists in the catalogue.
 
-**Development status.** The [32 definitions](regions/catalog.json) describe the target inventory. Only validated revisions may appear in the [release catalogue](https://github.com/bareboat-necessities/bbn-charts-packs/releases/download/catalog-v1/catalog.json). Until the first promotion that URL can return 404. Check [Releases](https://github.com/bareboat-necessities/bbn-charts-packs/releases) for actual availability. No release sizes or hardware acceptance results are implied by the definitions.
+**Development status.** The [31 definitions](regions/catalog.json) describe the target inventory. Only validated revisions may appear in the [release catalogue](https://github.com/bareboat-necessities/bbn-charts-packs/releases/download/catalog-v1/catalog.json). Until the first promotion that URL can return 404. Check [Releases](https://github.com/bareboat-necessities/bbn-charts-packs/releases) for actual availability. No release sizes or hardware acceptance results are implied by the definitions.
 
 **For evaluation only. Use an approved system for navigation.** Check chart dates, survey quality, datum, prediction validity and each source's restrictions. OSEA is a community product. The EMODnet layer is for visual context and should never be used for navigation or safety at sea.
 
@@ -12,10 +12,10 @@ This repository builds portable caches for [BBN Chartplotter](https://github.com
 | OSEA Europe including Africa and Middle East | 5 | 5 | |
 | OSEA Australia | 3 | 3 | |
 | OSEA Japan | 1 | 1 | |
-| Brazil and Peru direct provider acquisition | 2 | 2 | |
+| Brazil and Peru direct provider acquisition with shared Latin America relief | 2 | 1 | |
 | World shapes and tides/currents | | | 2 |
 
-The [map and assignment report](regions/README.md) describe coverage and shared boundaries. Terrain inherits the chart mask. Each regional selection can span multiple 1,800 MiB volumes. Brazil and Peru have declarative manifests and no redistributable chart payload here.
+The [map and assignment report](regions/README.md) describe coverage and shared boundaries. Vector terrain inherits the chart mask. `latam-3d` covers Latin America and the Caribbean independently of the Brazil and Peru raster downloads. Each regional selection can span multiple 1,800 MiB volumes. Brazil and Peru have declarative manifests and no redistributable chart payload here.
 
 ## Using the catalogue
 
@@ -44,8 +44,8 @@ Build the C++20 tools on Debian Trixie amd64 with the following commands.
 ```sh
 sudo apt install build-essential cmake ninja-build pkg-config libcurl4-openssl-dev libssl-dev libgeos-dev libxml2-dev libsqlite3-dev nlohmann-json3-dev libxxhash0 libzstd-dev
 cmake -S . -B native -G Ninja -DCMAKE_BUILD_TYPE=Release
-cmake --build native -j "$(nproc)"
-ctest --test-dir native -j "$(nproc)" --output-on-failure
+cmake --build native --parallel 4
+ctest --test-dir native --output-on-failure
 native/bbn-pack jobs all
 native/bbn-pack benchmark /path/to/closed/cache --level 9
 ```
