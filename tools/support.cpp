@@ -10,6 +10,8 @@
 #include <bit>
 #include <charconv>
 #include <cmath>
+#include <chrono>
+#include <iostream>
 #include <cstdlib>
 #include <fstream>
 #include <format>
@@ -448,6 +450,25 @@ Json verifyHydro(const fs::path& directory,int days) {
     return result;
 }
 
+void verifyTerrainInputs(const fs::path& cache) {
+    const auto db = openReadOnly(cache/"relief-v1/source-catalog.sqlite3");
+    Statement integrity(db,"PRAGMA quick_check");
+    if (!integrity.next() || integrity.text(0)!="ok" || integrity.next())
+        throw std::runtime_error("Damaged terrain input catalogue");
+    Statement rows(db,"SELECT path,identity,source,datum FROM source_catalog");
+    std::size_t count{};
+    while (rows.next()) {
+        const fs::path relative(rows.text(0));
+        if (relative.is_absolute() || relative.lexically_normal()!=relative ||
+            *relative.begin()!="relief-v1" || !fs::is_regular_file(cache/relative))
+            throw std::runtime_error("Missing or invalid regional terrain input "+relative.string());
+        for (int column=1; column<4; ++column) (void)rows.text(column);
+        ++count;
+    }
+    if (!count) throw std::runtime_error("Missing regional terrain inventory");
+    std::clog << "Verified regional terrain inputs: " << count << '\n';
+}
+
 Json prepareSupport(const fs::path& binary,const fs::path& cache,const Json& item) {
     const auto id=item.at("id").get<std::string>();
     fs::create_directories(cache);
@@ -523,10 +544,21 @@ Json prepareSupport(const fs::path& binary,const fs::path& cache,const Json& ite
         }
     }
     regions.close();
-    run({exporter,cache.string(),"terrain-inputs",windows.string()});
-    cli({"--prepare-cached-relief","--offline"});
-    cli({"--relief-cache-verify"});
-    run({exporter,cache.string(),"terrain",index.string()});
+    const auto phase=[](const char* name,auto operation) {
+        const auto start=std::chrono::steady_clock::now();
+        operation();
+        const auto elapsed=std::chrono::steady_clock::now()-start;
+        std::clog << "Terrain " << name << " seconds=" << std::chrono::duration<double>(elapsed).count() << '\n';
+    };
+    phase("acquisition",[&]{ run({exporter,cache.string(),"terrain-inputs",windows.string()}); });
+    // terrain-inputs has already registered and flushed the source inventory.
+    // The export compositor reads that inventory and the original rasters.
+    // The viewer's separate prewarmed database never enters the pack.
+    phase("verification",[&]{
+        cli({"--relief-cache-verify"});
+        verifyTerrainInputs(cache);
+    });
+    phase("composition",[&]{ run({exporter,cache.string(),"terrain",index.string()}); });
     return verifyTerrain(directory,spans);
 }
 } // namespace bbnpack

@@ -49,7 +49,7 @@ int terrainWeight(const std::string& id) {
         {"osea-japan-3d",297693}
     };
     auto it=requests.find(id);
-    return it==requests.end() ? 185187 : it->second;
+    return it==requests.end() ? 150000 : it->second;
 }
 
 Json plan(const Names& ids) {
@@ -85,20 +85,18 @@ Json plan(const Names& ids) {
     std::stable_sort(terrain.begin(),terrain.end(),[](const auto& a,const auto& b){
         return terrainWeight(a)>terrainWeight(b);
     });
-    // An odd-sized selection leaves the heaviest region alone, then pairs
-    // the next largest with the smallest. Each retry costs at most two packs.
-    const auto count=(terrain.size()+1)/2;
-    const auto single=terrain.size()%2;
-    for (std::size_t i=0; i<count; ++i) {
-        Names pair{terrain[i]};
-        if (i>=single) {
-            // Finish the smaller region before the longer acquisition can
-            // exhaust the job clock. Preserve selection order for equal cost.
-            const auto& other=terrain[terrain.size()-1-(i-single)];
-            pair.push_back(other);
-            if (terrainWeight(other)<terrainWeight(pair.front())) std::swap(pair[0],pair[1]);
+    // Reserve the whole job clock for the largest masks. Pair only
+    // smaller regions, within a combined raw-input budget. Keep the
+    // matrix capped at four concurrent workers in both workflows.
+    constexpr int budget=300000;
+    std::size_t first=0,last=terrain.size(),batch=0;
+    while (first<last) {
+        Names pair{terrain[first++]};
+        if (first<last && terrainWeight(pair.front())+terrainWeight(terrain[last-1])<=budget) {
+            pair.push_back(terrain[--last]);
+            if (terrainWeight(pair.back())<terrainWeight(pair.front())) std::swap(pair[0],pair[1]);
         }
-        add("terrain-"+std::to_string(i+1),pair);
+        add("terrain-"+std::to_string(++batch),pair);
     }
     return result;
 }

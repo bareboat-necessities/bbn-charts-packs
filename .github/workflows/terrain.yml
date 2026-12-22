@@ -1,0 +1,18 @@
+name: Regional terrain validation
+on:
+  push:
+    branches: [main]
+    paths: [generator.sha]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  regional:
+    # The reusable workflow declares publication jobs. Those jobs are
+    # skipped in this mode. The trial matrix itself has contents: read.
+    permissions:
+      contents: write
+    uses: ./.github/workflows/build.yml
+    with:
+      selection: terrain
+      pending_terrain: true

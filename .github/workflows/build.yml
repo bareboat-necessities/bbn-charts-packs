@@ -20,6 +20,10 @@ on:
         default: false
   workflow_call:
     inputs:
+      pending_terrain:
+        description: Validate outstanding regional packs without holding the publication queue
+        type: boolean
+        default: false
       selection:
         type: string
         required: true
@@ -34,9 +38,9 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: native-pack-release-v2-${{ github.ref }}-${{ (inputs.publish || github.event_name == 'schedule' || github.event_name == 'push') && 'release' || inputs.selection }}
+  group: native-pack-release-v2-${{ github.ref }}-${{ inputs.pending_terrain && 'pending-terrain' || (inputs.publish || github.event_name == 'schedule' || github.event_name == 'push') && 'release' || inputs.selection }}
   # Replace stale PR trials. Never interrupt scheduled builds or release promotion.
-  cancel-in-progress: ${{ github.event_name != 'schedule' && github.event_name != 'push' && !inputs.publish }}
+  cancel-in-progress: ${{ inputs.pending_terrain || (github.event_name != 'schedule' && github.event_name != 'push' && !inputs.publish) }}
 
 jobs:
   plan:
@@ -78,29 +82,25 @@ jobs:
           overwrite: true
       - id: select
         env:
-          BEFORE: ${{ github.event.before }}
+          TRIAL: ${{ inputs.pending_terrain || false }}
           SELECTION: ${{ inputs.selection || 'weekly' }}
-          PUBLISH: ${{ (inputs.publish || github.event_name == 'schedule' || github.event_name == 'push') && github.ref == 'refs/heads/main' && github.repository == 'bareboat-necessities/bbn-charts-packs' }}
+          PUBLISH: ${{ !inputs.pending_terrain && (inputs.publish || github.event_name == 'schedule' || github.event_name == 'push') && github.ref == 'refs/heads/main' && github.repository == 'bareboat-necessities/bbn-charts-packs' }}
         run: |
           set -eu
           grep -Ex '[a-f0-9]{40}' generator.sha
           trials='[]'
-          if [ "$GITHUB_EVENT_NAME" = push ] || [ "$GITHUB_EVENT_NAME" = pull_request ]; then
+          if [ "$TRIAL" = true ] || [ "$GITHUB_EVENT_NAME" = push ] || [ "$GITHUB_EVENT_NAME" = pull_request ]; then
             reviewed=$(native/bbn-pack publish reviewed)
             all=$(native/bbn-pack jobs all)
-            # Test every chart, both global bases and any reviewed long builds.
-            # Run outstanding terrain downloads separately after main promotion.
             charts=$(echo "$all" | jq -ce '[.[] | select(. == "world-3d" or (endswith("-3d") | not))]')
-            if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
+            if [ "$TRIAL" = true ]; then
+              test "$PUBLISH" = false
+              selected='[]'
+              trials=$(echo "$all" | jq -c --argjson c "$charts" --argjson r "$reviewed" '. - $c - $r' | native/pack-batches)
+            elif [ "$GITHUB_EVENT_NAME" = pull_request ]; then
               selected=$(echo "$charts" | jq -c --argjson r "$reviewed" '. + $r | unique')
             else
               selected=$reviewed
-              pending=$(echo "$all" | jq -c --argjson c "$charts" --argjson r "$reviewed" '. - $c - $r')
-              # A ledger-only promotion must not restart every long terrain build.
-              if ! git -c safe.directory="$PWD" cat-file -e "${BEFORE}^{commit}" 2>/dev/null ||
-                 ! git -c safe.directory="$PWD" diff --quiet "$BEFORE" "$GITHUB_SHA" -- generator.sha; then
-                trials=$(echo "$pending" | native/pack-batches)
-              fi
             fi
           else
             selected=$(native/bbn-pack jobs "$SELECTION")
@@ -113,6 +113,8 @@ jobs:
           echo "publish=$PUBLISH" >> "$GITHUB_OUTPUT"
 
   compiler:
+    needs: plan
+    if: needs.plan.outputs.matrix != '[]' || needs.plan.outputs.trials != '[]'
     runs-on: ubuntu-24.04
     container: ${{ github.run_attempt == '1' && 'docker.io/library/debian:trixie' || 'public.ecr.aws/docker/library/debian:trixie' }}
     outputs:
@@ -374,8 +376,8 @@ jobs:
 
   trials:
     name: Validate pending ${{ matrix.name }}
-    needs: [plan, compiler, catalogue]
-    if: "!cancelled() && github.event_name == 'push' && needs.compiler.result == 'success' && needs.plan.result == 'success' && needs.plan.outputs.trials != '[]'"
+    needs: [plan, compiler]
+    if: inputs.pending_terrain && needs.plan.outputs.trials != '[]'
     permissions:
       contents: read
     runs-on: ${{ vars.BBN_LARGE_X64_RUNNER || 'ubuntu-24.04' }}
