@@ -2,6 +2,26 @@
 
 Earlier 15-mask, Peru-only and five-level shoreline measurements below predate the four-tier global base. See [current terrain fixtures](support.md) for the 14-mask catalogue.
 
+## Hosted Linux amd64, 21 December 2026
+
+[Run 50972692471](https://github.com/bareboat-necessities/bbn-charts-packs/actions/runs/50972692471) used reader ec5f23d. The following jobs succeeded independently. The full tides job failed. See [source review](redistribution.md) for the regional results. These measurements cover the previous generator and notice set. They are separate from physical Pi targets.
+
+| Selection | Archive bytes | Installed bytes | Installation (s) | Verification (s) |
+| --- | ---: | ---: | ---: | ---: |
+| NOAA, four regions summed | 7,512,270,064 | 11,210,395,770 | 62.78 | 32.32 |
+| Japan | 849,996,905 | 1,217,618,668 | 4.18 | 2.23 |
+| Australia, three regions summed | 850,496,830 | 1,135,058,814 | 5.39 | 2.43 |
+| World shapes | 1,213,291,713 | 1,293,986,080 | 2.47 | 1.24 |
+| World 3D | 609,380,074 | 956,655,248 | 2.63 | 1.57 |
+
+The four NOAA inventories reopened 7,114 distinct charts from 7,897 entries. All 783 shared references had consistent revisions. All 40 NOAA visual comparisons matched. NOAA distribution still requires recipient acceptance.
+
+Japan took 39.37 seconds for cold preparation and 7.14 seconds for compression. The installed inventory matched 1,633 upstream logical IDs. Australia's installed union matched all 3,582 IDs across five usage bands. Its 3,659 regional entries shared 77 references with identical revision hashes. Both comparisons expanded band 4 physical frames into bands 4 and 5. Across these two collections all 30 visual comparisons matched.
+
+The direct [Brazil](https://github.com/bareboat-necessities/bbn-charts-packs/actions/runs/50972692471/job/157363015542) and [Peru](https://github.com/bareboat-necessities/bbn-charts-packs/actions/runs/50972692471/job/157363015494) acquisition tests took 28.86 and 12.24 seconds including network time. Relocated directories used 537,230,112 and 319,527,753 bytes respectively. Both passed offline verification. The virtual manifests distribute no images.
+
+The [world shapes job](https://github.com/bareboat-necessities/bbn-charts-packs/actions/runs/50972692471/job/157363015580) also completed the separate four-station NOAA pilot. It acquired and prepared 90 days in 7.708 seconds, installed 485,512 bytes in 0.064 seconds and reopened offline in 0.036 seconds.
+
 ## Terrain coverage and recovery
 
 The C++ generator and Chartplotter index reader agreed on all 15 masks at zoom 12, covering 29,515 row intervals and 9,678,258 tile references including parents and edge support. This offline comparison checked range endpoints, SHA-256, zoom and tile counts. Generating the corresponding full-resolution heights and comparing the seams across regions are separate checks.

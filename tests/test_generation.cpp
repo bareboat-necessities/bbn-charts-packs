@@ -57,8 +57,22 @@ void rights() {
                   "Overlapping ENC data requires recipient agreement review");
         if (id.starts_with("osea-")) {
             const auto& digests=decisions.at("osea-v6").at("catalogue_sha256");
-            for (const auto& [region,source]:record.at("sources").items())
+            bool reviewed=false;
+            for (const auto& [region,source]:record.at("sources").items()) {
+                if (region=="shapes" || region=="maximum_zoom" || region=="refresh_week") continue;
                 check(digests.at(region)==source.at("sha256"),"Unreviewed OSEA catalogue");
+                reviewed=true;
+            }
+            check(reviewed,"Missing OSEA source");
+        }
+        if (id=="world-shapes") {
+            const auto& layers=record.at("basemap_sources");
+            check(layers.size()==4 && record.at("sources").at("shapes").at("sha256")==
+                  decisions.at("osmshp").at("catalogue_sha256"),"Unreviewed shoreline catalogue");
+            for (auto level:{"low","medium","high","full"})
+                check(layers.at(level).at("version")=="2024.4" &&
+                      layers.at(level).at("fingerprint").get<std::string>().size()==64,
+                      "Unreviewed basemap source");
         }
         if (id.ends_with("-3d")) {
             const auto& layers=record.at("terrain_sources");

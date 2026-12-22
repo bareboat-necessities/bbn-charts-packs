@@ -289,8 +289,12 @@ Json verifyHydro(const fs::path& directory,int days) {
         WHERE b.id IS NULL OR b.x0<>s.lon OR b.y0<>s.lat OR b.x1<>s.lon OR b.y1<>s.lat
         OR s.subordinate IS NULL OR s.subordinate NOT IN (0,1)
         OR (s.subordinate=0 AND f.path IS NULL AND u.station IS NULL)
-        OR (s.subordinate=1 AND e.station IS NULL)
-        OR (u.station IS NOT NULL AND (s.product<>1 OR f.path IS NOT NULL))
+        OR (s.subordinate=1 AND e.station IS NULL AND u.station IS NULL)
+        OR (u.station IS NOT NULL AND (
+            p.station IS NOT NULL OR e.station IS NOT NULL OR u.reason IS NULL OR
+            NOT ((s.product=1 AND u.reason='NOAA does not provide current predictions for this station')
+              OR (s.product=0 AND s.subordinate=1 AND
+                  u.reason='NOAA returned no MLLW high/low events for this window'))))
     )")) throw std::runtime_error("Missing station forecasts or invalid spatial index");
     if (scalar(db,"SELECT count(*) FROM products p LEFT JOIN stations s ON p.station=s.id "
                   "LEFT JOIN files f ON p.path=f.path WHERE s.id IS NULL OR f.path IS NULL OR p.kind<>0") ||
@@ -298,6 +302,10 @@ Json verifyHydro(const fs::path& directory,int days) {
         scalar(db,"SELECT count(*) FROM supplemental e LEFT JOIN stations s ON e.station=s.id WHERE s.id IS NULL") ||
         scalar(db,"SELECT count(*) FROM unavailable u LEFT JOIN stations s ON u.station=s.id WHERE s.id IS NULL"))
         throw std::runtime_error("Unbound hydro products or unexpected live data");
+    if (scalar(db,R"(
+        SELECT count(DISTINCT s.product) FROM stations s
+        LEFT JOIN unavailable u ON s.id=u.station WHERE u.station IS NULL
+    )")!=2) throw std::runtime_error("No usable tide or current products");
     Statement files(db,"SELECT path,bytes,start,end,checksum FROM files");
     std::int64_t begin{},end=INT64_MAX;
     while (files.next()) {

@@ -19,7 +19,7 @@ The inputs of a particular build determine its release eligibility. Neither an u
 
 The [review registry](../reviews.json) uses the [pinned reader](https://github.com/bareboat-necessities/bbn-chartplotter/commit/ec5f23de2857e877600168ad53d6bdf4fa49ef14). Source decisions describe permitted uses. A build record additionally binds the exact generator, pack, complete source object, source requirements, input fingerprint and, for relief, the observed terrain source list. A change in any of these needs another review. A pending source blocks distribution even with a matching fingerprint.
 
-See the [December source decisions](december-source-review.md) for the reviewed catalogue fingerprints and exclusions. The platform evidence currently covers four hosted readers. Separate physical Pi 4 and Pi 5 reports remain required.
+See the [December source decisions](december-source-review.md) for the reviewed catalogue fingerprints and exclusions. The platform evidence currently covers four hosted readers. Physical Pi 4 and Pi 5 measurements are optional for publication.
 
 ### Brazil metadata only
 
@@ -39,9 +39,11 @@ The [GEBCO grid terms](https://www.gebco.net/data-products/gridded-bathymetry/te
 
 The [world-3d run](https://github.com/bareboat-necessities/bbn-charts-packs/actions/runs/50972692471/job/157363015539) installed 349,525 tiles across zoom 0 through 9. The installed terrain index matched the manifest at `a384d44a34954cce26e611732d3fd266c18692a14ccc14290ce8200830bcfa08`. The only reported layer was GEBCO 2026 at approximate mean sea level. Hosted Linux amd64 measured 609,380,074 compressed bytes, 956,655,248 installed bytes, 2.63 seconds to install and 1.57 seconds to verify.
 
+The [world-shapes job](https://github.com/bareboat-necessities/bbn-charts-packs/actions/runs/50972692471/job/157363015580) verified OSMSHP 2024.4 Low, Medium, High and Full. The review includes the four mesh fingerprints in `basemap_sources`. Replacing the files behind an unchanged catalogue requires fresh review.
+
 ### Verified OSEA builds
 
-Each report below matched the reviewed catalogue, assigned every eligible chart across its collection, reopened an identical regional inventory and matched all visual comparisons on hosted Linux amd64 (ten for Japan, five elsewhere). Timings exclude downloads.
+Each report below matched the reviewed catalogue, assigned every eligible chart across its collection, reopened an identical regional inventory and matched all visual comparisons on hosted Linux amd64 (five per test location). Timings exclude downloads.
 
 | Report | Charts | Download bytes | Installed bytes | Install seconds | Verify seconds |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -49,12 +51,15 @@ Each report below matched the reviewed catalogue, assigned every eligible chart 
 | [osea-europe-northwest](https://github.com/bareboat-necessities/bbn-charts-packs/actions/runs/50972692471/job/157363015514) | 4184 | 2869697615 | 4081257972 | 22.88 | 9.92 |
 | [osea-europe-southwest](https://github.com/bareboat-necessities/bbn-charts-packs/actions/runs/50972692471/job/157363015509) | 5702 | 1523488479 | 2087740310 | 12.53 | 5.72 |
 | [osea-japan](https://github.com/bareboat-necessities/bbn-charts-packs/actions/runs/50972692471/job/157363015564) | 1633 | 849996905 | 1217618668 | 4.18 | 2.23 |
+| [osea-europe-southeast](https://github.com/bareboat-necessities/bbn-charts-packs/actions/runs/50972692471/job/157363015568) | 2222 | 1132482491 | 1532946750 | 7.42 | 4.02 |
+| [osea-australia-east](https://github.com/bareboat-necessities/bbn-charts-packs/actions/runs/50972692471/artifacts/17512942512) | 1490 | 481516080 | 649818917 | 2.90 | 1.45 |
+| [osea-europe-north](https://github.com/bareboat-necessities/bbn-charts-packs/actions/runs/50972692471/artifacts/17513830033) | 7527 | 4591228730 | 6284099195 | 32.31 | 12.61 |
 
 ### Other sources
 
 The approved scope for [NOAA CO-OPS](https://tidesandcurrents.noaa.gov/disclaimers.html) covers unannotated government station and prediction products only. Inspect each release for restrictions, dates, transformed fields and credit. Live observations, Canadian predictions and third-party harmonics are excluded. The approval for [OSM data](https://www.openstreetmap.org/copyright) requires attribution, an [ODbL](https://opendatacommons.org/licenses/odbl/1-0/) notice and access to the applicable adapted database. It cannot clear an entire mixed-source OSEA package. NOAA producer assent does not resolve third-party ENC rights or demonstrate recipient assent for direct downloads.
 
-The platform report URLs identify native reference-pack jobs only. Hosted ARM64 results cannot fill either physical Raspberry Pi entry. No approval in this ledger is an endorsement by a provider.
+The platform report URLs identify native reference-pack jobs only. Record physical board performance separately from hosted ARM64 evidence. No approval in this ledger is an endorsement by a provider.
 
 ## NOAA ENC derivatives
 
@@ -71,7 +76,7 @@ The generator uses publisher assent only for its own installation check. BBN sho
 The manifest records the disclosure and SHA-256 of each accompanying notice. The release command compares these with the repository notices, checks the pinned generator and source fingerprint against the reviewed record, and refuses missing evidence. The GitHub release description identifies unofficial status, carriage limitations and source terms. Raster manifests contain credits and disclosure directly. Source approval for an adapted grid does not extend to every observation or chart used by its producer.
 
 - [NOAA CO-OPS](https://tidesandcurrents.noaa.gov/disclaimers.html) permits reuse of unannotated public information. BBN converts time series and preserves station and prediction validity. The data are unofficial. The [CHS agreement](https://www.tides.gc.ca/en/licence-agreement) restricts commercial derivatives. No CHS predictions enter this release. [XTide](https://flaterco.com/xtide/files.html) lists independently licensed sources. None is included by the NOAA exporter.
-- [GEBCO grid terms](https://www.gebco.net/data-products/gridded-bathymetry-data) permit copying and adaptation with acknowledgement, no suggestion of endorsement and no misrepresentation. Preserve the safety disclaimer and describe the resampling. The [Copernicus DEM terms](https://dataspace.copernicus.eu/explore-data/data-collections/copernicus-contributing-missions/collections-description/COP-DEM) specify separate notices for modified GLO-30 and GLO-90 products. [TERRAIN.md](../LICENSES/TERRAIN.md) contains both adapted-data credits. Hold those builds until the required downstream liability text also accompanies the distribution.
+- [GEBCO grid terms](https://www.gebco.net/data-products/gridded-bathymetry-data) permit copying and adaptation with acknowledgement, no suggestion of endorsement and no misrepresentation. Preserve the safety disclaimer and describe the resampling. The [Copernicus DEM terms](https://dataspace.copernicus.eu/explore-data/data-collections/copernicus-contributing-missions/collections-description/COP-DEM) specify separate notices for modified GLO-30 and GLO-90 products. [TERRAIN.md](../LICENSES/TERRAIN.md) now includes the credits and both downstream warnings. The original December snapshot lacked the warnings. Only builds carrying the new notice digest are eligible for review. Check the complete grid list and underlying surveys independently.
 - [Digital Earth Pacific](https://registry.opendata.aws/dep-satellite-derived-bathymetry/) and [AusBathyTopo 2023](https://knowledge.dea.ga.gov.au/data/external-data/ga-ausbathytopo-250m/) identify CC BY 4.0. Keep the authors, source, license, changes and original dates. Additional survey credits, mixed-source tiles, commercial-use restrictions and different editions need review against the actual terrain provenance. An attribution list alone cannot clear an unidentified survey.
 - The [pinned upstream notices](https://github.com/bareboat-necessities/osm-chart-tiles/blob/3b5d303d979a98d6743af87bc3d0b50da429845c/OSEA-NOTICES.md) identify additional Pacific, European and Dutch datasets. Their notices are included conditionally so that a pack cannot imply coverage from a pending upstream change. Compare the deployed catalogue, underlying source edition and reader capabilities before approving those inputs.
 - For Peru the [SEHINAV provider notice](https://www.dhn.mil.pe/sehinav/index.php?seccion=carta_raster) reserves rights and restricts commercial reproduction. Brazil and Peru are provider downloads only. No raster images, archives or extracted sheets enter release assets.

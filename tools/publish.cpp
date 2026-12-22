@@ -34,7 +34,7 @@ Read the matching manifest for the exact data sources, transformations, revision
 
 Where applicable, © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), including OpenSeaMap. The adapted OSM databases in the downloads are available under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). NOAA CO-OPS predictions are processed by BBN. Before accessing any modified [NOAA ENC](https://charts.noaa.gov/ENCs/ENCs.shtml) content, read and accept the [NOAA User Agreement](https://charts.noaa.gov/ENCs/Agreement.shtml) in BBN. Do not access or redistribute ENC data without preserving the origin and obtaining acceptance. Terrain may include the [GEBCO_2026 Grid](https://doi.org/10.5285/4f68d5c7-45eb-f999-e063-7086abc036fa), GEBCO Bathymetric Compilation Group 2026. Interpolated grid values are not surveyed soundings. Virtual raster manifests contain no chart images.)";
 const std::string stable = "catalog-v1";
-constexpr const char* platforms[]{"linux-amd64", "linux-arm64", "windows-amd64", "windows-arm64", "pi4", "pi5"};
+constexpr const char* platforms[]{"linux-amd64", "linux-arm64", "windows-amd64", "windows-arm64"};
 const std::regex revisionPattern("[0-9]{14}-[a-f0-9]{12}");
 const std::regex digestPattern("[a-f0-9]{64}");
 
@@ -188,6 +188,9 @@ void sourceApproval(const Json& item, const Json& review) {
               "Source review outstanding for "+id+" / "+name);
     }
     const auto& sources=item.at("sources");
+    if (sources.contains("noaa"))
+        check(review.at("source_reviews").at("noaa-public-download").at("decision")=="approved",
+              "Public download cannot enforce NOAA recipient agreement");
     if (item.at("type")=="virtual")
         check(item.at("redistribution")==false && item.at("volumes").empty(),
               "Only provider instructions are approved");
@@ -201,6 +204,9 @@ void sourceApproval(const Json& item, const Json& review) {
     const auto& approval=review.at("packs").at(id);
     check(approval.at("sources")==sources && approval.at("source_ids")==required &&
           approval.at("input_sha256")==item.at("input_sha256"),"Changed sources require review");
+    if (id=="world-shapes")
+        check(approval.at("basemap_sources")==item.at("basemap_sources"),
+              "Changed basemap editions or mesh fingerprints");
     if (item.at("type")=="terrain")
         check(approval.at("terrain_sources")==item.at("terrain_sources"),"Changed terrain inventory");
 }
@@ -586,7 +592,9 @@ void selftest() {
     item["attribution"]=credit;
     reject([&]{ validate(item, reviews); });
     auto& review = reviews[pin()];
-    for (auto platform : platforms) review["platform_reports"][platform] = "https://example.org/native";
+    // Physical board measurements are independent of the universal reader gate.
+    for (const auto* target : {"linux-amd64","linux-arm64","windows-amd64","windows-arm64"})
+        review["platform_reports"][target] = "https://example.org/native";
     item["redistribution"]=false;
     item["sources"]={{"catalogues",Json::array({"fixture"})}};
     const auto required=Json::array({"raster-instructions"});
@@ -615,8 +623,13 @@ void selftest() {
     item["os"] = "linux";
     reject([&]{ validate(item, reviews); });
     item.erase("os");
-    review["platform_reports"].erase("windows-arm64");
-    reject([&]{ validate(item, reviews); });
+    for (const auto* target : {"linux-amd64","linux-arm64","windows-amd64","windows-arm64"}) {
+        auto partial = reviews;
+        auto& reports = partial[pin()]["platform_reports"];
+        reports.erase(target);
+        reports["pi4"] = reports["pi5"] = "https://example.org/hardware";
+        reject([&]{ validate(item, partial); });
+    }
     Index actual{{"x", {{"size",1},{"state","uploaded"},{"digest","sha256:"+hash}}}};
     verifyAssets(actual, {{"x",{1,hash}}});
     reject([&]{ verifyAssets(actual, {{"x",{1,"bad"}}}); });

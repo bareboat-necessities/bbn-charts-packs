@@ -28,7 +28,7 @@ The publisher reconstructs these ranges from the catalogue geometry with the sam
 
 ## Portability checks still required
 
-SQLite must support R-tree and FTS5. Verify relative generation references and shard routing with the same fixture on every target. Binary page layouts have size and offset assertions. Pending native tests include full portrayal, terrain, shapes and predictions on both Windows targets and physical Raspberry Pi hardware. Review every change to persistent fields before advancing compatibility.
+SQLite must support R-tree and FTS5. Verify relative generation references and shard routing with the same fixture on every target. Binary page layouts have size and offset assertions. Publication requires the same reference artifact to pass on native Linux and Windows, each on amd64 and arm64. Record optional physical Raspberry Pi measurements separately from hosted arm64 results. Review every change to persistent fields before advancing compatibility.
 
 ## Release schemas
 

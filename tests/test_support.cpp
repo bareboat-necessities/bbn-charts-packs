@@ -111,7 +111,7 @@ void hydro() {
         CREATE TABLE supplemental(station,kind,checksum);
         INSERT INTO stations VALUES(1,0,0,2,2),(2,1,1,3,3),(3,1,0,4,4);
         INSERT INTO bounds VALUES(1,2,2,2,2),(2,3,3,3,3),(3,4,4,4,4);
-        INSERT INTO unavailable VALUES(3,'Unavailable');
+        INSERT INTO unavailable VALUES(3,'NOAA does not provide current predictions for this station');
         INSERT INTO products VALUES(1,0,'noaa/4f00c3653735bf83.bin');
         INSERT INTO files VALUES('noaa/4f00c3653735bf83.bin',2320,100,86500,5692764768481689475);
         INSERT INTO supplemental VALUES(2,3,2059373364059512389);
@@ -126,6 +126,17 @@ void hydro() {
     std::ofstream(series,std::ios::binary) << samples;
     std::ofstream(fixture.path/"noaa/2-3.bin",std::ios::binary) << "fixture";
     check(verifyHydro(fixture.path,1).at("unavailable")==1);
+    fixture.sql("hydro.sqlite",R"(
+        INSERT INTO stations VALUES(4,0,1,5,5);
+        INSERT INTO bounds VALUES(4,5,5,5,5);
+        INSERT INTO unavailable VALUES(4,'NOAA returned no MLLW high/low events for this window');
+    )");
+    check(verifyHydro(fixture.path,1).at("unavailable")==2);
+    fixture.sql("hydro.sqlite","UPDATE unavailable SET reason='Network timeout' WHERE station=4");
+    rejects([&] { (void)verifyHydro(fixture.path,1); });
+    fixture.sql("hydro.sqlite","DELETE FROM unavailable WHERE station=4");
+    rejects([&] { (void)verifyHydro(fixture.path,1); });
+    fixture.sql("hydro.sqlite","DELETE FROM stations WHERE id=4; DELETE FROM bounds WHERE id=4");
     rejects([&] { (void)verifyHydro(fixture.path,2); });
     fixture.sql("hydro.sqlite","UPDATE files SET start=start+600,end=end+600");
     rejects([&] { (void)verifyHydro(fixture.path,1); });

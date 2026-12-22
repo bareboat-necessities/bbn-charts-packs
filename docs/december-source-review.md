@@ -34,7 +34,7 @@ The pinned [symbol emitter](https://github.com/bareboat-necessities/bbn-chartplo
 
 Approve derivatives sourced exclusively from the [GEBCO 2026 public grid](https://www.gebco.net/data-products/gridded-bathymetry/terms-of-use) and unannotated US government [NOAA CRM](https://www.ncei.noaa.gov/products/coastal-relief-model) data, subject to the source credits and disclaimers. Review every actual grid, version, datum and contributing survey. Do not infer permission for individual surveys from an aggregate grid. Mixed inputs must satisfy all their own conditions.
 
-[Copernicus DEM](https://dataspace.copernicus.eu/sites/default/files/media/files/2025-06/copernicus_contributing_mission_data_access_v2_cop_dem_licenses.pdf) requires the adapted-data credits and the prescribed downstream liability notice for each relevant product. The current terrain notice has credits but lacks that liability language. Exclude those mixed builds until the distributed notice is corrected and its new fingerprint verified. The same restriction applies to unlisted sources and unresolved datum or survey records.
+[Copernicus DEM](https://dataspace.copernicus.eu/sites/default/files/media/files/2025-06/copernicus_contributing_mission_data_access_v2_cop_dem_licenses.pdf) requires the adapted-data credits and the prescribed downstream liability notice for each relevant product. The original terrain notice lacked the liability language. The [updated terrain notice](../LICENSES/TERRAIN.md) adds it for both products. Exclude earlier builds. Require the new notice digest and separate inspection of every contributing layer. The same restriction applies to unlisted sources and unresolved datum or survey records.
 
 ## Australia Other
 

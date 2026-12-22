@@ -9,6 +9,12 @@ The [Copernicus DEM product terms](https://dataspace.copernicus.eu/explore-data/
 - GLO-30 — produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.
 - GLO-90 — produced using Copernicus WorldDEM-90 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.
 
+Retain these warnings when passing on adaptations under [the product licences](https://dataspace.copernicus.eu/sites/default/files/media/files/2025-06/copernicus_contributing_mission_data_access_v2_cop_dem_licenses.pdf).
+
+> The organisations in charge of the Copernicus programme by law or by delegation do not incur any liability for any use of the Copernicus WorldDEM-30.
+
+> The organisations in charge of the Copernicus programme by law or by delegation do not incur any liability for any use of the Copernicus WorldDEM™-90.
+
 Other sources may include [USGS 3DEP](https://www.usgs.gov/3d-elevation-program), NASA and USGS SRTM via [GMT](https://www.generic-mapping-tools.org/remote-datasets/earth-relief.html), NASA JPL and LP DAAC NASADEM via [OpenTopography](https://doi.org/10.5069/G93T9FD9), [JAXA AW3D30](https://www.eorc.jaxa.jp/ALOS/en/aw3d30/) and [Toitū Te Whenua Land Information New Zealand and collection contributors](https://registry.opendata.aws/nz-coastal/).
 
 ## Seafloor and combined models
