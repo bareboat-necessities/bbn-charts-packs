@@ -1727,10 +1727,10 @@
         "review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/d09c2b603667519b6d4b0e0a254ff36d36889581/docs/december-source-review.md#regional-relief"
       },
       "chs-iwls": {
-        "decision": "excluded",
+        "decision": "conditional",
         "terms_url": "https://www.tides.gc.ca/en/licence-agreement",
-        "scope": "Canadian observations and forecasts",
-        "conditions": "No redistribution under the NOAA approval."
+        "scope": "Non-commercial, non-navigational IWLS derivatives only. No raw feed redistribution. No IWLS values in the current NOAA-only export.",
+        "conditions": "No sale or profit. Display the full CHS clause 10 notice prominently with the licensee name, Crown copyright and non-endorsement. Preserve metadata, monitor CHS terms and comply with termination and destruction obligations. Review the actual derivative before inclusion."
       },
       "xtide": {
         "decision": "excluded",

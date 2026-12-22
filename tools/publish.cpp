@@ -30,7 +30,11 @@ const std::string releases = "repos/" + repo + "/releases";
 const std::string marker = [] {
     std::string body = R"(BBN universal chart packs v1
 
-**Unofficial. Not for navigation or safety at sea.** Charts, terrain and predictions may be incomplete or outdated. Consult current official charts, corrections and local warnings. No source agency endorses BBN. This distribution does not satisfy federal chart carriage requirements.
+**This product is not to be used for navigation.**
+
+BBN distributes these unofficial packs free of charge for evaluation. Do not use tides, currents or water levels to determine safe passage or under-keel clearance. Consult official publications for safety at sea.
+
+Charts, terrain and predictions may be incomplete or outdated. Consult current official charts, corrections and local warnings. No source agency endorses BBN. This distribution does not satisfy federal chart carriage requirements.
 
 Read the matching manifest for the exact data sources, transformations, revision, attribution and validity. Preserve the notices under LICENSES when sharing. [Source credits and terms](https://github.com/bareboat-necessities/bbn-charts-packs/tree/main/LICENSES).
 

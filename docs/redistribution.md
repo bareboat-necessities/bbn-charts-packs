@@ -11,7 +11,7 @@ The inputs of a particular build determine its release eligibility. Neither an u
 | [GEBCO 2026 terms](https://www.gebco.net/data-products-gridded-bathymetry-data/gebco2026-grid) | The published grid is public domain. Retain the grid citation and disclaimer, disclose changes, avoid misrepresentation and endorsement. This covers the grid product only. | [Attribution](../LICENSES/credits.md) included. Check each additional grid used by a terrain build. |
 | [Other elevation providers](https://github.com/bareboat-necessities/bbn-chartplotter/blob/main/src/relief/relief_providers.cpp) | Inventory the distinct terrain sources and versions. Review BlueTopo, NOAA CRM, ETOPO, USGS, EMODnet, GMRT, NONNA, regional polar and Pacific data, Copernicus, NASADEM, SRTM, ALOS, NZ and Australian grids and [Mapzen composite notices](https://github.com/tilezen/joerd/blob/master/docs/attribution.md) separately. | A permissible GEBCO input does not clear the combined output. Unverified combinations stay unpublished. |
 | [NOAA CO-OPS](https://tidesandcurrents.noaa.gov/disclaimers.html) | Public domain unless otherwise annotated. Credit NOAA, retain timestamps, identify changes and avoid official status. | Check annotations and prediction expiry. Exclude live observations. |
-| [Canadian inventory](https://open.canada.ca/data/en/dataset/87b08750-4180-4d31-9414-a9470eba9b42), [IWLS agreement](https://www.tides.gc.ca/en/licence-agreement), [XTide](https://flaterco.com/xtide/files.html) | Station inventory uses OGL Canada. The separate CHS agreement limits navigation and commercial derivatives. TCD archives have independent terms. | No IWLS predictions or unreviewed harmonic files in public payloads. |
+| [Canadian inventory](https://open.canada.ca/data/en/dataset/87b08750-4180-4d31-9414-a9470eba9b42), [IWLS agreement](https://www.tides.gc.ca/en/licence-agreement), [XTide](https://flaterco.com/xtide/files.html) | Station inventory uses OGL Canada. The separate CHS agreement limits navigation and commercial derivatives. TCD archives have independent terms. | See [Canadian water levels](#canadian-water-levels). The current exporter uses NOAA CO-OPS only. |
 | [IHO S-101 portrayal catalogue](https://github.com/iho-ohi/S-101_Portrayal-Catalogue/tree/05063500e898544c90078ab78a61efc72b7e62f3), symbols, fonts | Record the reference hash. The exporter excludes the portrayal directory, raw symbols, font files, and device-specific caches. | Review rights for any embedded derived representations and ensure offline operation before clearing a revision. |
 | [Brazil snapshot](https://github.com/chartcatalogs/br_rnc_archive/releases/tag/2025-11-13), [Peru DHN](https://www.dhn.mil.pe/portal/cartas-raster), [SEHINAV terms](https://www.dhn.mil.pe/sehinav/index.php?seccion=carta_raster) | Original chart rights remain with the providers. | Virtual manifests contain no raster payloads. Source-specific terms apply on direct acquisition. |
 
@@ -95,6 +95,16 @@ Each report below matched the reviewed catalogue, assigned every eligible chart 
 | [osea-australia-east](https://github.com/bareboat-necessities/bbn-charts-packs/actions/runs/50972692471/artifacts/17512942512) | 1490 | 481516080 | 649818917 | 2.90 | 1.45 |
 | [osea-europe-north](https://github.com/bareboat-necessities/bbn-charts-packs/actions/runs/50972692471/artifacts/17513830033) | 7527 | 4591228730 | 6284099195 | 32.31 | 12.61 |
 | [osea-africa-mideast](https://github.com/bareboat-necessities/bbn-charts-packs/actions/runs/50972692471/job/157363015488) | 295 | 140309165 | 164075347 | 0.67 | 0.29 |
+
+### Canadian water levels
+
+**This product is not to be used for navigation.**
+
+The [CHS web services](https://www.tides.gc.ca/en/web-services-offered-canadian-hydrographic-service) and the open station inventory are distinct. The inventory supplies station names and positions. It grants no rights over IWLS time series. The current NOAA forecast pack contains no IWLS values.
+
+BBN offers the packs on GitHub at no charge. The [CHS licence](https://www.tides.gc.ca/en/licence-agreement) addresses non-profit derivatives in clause 10. A qualifying IWLS derivative must have no commercial purpose, sale, profit or navigational use. Free hosting alone does not establish those conditions. Keep Canadian values out of navigation calculations and safety guidance. Do not redistribute raw feeds or grant third parties rights to Crown data under the software licence.
+
+For an IWLS derivative, use the complete prescribed clause 10 notice with the actual licensee's name. Show it prominently on the product and its release page. Preserve the Crown copyright, CHS credit and non-endorsement text. Preserve source metadata, datums, quality, collection dates and validity. Monitor CHS notices. If CHS terminates the licence, stop distribution and destroy the licensee's data copies within 15 days, including stored builds and releases. Restrictions survive termination.
 
 ### Other sources
 
