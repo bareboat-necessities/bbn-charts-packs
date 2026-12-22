@@ -1,0 +1,396 @@
+{
+  "coverage": {
+    "noaa": {
+      "references": 7935,
+      "snapshot": {
+        "bands": {
+          "1": 15,
+          "2": 87,
+          "3": 300,
+          "4": 2264,
+          "5": 4385,
+          "6": 63
+        },
+        "eligible": 7114,
+        "generator": "07e99c68a67a63a5719e44c3d126195007f52336",
+        "inventory_sha256": "7ec9b6edbbd764fc7b12d509ec169ecb33ef15b0597ecfb208b31a4676c8ff17",
+        "regions": {
+          "noaa-east": 2601,
+          "noaa-gulf": 1110,
+          "noaa-lakes-rivers": 1662,
+          "noaa-north": 1193,
+          "noaa-pacific": 444,
+          "noaa-west": 925
+        },
+        "shared_references": 821,
+        "source": {
+          "active_sha256": "ac853703e23f88e6b001855f23a1f6d65eb66f6a59a18e566872d7abb745e503",
+          "original_terms_sha256": "27b503af0727216809c8cc9cd73a8895073f43535f4e1bdba8b0b14c599f848f",
+          "sha256": "e5f3be6acb7cf41c283d002122084ae507dce299ede5dc163947fd1140e27d1f",
+          "terms_sha256": "3b42f5da884a8b4bd4c93b2b22a9dd93a25c8eb1feadd3d0fcc1b9347ca677ca",
+          "terms_url": "https://charts.noaa.gov/ENCs/Agreement.shtml",
+          "url": "https://www.charts.noaa.gov/ENCs/ENCProdCat_19115.xml"
+        }
+      },
+      "unique_installed": 7114
+    }
+  },
+  "packs": [
+    {
+      "id": "noaa-pacific",
+      "chart_count": 444,
+      "feature_count": 204540,
+      "compressed_size": 357904567,
+      "installed_size": 532780528,
+      "input_sha256": "ce86c1767df481c319096b350bd32a201765c96a2ece4384b3728ae05b28e2ab",
+      "sources": {
+        "noaa": {
+          "active_sha256": "ac853703e23f88e6b001855f23a1f6d65eb66f6a59a18e566872d7abb745e503",
+          "original_terms_sha256": "27b503af0727216809c8cc9cd73a8895073f43535f4e1bdba8b0b14c599f848f",
+          "sha256": "e5f3be6acb7cf41c283d002122084ae507dce299ede5dc163947fd1140e27d1f",
+          "terms_sha256": "3b42f5da884a8b4bd4c93b2b22a9dd93a25c8eb1feadd3d0fcc1b9347ca677ca",
+          "terms_url": "https://charts.noaa.gov/ENCs/Agreement.shtml",
+          "url": "https://www.charts.noaa.gov/ENCs/ENCProdCat_19115.xml"
+        }
+      },
+      "volumes": [
+        {
+          "name": "noaa-pacific.bbnpak.001",
+          "sha256": "df8010d5332112df74c2f91faf7e237c27e618d2f3a6ffbc1bcd925b1a7be9ae",
+          "size": 357904567
+        }
+      ],
+      "download_seconds": 55.583239023,
+      "installed_sha256": "d98260f95255ebb5dee6c473917094a0cd85f04cf5b8b0e9f927d5eb6605a49c",
+      "paired_images": {
+        "hawaii-day": "faebcbe883848c7e4f032285300a6b15e36ce98c2b056ebd71548e1a9ffff9f7",
+        "hawaii-dusk": "3f4eb908591bafaecba2bf4488b68b3082d47c461b035a54a5a49a6765d2180b",
+        "hawaii-night": "32d87b5269601683977a07cfeb16a039d381f0458fcafd1c5d11d4cea71003a4",
+        "hawaii-rotated": "b4d367465b70c69e19b8e7de6c96851d31692ccc0a980a7501b48298ad5896ef",
+        "hawaii-tilted": "9b1175ef59a60bf79a10888c8cba0e18510cdec17a8ff75f8e1afc9c2406669a"
+      },
+      "times": {
+        "cold": {
+          "seconds": 29.960536,
+          "peak_KiB": 442800
+        },
+        "warm": {
+          "seconds": 0.610263,
+          "peak_KiB": 80308
+        },
+        "compress": {
+          "seconds": 9.78321,
+          "peak_KiB": 120656
+        },
+        "install": {
+          "seconds": 5.273424,
+          "peak_KiB": 69404
+        },
+        "verify": {
+          "seconds": 6.015809,
+          "peak_KiB": 36160
+        }
+      }
+    },
+    {
+      "id": "noaa-west",
+      "chart_count": 925,
+      "feature_count": 489265,
+      "compressed_size": 876253548,
+      "installed_size": 1291447295,
+      "input_sha256": "4df4ed08958c198dbfbeccc802d81322b411060b7410f57e2abd4bbd330c5aed",
+      "sources": {
+        "noaa": {
+          "active_sha256": "ac853703e23f88e6b001855f23a1f6d65eb66f6a59a18e566872d7abb745e503",
+          "original_terms_sha256": "27b503af0727216809c8cc9cd73a8895073f43535f4e1bdba8b0b14c599f848f",
+          "sha256": "e5f3be6acb7cf41c283d002122084ae507dce299ede5dc163947fd1140e27d1f",
+          "terms_sha256": "3b42f5da884a8b4bd4c93b2b22a9dd93a25c8eb1feadd3d0fcc1b9347ca677ca",
+          "terms_url": "https://charts.noaa.gov/ENCs/Agreement.shtml",
+          "url": "https://www.charts.noaa.gov/ENCs/ENCProdCat_19115.xml"
+        }
+      },
+      "volumes": [
+        {
+          "name": "noaa-west.bbnpak.001",
+          "sha256": "c1605c170508bd94ef61a9b5a66a8b8f1f5732971e769896906a33ec9f840faf",
+          "size": 876253548
+        }
+      ],
+      "download_seconds": 48.864019027,
+      "installed_sha256": "20913817e5508d5baa944e4dca1542f48194397bcd92a55b219c45247d1e10fb",
+      "paired_images": {
+        "california-day": "7324955486fb38fde0072367b86a123d58c1ce341349f16a08e5429c6ad3870a",
+        "california-dusk": "045ed9a89dced459773e87f9a47864d82d8b5aa6f105ba5abd1fa1a4ce99b49c",
+        "california-night": "b842cf3f6cbeae4b392380ec9be4d9845050dacb5b7b0c1be633f285557a77d3",
+        "california-rotated": "5afad5274582c7e6c08b218ebf66d7e90c79df90d68c0a818e8042c83d34a746",
+        "california-tilted": "593c607f93e8c4e288de47c276840aa39649c0ba49bd295bc7b95bce131b41ed"
+      },
+      "times": {
+        "cold": {
+          "seconds": 65.443401,
+          "peak_KiB": 460148
+        },
+        "warm": {
+          "seconds": 0.668359,
+          "peak_KiB": 81388
+        },
+        "compress": {
+          "seconds": 13.291832,
+          "peak_KiB": 122468
+        },
+        "install": {
+          "seconds": 10.098384,
+          "peak_KiB": 69444
+        },
+        "verify": {
+          "seconds": 5.495921,
+          "peak_KiB": 36444
+        }
+      }
+    },
+    {
+      "id": "noaa-gulf",
+      "chart_count": 1110,
+      "feature_count": 668335,
+      "compressed_size": 1032372495,
+      "installed_size": 1585677738,
+      "input_sha256": "341410c2b30a019c03cbb28e1c2a8ea7a9687ae3f219d8c95371d14dd84dcaae",
+      "sources": {
+        "noaa": {
+          "active_sha256": "ac853703e23f88e6b001855f23a1f6d65eb66f6a59a18e566872d7abb745e503",
+          "original_terms_sha256": "27b503af0727216809c8cc9cd73a8895073f43535f4e1bdba8b0b14c599f848f",
+          "sha256": "e5f3be6acb7cf41c283d002122084ae507dce299ede5dc163947fd1140e27d1f",
+          "terms_sha256": "3b42f5da884a8b4bd4c93b2b22a9dd93a25c8eb1feadd3d0fcc1b9347ca677ca",
+          "terms_url": "https://charts.noaa.gov/ENCs/Agreement.shtml",
+          "url": "https://www.charts.noaa.gov/ENCs/ENCProdCat_19115.xml"
+        }
+      },
+      "volumes": [
+        {
+          "name": "noaa-gulf.bbnpak.001",
+          "sha256": "3ae989469d0e8aa56a21853c155bdc697cbf74abd858fb1f50f454f8c4a0e904",
+          "size": 1032372495
+        }
+      ],
+      "download_seconds": 60.677374298,
+      "installed_sha256": "dd7a4f483f507a0ff4331ff932920e46b6544ee8648db7d7e3fe1cd4756c19c3",
+      "paired_images": {
+        "tampa-bay-day": "314d17232621ee84dad82d2151e0b1f90e1d6cee37ae344ef507c5f3b13a5908",
+        "tampa-bay-dusk": "430deacb5a34c40bd5bdaa6a599d0939bd5697ae0eeb4160d6795a88c49946b2",
+        "tampa-bay-night": "d1ee795c376de729b13b245eaf5cbb3b5ec117bd240d813ea7be35ca8f27c894",
+        "tampa-bay-rotated": "9f837424bd7bac500feeadd407ef4b5aa9714bbe7fcba7b44cb9916f46cd66e7",
+        "tampa-bay-tilted": "9983daa29fd1c3d38fcc6f00e4ea6de1c10ddacde898181dce36ab2ce133e78a"
+      },
+      "times": {
+        "cold": {
+          "seconds": 79.256885,
+          "peak_KiB": 458228
+        },
+        "warm": {
+          "seconds": 1.129394,
+          "peak_KiB": 82164
+        },
+        "compress": {
+          "seconds": 22.479803,
+          "peak_KiB": 121208
+        },
+        "install": {
+          "seconds": 14.995088,
+          "peak_KiB": 69184
+        },
+        "verify": {
+          "seconds": 13.036912,
+          "peak_KiB": 36152
+        }
+      }
+    },
+    {
+      "id": "noaa-lakes-rivers",
+      "chart_count": 1662,
+      "feature_count": 772189,
+      "compressed_size": 1219085876,
+      "installed_size": 1879728337,
+      "input_sha256": "f35e1bce65d050f6fbc0dd86fa3f2850e307272d4cc9857d0eda2ff5b485fe34",
+      "sources": {
+        "noaa": {
+          "active_sha256": "ac853703e23f88e6b001855f23a1f6d65eb66f6a59a18e566872d7abb745e503",
+          "original_terms_sha256": "27b503af0727216809c8cc9cd73a8895073f43535f4e1bdba8b0b14c599f848f",
+          "sha256": "e5f3be6acb7cf41c283d002122084ae507dce299ede5dc163947fd1140e27d1f",
+          "terms_sha256": "3b42f5da884a8b4bd4c93b2b22a9dd93a25c8eb1feadd3d0fcc1b9347ca677ca",
+          "terms_url": "https://charts.noaa.gov/ENCs/Agreement.shtml",
+          "url": "https://www.charts.noaa.gov/ENCs/ENCProdCat_19115.xml"
+        }
+      },
+      "volumes": [
+        {
+          "name": "noaa-lakes-rivers.bbnpak.001",
+          "sha256": "6502a93d62fe06357af4ee2edbc38daa90e9b1d3c5d84022dc8e93d0d4dae4d0",
+          "size": 1219085876
+        }
+      ],
+      "download_seconds": 44.547117916,
+      "installed_sha256": "321e41f8562d59e90492f9051f823ecb04120d8274200b37ab4d006d7d6653df",
+      "paired_images": {
+        "great-lakes-day": "d1e46cd428f08c6a1d6a1e44c60dbd2627e8ec4c12e6d1c8276c6d749506d592",
+        "great-lakes-dusk": "c4815999ec5e412e08b34be04194735838d6ef3e3f3547082777ec6114d4b8b6",
+        "great-lakes-night": "b3949e18e5b96836a544ab3ebda1111537e2370d42eb7c4e9d51f637e2b9a7c1",
+        "great-lakes-rotated": "d6300d7e1a02338ed31af2e986afabd7f9496cd43454c95aa3c81d6511124704",
+        "great-lakes-tilted": "5d90b8ae22263edc6a755d4851d2e7577b9d20742dc95ea6a4629d0874abe00a",
+        "hudson-day": "d994fc7b30bd9cc4bd7bbe5e94ccce4714721403929aa627aef49aca1fe14e71",
+        "hudson-dusk": "ed3ad308bedca9fd26002d8bc6a9062a8f3e4e2ba25fe57b20194ce246555c96",
+        "hudson-night": "834f33c7a953a5e862b3d77d62dc96cafa649ea677b9750c512e74f5d7ce9820",
+        "hudson-rotated": "449169dcd8e5021fc1de4f8d47c0dfd19f392abd80160f29122edcb6a3d7e3bc",
+        "hudson-tilted": "df92841f351526591a0b4d793f04f60f6eff21838b930fcc86c292afe5541260"
+      },
+      "times": {
+        "cold": {
+          "seconds": 91.701762,
+          "peak_KiB": 456936
+        },
+        "warm": {
+          "seconds": 0.630707,
+          "peak_KiB": 83588
+        },
+        "compress": {
+          "seconds": 21.297895,
+          "peak_KiB": 124440
+        },
+        "install": {
+          "seconds": 15.952631,
+          "peak_KiB": 69548
+        },
+        "verify": {
+          "seconds": 12.298589,
+          "peak_KiB": 36416
+        }
+      }
+    },
+    {
+      "id": "noaa-north",
+      "chart_count": 1193,
+      "feature_count": 922602,
+      "compressed_size": 1741843474,
+      "installed_size": 2470101824,
+      "input_sha256": "2ed00e763fe09f1ac9808c91303c921876361f5f9246202edfb335bb1054bb3f",
+      "sources": {
+        "noaa": {
+          "active_sha256": "ac853703e23f88e6b001855f23a1f6d65eb66f6a59a18e566872d7abb745e503",
+          "original_terms_sha256": "27b503af0727216809c8cc9cd73a8895073f43535f4e1bdba8b0b14c599f848f",
+          "sha256": "e5f3be6acb7cf41c283d002122084ae507dce299ede5dc163947fd1140e27d1f",
+          "terms_sha256": "3b42f5da884a8b4bd4c93b2b22a9dd93a25c8eb1feadd3d0fcc1b9347ca677ca",
+          "terms_url": "https://charts.noaa.gov/ENCs/Agreement.shtml",
+          "url": "https://www.charts.noaa.gov/ENCs/ENCProdCat_19115.xml"
+        }
+      },
+      "volumes": [
+        {
+          "name": "noaa-north.bbnpak.001",
+          "sha256": "0734d9638cb2a0a0920369025feb9c903ecfbcfe35c95ee6243fe4c77bc9da38",
+          "size": 1741843474
+        }
+      ],
+      "download_seconds": 54.266872124,
+      "installed_sha256": "4e1f6e448d12371b3cef3be96741e0dc597b246ab77067558d63fc750658d439",
+      "paired_images": {
+        "alaska-day": "a1357d17e93acf2b9501053f58c2d5c3df9a17559f0d9c4c2114f5df8077984f",
+        "alaska-dusk": "9d8cee43049a18660ae9232f426767efbae5b1feb94a0f53dd158bfbc6390e2e",
+        "alaska-night": "2e4bded40419d2fecc3205c51c1bb2b116f90c0b3160550a044a5edd1f01195a",
+        "alaska-rotated": "154ef5c758da1717912a1a951c6ba1393432823016454c71afdd753c7bb7150b",
+        "alaska-tilted": "f4e0c507eff3f302fb3c9c3286705cb810f90a013f39fcf45318ec05cb7e6726"
+      },
+      "times": {
+        "cold": {
+          "seconds": 109.344991,
+          "peak_KiB": 484060
+        },
+        "warm": {
+          "seconds": 1.23184,
+          "peak_KiB": 81956
+        },
+        "compress": {
+          "seconds": 31.089326,
+          "peak_KiB": 122168
+        },
+        "install": {
+          "seconds": 26.904319,
+          "peak_KiB": 69408
+        },
+        "verify": {
+          "seconds": 12.853656,
+          "peak_KiB": 36136
+        }
+      }
+    },
+    {
+      "id": "noaa-east",
+      "chart_count": 2601,
+      "feature_count": 1428603,
+      "compressed_size": 2369550188,
+      "installed_size": 3586842487,
+      "input_sha256": "2b4a2c43d2ef0c286e104099b626ff56d76213cc5f4decb01695cf4a1bdb6f76",
+      "sources": {
+        "noaa": {
+          "active_sha256": "ac853703e23f88e6b001855f23a1f6d65eb66f6a59a18e566872d7abb745e503",
+          "original_terms_sha256": "27b503af0727216809c8cc9cd73a8895073f43535f4e1bdba8b0b14c599f848f",
+          "sha256": "e5f3be6acb7cf41c283d002122084ae507dce299ede5dc163947fd1140e27d1f",
+          "terms_sha256": "3b42f5da884a8b4bd4c93b2b22a9dd93a25c8eb1feadd3d0fcc1b9347ca677ca",
+          "terms_url": "https://charts.noaa.gov/ENCs/Agreement.shtml",
+          "url": "https://www.charts.noaa.gov/ENCs/ENCProdCat_19115.xml"
+        }
+      },
+      "volumes": [
+        {
+          "name": "noaa-east.bbnpak.001",
+          "sha256": "ba80819824d322bf6fc748f679d0f93676a6e40bdf03ba1e472547c63000b2bb",
+          "size": 1887436800
+        },
+        {
+          "name": "noaa-east.bbnpak.002",
+          "sha256": "938fe2bdadac6abcf5323552e3bdabb41f8ce92ac0f8b2b635a02dc933640510",
+          "size": 482113388
+        }
+      ],
+      "download_seconds": 49.267947779,
+      "installed_sha256": "eb761bcc467d5316ed21a1af4bd1870cbdb1e981c8f962ed7d0abdb3ac50a266",
+      "paired_images": {
+        "chesapeake-day": "6adc057992b4f9ff4a5c2728467c9ea3b2a5feaa221d8ecf0154b6180601853f",
+        "chesapeake-dusk": "b67afbecc12f0f09b40646379fbff8712120beaf59c923c97f2bb31e18ec9514",
+        "chesapeake-night": "27ac333d33d668a26470d4bbd2994bcc6d4623b140036ec3761f696c158728fd",
+        "chesapeake-rotated": "c03bc34764a7f3540f7bb6e43e6b10cfa99fa47430571acf4005926707f09a09",
+        "chesapeake-tilted": "2773c40108541373cbf07d0356987a97e5acb82a752509cc86dd97f1f14e4a30",
+        "liberty-day": "8e906f58e27d2d78e016124338b17a87c940e17a86f00772f52443fc690a6f5d",
+        "liberty-dusk": "1e50380deb0cdf962e5a41afcbb72cf40b631ddc8a60a652dd6467c56d4ff31a",
+        "liberty-night": "2f73a0e3d6f4ac2aa0cf4299f77f3cc49728cecf4e3dbff2f0818aaa1bd831a6",
+        "liberty-rotated": "1a9fa2a87dc1856c91822a82d39ee5e89b313eea8031c6b8d46c966f18eeb1a0",
+        "liberty-tilted": "5f7978503cd2891f8460c71af8e498093465b2f782a987f45391f4b9dc2473de",
+        "ny-harbor-day": "60a63f3edad819603c6f15c080b549bb96b1acadb9f48cda9b309ee0491565a8",
+        "ny-harbor-dusk": "266f0abf0607effb418d7e6540907e4f6c7551426d6031675071b050e0cf74ef",
+        "ny-harbor-night": "f5fc381e1d0b996f45d861dbc69a6917130e2287ca9969f1eaa62a5aa3fc8809",
+        "ny-harbor-rotated": "5fbc3d8b29bf336c7081a8039f269151ef030eac8cb95607a2d4a249b176951c",
+        "ny-harbor-tilted": "6f6957d3b9c10e9c55341fde10957f66bcaa85ebcce05b92cc7050ff36ec2e09"
+      },
+      "times": {
+        "cold": {
+          "seconds": 171.023968,
+          "peak_KiB": 483868
+        },
+        "warm": {
+          "seconds": 2.361252,
+          "peak_KiB": 84560
+        },
+        "compress": {
+          "seconds": 54.324238,
+          "peak_KiB": 130344
+        },
+        "install": {
+          "seconds": 48.752405,
+          "peak_KiB": 69548
+        },
+        "verify": {
+          "seconds": 35.562027,
+          "peak_KiB": 36024
+        }
+      }
+    }
+  ]
+}

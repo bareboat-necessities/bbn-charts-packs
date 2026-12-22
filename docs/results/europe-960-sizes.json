@@ -1,0 +1,242 @@
+[
+  {
+    "id": "osea-europe-britain",
+    "generator": "011420ba362dc3e321d2644c2f032cade2c3f827",
+    "revision": "20261222142553-ba62f4169b0b",
+    "sources": {
+      "europe": {
+        "generation": "3a494b1ee21a922d2d0bf65a24e94bf622fbe39eaf8923adceb903b4b51ae549",
+        "sha256": "60d05144d4060356c7b2a3503bb94ccaae4b3fad2afa2fcd6d51ee696c54c0b8",
+        "url": "https://github.com/bareboat-necessities/osm-chart-tiles/releases/download/tiles-europe-catalog-v6/catalog.json"
+      }
+    },
+    "chart_count": 3942,
+    "feature_count": 1174080,
+    "compressed_size": 1614724695,
+    "installed_size": 2205269693,
+    "content_sha256": "76cafd7c5249665a79bc2be4ad3174d8fe97962a9e2fc1181949257b5f26d53e",
+    "input_sha256": "ba62f4169b0be93c75e50f5a1a002886cd12851126cd3398dc588ac5bb8a05b0",
+    "volumes": [
+      {
+        "name": "osea-europe-britain.bbnpak.001",
+        "sha256": "2b899cec5aeacdaba57990191f953e15ad7f07cace0c8ce9874651d4c3657870",
+        "size": 1614724695
+      }
+    ]
+  },
+  {
+    "id": "osea-europe-finland",
+    "generator": "011420ba362dc3e321d2644c2f032cade2c3f827",
+    "revision": "20261222132925-8702557be562",
+    "sources": {
+      "europe": {
+        "generation": "3a494b1ee21a922d2d0bf65a24e94bf622fbe39eaf8923adceb903b4b51ae549",
+        "sha256": "60d05144d4060356c7b2a3503bb94ccaae4b3fad2afa2fcd6d51ee696c54c0b8",
+        "url": "https://github.com/bareboat-necessities/osm-chart-tiles/releases/download/tiles-europe-catalog-v6/catalog.json"
+      }
+    },
+    "chart_count": 2984,
+    "feature_count": 1120307,
+    "compressed_size": 1828673775,
+    "installed_size": 2531487040,
+    "content_sha256": "67307c3ad4ea5526902c5be5208bf203db2238e63d6d23abdea85b904dad8a40",
+    "input_sha256": "8702557be562b6656c91fc62bb7b8b0e45183a3e13e5ebfcc824d1d0a304d25e",
+    "volumes": [
+      {
+        "name": "osea-europe-finland.bbnpak.001",
+        "sha256": "2d793c0035899c6defa908529012e17f4107d5cc06c0342e53e36ef7edfd4c77",
+        "size": 268435456
+      },
+      {
+        "name": "osea-europe-finland.bbnpak.002",
+        "sha256": "a07033e3646a39af483330addca31279281218d24712290de06369c5048cfead",
+        "size": 268435456
+      },
+      {
+        "name": "osea-europe-finland.bbnpak.003",
+        "sha256": "65684b5997d5068b2bbf8ed4873dc3857c82d825e26a87b3adb324c0c984751d",
+        "size": 268435456
+      },
+      {
+        "name": "osea-europe-finland.bbnpak.004",
+        "sha256": "9887dd151f593f546ebdcf45841f66ff51ed1c9955896d660bffae5b8ed6a4e9",
+        "size": 268435456
+      },
+      {
+        "name": "osea-europe-finland.bbnpak.005",
+        "sha256": "01b49da17b47d7f9edea150b603ed467c91ae3a274fbe5674a06aba24aed6700",
+        "size": 268435456
+      },
+      {
+        "name": "osea-europe-finland.bbnpak.006",
+        "sha256": "b0854e8ee2ed0387c683783a919da6d700770e813fa0c5a0b1a2c56e2e58f7c7",
+        "size": 268435456
+      },
+      {
+        "name": "osea-europe-finland.bbnpak.007",
+        "sha256": "158b6cf7266d2ec1e7ad80189bbe08effc0cee43c92e44a50a2569ffe6ee0661",
+        "size": 218061039
+      }
+    ]
+  },
+  {
+    "id": "osea-europe-north-sea",
+    "generator": "011420ba362dc3e321d2644c2f032cade2c3f827",
+    "revision": "20261222142852-34382cdc69f8",
+    "sources": {
+      "europe": {
+        "generation": "3a494b1ee21a922d2d0bf65a24e94bf622fbe39eaf8923adceb903b4b51ae549",
+        "sha256": "60d05144d4060356c7b2a3503bb94ccaae4b3fad2afa2fcd6d51ee696c54c0b8",
+        "url": "https://github.com/bareboat-necessities/osm-chart-tiles/releases/download/tiles-europe-catalog-v6/catalog.json"
+      }
+    },
+    "chart_count": 444,
+    "feature_count": 1329978,
+    "compressed_size": 1602181156,
+    "installed_size": 2292782313,
+    "content_sha256": "df94324f3c452cfbf66005d5d5d2b8e9b10ce1a1d6cdc3559e42edbdd5a9c107",
+    "input_sha256": "34382cdc69f87c2bc12352afa44996a7f93d2bec5111dedd9dad9ef677cacab4",
+    "volumes": [
+      {
+        "name": "osea-europe-north-sea.bbnpak.001",
+        "sha256": "4328b630d56a9df38a279ecb49d252c2499208d2ab2a78db69e59286211ef9ac",
+        "size": 1602181156
+      }
+    ]
+  },
+  {
+    "id": "osea-europe-norway",
+    "generator": "011420ba362dc3e321d2644c2f032cade2c3f827",
+    "revision": "20261222141926-5ca1aada28eb",
+    "sources": {
+      "europe": {
+        "generation": "3a494b1ee21a922d2d0bf65a24e94bf622fbe39eaf8923adceb903b4b51ae549",
+        "sha256": "60d05144d4060356c7b2a3503bb94ccaae4b3fad2afa2fcd6d51ee696c54c0b8",
+        "url": "https://github.com/bareboat-necessities/osm-chart-tiles/releases/download/tiles-europe-catalog-v6/catalog.json"
+      }
+    },
+    "chart_count": 2873,
+    "feature_count": 1341532,
+    "compressed_size": 1963352975,
+    "installed_size": 2723105306,
+    "content_sha256": "c71706da5b6d76ec1b37a8f80142eca73ee574dd6837cdf499a25380f4f24231",
+    "input_sha256": "5ca1aada28ebb7bb348a4d57ee64e2e9885f4e255cbf5fd981d5851a3308e2a6",
+    "volumes": [
+      {
+        "name": "osea-europe-norway.bbnpak.001",
+        "sha256": "1c4c11302712fc4cdaaa3216b8e13937b782dfa1663af33bda0f4f1b0bd2651e",
+        "size": 1887436800
+      },
+      {
+        "name": "osea-europe-norway.bbnpak.002",
+        "sha256": "98b9bdc616ec0c8c0728c1eb28defe2c42f5de43423bb566adfea1babf0e16d2",
+        "size": 75916175
+      }
+    ]
+  },
+  {
+    "id": "osea-europe-southeast",
+    "generator": "011420ba362dc3e321d2644c2f032cade2c3f827",
+    "revision": "20261222143438-39c681e5f431",
+    "sources": {
+      "europe": {
+        "generation": "3a494b1ee21a922d2d0bf65a24e94bf622fbe39eaf8923adceb903b4b51ae549",
+        "sha256": "60d05144d4060356c7b2a3503bb94ccaae4b3fad2afa2fcd6d51ee696c54c0b8",
+        "url": "https://github.com/bareboat-necessities/osm-chart-tiles/releases/download/tiles-europe-catalog-v6/catalog.json"
+      }
+    },
+    "chart_count": 2497,
+    "feature_count": 885507,
+    "compressed_size": 1297356389,
+    "installed_size": 1781828894,
+    "content_sha256": "94f02c3be1ed9a809462c94a4d99ee33924fe8ea11dc838fcb853949c31df407",
+    "input_sha256": "39c681e5f43147b2973798c26c86f9ab267a01ac5fb08bc8488d31ad5adac96d",
+    "volumes": [
+      {
+        "name": "osea-europe-southeast.bbnpak.001",
+        "sha256": "68c2e6a75b953c09a9fd055752a903a9e2a4aa02a1b7de95d8c57140fe44cb32",
+        "size": 1297356389
+      }
+    ]
+  },
+  {
+    "id": "osea-europe-southwest",
+    "generator": "011420ba362dc3e321d2644c2f032cade2c3f827",
+    "revision": "20261222143127-2ff643e761e0",
+    "sources": {
+      "europe": {
+        "generation": "3a494b1ee21a922d2d0bf65a24e94bf622fbe39eaf8923adceb903b4b51ae549",
+        "sha256": "60d05144d4060356c7b2a3503bb94ccaae4b3fad2afa2fcd6d51ee696c54c0b8",
+        "url": "https://github.com/bareboat-necessities/osm-chart-tiles/releases/download/tiles-europe-catalog-v6/catalog.json"
+      }
+    },
+    "chart_count": 5702,
+    "feature_count": 1249292,
+    "compressed_size": 1589548212,
+    "installed_size": 2177572933,
+    "content_sha256": "2d33e8d0081dcbf7737e5ee77225dee1868eb76709eb982f4e006f581c4c3a8f",
+    "input_sha256": "2ff643e761e08771cec653d6a7043167b961a46933eb1d91a89a3a4e22e48651",
+    "volumes": [
+      {
+        "name": "osea-europe-southwest.bbnpak.001",
+        "sha256": "89da6e40bf0578e3fdbc28f31b24c45e29931f11d78145fe058041ef667a8d4e",
+        "size": 1589548212
+      }
+    ]
+  },
+  {
+    "id": "osea-europe-straits",
+    "generator": "011420ba362dc3e321d2644c2f032cade2c3f827",
+    "revision": "20261222135307-70099c48ee14",
+    "sources": {
+      "europe": {
+        "generation": "3a494b1ee21a922d2d0bf65a24e94bf622fbe39eaf8923adceb903b4b51ae549",
+        "sha256": "60d05144d4060356c7b2a3503bb94ccaae4b3fad2afa2fcd6d51ee696c54c0b8",
+        "url": "https://github.com/bareboat-necessities/osm-chart-tiles/releases/download/tiles-europe-catalog-v6/catalog.json"
+      }
+    },
+    "chart_count": 1661,
+    "feature_count": 1253439,
+    "compressed_size": 1758595456,
+    "installed_size": 2419885760,
+    "content_sha256": "9ddb87b370bfdb3c511c3d5f1e751cbcb0cfaa1af552e662e6a92e40140bd63e",
+    "input_sha256": "70099c48ee149af1af90e19e39fbdff360dfcbb148da9751436eba533559df98",
+    "volumes": [
+      {
+        "name": "osea-europe-straits.bbnpak.001",
+        "sha256": "65b84dac73fb0106b4f6fde2db10923b5a0fd40b65017173b344e7598c63aeeb",
+        "size": 268435456
+      },
+      {
+        "name": "osea-europe-straits.bbnpak.002",
+        "sha256": "274f48343c98377c3bf286b30e930ab8dfbf75f7c7daea0eee7bc0bf63cbe125",
+        "size": 268435456
+      },
+      {
+        "name": "osea-europe-straits.bbnpak.003",
+        "sha256": "843c39abb4dc8883d5d413747fc2dbefb80956ff1b06ad259cec9551429ec069",
+        "size": 268435456
+      },
+      {
+        "name": "osea-europe-straits.bbnpak.004",
+        "sha256": "fd674d0ea64e46ad728950ba39637d7903e760c9fefc223e9060dcdfed8e8b0d",
+        "size": 268435456
+      },
+      {
+        "name": "osea-europe-straits.bbnpak.005",
+        "sha256": "cacb1ffff25a919b46c515a680ca4ab78ad679a2a1c9166487ad83c1c3d04487",
+        "size": 268435456
+      },
+      {
+        "name": "osea-europe-straits.bbnpak.006",
+        "sha256": "eb0d253c80953e1bfbe50340e60b6a56921f8ac13f7d51bc512bfec2a544d635",
+        "size": 268435456
+      },
+      {
+        "name": "osea-europe-straits.bbnpak.007",
+        "sha256": "e815bfc0e4bb90a91b9e82e7a72f2fe78aa4fffcb3dec816890452c0a48e68e4",
+        "size": 147982720
+      }
+    ]
+  }
+]

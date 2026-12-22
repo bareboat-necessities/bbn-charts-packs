@@ -1,0 +1,8 @@
+/native/
+/.bbn-work-*/
+/dist/
+/report/
+/bin/
+/plotter/
+__pycache__/
+*.py[cod]

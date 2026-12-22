@@ -1,0 +1,161 @@
+[
+  {
+    "id": "noaa-east",
+    "generator": "454b01e536aefbdb38d4b09fb070f709bac06c19",
+    "revision": "20261222130136-8632d4ae8488",
+    "sources": {
+      "noaa": {
+        "active_sha256": "b415f3a9b067e3df6b4790b105829b4b28aefaaeb731932401c8e0d98dd0fb22",
+        "original_terms_sha256": "27b503af0727216809c8cc9cd73a8895073f43535f4e1bdba8b0b14c599f848f",
+        "sha256": "9169c111a16bd0219dc2414a193280cec0bc4f10f6f01d459822ce9d9e3913b8",
+        "terms_sha256": "3b42f5da884a8b4bd4c93b2b22a9dd93a25c8eb1feadd3d0fcc1b9347ca677ca",
+        "terms_url": "https://charts.noaa.gov/ENCs/Agreement.shtml",
+        "url": "https://www.charts.noaa.gov/ENCs/ENCProdCat_19115.xml"
+      }
+    },
+    "input_sha256": "8632d4ae8488a5482873b1c671d5f6b9f260a8e6d2b4c0fa777296df4b353540",
+    "content_sha256": "764ec9a78a09d53ea9832665ae366fd37eef3f2e5742df641b5db00b55662bb2",
+    "volumes": [
+      {
+        "name": "noaa-east.bbnpak.001",
+        "sha256": "422833736f640fefc63399001c9d57e8c4748abbb60a896e341f77fafacdd67f",
+        "size": 268435456
+      },
+      {
+        "name": "noaa-east.bbnpak.002",
+        "sha256": "f26c8a97e46f0a32213cb6b536d20e10f241accab324134a454dbfaca7e62d81",
+        "size": 268435456
+      },
+      {
+        "name": "noaa-east.bbnpak.003",
+        "sha256": "4d837cc057a2c8834a66c6783176d292492a5040c4f6dd3c9baa1355d8a2a7f3",
+        "size": 268435456
+      },
+      {
+        "name": "noaa-east.bbnpak.004",
+        "sha256": "bfef7fbf488a0b3882935a046b67446552d8e5abdbd7a19fe996d2b4aaa2206b",
+        "size": 268435456
+      },
+      {
+        "name": "noaa-east.bbnpak.005",
+        "sha256": "64b55319575f34f88cbc21349e556ace1a42b093db6bb550258fb2ba998011e3",
+        "size": 268435456
+      },
+      {
+        "name": "noaa-east.bbnpak.006",
+        "sha256": "29299d2a659dd01ae57f7aa8046311a52cf139935a32616457097cf59c1683cf",
+        "size": 268435456
+      },
+      {
+        "name": "noaa-east.bbnpak.007",
+        "sha256": "2e451db3e48eb57ac50c75f24e2f6b44dbe2f31ad611f1267846dca13f0b7002",
+        "size": 268435456
+      },
+      {
+        "name": "noaa-east.bbnpak.008",
+        "sha256": "c6bc93172add80fde0403462c5bc21c604f9826fa9ea75fe30a6b079fc35c5bf",
+        "size": 268435456
+      },
+      {
+        "name": "noaa-east.bbnpak.009",
+        "sha256": "95dd38e664639233acaf9c3f6b10185e2f5c19a3616d88dd9add35d66ad939e1",
+        "size": 222976122
+      }
+    ],
+    "compressed_size": 2370459770,
+    "installed_size": 3585295916,
+    "coverage": {
+      "noaa": {
+        "assigned": 2601,
+        "collection_bands": {
+          "1": 15,
+          "2": 87,
+          "3": 300,
+          "4": 2264,
+          "5": 4385,
+          "6": 63
+        },
+        "eligible": 7114,
+        "inventory_sha256": "7ec9b6edbbd764fc7b12d509ec169ecb33ef15b0597ecfb208b31a4676c8ff17",
+        "regional_counts": {
+          "noaa-east": 2601,
+          "noaa-gulf": 1110,
+          "noaa-lakes-rivers": 1662,
+          "noaa-north": 1193,
+          "noaa-pacific": 444,
+          "noaa-west": 925
+        },
+        "selected_bands": {
+          "1": 1,
+          "2": 18,
+          "3": 97,
+          "4": 483,
+          "5": 2001,
+          "6": 1
+        },
+        "shared_references": 821,
+        "source_sha256": "9169c111a16bd0219dc2414a193280cec0bc4f10f6f01d459822ce9d9e3913b8",
+        "unassigned": 0
+      }
+    }
+  },
+  {
+    "id": "noaa-north",
+    "generator": "454b01e536aefbdb38d4b09fb070f709bac06c19",
+    "revision": "20261222130804-7030254f6e06",
+    "sources": {
+      "noaa": {
+        "active_sha256": "b415f3a9b067e3df6b4790b105829b4b28aefaaeb731932401c8e0d98dd0fb22",
+        "original_terms_sha256": "27b503af0727216809c8cc9cd73a8895073f43535f4e1bdba8b0b14c599f848f",
+        "sha256": "9169c111a16bd0219dc2414a193280cec0bc4f10f6f01d459822ce9d9e3913b8",
+        "terms_sha256": "3b42f5da884a8b4bd4c93b2b22a9dd93a25c8eb1feadd3d0fcc1b9347ca677ca",
+        "terms_url": "https://charts.noaa.gov/ENCs/Agreement.shtml",
+        "url": "https://www.charts.noaa.gov/ENCs/ENCProdCat_19115.xml"
+      }
+    },
+    "input_sha256": "7030254f6e06f273bd8d0e32dce140faed7958bddc192c99692d976f1c75104d",
+    "content_sha256": "a8876b6837c5caefa403f48c8b42972df723e4d09d31ca6a475e76f6a6123169",
+    "volumes": [
+      {
+        "name": "noaa-north.bbnpak.001",
+        "sha256": "917d8a8f12e3fddb55cee327cfc264e6ee2daad25083bec655cf38683bb205e7",
+        "size": 1742193429
+      }
+    ],
+    "compressed_size": 1742193429,
+    "installed_size": 2467695363,
+    "coverage": {
+      "noaa": {
+        "assigned": 1193,
+        "collection_bands": {
+          "1": 15,
+          "2": 87,
+          "3": 300,
+          "4": 2264,
+          "5": 4385,
+          "6": 63
+        },
+        "eligible": 7114,
+        "inventory_sha256": "7ec9b6edbbd764fc7b12d509ec169ecb33ef15b0597ecfb208b31a4676c8ff17",
+        "regional_counts": {
+          "noaa-east": 2601,
+          "noaa-gulf": 1110,
+          "noaa-lakes-rivers": 1662,
+          "noaa-north": 1193,
+          "noaa-pacific": 444,
+          "noaa-west": 925
+        },
+        "selected_bands": {
+          "1": 6,
+          "2": 22,
+          "3": 74,
+          "4": 742,
+          "5": 349
+        },
+        "shared_references": 821,
+        "source_sha256": "9169c111a16bd0219dc2414a193280cec0bc4f10f6f01d459822ce9d9e3913b8",
+        "unassigned": 0
+      }
+    }
+  }
+]

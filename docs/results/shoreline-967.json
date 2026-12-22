@@ -1,0 +1,53 @@
+{
+  "id": "world-shapes",
+  "generator": "c0145c6797b38a598570e612bae721e6ee283570",
+  "revision": "20261222171615-14cf31f9b4a9",
+  "sources": {
+    "shapes": {
+      "sha256": "0119302102ff115f239371dd155f2dd7103e2d62c01cede74ca3d024a9311266",
+      "url": "https://raw.githubusercontent.com/chartcatalogs/catalogs/master/OSMSHP_Catalog.xml"
+    }
+  },
+  "basemap_levels": [
+    "low",
+    "medium",
+    "high",
+    "full"
+  ],
+  "basemap_sources": {
+    "full": {
+      "fingerprint": "1214e4d844eda7fc93ae428fe57a5d5e818078ec924ad37a74638aa8654d2816",
+      "version": "2024.4"
+    },
+    "high": {
+      "fingerprint": "b4701ee4b62343c62d890e0c557c198ec9bcb60dc4c180f84677df0f1e4d4b64",
+      "version": "2024.4"
+    },
+    "low": {
+      "fingerprint": "00e2d30c50e72170872c38ae19f2b66cbe7e83df54ff057cbba82dc761d153bd",
+      "version": "2024.4"
+    },
+    "medium": {
+      "fingerprint": "e84e60b1e401df05ce65ea978548668818687ed3ffea89a4f670fcf9283a657b",
+      "version": "2024.4"
+    }
+  },
+  "compressed_size": 1213267524,
+  "installed_size": 1293986611,
+  "content_sha256": "085bab9f8c569afef18fd2bf3ade6bf06952cdf474c77aef7dc3246ea5ac9f1f",
+  "notice_sha256": {
+    "NOAA-ENC.txt": "3b42f5da884a8b4bd4c93b2b22a9dd93a25c8eb1feadd3d0fcc1b9347ca677ca",
+    "OSEA-NOTICES.md": "06b3d91b022b4e3a127e673e5f336d22a47f5a2a0e6efbdff8a9dd09919f7510",
+    "TERRAIN.md": "eaab94e9e8cc600ef87c26b37f669e922447a629047287f056abd744e66f0ff3",
+    "credits.md": "e8564adac4702c716f321cd4f896361d122367b41f49afd2c5674fd46a0111b3"
+  },
+  "input_sha256": "14cf31f9b4a9644a8f03ce65dbe0f3c2053c7334652a4f86c36ac4446b2864e8",
+  "volumes": [
+    {
+      "name": "world-shapes.bbnpak.001",
+      "sha256": "2c132730da796f3228d8fb389d9ede44762209822741353e8a9adfb5444f1f81",
+      "size": 1213267524
+    }
+  ],
+  "verified_manifest_sha256": "b767c998dd18a792ee729aa26378bb7717f0ccf349616a70b74ae628f1caccc0"
+}

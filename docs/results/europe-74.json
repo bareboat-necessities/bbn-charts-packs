@@ -1,0 +1,305 @@
+{
+  "catalogue_sha256": "60d05144d4060356c7b2a3503bb94ccaae4b3fad2afa2fcd6d51ee696c54c0b8",
+  "sources": [
+    {
+      "id": "PANGAEA.972152",
+      "attachments": 1,
+      "sha256": "3979daa7f27f9d303a8cd4aa368c78e7f90c291a8584ba2993740a72639bfea2",
+      "hashDomain": null,
+      "processingSha256": null,
+      "datum": "MSL",
+      "license": "https://creativecommons.org/licenses/by/4.0/",
+      "doi": "https://doi.org/10.1594/PANGAEA.972152"
+    },
+    {
+      "id": "PANGAEA.972153",
+      "attachments": 2,
+      "sha256": "ce7afa55fb21ad10c131efb714e574ac2b8725939af57c465df1c9c7ec90458c",
+      "hashDomain": null,
+      "processingSha256": null,
+      "datum": "MSL",
+      "license": "https://creativecommons.org/licenses/by/4.0/",
+      "doi": "https://doi.org/10.1594/PANGAEA.972153"
+    },
+    {
+      "id": "de-fehmarn-l13",
+      "attachments": 1,
+      "sha256": "501da3107497b1394369372fb39fc58fcf9be597cd80c63900eb7db8a29e1bde",
+      "hashDomain": "GeoTIFF",
+      "processingSha256": "d568caa19708a7e96cd4eca84e642c79237d2233e40fa26f9aa1c3b4beacd774",
+      "datum": "Unverified survey reference",
+      "license": "https://creativecommons.org/licenses/by/4.0/",
+      "doi": "https://doi.org/10.1594/PANGAEA.938628"
+    },
+    {
+      "id": "emodnet-adriatic",
+      "attachments": 47,
+      "sha256": "0803e00baee0b2e854fbb1deef2e5996a769cc775ebcb34a7bf62af090e1c2b5",
+      "hashDomain": "north-first LAT float32le",
+      "processingSha256": "ec575d14bb65bf6435265bf2c841dc526553137047ddadca2ee734462cac0d85",
+      "datum": "LAT",
+      "license": "https://creativecommons.org/licenses/by/4.0/",
+      "doi": "https://doi.org/10.12770/cf51df64-56f9-4a99-b1aa-36b8d7b743a1"
+    },
+    {
+      "id": "emodnet-aegean",
+      "attachments": 135,
+      "sha256": "ea89369c46d3f44bac2afb70987f0263d5ee7da7d1f46be7f0ca88297d0eb7ce",
+      "hashDomain": "north-first LAT float32le",
+      "processingSha256": "2891d10e8ac2bb3212ea409e8fe44c3a78d689f7a55a023f94b2bba548e13af2",
+      "datum": "LAT",
+      "license": "https://creativecommons.org/licenses/by/4.0/",
+      "doi": "https://doi.org/10.12770/cf51df64-56f9-4a99-b1aa-36b8d7b743a1"
+    },
+    {
+      "id": "emodnet-balearic",
+      "attachments": 34,
+      "sha256": "553654d68e1691ef62cd56672a55c3c2c1fc8cb082c50e7400a143a99bb1f61a",
+      "hashDomain": "north-first LAT float32le",
+      "processingSha256": "7d1f09230037483cb170680a0223ac115fce716f40f54336fea443f4e7da3fec",
+      "datum": "LAT",
+      "license": "https://creativecommons.org/licenses/by/4.0/",
+      "doi": "https://doi.org/10.12770/cf51df64-56f9-4a99-b1aa-36b8d7b743a1"
+    },
+    {
+      "id": "emodnet-catalonia",
+      "attachments": 20,
+      "sha256": "e23309d553fe506b46f2807cf22baa066a4d2daff4b7bcc22968405b034f5be4",
+      "hashDomain": "north-first LAT float32le",
+      "processingSha256": "63fe16e81b9005bd9d4303092e9b20a4b80df808808ea382637e6f32441d3977",
+      "datum": "LAT",
+      "license": "https://creativecommons.org/licenses/by/4.0/",
+      "doi": "https://doi.org/10.12770/cf51df64-56f9-4a99-b1aa-36b8d7b743a1"
+    },
+    {
+      "id": "emodnet-corsica",
+      "attachments": 35,
+      "sha256": "c33dd436c8033f1e537234de3a2bf99eb65b926a5d2598928f905ed7bff533e8",
+      "hashDomain": "north-first LAT float32le",
+      "processingSha256": "a2075d5e76b69530534747237b4013a90660382479f10e9b21d4bf21fd3ee072",
+      "datum": "LAT",
+      "license": "https://creativecommons.org/licenses/by/4.0/",
+      "doi": "https://doi.org/10.12770/cf51df64-56f9-4a99-b1aa-36b8d7b743a1"
+    },
+    {
+      "id": "emodnet-dalmatia",
+      "attachments": 53,
+      "sha256": "7ce05e055cf16eaf480c264872febd2a316f1f165ec5a1305984ff99bf2a3347",
+      "hashDomain": "north-first LAT float32le",
+      "processingSha256": "7b462f800b6e168074034f46b7be101d9371628ea4672e71f7ad870774b9874c",
+      "datum": "LAT",
+      "license": "https://creativecommons.org/licenses/by/4.0/",
+      "doi": "https://doi.org/10.12770/cf51df64-56f9-4a99-b1aa-36b8d7b743a1"
+    },
+    {
+      "id": "emodnet-denmark",
+      "attachments": 117,
+      "sha256": "6106ffd15e88e6b318aee836dbc90b0902067f0b41dee85c3d5e6052d7173718",
+      "hashDomain": "north-first LAT float32le",
+      "processingSha256": "d48f35fe83ae30e6a757a08f477f33ee880085c083b65c792bd17029e7fdb808",
+      "datum": "LAT",
+      "license": "https://creativecommons.org/licenses/by/4.0/",
+      "doi": "https://doi.org/10.12770/cf51df64-56f9-4a99-b1aa-36b8d7b743a1"
+    },
+    {
+      "id": "emodnet-finland",
+      "attachments": 131,
+      "sha256": "c9f51e7ab4cc8e88b066dddbe8ddfa5fd028026f1e4ae39708dd86afff66410a",
+      "hashDomain": "north-first LAT float32le",
+      "processingSha256": "c7e8de86722cb0d2121dbe16b7af7fa4c13f876fca9aa19df69b1d1c781d0f6e",
+      "datum": "LAT",
+      "license": "https://creativecommons.org/licenses/by/4.0/",
+      "doi": "https://doi.org/10.12770/cf51df64-56f9-4a99-b1aa-36b8d7b743a1"
+    },
+    {
+      "id": "emodnet-gdansk",
+      "attachments": 17,
+      "sha256": "4f322a9f208005b4f87084930b5b8a4c9fce025b316508f5b3125563891326e7",
+      "hashDomain": "north-first LAT float32le",
+      "processingSha256": "72be7deda3a6754d9a715f7a6e5ca42a4e08f415907ad010fcbf811e3b0c9c81",
+      "datum": "LAT",
+      "license": "https://creativecommons.org/licenses/by/4.0/",
+      "doi": "https://doi.org/10.12770/cf51df64-56f9-4a99-b1aa-36b8d7b743a1"
+    },
+    {
+      "id": "emodnet-german-baltic",
+      "attachments": 36,
+      "sha256": "67d02aee8a9b5d4769ad0b556043e7b7e7baa3cc6a857e26c70953413da63810",
+      "hashDomain": "north-first LAT float32le",
+      "processingSha256": "a9d9c3c4759863b772eb3fd200e78e7d4c028a89d9a5397380958250606382c0",
+      "datum": "LAT",
+      "license": "https://creativecommons.org/licenses/by/4.0/",
+      "doi": "https://doi.org/10.12770/cf51df64-56f9-4a99-b1aa-36b8d7b743a1"
+    },
+    {
+      "id": "emodnet-ionian",
+      "attachments": 37,
+      "sha256": "5a131fcb00d9d1db0c954cd2c39718a47c2c132b96a3a3f73a74562c6cda479e",
+      "hashDomain": "north-first LAT float32le",
+      "processingSha256": "d1e30edfb2fc66ffe8525a11fffa7aaf82b9ac3a13372ab624a0909836604b10",
+      "datum": "LAT",
+      "license": "https://creativecommons.org/licenses/by/4.0/",
+      "doi": "https://doi.org/10.12770/cf51df64-56f9-4a99-b1aa-36b8d7b743a1"
+    },
+    {
+      "id": "emodnet-riviera",
+      "attachments": 21,
+      "sha256": "233cb2cfa58a3edb3cac963a7356c6146d528fddcede862de0ada7edf1ecf5a7",
+      "hashDomain": "north-first LAT float32le",
+      "processingSha256": "488039df053a88e5a82420e6e538b613f879f07e12ea3edcc9567fb8ff326dd3",
+      "datum": "LAT",
+      "license": "https://creativecommons.org/licenses/by/4.0/",
+      "doi": "https://doi.org/10.12770/cf51df64-56f9-4a99-b1aa-36b8d7b743a1"
+    },
+    {
+      "id": "emodnet-stockholm",
+      "attachments": 37,
+      "sha256": "614342a38976d9c5b558d5843fd9141d2c406947295d46f5c7b3c5b6e13f6b36",
+      "hashDomain": "north-first LAT float32le",
+      "processingSha256": "3584a49e73d19edfd6d6e5078eb77b7e4086b0d14ebb6a2b286eb0f26407eefe",
+      "datum": "LAT",
+      "license": "https://creativecommons.org/licenses/by/4.0/",
+      "doi": "https://doi.org/10.12770/cf51df64-56f9-4a99-b1aa-36b8d7b743a1"
+    },
+    {
+      "id": "es-socib-cala-millor",
+      "attachments": 1,
+      "sha256": "4bc276705f0adf57feeaa6490936b1cf7ec4c258ea27e69bb3ba0042b084763d",
+      "hashDomain": "NetCDF",
+      "processingSha256": "b6988aef64015d68b294de669e3861bf051111d9e4f87f7cda6e8bce8add468b",
+      "datum": "Geoid height, local reference",
+      "license": "https://creativecommons.org/licenses/by/4.0/",
+      "doi": "https://doi.org/10.5281/zenodo.20379067"
+    },
+    {
+      "id": "es-socib-muro",
+      "attachments": 1,
+      "sha256": "9791cbcaefdcb150f38e36d6c545e0918eb8c869f4ece59b315f4eeecd288748",
+      "hashDomain": "NetCDF",
+      "processingSha256": "52ac691bd18a142c21f44658b706bd443df4bbff2c23409d69985816fe0c265e",
+      "datum": "Geoid height, local reference",
+      "license": "https://creativecommons.org/licenses/by/4.0/",
+      "doi": "https://doi.org/10.5281/zenodo.20379067"
+    },
+    {
+      "id": "es-socib-son-bou",
+      "attachments": 1,
+      "sha256": "2d70c09477d83eea5b18e5523a2d96badf9d212be094d238e16c0bf6b9797769",
+      "hashDomain": "NetCDF",
+      "processingSha256": "f32f924c0f7ac174ca3f03bdb2e9ea0c964a53ed80f7e7eba2741df3331058aa",
+      "datum": "Geoid height, local reference",
+      "license": "https://creativecommons.org/licenses/by/4.0/",
+      "doi": "https://doi.org/10.5281/zenodo.20379067"
+    },
+    {
+      "id": "fi-syke",
+      "attachments": 1,
+      "sha256": "6a7d273ea0d4ebca732cd43abbc0f350b07c4608a36ee2c8be416cdbe1f0a1cd",
+      "hashDomain": "zip",
+      "processingSha256": "6621cf98f41c03bbc0c28235112d1915f803bfaa79ae3d0a4e984e74355874e2",
+      "datum": "Local lake reference, unverified",
+      "license": "https://creativecommons.org/licenses/by/4.0/",
+      "doi": "https://metatieto.ymparisto.fi/geonetwork/srv/api/records/%7BDC4AD1E9-F4E5-4998-825D-D2CA4836A2F5%7D"
+    },
+    {
+      "id": "gebco-2026-europe",
+      "attachments": 136,
+      "sha256": "c3de9541b6bf50f63866636c6b7204557e5ce079cbef815b8f2b8593c0c2b3bf",
+      "hashDomain": "north-first elevation int16le",
+      "processingSha256": "5654518fe5a1069a462e0ab427941a835399859f0ece1298e7de64b1a7210a61",
+      "datum": "MSL",
+      "license": "Public domain, GEBCO terms apply",
+      "doi": "https://doi.org/10.5285/4f68d5c7-45eb-f999-e063-7086abc036fa"
+    },
+    {
+      "id": "no-bergen",
+      "attachments": 26,
+      "sha256": "367878538f7567fd0bfeab37a43cea20cdb260ade4c2a1ee2ffd87429dbd0068",
+      "hashDomain": "GeoTIFF",
+      "processingSha256": "339ba4dd881a03607589cda3975f5c9f0acfc74f0411ee7144fcd763fe820e1c",
+      "datum": "Kartverket native, unverified",
+      "license": "https://creativecommons.org/licenses/by/4.0/",
+      "doi": "https://kartkatalog.geonorge.no/metadata/uuid/8896c751-f3e0-4e4c-86e2-7579cea1f111"
+    },
+    {
+      "id": "no-geiranger",
+      "attachments": 22,
+      "sha256": "08aff267099e9fd75f51f3474d7707640712676876d4c52edea4d9a3b35aff28",
+      "hashDomain": "GeoTIFF",
+      "processingSha256": "e18b2a2331a43d801081c8e47516b34f6d53087ef0d9c404c4eebad4c5d4fbee",
+      "datum": "Kartverket native, unverified",
+      "license": "https://creativecommons.org/licenses/by/4.0/",
+      "doi": "https://kartkatalog.geonorge.no/metadata/uuid/8896c751-f3e0-4e4c-86e2-7579cea1f111"
+    },
+    {
+      "id": "no-kristiansand",
+      "attachments": 17,
+      "sha256": "bad6ab7d2f19d112dc18fbeabb28f687808c554bf1a10a3e4c5980bae731a89f",
+      "hashDomain": "GeoTIFF",
+      "processingSha256": "707b5697890618d5fc9372fd50afca1666d0ac27e5a8270d620e096deb89e96a",
+      "datum": "Kartverket native, unverified",
+      "license": "https://creativecommons.org/licenses/by/4.0/",
+      "doi": "https://kartkatalog.geonorge.no/metadata/uuid/8896c751-f3e0-4e4c-86e2-7579cea1f111"
+    },
+    {
+      "id": "no-lofoten",
+      "attachments": 38,
+      "sha256": "636f493c4f3ea658a961dbb08f05ff097a0331b087b6fb81e632b11322339046",
+      "hashDomain": "GeoTIFF",
+      "processingSha256": "9593a670dca20e4fd952b0a454e24a069eeedf21a1f11aecd28daddea67e0725",
+      "datum": "Kartverket native, unverified",
+      "license": "https://creativecommons.org/licenses/by/4.0/",
+      "doi": "https://kartkatalog.geonorge.no/metadata/uuid/8896c751-f3e0-4e4c-86e2-7579cea1f111"
+    },
+    {
+      "id": "no-oslo",
+      "attachments": 18,
+      "sha256": "ef5249cdc12369d0338da2643d380ba6145861faf0b2f97f2ee2ad78aedc5893",
+      "hashDomain": "GeoTIFF",
+      "processingSha256": "269920c9ea98bb9d39081a5f8660398be2eec2944ca5573f401fb099e8c250f8",
+      "datum": "Kartverket native, unverified",
+      "license": "https://creativecommons.org/licenses/by/4.0/",
+      "doi": "https://kartkatalog.geonorge.no/metadata/uuid/8896c751-f3e0-4e4c-86e2-7579cea1f111"
+    },
+    {
+      "id": "no-sognefjord",
+      "attachments": 12,
+      "sha256": "b75ddb6a7daaac2542334ac2b1b84aeaa74a97c93eaba85d085c2b973ea93073",
+      "hashDomain": "GeoTIFF",
+      "processingSha256": "3564a233d4bd3deb7aaf9a462781d4d2b64713120c7a358c44379c3e6255e61a",
+      "datum": "Kartverket native, unverified",
+      "license": "https://creativecommons.org/licenses/by/4.0/",
+      "doi": "https://kartkatalog.geonorge.no/metadata/uuid/8896c751-f3e0-4e4c-86e2-7579cea1f111"
+    },
+    {
+      "id": "no-stavanger",
+      "attachments": 20,
+      "sha256": "de50cc04a6ee2abfcc719e465a86cfb60de2d86b34c3e6f72c3ea741aabf21de",
+      "hashDomain": "GeoTIFF",
+      "processingSha256": "ef9dbb5c9b9208681afa62d6476c7726a2ba3e88e4d172ba06d7ca56d37cc5cd",
+      "datum": "Kartverket native, unverified",
+      "license": "https://creativecommons.org/licenses/by/4.0/",
+      "doi": "https://kartkatalog.geonorge.no/metadata/uuid/8896c751-f3e0-4e4c-86e2-7579cea1f111"
+    },
+    {
+      "id": "no-tromso",
+      "attachments": 45,
+      "sha256": "c420b733d4767019beff0037f7316f780010c2d14b94daf2187325057943b806",
+      "hashDomain": "GeoTIFF",
+      "processingSha256": "8a7f3da19d2cb916929a66e75f48852cee0742da2b7f7db4d077e2e20dd395b0",
+      "datum": "Kartverket native, unverified",
+      "license": "https://creativecommons.org/licenses/by/4.0/",
+      "doi": "https://kartkatalog.geonorge.no/metadata/uuid/8896c751-f3e0-4e4c-86e2-7579cea1f111"
+    },
+    {
+      "id": "no-trondheim",
+      "attachments": 20,
+      "sha256": "c062549068184f24cfeb7190e02ff534773b4445568242d1ef77f153dbd6e7b8",
+      "hashDomain": "GeoTIFF",
+      "processingSha256": "226460d232d224305b0ff12fd6e77bf1d7e193ac377f438a6385f859cfdc9d8f",
+      "datum": "Kartverket native, unverified",
+      "license": "https://creativecommons.org/licenses/by/4.0/",
+      "doi": "https://kartkatalog.geonorge.no/metadata/uuid/8896c751-f3e0-4e4c-86e2-7579cea1f111"
+    }
+  ]
+}

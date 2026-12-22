@@ -1,0 +1,32 @@
+#!/bin/bash
+# Use a fresh offline registry with no accessible volume beside the test
+# manifest. Both decisions must precede any attempt to extract a volume.
+set -euo pipefail
+reader=$1
+terms=$2
+manifest=$3
+work=$(mktemp -d "$PWD/.consent-XXXXXX")
+trap 'rm -rf -- "$work"' EXIT
+file="$work/$(basename "$manifest")"
+cp "$manifest" "$file"
+check_refusal() {
+    local expected=$1 rc=0
+    shift
+    "$reader" --offline --cache-dir "$work/cache" --packs-dir "$work/packs" \
+        --install-pack "$file" "$@" > "$work/output" 2>&1 || rc=$?
+    if (( rc != expected )); then
+        echo "Expected NOAA refusal $expected, received $rc" >&2
+        exit 1
+    fi
+    test -z "$(find "$work/packs" -mindepth 1 -type d -print -quit)"
+}
+check_refusal 3
+grep -Fq 'rerun with --accept-noaa-enc' "$work/output"
+# Compare the contiguous notice byte for byte, including its source URLs.
+sed -n '/^NOAA Electronic Navigational Charts$/,$p' "$work/output" > "$work/displayed"
+cmp -n "$(wc -c < "$terms")" "$terms" "$work/displayed"
+digest=$(sha256sum "$terms" | cut -d' ' -f1)
+sed -i "s/$digest/$(printf '%064d' 0)/g" "$file"
+check_refusal 1 --accept-noaa-enc
+grep -Fq 'Changed NOAA ENC agreement' "$work/output"
+echo "Verified NOAA consent and changed-terms refusals for $(basename "$manifest")"

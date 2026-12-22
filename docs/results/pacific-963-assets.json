@@ -1,0 +1,210 @@
+{
+  "japan": {
+    "catalogue_sha256": "b0dd2fc586bc79eaad0a1496c09bfe738f14bc2f25db9544f7757a1cc6d572fd",
+    "releases": [
+      {
+        "tag": "tiles-japan-v6-n15-e120",
+        "id": 491803271,
+        "count": 27,
+        "bytes": 5448056
+      },
+      {
+        "tag": "tiles-japan-v6-n15-e135",
+        "id": 491803308,
+        "count": 18,
+        "bytes": 843087
+      },
+      {
+        "tag": "tiles-japan-v6-n15-e150",
+        "id": 491803344,
+        "count": 4,
+        "bytes": 3023
+      },
+      {
+        "tag": "tiles-japan-v6-n30-e120",
+        "id": 491803371,
+        "count": 36,
+        "bytes": 38569790
+      },
+      {
+        "tag": "tiles-japan-v6-n30-e135",
+        "id": 491803406,
+        "count": 58,
+        "bytes": 41271605
+      },
+      {
+        "tag": "tiles-japan-v6-n30-e150",
+        "id": 491803429,
+        "count": 2,
+        "bytes": 2502
+      },
+      {
+        "tag": "tiles-japan-v6-n45-e120",
+        "id": 491803459,
+        "count": 2,
+        "bytes": 13742
+      },
+      {
+        "tag": "tiles-japan-v6-n45-e135",
+        "id": 491803496,
+        "count": 11,
+        "bytes": 735192
+      },
+      {
+        "tag": "tiles-japan-v6-n45-e150",
+        "id": 491803536,
+        "count": 2,
+        "bytes": 16427
+      }
+    ]
+  },
+  "australia": {
+    "catalogue_sha256": "52a0f409e95844ea380717a4c4bd3642c0a45d41807a46d61d2dd0ed85912d75",
+    "releases": [
+      {
+        "tag": "tiles-australia-v6-s15-e105",
+        "id": 491776126,
+        "count": 12,
+        "bytes": 309241
+      },
+      {
+        "tag": "tiles-australia-v6-s15-e120",
+        "id": 491776182,
+        "count": 31,
+        "bytes": 5446728
+      },
+      {
+        "tag": "tiles-australia-v6-s15-e135",
+        "id": 491776206,
+        "count": 29,
+        "bytes": 3942663
+      },
+      {
+        "tag": "tiles-australia-v6-s15-e150",
+        "id": 491776240,
+        "count": 9,
+        "bytes": 489767
+      },
+      {
+        "tag": "tiles-australia-v6-s15-e165",
+        "id": 491776278,
+        "count": 6,
+        "bytes": 158052
+      },
+      {
+        "tag": "tiles-australia-v6-s15-e90",
+        "id": 491776306,
+        "count": 10,
+        "bytes": 293985
+      },
+      {
+        "tag": "tiles-australia-v6-s30-e105",
+        "id": 491776335,
+        "count": 50,
+        "bytes": 11122818
+      },
+      {
+        "tag": "tiles-australia-v6-s30-e120",
+        "id": 491776363,
+        "count": 18,
+        "bytes": 4137136
+      },
+      {
+        "tag": "tiles-australia-v6-s30-e135",
+        "id": 491776392,
+        "count": 26,
+        "bytes": 7742669
+      },
+      {
+        "tag": "tiles-australia-v6-s30-e150",
+        "id": 491776424,
+        "count": 35,
+        "bytes": 10867304
+      },
+      {
+        "tag": "tiles-australia-v6-s30-e165",
+        "id": 491776456,
+        "count": 11,
+        "bytes": 457624
+      },
+      {
+        "tag": "tiles-australia-v6-s30-e90",
+        "id": 491776480,
+        "count": 10,
+        "bytes": 65489
+      },
+      {
+        "tag": "tiles-australia-v6-s45-e105",
+        "id": 491776507,
+        "count": 55,
+        "bytes": 4967882
+      },
+      {
+        "tag": "tiles-australia-v6-s45-e120",
+        "id": 491776532,
+        "count": 31,
+        "bytes": 3229381
+      },
+      {
+        "tag": "tiles-australia-v6-s45-e135",
+        "id": 491776556,
+        "count": 49,
+        "bytes": 24353952
+      },
+      {
+        "tag": "tiles-australia-v6-s45-e150",
+        "id": 491776591,
+        "count": 24,
+        "bytes": 9269204
+      },
+      {
+        "tag": "tiles-australia-v6-s45-e165",
+        "id": 491776625,
+        "count": 8,
+        "bytes": 186763
+      },
+      {
+        "tag": "tiles-australia-v6-s45-e90",
+        "id": 491776653,
+        "count": 11,
+        "bytes": 228264
+      },
+      {
+        "tag": "tiles-australia-v6-s60-e105",
+        "id": 491776673,
+        "count": 11,
+        "bytes": 256592
+      },
+      {
+        "tag": "tiles-australia-v6-s60-e120",
+        "id": 491776707,
+        "count": 9,
+        "bytes": 301544
+      },
+      {
+        "tag": "tiles-australia-v6-s60-e135",
+        "id": 491776735,
+        "count": 11,
+        "bytes": 281946
+      },
+      {
+        "tag": "tiles-australia-v6-s60-e150",
+        "id": 491776769,
+        "count": 15,
+        "bytes": 641796
+      },
+      {
+        "tag": "tiles-australia-v6-s60-e165",
+        "id": 491776805,
+        "count": 8,
+        "bytes": 174351
+      },
+      {
+        "tag": "tiles-australia-v6-s60-e90",
+        "id": 491776839,
+        "count": 11,
+        "bytes": 143129
+      }
+    ]
+  }
+}

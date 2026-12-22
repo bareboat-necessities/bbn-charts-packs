@@ -1,0 +1,129 @@
+{
+  "generator": "c0145c6797b38a598570e612bae721e6ee283570",
+  "tested_utc": "2026-12-22",
+  "run": 51000870383,
+  "method": "Direct CEDA response and native grouped crop compared by sample",
+  "max_transform_delta_tolerance": 1e-9,
+  "windows": [
+    {
+      "tile": "8/140/58",
+      "job": 157459283311,
+      "region": "Norway",
+      "failure": "HTTP 429",
+      "elevation": {
+        "samples": 13248,
+        "group": "https://dap.ceda.ac.uk/thredds/ncss/grid/bodc/gebco/global/gebco_2026/ice_surface_elevation/netcdf/GEBCO_2026.nc?var=elevation&north=70.643750000&south=66.477083333&west=11.160416667&east=22.593750000&horizStride=2&accept=netcdf",
+        "direct": "https://dap.ceda.ac.uk/thredds/ncss/grid/bodc/gebco/global/gebco_2026/ice_surface_elevation/netcdf/GEBCO_2026.nc?var=elevation&north=69.693750000&south=69.127083333&west=16.785416667&east=18.377083333&horizStride=2&accept=netcdf",
+        "direct_sha256": "56997418fc478c92b6b25fb7da0e04128abc3d6340978e228cc878a62fb80f0c",
+        "crop_sha256": "5fc0cb06006d3d58ae116612652b0c256dfa1897dff6581387c478739d6f25b2"
+      },
+      "tid": {
+        "samples": 13248,
+        "group": "https://dap.ceda.ac.uk/thredds/ncss/grid/bodc/gebco/global/gebco_2026/type_identifier_grid/netcdf/gebco_2026_tid.nc?var=tid&north=70.643750000&south=66.477083333&west=11.160416667&east=22.593750000&horizStride=2&accept=netcdf",
+        "direct": "https://dap.ceda.ac.uk/thredds/ncss/grid/bodc/gebco/global/gebco_2026/type_identifier_grid/netcdf/gebco_2026_tid.nc?var=tid&north=69.693750000&south=69.127083333&west=16.785416667&east=18.377083333&horizStride=2&accept=netcdf",
+        "direct_sha256": "5a21500ec4523b170ea2361a6ddd8e71fc857e7c4bcafca123aa30157eb6edf9",
+        "crop_sha256": "a4082d747f1eb1678acd7bf34fad34f34b3a97a7a38334f5ba5318282020a601"
+      }
+    },
+    {
+      "tile": "10/574/261",
+      "job": 157459283311,
+      "region": "Norway",
+      "failure": "TLS EOF",
+      "elevation": {
+        "samples": 3800,
+        "group": "https://dap.ceda.ac.uk/thredds/ncss/grid/bodc/gebco/global/gebco_2026/ice_surface_elevation/netcdf/GEBCO_2026.nc?var=elevation&north=66.522916667&south=64.160416667&west=16.856250000&east=22.518750000&horizStride=1&accept=netcdf",
+        "direct": "https://dap.ceda.ac.uk/thredds/ncss/grid/bodc/gebco/global/gebco_2026/ice_surface_elevation/netcdf/GEBCO_2026.nc?var=elevation&north=65.810416667&south=65.647916667&west=21.777083333&east=22.168750000&horizStride=1&accept=netcdf",
+        "direct_sha256": "ff4ad2cb54ee6e83de0211380ceb76416d6544f2632f650467b68fccede3a6d2",
+        "crop_sha256": "24692c7a25994f93ec04ae43b208db96b43c22e85d25ab7811c824ae0fa3f137"
+      },
+      "tid": {
+        "samples": 3800,
+        "group": "https://dap.ceda.ac.uk/thredds/ncss/grid/bodc/gebco/global/gebco_2026/type_identifier_grid/netcdf/gebco_2026_tid.nc?var=tid&north=66.522916667&south=64.160416667&west=16.856250000&east=22.518750000&horizStride=1&accept=netcdf",
+        "direct": "https://dap.ceda.ac.uk/thredds/ncss/grid/bodc/gebco/global/gebco_2026/type_identifier_grid/netcdf/gebco_2026_tid.nc?var=tid&north=65.810416667&south=65.647916667&west=21.777083333&east=22.168750000&horizStride=1&accept=netcdf",
+        "direct_sha256": "d40edf6d866c32c8c887e96c6e9067086cdc36827ecbd94052385fe6112348bc",
+        "crop_sha256": "27c5c7112cad696a536f00b33dc60916381645d3174db05dc61111a031cd82af"
+      }
+    },
+    {
+      "tile": "10/577/202",
+      "job": 157459283311,
+      "region": "Norway",
+      "failure": "HTTP 503",
+      "elevation": {
+        "samples": 2755,
+        "group": "https://dap.ceda.ac.uk/thredds/ncss/grid/bodc/gebco/global/gebco_2026/ice_surface_elevation/netcdf/GEBCO_2026.nc?var=elevation&north=74.027083333&south=72.389583333&west=22.481250000&east=28.143750000&horizStride=1&accept=netcdf",
+        "direct": "https://dap.ceda.ac.uk/thredds/ncss/grid/bodc/gebco/global/gebco_2026/ice_surface_elevation/netcdf/GEBCO_2026.nc?var=elevation&north=73.031250000&south=72.914583333&west=22.831250000&east=23.222916667&horizStride=1&accept=netcdf",
+        "direct_sha256": "8989c702f2bcf3a2164f4d16dfe47753be37fe8b2c86c60889c9008db25905c7",
+        "crop_sha256": "0619b05c0343bea5e86643ff6d80a6cfbe76afe4145d67a95c01988116b20113"
+      },
+      "tid": {
+        "samples": 2755,
+        "group": "https://dap.ceda.ac.uk/thredds/ncss/grid/bodc/gebco/global/gebco_2026/type_identifier_grid/netcdf/gebco_2026_tid.nc?var=tid&north=74.027083333&south=72.389583333&west=22.481250000&east=28.143750000&horizStride=1&accept=netcdf",
+        "direct": "https://dap.ceda.ac.uk/thredds/ncss/grid/bodc/gebco/global/gebco_2026/type_identifier_grid/netcdf/gebco_2026_tid.nc?var=tid&north=73.031250000&south=72.914583333&west=22.831250000&east=23.222916667&horizStride=1&accept=netcdf",
+        "direct_sha256": "6fde7aa5444e931be9e14c8a56aa3ea1811da1c0c3e365c8e2e56e1b704fbeb3",
+        "crop_sha256": "8e8a825d385bc220989e49d2c2f633a17d51c011fe5c8dcfc2efbb7a960d474f"
+      }
+    },
+    {
+      "tile": "8/144/89",
+      "job": 157459283330,
+      "region": "North Sea",
+      "failure": "HTTP 429",
+      "elevation": {
+        "samples": 24960,
+        "group": "https://dap.ceda.ac.uk/thredds/ncss/grid/bodc/gebco/global/gebco_2026/ice_surface_elevation/netcdf/GEBCO_2026.nc?var=elevation&north=48.985416667&south=40.910416667&west=22.410416667&east=33.843750000&horizStride=2&accept=netcdf",
+        "direct": "https://dap.ceda.ac.uk/thredds/ncss/grid/bodc/gebco/global/gebco_2026/ice_surface_elevation/netcdf/GEBCO_2026.nc?var=elevation&north=48.052083333&south=46.977083333&west=22.410416667&east=24.002083333&horizStride=2&accept=netcdf",
+        "direct_sha256": "05161606d39b9eb8cdfc111bb9de00ce4175869f5238933493b546a60ab4c333",
+        "crop_sha256": "0e422b997ca13958eb2ce753ef5429fa2a9e6d3794363bbcc9fe2f77c243e603"
+      },
+      "tid": {
+        "samples": 24960,
+        "group": "https://dap.ceda.ac.uk/thredds/ncss/grid/bodc/gebco/global/gebco_2026/type_identifier_grid/netcdf/gebco_2026_tid.nc?var=tid&north=48.985416667&south=40.910416667&west=22.410416667&east=33.843750000&horizStride=2&accept=netcdf",
+        "direct": "https://dap.ceda.ac.uk/thredds/ncss/grid/bodc/gebco/global/gebco_2026/type_identifier_grid/netcdf/gebco_2026_tid.nc?var=tid&north=48.052083333&south=46.977083333&west=22.410416667&east=24.002083333&horizStride=2&accept=netcdf",
+        "direct_sha256": "449d676a837a8a6927507742255371fafacd89369d04f2bdbe092669348c31c3",
+        "crop_sha256": "15063b58432761e66e4be6b82e5c4eb2f16974925db9d7c6fa562c606c3867a7"
+      }
+    },
+    {
+      "tile": "8/65/119",
+      "job": 157459283488,
+      "region": "Gulf",
+      "failure": "HTTP 429",
+      "elevation": {
+        "samples": 36096,
+        "group": "https://dap.ceda.ac.uk/thredds/ncss/grid/bodc/gebco/global/gebco_2026/ice_surface_elevation/netcdf/GEBCO_2026.nc?var=elevation&north=22.027083333&south=11.085416667&west=-90.089583333&east=-78.656250000&horizStride=2&accept=netcdf",
+        "direct": "https://dap.ceda.ac.uk/thredds/ncss/grid/bodc/gebco/global/gebco_2026/ice_surface_elevation/netcdf/GEBCO_2026.nc?var=elevation&north=12.643750000&south=11.085416667&west=-88.689583333&east=-87.097916667&horizStride=2&accept=netcdf",
+        "direct_sha256": "d7d6294dc32c148e5b5d8f60e02efe676b583eb1bb88cbbe26e7afa13249239a",
+        "crop_sha256": "b26d19354a90e562200414c3667d57ec78c72b46d4ac68f8ba00958581aefd86"
+      },
+      "tid": {
+        "samples": 36096,
+        "group": "https://dap.ceda.ac.uk/thredds/ncss/grid/bodc/gebco/global/gebco_2026/type_identifier_grid/netcdf/gebco_2026_tid.nc?var=tid&north=22.027083333&south=11.085416667&west=-90.089583333&east=-78.656250000&horizStride=2&accept=netcdf",
+        "direct": "https://dap.ceda.ac.uk/thredds/ncss/grid/bodc/gebco/global/gebco_2026/type_identifier_grid/netcdf/gebco_2026_tid.nc?var=tid&north=12.643750000&south=11.085416667&west=-88.689583333&east=-87.097916667&horizStride=2&accept=netcdf",
+        "direct_sha256": "3238f5ab169ccf89538d18b0c624f8dd5bbbe4f2e0796ad813e32ff7cb5bbb6f",
+        "crop_sha256": "c78341b593315545ead202f6306ea8ddc8b779f050530232a16bdc6518f59c15"
+      }
+    },
+    {
+      "tile": "10/55/331",
+      "job": 157459283262,
+      "region": "North",
+      "failure": "HTTP 429",
+      "elevation": {
+        "samples": 5358,
+        "group": "https://dap.ceda.ac.uk/thredds/ncss/grid/bodc/gebco/global/gebco_2026/ice_surface_elevation/netcdf/GEBCO_2026.nc?var=elevation&north=55.789583333&south=52.468750000&west=-163.143750000&east=-157.481250000&horizStride=1&accept=netcdf",
+        "direct": "https://dap.ceda.ac.uk/thredds/ncss/grid/bodc/gebco/global/gebco_2026/ice_surface_elevation/netcdf/GEBCO_2026.nc?var=elevation&north=53.552083333&south=53.318750000&west=-160.681250000&east=-160.293750000&horizStride=1&accept=netcdf",
+        "direct_sha256": "f923751f7ae3c6dee3b16d1f524ed6558fc53c829472efba8b5f06df56da4046",
+        "crop_sha256": "30d23d2702c9b17b38b7fa54bc7069cdfd999a29d731e770f7e0cb4bfe625e08"
+      },
+      "tid": {
+        "samples": 5358,
+        "group": "https://dap.ceda.ac.uk/thredds/ncss/grid/bodc/gebco/global/gebco_2026/type_identifier_grid/netcdf/gebco_2026_tid.nc?var=tid&north=55.789583333&south=52.468750000&west=-163.143750000&east=-157.481250000&horizStride=1&accept=netcdf",
+        "direct": "https://dap.ceda.ac.uk/thredds/ncss/grid/bodc/gebco/global/gebco_2026/type_identifier_grid/netcdf/gebco_2026_tid.nc?var=tid&north=53.552083333&south=53.318750000&west=-160.681250000&east=-160.293750000&horizStride=1&accept=netcdf",
+        "direct_sha256": "be6b51ee790dde1575d6571c3c5272a753babc5890be81693749c4f78991572b",
+        "crop_sha256": "635cfa99b419494b099213d2532d38d0182dd96df20d99da07bc316509ff581f"
+      }
+    }
+  ]
+}

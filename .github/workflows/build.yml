@@ -1,0 +1,385 @@
+name: Universal prepared packs
+on:
+  pull_request:
+  push:
+    branches: [main]
+    paths: [reviews.json, generator.sha]
+  workflow_dispatch:
+    inputs:
+      selection:
+        description: Pack ID, region:japan, provider, category, collection, weekly or all
+        type: string
+        default: osea-japan
+      rebuild:
+        description: Rebuild unchanged inputs too
+        type: boolean
+        default: false
+      publish:
+        description: Publish reviewed revisions and promote the catalogue
+        type: boolean
+        default: false
+  workflow_call:
+    inputs:
+      selection:
+        type: string
+        required: true
+      rebuild:
+        type: boolean
+        default: false
+      publish:
+        type: boolean
+        default: false
+  schedule:
+    - cron: '23 5 * * *'
+permissions:
+  contents: read
+concurrency:
+  group: native-pack-cohort-${{ github.ref }}-${{ (inputs.publish || github.event_name == 'schedule' || github.event_name == 'push') && 'release' || inputs.selection }}
+  # Replace stale PR trials. Never interrupt scheduled builds or release promotion.
+  cancel-in-progress: ${{ github.event_name != 'schedule' && github.event_name != 'push' && !inputs.publish }}
+
+jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    container: ${{ github.run_attempt == '1' && 'docker.io/library/debian:trixie' || 'public.ecr.aws/docker/library/debian:trixie' }}
+    outputs:
+      matrix: ${{ steps.select.outputs.matrix }}
+      checksum: ${{ steps.compile.outputs.checksum }}
+      pin: ${{ steps.select.outputs.pin }}
+      publish: ${{ steps.select.outputs.publish }}
+      trials: ${{ steps.select.outputs.trials }}
+    steps:
+      - name: Install generation toolchain
+        run: |
+          test "$(uname -m)" = x86_64
+          apt-get -o Acquire::Retries=3 update -qq
+          apt-get -o Acquire::Retries=3 install -y --no-install-recommends \
+            ca-certificates git jq build-essential cmake ninja-build pkg-config \
+            libcurl4-openssl-dev libssl-dev libgeos-dev libxml2-dev \
+            libsqlite3-dev nlohmann-json3-dev libxxhash0 libzstd-dev
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0
+        with:
+          persist-credentials: false
+      - id: compile
+        name: Compile and test generation tools once
+        run: |
+          cmake -S . -B native -G Ninja -DCMAKE_BUILD_TYPE=Release
+          cmake --build native -j "$(nproc)"
+          ctest --test-dir native -j "$(nproc)" --output-on-failure
+          find native -maxdepth 1 -type f -executable -print0 | tar --null -T - -czf tools.tar.gz
+          echo "checksum=$(sha256sum tools.tar.gz | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: generation-tools
+          path: tools.tar.gz
+          retention-days: 2
+          overwrite: true
+      - id: select
+        env:
+          SELECTION: ${{ inputs.selection || 'weekly' }}
+          PUBLISH: ${{ (inputs.publish || github.event_name == 'schedule' || github.event_name == 'push') && github.ref == 'refs/heads/main' && github.repository == 'bareboat-necessities/bbn-charts-packs' }}
+        run: |
+          set -eu
+          grep -Ex '[a-f0-9]{40}' generator.sha
+          trials='[]'
+          if [ "$GITHUB_EVENT_NAME" = push ] || [ "$GITHUB_EVENT_NAME" = pull_request ]; then
+            reviewed=$(native/bbn-pack publish reviewed)
+            all=$(native/bbn-pack jobs all)
+            # Test every chart, both global bases and any reviewed long builds.
+            # Run outstanding model downloads separately after main promotion.
+            charts=$(echo "$all" | jq -ce '[.[] | select(. != "tides-currents" and (. == "world-3d" or (endswith("-3d") | not)))]')
+            if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
+              selected=$(echo "$charts" | jq -c --argjson r "$reviewed" '. + $r | unique')
+            else
+              selected=$reviewed
+              pending=$(echo "$all" | jq -c --argjson c "$charts" --argjson r "$reviewed" '. - $c - $r')
+              trials=$(echo "$pending" | native/pack-batches)
+            fi
+          else
+            selected=$(native/bbn-pack jobs "$SELECTION")
+          fi
+          matrix=$(printf '%s\n' "$selected" | native/pack-batches)
+          echo "$matrix" >> "$GITHUB_STEP_SUMMARY"
+          echo "trials=$trials" >> "$GITHUB_OUTPUT"
+          echo "matrix=$matrix" >> "$GITHUB_OUTPUT"
+          echo "pin=$(cat generator.sha)" >> "$GITHUB_OUTPUT"
+          echo "publish=$PUBLISH" >> "$GITHUB_OUTPUT"
+
+  compiler:
+    runs-on: ubuntu-24.04
+    container: ${{ github.run_attempt == '1' && 'docker.io/library/debian:trixie' || 'public.ecr.aws/docker/library/debian:trixie' }}
+    outputs:
+      checksum: ${{ steps.bundle.outputs.checksum }}
+    steps:
+      - name: Install checkout and cache utilities
+        run: |
+          test "$(uname -m)" = x86_64
+          apt-get -o Acquire::Retries=3 update -qq
+          apt-get -o Acquire::Retries=3 install -y --no-install-recommends ca-certificates git zstd
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0
+        with:
+          persist-credentials: false
+      - id: pin
+        run: |
+          grep -Ex '[a-f0-9]{40}' generator.sha
+          echo "pin=$(cat generator.sha)" >> "$GITHUB_OUTPUT"
+          # Matrix, review and reporting edits do not change the compiler.
+          recipe=$(sed -n '/^      - name: Install generation dependencies$/,/^      - uses: actions\/cache\/save@/p' .github/workflows/build.yml)
+          test -n "$recipe"
+          digest=$(printf '%s\n' "$recipe" | sha256sum | cut -d' ' -f1)
+          # The first full build can reuse the identical compiler from 0fb940f.
+          if [ "$digest" = 455f31a9231cba03c6490ef4505809484aae32da130007e091e9c3670249bcf1 ]; then
+            digest=1592916edd008f9c8ab306a4b61f4e30d97723ea17245d94792fb98b1a0567aa
+          fi
+          echo "key=bbn-trixie-amd64-v1-$(cat generator.sha)-$digest" >> "$GITHUB_OUTPUT"
+      - id: restore
+        uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25
+        with:
+          path: |
+            compiler.tar.gz
+            compiler.sha256
+          key: ${{ steps.pin.outputs.key }}
+      - id: verify
+        name: Check cached compiler digest and embedded pin
+        run: |
+          if [ "${{ steps.restore.outputs.cache-hit }}" = true ] &&
+             [ "$(sha256sum compiler.tar.gz)" = "$(cat compiler.sha256)" ] &&
+             tar xOf compiler.tar.gz generator.sha | cmp - generator.sha; then
+            echo "reuse=true" >> "$GITHUB_OUTPUT"
+          else
+            rm -f compiler.tar.gz compiler.sha256
+          fi
+      - name: Install generation dependencies
+        if: steps.verify.outputs.reuse != 'true'
+        run: |
+          df -h .
+          apt-get -o Acquire::Retries=3 install -y --no-install-recommends \
+            build-essential cmake glslang-tools ninja-build \
+            pkg-config \
+            libarchive-dev liblzma-dev libcairo2-dev libcurl4-openssl-dev libgdal-dev libgeos-dev libhdf5-dev liblua5.4-dev \
+            libnetcdf-dev libpng-dev libpango1.0-dev libfribidi-dev librsvg2-dev \
+            libsdl2-dev libsqlite3-dev libssl-dev libvulkan-dev libxml2-dev nlohmann-json3-dev libxxhash0 libzstd-dev zlib1g-dev
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0
+        if: steps.verify.outputs.reuse != 'true'
+        with:
+          repository: bareboat-necessities/bbn-chartplotter
+          ref: ${{ steps.pin.outputs.pin }}
+          path: plotter
+          persist-credentials: false
+      - name: Compile BBN
+        if: steps.verify.outputs.reuse != 'true'
+        run: |
+          test "$(git -c safe.directory='*' -C plotter rev-parse HEAD)" = "$(cat generator.sha)"
+          cmake -S plotter -B bin -G Ninja -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF
+          cmake --build bin -j "$(nproc)" --target chartplotter bbn-support-export
+      - if: steps.verify.outputs.reuse != 'true'
+        name: Bundle the pinned native BBN executables and offline terrain fixture
+        run: |
+          install -d share/bbn-chartplotter
+          install -m 644 plotter/assets/gebco-2026-medium.nc plotter/assets/gebco-2026-bootstrap.sqlite3 plotter/assets/GEBCO-NOTICE.md share/bbn-chartplotter/
+          tar czf compiler.tar.gz bin/chartplotter bin/bbn-support-export share/bbn-chartplotter generator.sha
+          sha256sum compiler.tar.gz > compiler.sha256
+      - uses: actions/cache/save@caa296126883cff596d87d8935842f9db880ef25
+        if: steps.restore.outputs.cache-hit != 'true'
+        with:
+          path: |
+            compiler.tar.gz
+            compiler.sha256
+          key: ${{ steps.pin.outputs.key }}
+      - id: bundle
+        run: |
+          sha256sum -c compiler.sha256
+          echo "checksum=$(sha256sum compiler.tar.gz | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: bbn-compiler
+          path: compiler.tar.gz
+          retention-days: 2
+          overwrite: true
+
+  build:
+    name: Build ${{ matrix.name }}
+    needs: [plan, compiler]
+    if: needs.plan.outputs.matrix != '[]'
+    # Configure BBN_LARGE_X64_RUNNER with a Linux amd64 label for large cohorts.
+    runs-on: ${{ vars.BBN_LARGE_X64_RUNNER || 'ubuntu-24.04' }}
+    container: ${{ github.run_attempt == '1' && 'docker.io/library/debian:trixie' || 'public.ecr.aws/docker/library/debian:trixie' }}
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        include: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    permissions:
+      contents: write
+    env:
+      PACKS: ${{ join(matrix.packs, ' ') }}
+      DEBIAN_FRONTEND: noninteractive
+    steps: &pack_steps
+      - name: Install pack runtime dependencies
+        run: |
+          test "$(uname -m)" = x86_64
+          df -h .
+          apt-get -o Acquire::Retries=3 update -qq
+          apt-get -o Acquire::Retries=3 install -y --no-install-recommends \
+            ca-certificates fonts-dejavu-core fonts-noto-cjk git gh time xvfb xauth mesa-vulkan-drivers \
+            libarchive13t64 liblzma5 libcairo2 libcurl4t64 libgdal36 libgeos-c1t64 libhdf5-310 liblua5.4-0 \
+            libnetcdf22 libpng16-16t64 libpango-1.0-0 libpangocairo-1.0-0 libfribidi0 librsvg2-2 \
+            libsdl2-2.0-0 libsqlite3-0 libssl3t64 libvulkan1 libxml2 libxxhash0 libzstd1 libproj25 proj-data zlib1g
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v5
+        with:
+          name: generation-tools
+      - name: Verify and extract generation tools
+        env:
+          CHECKSUM: ${{ needs.plan.outputs.checksum }}
+        run: |
+          echo "$CHECKSUM  tools.tar.gz" | sha256sum -c -
+          tar xzf tools.tar.gz
+      - uses: actions/download-artifact@v5
+        with:
+          name: bbn-compiler
+      - name: Check compiler integrity and test installation
+        env:
+          CHECKSUM: ${{ needs.compiler.outputs.checksum }}
+          PIN: ${{ needs.plan.outputs.pin }}
+        run: |
+          echo "$CHECKSUM  compiler.tar.gz" | sha256sum -c -
+          test "$(tar xOf compiler.tar.gz generator.sha)" = "$PIN"
+          tar xzf compiler.tar.gz bin share/bbn-chartplotter
+          test -s share/bbn-chartplotter/gebco-2026-medium.nc
+          test -s share/bbn-chartplotter/gebco-2026-bootstrap.sqlite3
+      - name: Verify native installation and all eighteen terrain fixtures once per matrix
+        if: strategy.job-index == 0
+        run: |
+          BBN_READER="$PWD/bin/chartplotter" native/test_package
+          native/terrain_e2e "$PWD/bin/chartplotter" "$PWD/bin/bbn-support-export"
+      - name: Generate and verify the batch, releasing scratch space after each pack
+        shell: bash
+        env:
+          REBUILD: ${{ inputs.rebuild }}
+          PUBLISH: ${{ github.job == 'build' && needs.plan.outputs.publish || 'false' }}
+          GH_TOKEN: ${{ github.job == 'build' && needs.plan.outputs.publish == 'true' && github.token || '' }}
+        run: |
+          set -eu
+          export VK_DRIVER_FILES=$(find /usr/share/vulkan/icd.d -name "lvp_icd*.json" -print -quit)
+          test -r "$VK_DRIVER_FILES"
+          export BBN_COMPARE=1
+          read -ra ids <<< "$PACKS"
+          bash ci/batch.sh "${ids[@]}"
+      - name: Save individual reports for this batch
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: ${{ github.job }}-report-${{ matrix.name }}
+          overwrite: true
+          path: reports/
+          retention-days: 7
+      - if: always()
+        run: df -h .
+
+  audit:
+    needs: [plan, build]
+    if: "!cancelled() && needs.plan.result == 'success' && (github.event_name == 'pull_request' || (inputs.rebuild && (inputs.selection == 'all' || inputs.selection == 'vector')))"
+    runs-on: ubuntu-24.04
+    container: ${{ github.run_attempt == '1' && 'docker.io/library/debian:trixie' || 'public.ecr.aws/docker/library/debian:trixie' }}
+    steps:
+      - name: Install audit dependencies
+        run: |
+          apt-get -o Acquire::Retries=3 update -qq
+          apt-get -o Acquire::Retries=3 install -y --no-install-recommends \
+            ca-certificates git libcurl4t64 libssl3t64 libgeos-c1t64 libxml2 libsqlite3-0 libxxhash0 libzstd1
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v5
+        with:
+          name: generation-tools
+      - uses: actions/download-artifact@v5
+        with:
+          pattern: build-report-*
+          merge-multiple: true
+          path: reports
+      - name: Verify the native audit tools
+        env:
+          CHECKSUM: ${{ needs.plan.outputs.checksum }}
+        run: |
+          echo "$CHECKSUM  tools.tar.gz" | sha256sum -c -
+          tar xzf tools.tar.gz
+      - name: Report all 39 production candidates, including missing jobs
+        if: inputs.selection == 'all'
+        run: native/bbn-pack publish inventory --folder reports >> "$GITHUB_STEP_SUMMARY"
+      - name: Compare all installed chart identities against upstream
+        if: "!cancelled()"
+        run: |
+          native/bbn-pack audit reports > coverage-union.json
+          cat coverage-union.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always() && hashFiles('coverage-union.json') != ''
+        with:
+          name: coverage-union
+          path: coverage-union.json
+          retention-days: 7
+
+  catalogue:
+    needs: [plan, build, audit]
+    if: always() && (needs.audit.result == 'success' || needs.audit.result == 'skipped') && needs.plan.outputs.publish == 'true' && (needs.build.result == 'success' || (needs.plan.outputs.matrix == '[]' && github.event_name == 'schedule'))
+    runs-on: ubuntu-24.04
+    container: ${{ github.run_attempt == '1' && 'docker.io/library/debian:trixie' || 'public.ecr.aws/docker/library/debian:trixie' }}
+    permissions:
+      contents: write
+    steps:
+      - name: Install publication dependencies
+        run: |
+          apt-get -o Acquire::Retries=3 update -qq
+          apt-get -o Acquire::Retries=3 install -y --no-install-recommends \
+            ca-certificates git gh libcurl4t64 libssl3t64 libgeos-c1t64 libxml2 libsqlite3-0 libxxhash0 libzstd1
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v5
+        with:
+          name: generation-tools
+      - name: Verify and extract generation tools
+        env:
+          CHECKSUM: ${{ needs.plan.outputs.checksum }}
+        run: |
+          echo "$CHECKSUM  tools.tar.gz" | sha256sum -c -
+          tar xzf tools.tar.gz
+      - uses: actions/download-artifact@v5
+        if: needs.plan.outputs.matrix != '[]'
+        with:
+          pattern: build-report-*
+          merge-multiple: true
+          path: reports
+      - name: Promote verified snapshot or perform Sunday maintenance
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MAINTAIN: ${{ needs.plan.outputs.matrix == '[]' }}
+        run: |
+          if [ "$MAINTAIN" = true ]; then
+            native/bbn-pack publish maintain
+          else
+            native/bbn-pack publish promote --folder reports
+          fi
+
+  trials:
+    name: Validate pending ${{ matrix.name }}
+    needs: [plan, compiler, catalogue]
+    if: "!cancelled() && github.event_name == 'push' && needs.compiler.result == 'success' && needs.plan.result == 'success' && needs.plan.outputs.trials != '[]'"
+    permissions:
+      contents: read
+    runs-on: ${{ vars.BBN_LARGE_X64_RUNNER || 'ubuntu-24.04' }}
+    container: ${{ github.run_attempt == '1' && 'docker.io/library/debian:trixie' || 'public.ecr.aws/docker/library/debian:trixie' }}
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        include: ${{ fromJSON(needs.plan.outputs.trials) }}
+    env:
+      PACKS: ${{ join(matrix.packs, ' ') }}
+      DEBIAN_FRONTEND: noninteractive
+    steps: *pack_steps

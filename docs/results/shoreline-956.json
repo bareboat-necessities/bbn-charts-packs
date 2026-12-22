@@ -1,0 +1,218 @@
+{
+  "id": "world-shapes",
+  "generator": "454b01e536aefbdb38d4b09fb070f709bac06c19",
+  "revision": "20261222121257-1752b2df6dbc",
+  "sources": {
+    "shapes": {
+      "sha256": "0119302102ff115f239371dd155f2dd7103e2d62c01cede74ca3d024a9311266",
+      "url": "https://raw.githubusercontent.com/chartcatalogs/catalogs/master/OSMSHP_Catalog.xml"
+    }
+  },
+  "basemap_levels": [
+    "low",
+    "medium",
+    "high",
+    "full"
+  ],
+  "basemap_sources": {
+    "full": {
+      "fingerprint": "1214e4d844eda7fc93ae428fe57a5d5e818078ec924ad37a74638aa8654d2816",
+      "version": "2024.4"
+    },
+    "high": {
+      "fingerprint": "b4701ee4b62343c62d890e0c557c198ec9bcb60dc4c180f84677df0f1e4d4b64",
+      "version": "2024.4"
+    },
+    "low": {
+      "fingerprint": "00e2d30c50e72170872c38ae19f2b66cbe7e83df54ff057cbba82dc761d153bd",
+      "version": "2024.4"
+    },
+    "medium": {
+      "fingerprint": "e84e60b1e401df05ce65ea978548668818687ed3ffea89a4f670fcf9283a657b",
+      "version": "2024.4"
+    }
+  },
+  "input_sha256": "1752b2df6dbc95e89e526f6fbe233c61f8dc2daccd601dcb086e862e103f1bb6",
+  "content_sha256": "041b8b982a6eda9a3349c844f9ef028d72b23574a9761d5f6ad52b554f84efdb",
+  "volumes": [
+    {
+      "name": "world-shapes.bbnpak.001",
+      "sha256": "1d900800ddfd9447360a432d18dc82dbe117c26fb224292941f3831d274fa636",
+      "size": 1213267519
+    }
+  ],
+  "installed_size": 1293986611,
+  "compressed_size": 1213267519,
+  "notice_sha256": {
+    "NOAA-ENC.txt": "3b42f5da884a8b4bd4c93b2b22a9dd93a25c8eb1feadd3d0fcc1b9347ca677ca",
+    "OSEA-NOTICES.md": "06b3d91b022b4e3a127e673e5f336d22a47f5a2a0e6efbdff8a9dd09919f7510",
+    "TERRAIN.md": "eaab94e9e8cc600ef87c26b37f669e922447a629047287f056abd744e66f0ff3",
+    "credits.md": "e8564adac4702c716f321cd4f896361d122367b41f49afd2c5674fd46a0111b3"
+  },
+  "archives": {
+    "low": {
+      "archive_sha256": "b38562ff8034f4d1faf78eb672d4b3e18a59a2e93fe15121c0eddaa3a2b2e530",
+      "resolution": "low",
+      "version": "2024.4",
+      "fingerprint": "00e2d30c50e72170872c38ae19f2b66cbe7e83df54ff057cbba82dc761d153bd",
+      "wrapAntimeridian": false,
+      "stem": "basemap_low",
+      "url": "https://github.com/chartcatalogs/shapefiles/releases/download/2024.4/basemap_low.tar.xz",
+      "timestamp": "2024-04-20T00:00:00Z",
+      "license": "ODbL-1.0",
+      "attribution": "© OpenStreetMap contributors",
+      "archiveBytes": 4533544,
+      "sourceBytes": 19055695,
+      "files": [
+        {
+          "extension": ".cpg",
+          "sha256": "bbc5e661e106c6dcd8dc6dd186454c2fcba3c710fb4d8e71a60c93eaf077f073",
+          "size": 6
+        },
+        {
+          "extension": ".dbf",
+          "sha256": "0e3c931aef2202f5bbf9993bf1a042c661a02c7e6525c3a07b3bf1d59c16c0e4",
+          "size": 7316756
+        },
+        {
+          "extension": ".prj",
+          "sha256": "a02a27b1d1982c8516d83398e85a3c8b1aef1713c13ef4d84d7bde17430c07c4",
+          "size": 145
+        },
+        {
+          "extension": ".shp",
+          "sha256": "7f85050782d814579119e6680db94515bc4aa9bfac4c21fb4e4c07be826cd8aa",
+          "size": 11229712
+        },
+        {
+          "extension": ".shx",
+          "sha256": "89c082787b9dddfbe7a36ddce40745f48ba9fc3efd0563ca943e35eb8d4dcece",
+          "size": 509076
+        }
+      ]
+    },
+    "medium": {
+      "archive_sha256": "d7afcffd688082c62c5b782c2869e570c08fbd091f45ba496941dfa5c4197120",
+      "resolution": "medium",
+      "version": "2024.4",
+      "fingerprint": "e84e60b1e401df05ce65ea978548668818687ed3ffea89a4f670fcf9283a657b",
+      "wrapAntimeridian": false,
+      "stem": "basemap_medium",
+      "url": "https://github.com/chartcatalogs/shapefiles/releases/download/2024.4/basemap_medium.tar.xz",
+      "timestamp": "2024-04-20T00:00:00Z",
+      "license": "ODbL-1.0",
+      "attribution": "© OpenStreetMap contributors",
+      "archiveBytes": 13364844,
+      "sourceBytes": 43919994,
+      "files": [
+        {
+          "extension": ".cpg",
+          "sha256": "bbc5e661e106c6dcd8dc6dd186454c2fcba3c710fb4d8e71a60c93eaf077f073",
+          "size": 6
+        },
+        {
+          "extension": ".dbf",
+          "sha256": "7a32c4da97ba4c96ef462584614dc1276d1166421ad130daa766925c39f9a3e6",
+          "size": 14007571
+        },
+        {
+          "extension": ".prj",
+          "sha256": "a02a27b1d1982c8516d83398e85a3c8b1aef1713c13ef4d84d7bde17430c07c4",
+          "size": 145
+        },
+        {
+          "extension": ".shp",
+          "sha256": "7093c60eb292aa4fed68c020a842e2aa3bfec55415c2ba5e68c63900da47f953",
+          "size": 28937748
+        },
+        {
+          "extension": ".shx",
+          "sha256": "bc8c52350a8374f203cf9f9bac6618321e2ec2220d1344ee8e08a082f61b6ee2",
+          "size": 974524
+        }
+      ]
+    },
+    "high": {
+      "archive_sha256": "6c7e0296feabb90cf95cad7a4735938902fea15fd7135b44ce938a7e502f6359",
+      "resolution": "high",
+      "version": "2024.4",
+      "fingerprint": "b4701ee4b62343c62d890e0c557c198ec9bcb60dc4c180f84677df0f1e4d4b64",
+      "wrapAntimeridian": false,
+      "stem": "basemap_high",
+      "url": "https://github.com/chartcatalogs/shapefiles/releases/download/2024.4/basemap_high.tar.xz",
+      "timestamp": "2024-04-20T00:00:00Z",
+      "license": "ODbL-1.0",
+      "attribution": "© OpenStreetMap contributors",
+      "archiveBytes": 137179220,
+      "sourceBytes": 356166261,
+      "files": [
+        {
+          "extension": ".cpg",
+          "sha256": "bbc5e661e106c6dcd8dc6dd186454c2fcba3c710fb4d8e71a60c93eaf077f073",
+          "size": 6
+        },
+        {
+          "extension": ".dbf",
+          "sha256": "d116a1238230e9ba9417f83f6a1bfd5694d914dd16f008a8568b854d1386ae92",
+          "size": 35426666
+        },
+        {
+          "extension": ".prj",
+          "sha256": "a02a27b1d1982c8516d83398e85a3c8b1aef1713c13ef4d84d7bde17430c07c4",
+          "size": 145
+        },
+        {
+          "extension": ".shp",
+          "sha256": "984d4e73c68487c81e7877cb4fbad4fd388e9a058636c3ac1928cef0c494f9f9",
+          "size": 318274896
+        },
+        {
+          "extension": ".shx",
+          "sha256": "72ab2a379b557d81eede5da97c7d06aaba97b5dc07190e7e52118993aa2f9f6e",
+          "size": 2464548
+        }
+      ]
+    },
+    "full": {
+      "archive_sha256": "64520a03f83169f3a71ff1e3f3457bb7aff565a0538597f0323f2acc13911a31",
+      "resolution": "full",
+      "version": "2024.4",
+      "fingerprint": "1214e4d844eda7fc93ae428fe57a5d5e818078ec924ad37a74638aa8654d2816",
+      "wrapAntimeridian": false,
+      "stem": "basemap_full",
+      "url": "https://github.com/chartcatalogs/shapefiles/releases/download/2024.4/basemap_full.tar.xz",
+      "timestamp": "2024-04-20T00:00:00Z",
+      "license": "ODbL-1.0",
+      "attribution": "© OpenStreetMap contributors",
+      "archiveBytes": 633899372,
+      "sourceBytes": 1892749267,
+      "files": [
+        {
+          "extension": ".cpg",
+          "sha256": "bbc5e661e106c6dcd8dc6dd186454c2fcba3c710fb4d8e71a60c93eaf077f073",
+          "size": 6
+        },
+        {
+          "extension": ".dbf",
+          "sha256": "182545b9c5358cdd871aee87a860c792e531cd655ccb4ba67856d4128a125526",
+          "size": 92064856
+        },
+        {
+          "extension": ".prj",
+          "sha256": "a02a27b1d1982c8516d83398e85a3c8b1aef1713c13ef4d84d7bde17430c07c4",
+          "size": 145
+        },
+        {
+          "extension": ".shp",
+          "sha256": "07dd2e93eaa53286854a6159a72925d0a547e267eb488604784ca6c3135dc6d1",
+          "size": 1794279664
+        },
+        {
+          "extension": ".shx",
+          "sha256": "a901b0ad7a55e4563e5c6d91323451df5e79dabfdcde7db8368acf6a20325ca3",
+          "size": 6404596
+        }
+      ]
+    }
+  }
+}

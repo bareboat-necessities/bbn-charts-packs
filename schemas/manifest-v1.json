@@ -1,0 +1,130 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/bareboat-necessities/bbn-charts-packs/main/schemas/manifest-v1.json",
+  "title": "BBN universal release manifest",
+  "type": "object",
+  "$defs": {
+    "sha": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "bytes": {"type": "integer", "minimum": 0, "maximum": 1099511627776},
+    "label": {"type": "string", "minLength": 1},
+    "volume": {
+      "type": "object",
+      "required": ["name", "size", "sha256"],
+      "properties": {
+        "name": {"type": "string", "pattern": "^[a-z0-9-]+[.]bbnpak[.][0-9]{3}$"},
+        "size": {"type": "integer", "minimum": 1, "maximum": 1887436800},
+        "sha256": {"$ref": "#/$defs/sha"}
+      }
+    }
+  },
+  "required": [
+    "id", "name", "type", "provider", "region", "collection", "format", "version", "portable", "byte_order",
+    "depth_shades", "feature_shards", "compatibility", "generator", "revision", "generated_utc",
+    "sources", "input_sha256", "content_sha256", "coverage", "dependencies", "attribution", "disclosure", "notice_sha256",
+    "compressed_size", "installed_size", "file_count", "volumes", "components"
+  ],
+  "properties": {
+    "architecture": false, "platform": false, "os": false, "gpu": false,
+    "format": {"const": "bbn-pack"}, "version": {"const": 1}, "portable": {"const": true},
+    "byte_order": {"const": "little"}, "feature_shards": {"const": 4}, "depth_shades": {"const": 4},
+    "compatibility": {"const": "bbn-cache-1"},
+    "id": {"type": "string", "pattern": "^[a-z0-9-]{1,100}$"},
+    "type": {"enum": ["vector", "terrain", "hydro", "shapes", "virtual"]},
+    "name": {"$ref": "#/$defs/label"}, "provider": {"$ref": "#/$defs/label"},
+    "collection": {"$ref": "#/$defs/label"}, "region": {"$ref": "#/$defs/label"},
+    "attribution": {"$ref": "#/$defs/label"},
+    "disclosure": {"type": "string", "pattern": "Not for navigation"},
+    "notice_sha256": {"type": "object", "additionalProperties": {"$ref": "#/$defs/sha"}},
+    "revision": {"type": "string", "pattern": "^[0-9]{14}-[a-f0-9]{12}$"},
+    "generator": {"type": "string", "pattern": "^[a-f0-9]{40}$"},
+    "generated_utc": {"type": "string", "format": "date-time", "pattern": "Z$"},
+    "sources": {"type": "object", "minProperties": 1},
+    "dependencies": {"const": []},
+    "input_sha256": {"$ref": "#/$defs/sha"}, "content_sha256": {"$ref": "#/$defs/sha"},
+    "coverage": {
+      "type": "object", "required": ["type", "coordinates"],
+      "properties": {"type": {"const": "MultiPolygon"}, "coordinates": {"type": "array", "minItems": 1}}
+    },
+    "components": {"type": "object", "additionalProperties": {"$ref": "#/$defs/bytes"}},
+    "installed_size": {"$ref": "#/$defs/bytes"}, "compressed_size": {"$ref": "#/$defs/bytes"},
+    "file_count": {"type": "integer", "minimum": 0, "maximum": 2000000},
+    "volumes": {"type": "array", "maxItems": 999, "items": {"$ref": "#/$defs/volume"}},
+    "feature_schema": {"const": 11}, "inventory_schema": {"const": 5},
+    "mesh_format": {"const": "enc-pages-16"}, "terrain_schema": {"const": 3},
+    "portrayal_catalogue": {"$ref": "#/$defs/sha"},
+    "safety_profile": {"const": {"shallow_contour": 5, "safety_contour": 30, "safety_depth": 30, "deep_contour": 30}}
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"id": {"const": "world-3d"}}},
+      "then": {
+        "required": ["detail_max_zoom"],
+        "properties": {
+          "type": {"const": "terrain"},
+          "detail_max_zoom": {"const": {"low":3,"medium":5,"high":7,"full":9}},
+          "maximum_zoom": {"const": 9},
+          "terrain_tiles": {"const": 349525},
+          "tiles_per_zoom": {"const": [1,4,16,64,256,1024,4096,16384,65536,262144]}
+        }
+      },
+      "else": {"properties": {"maximum_zoom":{"minimum":12},"tiles_per_zoom":{"minItems":13}}}
+    },
+    {
+      "if": {"properties": {"type":{"const":"shapes"}}},
+      "then": {"required":["basemap_levels"],"properties":{"basemap_levels":{"const":["low","medium","high","full"]}}}
+    },
+    {
+      "if": {"properties": {"type": {"const": "virtual"}}},
+      "then": {
+        "required": ["operation", "redistribution", "indexed_sheets", "indexed_footprints", "indexed_ids"],
+        "properties": {
+          "indexed_sheets": {"type": "integer", "minimum": 1, "maximum": 100000},
+          "indexed_footprints": {"type": "integer", "minimum": 1},
+          "indexed_ids": {"type": "array", "uniqueItems": true, "minItems": 1, "maxItems": 100000,
+            "items": {"type": "string", "pattern": "^(brasil|peru):.+$", "maxLength": 128}},
+          "volumes": {"const": []}, "file_count": {"const": 0}, "installed_size": {"const": 0},
+          "compressed_size": {"const": 0}, "redistribution": {"const": false}
+        },
+        "oneOf": [
+          {"properties": {"id": {"const": "peru-raster"}, "operation": {"const": "peru-raster"}}},
+          {"properties": {"id": {"const": "brazil-raster"}, "operation": {"const": "brazil-raster"}}}
+        ]
+      },
+      "else": {"properties": {"volumes": {"minItems": 1}, "file_count": {"minimum": 1},
+        "compressed_size": {"minimum": 1}, "installed_size": {"minimum": 1}}}
+    },
+    {
+      "if": {"properties": {"type": {"const": "vector"}}},
+      "then": {"required": ["chart_count", "feature_schema", "inventory_schema", "mesh_format", "portrayal_catalogue", "safety_profile"],
+        "properties": {"chart_count": {"type": "integer", "minimum": 1}}}
+    },
+    {
+      "if": {"properties": {"type": {"const": "hydro"}}},
+      "then": {
+        "required": ["forecast_days", "valid_from", "expires", "station_counts", "unavailable", "hydro_provider", "tide_datum", "iwls_datum", "iwls_quality"],
+        "properties": {
+          "forecast_days": {"type": "integer", "minimum": 1, "maximum": 90},
+          "valid_from": {"type": "integer", "minimum": 1, "maximum": 253402300799},
+          "expires": {"type": "integer", "minimum": 1, "maximum": 253402300799},
+          "station_counts": {"type": "object", "required": ["0", "1", "2"],
+            "additionalProperties": {"type": "integer", "minimum": 1}},
+          "unavailable": {"type": "integer", "minimum": 0},
+          "iwls_datum": {"const": "station datum"}, "hydro_provider": {"const": "NOAA CO-OPS + CHS IWLS"}, "tide_datum": {"const": "MLLW"}
+        }
+      }
+    },
+    {
+      "if": {"properties": {"type": {"const": "terrain"}}},
+      "then": {
+        "required": ["terrain_schema", "terrain_index_sha256", "terrain_tiles", "maximum_zoom", "tiles_per_zoom", "terrain_sources"],
+        "properties": {
+          "terrain_index_sha256": {"$ref": "#/$defs/sha"},
+          "terrain_tiles": {"type": "integer", "minimum": 1},
+          "maximum_zoom": {"type": "integer", "minimum": 9, "maximum": 17},
+          "tiles_per_zoom": {"type": "array", "minItems": 10, "maxItems": 18, "items": {"type": "integer", "minimum": 1}},
+          "terrain_sources": {"type": "array", "minItems": 1}
+        }
+      }
+    }
+  ]
+}

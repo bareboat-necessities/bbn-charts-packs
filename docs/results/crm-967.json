@@ -1,0 +1,135 @@
+{
+  "generator": "c0145c6797b38a598570e612bae721e6ee283570",
+  "date": "2026-12-22",
+  "source": "https://www.ngdc.noaa.gov/mgg/coastal/crm/data/geotiff/cudem/crm_vol1_2023.tif",
+  "bytes": 1324076523,
+  "records": [
+    {
+      "tile": "10/318/390",
+      "job": 157459283407,
+      "query": "https://www.ngdc.noaa.gov/thredds/dodsC/crm/cudem/crm_vol1_2023.nc.dods?z%5B288:6:1380%5D%5B31602:6:33000%5D",
+      "dimensions": [
+        234,
+        183
+      ],
+      "matching_samples": 42822,
+      "sha256": "6e73060053cbb6f868f7c040198884f63e43be26e3a01afda45882f45039b7d0",
+      "ranges": [
+        {
+          "start_end": "1262044714-1262214877",
+          "sha256": "27d1529ad1d88b42c34256809560dad3cfcc6774e092d83dde8f97550b2a064a"
+        },
+        {
+          "start_end": "1265592419-1265782824",
+          "sha256": "00e8063bc51ab3f5b433c4839014e5b74663f1dac55b8d20dd7056d3905ac711"
+        },
+        {
+          "start_end": "1269148891-1269396075",
+          "sha256": "9222cac1cf7fc301642402e76b21f2fcf4cab2ab25f5b828a38c14aed54ad571"
+        },
+        {
+          "start_end": "1272640709-1272921648",
+          "sha256": "816d2e04154560d1fbe6857a4246d4d4c85b550f2897f3c052f5322e98970098"
+        },
+        {
+          "start_end": "1276309846-1276516195",
+          "sha256": "f075fb2eacc13e398e9aa23a9b5895fbb1171e1ae749cb4014a25862c86e7156"
+        },
+        {
+          "start_end": "1279876055-1280050160",
+          "sha256": "63f9d681ebbb9662bbae0853856b4d07e51fd125dfdb6db3153a8a09a3867d8f"
+        },
+        {
+          "start_end": "1319021889-1319082791",
+          "sha256": "9392c9951bd0b2b97ee6754e34a671fa87f799f8e4056950b1110f8a6c6bd9f9"
+        },
+        {
+          "start_end": "1319934833-1319964976",
+          "sha256": "bda35669a41a1549755be1a01e35621b90f0f98573ca92b5e38f96302d6ee9df"
+        },
+        {
+          "start_end": "1320799967-1320831798",
+          "sha256": "3c7f755d453c4414dbb90f5cbe9329cae9eced4669e78c93a23f84354a8b7241"
+        },
+        {
+          "start_end": "1321581951-1321628797",
+          "sha256": "af1c693dfb25d576a9fe6f9327738929d7eaffcd61cf212068bc8863470d83e8"
+        },
+        {
+          "start_end": "1322169867-1322236254",
+          "sha256": "597731f361d46bc6baa1790baa807ed8506ee81dd4ff5e9d11fea03df8205506"
+        },
+        {
+          "start_end": "1322831947-1322873658",
+          "sha256": "7cc481d7a80387e322fc9ea62ae5c4768bc860a465f8b95d582d32464c1adbbd"
+        }
+      ]
+    },
+    {
+      "tile": "10/320/378",
+      "job": 157459283253,
+      "query": "https://www.ngdc.noaa.gov/thredds/dodsC/crm/cudem/crm_vol1_2023.nc.dods?z%5B11802:6:12846%5D%5B34134:6:35532%5D",
+      "dimensions": [
+        234,
+        175
+      ],
+      "matching_samples": 40950,
+      "sha256": "e6eece691872fb7e381d4fa65e6ffc052c96e76d1f8e12f03af00c4201e026dd",
+      "ranges": [
+        {
+          "start_end": "827120075-827354199",
+          "sha256": "577c699c2a341ccbdbf16180a64b0a796e8854792b5beb3e82223b45e2a7d649"
+        },
+        {
+          "start_end": "828385392-828532934",
+          "sha256": "1bec029062c1c16b751abb046aaee5e68e2768acebfc46fb2c6ff48b703d9874"
+        },
+        {
+          "start_end": "829283452-829419331",
+          "sha256": "55f6a39dcc3681ae762dd4277a356bfe941f7c0e4182713c65d29c4a96480548"
+        },
+        {
+          "start_end": "830165605-830312564",
+          "sha256": "d86d0a4287cf9be045cee729bacd29708737735ec6ece997c998bbea5396f8dc"
+        },
+        {
+          "start_end": "831103832-831474213",
+          "sha256": "65b5c89a589ecab9168a682417b1ba756ac87a41d8e958fdc51401eab801fb94"
+        }
+      ]
+    },
+    {
+      "tile": "10/311/388",
+      "job": 157459283253,
+      "query": "https://www.ngdc.noaa.gov/thredds/dodsC/crm/cudem/crm_vol1_2023.nc.dods?z%5B2250:6:3330%5D%5B22740:6:24144%5D",
+      "dimensions": [
+        235,
+        181
+      ],
+      "matching_samples": 42535,
+      "sha256": "1d6e4dbeeea9878d6c6c25edcc2bc81dfe032db4b754dca030f0d6e6a72940be",
+      "ranges": [
+        {
+          "start_end": "1229613067-1230218206",
+          "sha256": "086030b336a75f2915ab05fc03ead9e268ef3f0a4b8f867f3cdb5fbf19048bd6"
+        },
+        {
+          "start_end": "1234478666-1235092848",
+          "sha256": "b87619b8caf7c47122185f9b647ad5b43b25116b7898b7174f9a907408fb5021"
+        },
+        {
+          "start_end": "1239275534-1239867419",
+          "sha256": "474ff97611879bdf47fc659dcfa22cae73358b971324add7be065df882a34b82"
+        },
+        {
+          "start_end": "1243908079-1244445775",
+          "sha256": "969d9ef9a5507cd8263a0cad8964589f4b7abf9a14aaeb4f85a35f57a5e913b3"
+        },
+        {
+          "start_end": "1248376838-1248859802",
+          "sha256": "0ab9ede5538dce15e59bd76e111ce096388ae693333074aafbb4d2826f408a2c"
+        }
+      ]
+    }
+  ]
+}

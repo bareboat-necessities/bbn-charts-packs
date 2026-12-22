@@ -1,0 +1,302 @@
+{
+  "assets": 105,
+  "bytes": 810788335,
+  "catalog": "6904a7b805b6f00f3820a2458589da063dff44c87d88f242290a98558cb7fdc2",
+  "chart_ids": 19283,
+  "depth_archives": 1085,
+  "depth_bytes": 29691179,
+  "dutch_attachment_bytes": 411599,
+  "dutch_sources": {
+    "nl-rws-nn-waddenzee-nap": 2,
+    "nl-rws-wnn-n-nap": 3,
+    "nl-rws-zd-zeetoegangsgeul-ijmuiden-lat": 2,
+    "nl-rws-zd-zeetoegangsgeul-rotterdam-lat": 3,
+    "nl-rws-zd-zuid-nap": 1
+  },
+  "dutch_tiles": 10,
+  "regions": {
+    "bands": {
+      "1": 24,
+      "2": 216,
+      "3": 967,
+      "4": 9038,
+      "5": 9038
+    },
+    "counts": {
+      "osea-europe-britain": 3942,
+      "osea-europe-finland": 2984,
+      "osea-europe-north-sea": 444,
+      "osea-europe-norway": 2873,
+      "osea-europe-southeast": 2497,
+      "osea-europe-southwest": 5702,
+      "osea-europe-straits": 1661
+    },
+    "shared_references": 820,
+    "source_sha256": "6904a7b805b6f00f3820a2458589da063dff44c87d88f242290a98558cb7fdc2",
+    "unique_cells": 19283
+  },
+  "releases": [
+    {
+      "tag": "tiles-europe-v6-n15-w15",
+      "prerelease": true,
+      "release_id": 491930851,
+      "archives": 4,
+      "bytes": 1336086
+    },
+    {
+      "tag": "tiles-europe-v6-n15-w30",
+      "prerelease": true,
+      "release_id": 491930882,
+      "archives": 4,
+      "bytes": 4625042
+    },
+    {
+      "tag": "tiles-europe-v6-n30-e0",
+      "prerelease": true,
+      "release_id": 491930904,
+      "archives": 147,
+      "bytes": 49378170
+    },
+    {
+      "tag": "tiles-europe-v6-n30-e15",
+      "prerelease": true,
+      "release_id": 491930936,
+      "archives": 240,
+      "bytes": 56353809
+    },
+    {
+      "tag": "tiles-europe-v6-n30-e30",
+      "prerelease": true,
+      "release_id": 491930984,
+      "archives": 12,
+      "bytes": 9749585
+    },
+    {
+      "tag": "tiles-europe-v6-n30-e45",
+      "prerelease": true,
+      "release_id": 491931016,
+      "archives": 7,
+      "bytes": 84547
+    },
+    {
+      "tag": "tiles-europe-v6-n30-w15",
+      "prerelease": true,
+      "release_id": 491931051,
+      "archives": 13,
+      "bytes": 31175913
+    },
+    {
+      "tag": "tiles-europe-v6-n30-w30",
+      "prerelease": true,
+      "release_id": 491931098,
+      "archives": 14,
+      "bytes": 5063058
+    },
+    {
+      "tag": "tiles-europe-v6-n30-w45",
+      "prerelease": true,
+      "release_id": 491931128,
+      "archives": 4,
+      "bytes": 587938
+    },
+    {
+      "tag": "tiles-europe-v6-n45-e0",
+      "prerelease": true,
+      "release_id": 491931153,
+      "archives": 260,
+      "bytes": 214139546
+    },
+    {
+      "tag": "tiles-europe-v6-n45-e15",
+      "prerelease": true,
+      "release_id": 491931181,
+      "archives": 138,
+      "bytes": 66671569
+    },
+    {
+      "tag": "tiles-europe-v6-n45-e30",
+      "prerelease": true,
+      "release_id": 491931216,
+      "archives": 6,
+      "bytes": 16918216
+    },
+    {
+      "tag": "tiles-europe-v6-n45-e45",
+      "prerelease": true,
+      "release_id": 491931255,
+      "archives": 2,
+      "bytes": 2430182
+    },
+    {
+      "tag": "tiles-europe-v6-n45-w15",
+      "prerelease": true,
+      "release_id": 491931283,
+      "archives": 16,
+      "bytes": 115784311
+    },
+    {
+      "tag": "tiles-europe-v6-n45-w30",
+      "prerelease": true,
+      "release_id": 491931323,
+      "archives": 14,
+      "bytes": 816064
+    },
+    {
+      "tag": "tiles-europe-v6-n45-w45",
+      "prerelease": true,
+      "release_id": 491931355,
+      "archives": 4,
+      "bytes": 294181
+    },
+    {
+      "tag": "tiles-europe-v6-n60-e0",
+      "prerelease": true,
+      "release_id": 491931388,
+      "archives": 129,
+      "bytes": 78262063
+    },
+    {
+      "tag": "tiles-europe-v6-n60-e15",
+      "prerelease": true,
+      "release_id": 491931421,
+      "archives": 118,
+      "bytes": 116185836
+    },
+    {
+      "tag": "tiles-europe-v6-n60-e30",
+      "prerelease": true,
+      "release_id": 491931469,
+      "archives": 12,
+      "bytes": 36968653
+    },
+    {
+      "tag": "tiles-europe-v6-n60-e45",
+      "prerelease": true,
+      "release_id": 491931508,
+      "archives": 10,
+      "bytes": 10324765
+    },
+    {
+      "tag": "tiles-europe-v6-n60-e60",
+      "prerelease": true,
+      "release_id": 491931536,
+      "archives": 4,
+      "bytes": 931110
+    },
+    {
+      "tag": "tiles-europe-v6-n60-w15",
+      "prerelease": true,
+      "release_id": 491931572,
+      "archives": 14,
+      "bytes": 8058807
+    },
+    {
+      "tag": "tiles-europe-v6-n60-w30",
+      "prerelease": true,
+      "release_id": 491931594,
+      "archives": 14,
+      "bytes": 14113599
+    },
+    {
+      "tag": "tiles-europe-v6-n60-w45",
+      "prerelease": true,
+      "release_id": 491931623,
+      "archives": 4,
+      "bytes": 226464
+    }
+  ],
+  "dutch_attachments": [
+    {
+      "id": "b4_35000000_512500000.osea",
+      "depth": {
+        "bytes": 53913,
+        "datum": "NAP",
+        "sha256": "f17ac1ee24263f4ef508a450641c3cdd7c316da1d6f983fc43f4f6fbe6bdb842",
+        "source": "nl-rws-zd-zuid-nap"
+      }
+    },
+    {
+      "id": "b4_37500000_517500000.osea",
+      "depth": {
+        "bytes": 1207,
+        "datum": "LAT",
+        "sha256": "183661a420edf4dddf25488871c8d6f396236daebe6518e16525b50a5f0ea2ca",
+        "source": "nl-rws-zd-zeetoegangsgeul-rotterdam-lat"
+      }
+    },
+    {
+      "id": "b4_40000000_517500000.osea",
+      "depth": {
+        "bytes": 6958,
+        "datum": "LAT",
+        "sha256": "5f25a8fe772731247550676af726eebb11fa0cc4c6dd37eed796fa10f9551e9e",
+        "source": "nl-rws-zd-zeetoegangsgeul-rotterdam-lat"
+      }
+    },
+    {
+      "id": "b4_40000000_520000000.osea",
+      "depth": {
+        "bytes": 3868,
+        "datum": "LAT",
+        "sha256": "104f2351440f930057492a6c903e4fb3f653f856898fbf5e9284e636c78d99d9",
+        "source": "nl-rws-zd-zeetoegangsgeul-rotterdam-lat"
+      }
+    },
+    {
+      "id": "b4_42500000_522500000.osea",
+      "depth": {
+        "bytes": 23947,
+        "datum": "LAT",
+        "sha256": "ad0ca4c916845e852a5e182c9e894f6e51fc194fee258380dbf4f172083e8683",
+        "source": "nl-rws-zd-zeetoegangsgeul-ijmuiden-lat"
+      }
+    },
+    {
+      "id": "b4_45000000_522500000.osea",
+      "depth": {
+        "bytes": 157525,
+        "sha256": "1fdc5bd96338ddc20bc07c2c3428568e51af0cb7f8c3205ca8c090218e99597b",
+        "sources": {
+          "nl-rws-wnn-n-nap": "NAP",
+          "nl-rws-zd-zeetoegangsgeul-ijmuiden-lat": "LAT"
+        }
+      }
+    },
+    {
+      "id": "b4_45000000_527500000.osea",
+      "depth": {
+        "bytes": 23220,
+        "datum": "NAP",
+        "sha256": "3e3755f846e0eed2c5179d089f5b390f3c1361b96eb4453b87f7f2d8f1fdba90",
+        "source": "nl-rws-nn-waddenzee-nap"
+      }
+    },
+    {
+      "id": "b4_47500000_522500000.osea",
+      "depth": {
+        "bytes": 102853,
+        "datum": "NAP",
+        "sha256": "fe6ecd841b8cbca9c081b0765dabc0e34ee29430fa8cc6ea648735b4915971a6",
+        "source": "nl-rws-wnn-n-nap"
+      }
+    },
+    {
+      "id": "b4_47500000_527500000.osea",
+      "depth": {
+        "bytes": 33928,
+        "datum": "NAP",
+        "sha256": "1d926f747474bf463a2c2957f7b999f574238d8bcd578352932fa12e2df97f46",
+        "source": "nl-rws-nn-waddenzee-nap"
+      }
+    },
+    {
+      "id": "b4_50000000_522500000.osea",
+      "depth": {
+        "bytes": 4180,
+        "datum": "NAP",
+        "sha256": "b5f131e7b08d8f850273acd1e4fadbb7715ff70067f59daeda14b56fff06185b",
+        "source": "nl-rws-wnn-n-nap"
+      }
+    }
+  ]
+}

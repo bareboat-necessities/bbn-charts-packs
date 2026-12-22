@@ -1,0 +1,298 @@
+#include "generation.hpp"
+#include "audit.hpp"
+#include "visual.hpp"
+#include "coverage_geometry.hpp"
+
+#include <algorithm>
+#include <cstdlib>
+#include <iostream>
+
+namespace {
+using namespace bbnpack::generation;
+
+void check(bool ok, const char* message) {
+    if (!ok) throw std::runtime_error(message);
+}
+
+void reject(auto&& action) {
+    try {
+        action();
+    } catch (const std::exception&) {
+        return;
+    }
+    throw std::runtime_error("Accepted invalid input");
+}
+
+void rights() {
+    std::string pin;
+    std::ifstream(bbnpack::root()/"generator.sha") >> pin;
+    const auto registry=readJson(bbnpack::root()/"reviews.json");
+    check(registry.contains(pin),"Missing current generator review");
+    for (const auto& review:registry) {
+        const auto& required=review.at("source_requirements");
+        const auto& decisions=review.at("source_reviews");
+        auto packs=catalogue();
+        // Retained evidence predating the Gulf split covers the original 31 definitions.
+        if (&review!=&registry.at(pin) && !required.contains("noaa-gulf")) {
+            packs.erase("noaa-gulf");
+            packs.erase("noaa-gulf-3d");
+        }
+        if (&review!=&registry.at(pin) && required.contains("noaa-west-north")) {
+            for (std::string suffix:{"","-3d"}) {
+                packs["noaa-west-north"+suffix]=packs.at("noaa-west"+suffix);
+                packs.erase("noaa-west"+suffix);
+                packs.erase("noaa-north"+suffix);
+            }
+        }
+        if (&review!=&registry.at(pin) && required.contains("osea-europe-north")) {
+            for (std::string suffix:{"","-3d"}) {
+                for (std::string id:{"osea-europe-north","osea-europe-northwest","osea-africa-mideast"})
+                    packs[id+suffix]=packs.at("osea-europe-norway"+suffix);
+                for (std::string name:{"norway","straits","finland","britain","north-sea"})
+                    packs.erase("osea-europe-"+name+suffix);
+            }
+        }
+        check(required.size()==packs.size(),"Source requirements differ from catalogue");
+        for (const auto& [id,pack]:packs.items()) {
+            const auto& inputs=required.at(id);
+            check(inputs.is_array() && !inputs.empty(),"Missing source requirements");
+            const auto needs=[&](const char* name) {
+                return std::find(inputs.begin(),inputs.end(),name)!=inputs.end();
+            };
+            const auto checkEurope=[&] {
+                check(needs("pangaea-972152") && needs("pangaea-972153") && needs("gebco-2026"),
+                      "Missing European grid review");
+                const auto& catalogue=decisions.at("osea-v6").at("catalogue_sha256").at("europe");
+                for (auto key:{"no-kartverket-50m","fi-syke-2016","pangaea-938628",
+                               "es-socib-2026","emodnet-dtm-2024"})
+                    check(needs(key) && decisions.at(key).at("catalogue_sha256")==catalogue,
+                          "European depth review does not cover the active catalogue");
+            };
+            if (&review==&registry.at(pin) && pack.at("type")=="vector" && pack.at("collection")=="europe")
+                checkEurope();
+            if (&review==&registry.at(pin) && pack.at("type")=="terrain" && id!="world-3d") {
+                // Mirror the exporter's quarter-degree acquisition halo, including
+                // cross-provider regions. No rights decision follows from the ID alone.
+                using namespace bbnpack::geo;
+                auto area=read(pack.at("coverage"));
+                auto halo=checked(GEOSBuffer_r(ctx(),area.get(),0.25,8));
+                check(needs("osm-odbl") && needs("osmshp"),"Missing terrain basemap review");
+                for (const auto& chart:packs) {
+                    if (chart.at("type")!="vector" ||
+                        !predicate(GEOSIntersects_r(ctx(),halo.get(),read(chart.at("coverage")).get()))) continue;
+                    if (chart.at("collection")=="noaa")
+                        check(needs("noaa-enc") && needs("noaa-public-download"),"Missing overlapped ENC review");
+                    else check(needs("osea-v6"),"Missing overlapped OSEA review");
+                    if (chart.at("collection")=="europe") checkEurope();
+                    if (chart.at("collection")=="australia")
+                        check(needs("ga-australia-2026") && needs("ga-perth-2026") && needs("gebco-2026"),
+                              "Missing Australian depth review in terrain halo");
+                }
+            }
+            if (&review==&registry.at(pin) && pack.at("type")=="vector" && pack.at("collection")=="australia")
+                check(needs("ga-australia-2026") && needs("ga-perth-2026") && needs("gebco-2026"),
+                      "Missing Australian depth review");
+            if (id.starts_with("noaa-"))
+                check(needs("noaa-enc") && needs("noaa-public-download"),"Missing recipient agreement review");
+            if (id.starts_with("osea-"))
+                check(needs("osea-v6") && needs("osmshp"),"Missing base geography review");
+            if (id.starts_with("osea-europe-") || id.starts_with("osea-africa-"))
+                check(needs("pangaea-972152") && needs("pangaea-972153"),"Missing depth supplement review");
+            for (const auto& key:inputs) {
+                const auto& record=decisions.at(key.get<std::string>());
+                check(record.at("terms_url").get<std::string>().starts_with("https://") &&
+                      !record.at("scope").empty() && !record.at("conditions").empty(),"Missing decision evidence");
+            }
+        }
+        for (const auto& [id,record]:review.at("packs").items()) {
+            check(record.at("source_ids")==required.at(id) && !record.at("sources").empty(),
+                  "Approval lacks exact source evidence");
+            if (record.at("sources").contains("noaa"))
+                check(decisions.at("noaa-public-download").at("decision")=="approved",
+                      "Overlapping ENC data requires recipient agreement review");
+            if (id.starts_with("osea-") || (id.ends_with("-3d") &&
+                std::find(required.at(id).begin(),required.at(id).end(),"osea-v6")!=required.at(id).end())) {
+                const auto& digests=decisions.at("osea-v6").at("catalogue_sha256");
+                bool reviewed=false;
+                for (const auto& [region,source]:record.at("sources").items()) {
+                    if (region=="shapes" || region=="maximum_zoom" || region=="refresh_week") continue;
+                    if (region=="noaa" && id.ends_with("-3d")) {
+                        check(decisions.at("noaa-enc").at("decision")=="approved","Unreviewed ENC overlap");
+                        continue;
+                    }
+                    check(digests.at(region)==source.at("sha256"),"Unreviewed OSEA catalogue");
+                    reviewed=true;
+                }
+                check(reviewed,"Missing OSEA source");
+            }
+            if (id=="world-shapes") {
+                const auto& layers=record.at("basemap_sources");
+                check(layers.size()==4 && record.at("sources").at("shapes").at("sha256")==
+                      decisions.at("osmshp").at("catalogue_sha256"),"Unreviewed shoreline catalogue");
+                for (auto level:{"low","medium","high","full"})
+                    check(layers.at(level).at("version")=="2024.4" &&
+                          layers.at(level).at("fingerprint").get<std::string>().size()==64,
+                          "Unreviewed basemap source");
+            }
+            if (id.ends_with("-3d")) {
+                const auto& layers=record.at("terrain_sources");
+                check(layers.is_array() && !layers.empty(),"Missing terrain evidence");
+                for (const auto& layer:layers)
+                    check((layer.at(0)=="GEBCO" && layer.at(1)=="2026") ||
+                          (id!="world-3d" && (layer.at(0)=="NOAA Coastal Relief Models" ||
+                           ((layer.at(0)=="Copernicus GLO-30 Public" || layer.at(0)=="Copernicus GLO-90") &&
+                            decisions.at("copernicus-dem").at("decision")=="approved" && layer.at(1)=="2021 (AWS COG)"))),"Unreviewed relief input");
+            }
+            for (const auto& key:required.at(id))
+                check(decisions.at(key.get<std::string>()).at("decision")=="approved","Unresolved rights");
+        }
+    }
+}
+
+void schedule() {
+    const auto packs = catalogue();
+    for (const auto& [id, item] : packs.items())
+        check(bbnpack::hasSnapshots(id) == (item.at("type") == "vector"), "Unexpected visual test coverage");
+    Ids ids;
+    for (int day = 0; day < 7; ++day) {
+        const auto selection = select(packs, "weekly", day);
+        if (!day) check(selection.empty(), "Sunday must be reserved for maintenance");
+        for (const auto& id : selection) ids.insert(id.get<std::string>());
+    }
+    check(ids.size() == packs.size(), "Incomplete schedule");
+    check(select(packs, "europe", 1).size() == 14, "European selection");
+    check(select(packs, "region:noaa-east", 1).size() == 2, "Regional selection");
+    check(select(packs, "region:noaa-gulf", 1).size() == 2, "Gulf selection");
+    check(select(packs, "noaa", 1).size() == 12, "Six NOAA regions and matching terrain");
+    check(select(packs, "terrain", 1).size() == 18, "Terrain selection");
+    check(select(packs, "region:world-shapes", 1) == Json::array({"world-shapes","world-3d"}), "World terrain selection");
+    check(select(packs, "osea-japan", 1) == Json::array({"osea-japan"}), "Single selection");
+    reject([&]{ select(packs, "../typo", 1); });
+}
+
+void assets(const fs::path& dir) {
+    writeText(dir / "test", "test");
+    const auto checksum = bbnpack::sha256(dir / "test");
+    const auto name = checksum + ".pack";
+    const auto file = dir / "catalog.json";
+    Json catalog;
+    catalog["tiles"] = Json::array({Json{{"pack", name}}, Json{{"pack", name}}});
+    catalog["assets"][name] = {{"url", oseaBase + "tag/" + name}, {"bytes", 4}, {"sha256", checksum}};
+    writeText(file, catalog.dump());
+    writeText(dir / name, "bad!");
+    reject([&]{ fetchOsea(file, dir, {name}); });
+    writeText(dir / name, "test");
+    fetchOsea(file, dir, {name});
+    reject([&]{ fetchOsea(file, dir, {"unknown"}); });
+    catalog["progress"]["complete"] = false;
+    writeText(file, catalog.dump());
+    reject([&]{ fetchOsea(file, dir, {name}); });
+}
+
+void installedUnion(const fs::path& dir) {
+    Json index;
+    const Json coverage = {{"source_sha256", "release"}, {"unassigned", 0}, {"assigned", 2},
+        {"regional_counts", {{"north", 2}, {"south", 2}}}, {"eligible", 3}, {"shared_references", 1},
+        {"collection_bands", {{"1", 3}}}, {"inventory_sha256", identityHash({"a", "b", "c"})}};
+    for (std::string id : {"north", "south"}) {
+        index[id] = {{"type", "vector"}, {"collection", "europe"}};
+        const auto root = dir / ("report-" + id);
+        fs::create_directory(root);
+        Json manifest = {{"id", id}, {"generator", "compiler"}, {"type", "vector"}, {"chart_count", 2}};
+        manifest["sources"]["europe"]["sha256"] = "release";
+        writeText(root / (id + ".manifest.json"), manifest.dump());
+        writeText(root / "coverage.json", Json{{"europe", coverage}}.dump());
+        Json records = {{"openseamap:b", std::string(64, 'b')}, {id == "north" ? "openseamap:a" : "openseamap:c", std::string(64, 'a')}};
+        writeText(root / "prepared.json", records.dump());
+        writeText(root / "installed.json", records.dump());
+    }
+    check(audit(index, dir).at("europe").at("unique_installed") == 3, "Shared identity not deduplicated");
+    const auto south = dir / "report-south";
+    const auto manifest = south / "south.manifest.json";
+    auto changed = readJson(manifest);
+    changed["sources"]["europe"]["generation"] = "newer";
+    writeText(manifest, changed.dump());
+    reject([&]{ audit(index, dir); });
+    changed["sources"]["europe"].erase("generation");
+    writeText(manifest, changed.dump());
+    auto records = readJson(south / "installed.json");
+    // The counts and source are unchanged, and each region agrees with
+    // its own preparation. A different revision of b must still fail.
+    records["openseamap:b"] = std::string(64, 'c');
+    writeText(south / "installed.json", records.dump());
+    writeText(south / "prepared.json", records.dump());
+    reject([&]{ audit(index, dir); });
+    records["openseamap:b"] = std::string(64, 'b');
+    writeText(south / "prepared.json", records.dump());
+    records.erase("openseamap:c");
+    records["openseamap:unexpected"] = std::string(64, 'a');
+    writeText(south / "installed.json", records.dump());
+    reject([&]{ audit(index, dir); });
+    writeText(south / "prepared.json", records.dump());
+    reject([&]{ audit(index, dir); }); // same counts, wrong union
+}
+
+
+void inventory(const fs::path& dir) {
+    sqlite3* db{};
+    check(sqlite3_open((dir / "chart-inventory.sqlite").c_str(), &db) == SQLITE_OK, "Open fixture");
+    check(sqlite3_exec(db, R"(
+        CREATE TABLE head(collection, identity, active);
+        CREATE TABLE revision(id, generation_manifest, fingerprint);
+        INSERT INTO head VALUES('installed', 'chart', 1);
+        INSERT INTO revision VALUES(1,'manifest','digest');
+    )", nullptr, nullptr, nullptr) == SQLITE_OK, "Create fixture");
+    sqlite3_close(db);
+    reject([&]{ verifyInventory(dir, {"chart"}); });
+    writeText(dir / "manifest", "manifest");
+    check(verifyInventory(dir, {"chart"}) == Json{{"chart", "digest"}}, "Inventory mismatch");
+    reject([&]{ verifyInventory(dir, {"chart", "missing"}); });
+    reject([&]{ verifyInventory(dir, {"other"}); });
+}
+} // namespace
+
+int main(int argc,char** argv) {
+    if(argc>1 && std::string_view(argv[1])=="measure-child") {
+        try { return bbnpack::measureChild(argc,argv); }
+        catch(const std::exception&) { return 1; }
+    }
+    rights();
+    schedule();
+    check(bbnpack::retryHttp("https://www.charts.noaa.gov/ENCs/ENCProdCat_19115.xml", 404) &&
+          bbnpack::retryHttp("https://www.charts.noaa.gov/ENCs/ENCProdCat.xml", 404) &&
+          !bbnpack::retryHttp("https://www.charts.noaa.gov/ENCs/missing.zip", 404) &&
+          !bbnpack::retryHttp("https://www.charts.noaa.gov/ENCs/ENCProdCat.xml", 403) &&
+          bbnpack::retryHttp("https://example.org", 429), "Unexpected HTTP retry policy");
+    auto work = (fs::temp_directory_path() / "bbnpak-test-XXXXXX").string();
+    if (!mkdtemp(work.data())) throw std::runtime_error("Cannot create test directory");
+    try {
+        const auto log=fs::path(work)/"phase.log";
+        const auto metrics=fs::path(work)/"phase.time";
+        // The short-lived echo and false children must not inherit this peak.
+        std::vector<char> resident(96U<<20,1);
+        bbnpack::runTimed({"echo","two words"},log,metrics);
+        std::string line;
+        std::getline(std::ifstream(log),line);
+        check(line=="two words","Timed process lost output");
+        for (int pass=0;pass<2;++pass) {
+            if (pass) {
+                fs::remove(metrics);
+                reject([&]{bbnpack::runTimed({"false"},log,metrics);});
+            }
+            std::getline(std::ifstream(metrics),line);
+            check(line.starts_with("wall=") && line.find(" rss_kib=")!=line.npos &&
+                  line.find(" reads=")!=line.npos && line.find(" writes=")!=line.npos,
+                  "Missing child resource measurements");
+            check(std::stoull(line.substr(line.find(" rss_kib=")+9)) < resident.size()/1024,
+                  "Timed child inherited generator memory");
+        }
+        installedUnion(work);
+        assets(work);
+        inventory(work);
+    } catch (...) {
+        fs::remove_all(work);
+        throw;
+    }
+    fs::remove_all(work);
+    std::cout << "Schedule, inventory and OSEA integrity tests passed\n";
+}

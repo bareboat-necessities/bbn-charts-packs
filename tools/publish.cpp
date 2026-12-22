@@ -1,0 +1,1199 @@
+// Copyright (c) 2026 Mikhail Grushinskiy
+#include "common.hpp"
+#include "audit.hpp"
+#include "support.hpp"
+
+#include <nlohmann/json.hpp>
+#include <algorithm>
+#include <chrono>
+#include <filesystem>
+#include <fstream>
+#include <iomanip>
+#include <iostream>
+#include <map>
+#include <random>
+#include <regex>
+#include <iterator>
+#include <set>
+#include <sstream>
+#include <stdexcept>
+#include <string>
+#include <vector>
+
+namespace {
+using Json = nlohmann::json;
+using Args = std::vector<std::string>;
+using Index = std::map<std::string, Json>;
+namespace fs = std::filesystem;
+
+const std::string repo = "bareboat-necessities/bbn-charts-packs";
+const std::string releases = "repos/" + repo + "/releases";
+const std::string marker = [] {
+    std::string body = R"(BBN universal chart packs v1
+
+**This product is not to be used for navigation.**
+
+BBN distributes these unofficial packs free of charge for evaluation. Do not use tides, currents or water levels to determine safe passage or under-keel clearance. Consult official publications for safety at sea.
+
+**Canadian IWLS derivatives only.** The organization licensee is **Bareboat Necessities**. No commercial use, sale, profit or navigation. Canadian Hydrographic Service data remain subject to Crown copyright. No government endorsement is implied. See the [Canadian water level conditions](https://github.com/bareboat-necessities/bbn-charts-packs/blob/main/docs/redistribution.md#canadian-water-levels).
+
+Charts, terrain and predictions may be incomplete or outdated. Consult current official charts, corrections and local warnings. No source agency endorses BBN. This distribution does not satisfy federal chart carriage requirements.
+
+Read the matching manifest for the exact data sources, transformations, revision, attribution and validity. Preserve the notices under LICENSES when sharing. [Source credits and terms](https://github.com/bareboat-necessities/bbn-charts-packs/tree/main/LICENSES).
+
+Where applicable, © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), including OpenSeaMap. The adapted OSM databases in the downloads are available under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). NOAA CO-OPS predictions are processed by BBN. **NOAA ENC access conditions.** BBN's prepared volumes are transport containers. Before extracting or accessing any modified [NOAA ENC](https://charts.noaa.gov/ENCs/ENCs.shtml) content, including outside BBN, read and accept the full [NOAA User Agreement](https://charts.noaa.gov/ENCs/Agreement.shtml). Chartplotter displays the agreement and requires affirmative acceptance before downloading or installing NOAA-containing volumes. Downloading a container does not constitute acceptance on behalf of another recipient. Preserve NOAA origin, terms and BBN modification notices with every copy. Do not access or redistribute the chart data without satisfying these conditions. Terrain may include the [GEBCO_2026 Grid](https://doi.org/10.5285/4f68d5c7-45eb-f999-e063-7086abc036fa), GEBCO Bathymetric Compilation Group 2026. Interpolated grid values are not surveyed soundings. Virtual raster manifests contain no chart images.)";
+    // Display the entire reviewed agreement on the release page as well as in
+    // the reader. The stable catalogue and every pack use the same notice.
+    const auto path=bbnpack::root()/"LICENSES/NOAA-ENC.txt";
+    (void)bbnpack::reviewedEncTerms();
+    std::ifstream terms(path,std::ios::binary);
+    if (!terms) throw std::runtime_error("Cannot read NOAA release terms");
+    body += "\n\n## NOAA ENC agreement (applies only to NOAA ENC-containing packs)\n\n";
+    body.append(std::istreambuf_iterator<char>(terms),{});
+    return body;
+}();
+const std::string stable = "catalog-v1";
+constexpr const char* platforms[]{"linux-amd64", "linux-arm64", "windows-amd64", "windows-arm64"};
+const std::regex revisionPattern("[0-9]{14}-[a-f0-9]{12}");
+const std::regex digestPattern("[a-f0-9]{64}");
+
+void check(bool ok, const std::string& message) {
+    if (!ok) throw std::runtime_error(message);
+}
+
+Json readJson(const fs::path& path) {
+    check(!fs::is_symlink(path) && fs::is_regular_file(path) && fs::file_size(path) <= (8u << 20),
+          "Invalid or oversized metadata " + path.string());
+    return Json::parse(std::ifstream(path, std::ios::binary));
+}
+
+std::string field(const Json& value, const char* key) {
+    return value.at(key).get<std::string>();
+}
+
+std::string pin() {
+    std::ifstream input(bbnpack::root() / "generator.sha");
+    std::string sha, extra;
+    input >> sha;
+    check(std::regex_match(sha, std::regex("[0-9a-f]{40}")) && !(input >> extra), "Invalid generator pin");
+    return sha;
+}
+
+Index indexPacks(const Json& source) {
+    Index result;
+    check(source.at("packs").is_array(), "Invalid pack list");
+    for (const auto& pack : source.at("packs"))
+        check(result.emplace(field(pack, "id"), pack).second, "Duplicate pack ID");
+    return result;
+}
+
+const Index& definitions() {
+    static const Index index = indexPacks(readJson(bbnpack::root() / "regions/catalog.json"));
+    check(!index.empty() && index.size() <= 1024, "Invalid catalogue size");
+    return index;
+}
+
+std::string tag(const Json& item) {
+    return field(item, "id") + "-v1-" + field(item, "revision");
+}
+
+std::string manifestName(const Json& item) { return field(item, "id") + ".manifest.json"; }
+
+constexpr std::string_view emptyContent =
+    "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855";
+
+void validateFormat(const Json& item) {
+    const auto id = field(item, "id");
+    const auto& expected = definitions().at(id);
+    for (const auto& [key, value] : expected.items())
+        check(item.at(key) == value, "Catalogue mismatch for " + id + " field " + key);
+    for (auto key : {"architecture", "os", "platform", "gpu"})
+        check(!item.contains(key), "Non-universal pack");
+    check(item.at("compatibility") == "bbn-cache-1" &&
+          std::regex_match(field(item, "revision"), revisionPattern), "Invalid revision or compatibility");
+    for (auto key : {"input_sha256", "content_sha256"})
+        check(std::regex_match(field(item, key), digestPattern), "Invalid digest");
+    if (item.at("type") == "vector") {
+        check(item.at("feature_schema") == 11 && item.at("inventory_schema") == 5 &&
+              item.at("mesh_format") == "enc-pages-16" &&
+              item.at("portrayal_catalogue") == "33cd0ac8bb883eb4484ab8c7e538f6701247e28ce02abd45326d50412bbbce6c" &&
+              item.at("safety_profile") == Json{{"shallow_contour",5},{"safety_contour",30},
+                                               {"safety_depth",30},{"deep_contour",30}},
+              "Incompatible vector reader contract");
+    }
+    if (item.at("type") == "terrain")
+        check(item.at("terrain_schema") == 3, "Incompatible terrain reader contract");
+    const auto& volumes = item.at("volumes");
+    const bool raster = item.at("type") == "virtual";
+    check(volumes.is_array() && volumes.size() <= 999 && raster == volumes.empty(), "Invalid volume count");
+    std::uint64_t total = 0;
+    unsigned part = 0;
+    for (const auto& volume : volumes) {
+        std::ostringstream name;
+        name << id << ".bbnpak." << std::setfill('0') << std::setw(3) << ++part;
+        check(volume.at("name") == name.str() && volume.at("size").is_number_unsigned() &&
+              volume.at("size") > 0 && volume.at("size") <= (1800ULL << 20) &&
+              std::regex_match(field(volume, "sha256"), digestPattern), "Unexpected volume");
+        total += volume.at("size").get<std::uint64_t>();
+    }
+    check(item.at("compressed_size") == total, "Incorrect compressed size");
+    if (item.at("collection")=="europe" && item.at("type")=="vector")
+        check(total < 2000000000ULL, "European chart pack exceeds aggregate download budget: "+id);
+    if (raster) {
+        check(item.at("installed_size") == 0 && item.at("file_count") == 0 && item.at("operation") == id &&
+              item.at("redistribution") == false && item.at("components") == Json::object() &&
+              field(item,"content_sha256") == emptyContent,
+              "Virtual packs cannot contain raster data or custom operations");
+    } else {
+        check(item.at("installed_size").is_number_unsigned() && item.at("installed_size") > 0 &&
+              item.at("installed_size") <= (1ULL << 40) && item.at("file_count").is_number_unsigned() &&
+              item.at("file_count") > 0 && item.at("file_count") <= 2000000, "Invalid installed size or file count");
+    }
+}
+
+void currentHydro(const Json& item, std::int64_t now) {
+    check(item.at("sources").is_object() && !item.at("sources").contains("pilot"),
+          "Cannot distribute sample predictions");
+    check(bbnpack::forecastCurrent(item,now), "Expired, incomplete or future prediction window");
+}
+
+void checkEncAgreement(const Json& item) {
+    const auto& sources = item.at("sources");
+    if (!field(item,"id").starts_with("noaa-") && !sources.contains("noaa")) return;
+    const auto& enc = sources.at("noaa");
+    check(field(enc,"terms_url")==bbnpack::encTerms &&
+          field(enc,"terms_sha256")==bbnpack::reviewedEncTerms() &&
+          field(enc,"original_terms_sha256")==bbnpack::encOriginalTermsSha256,
+          "Missing or changed NOAA ENC agreement");
+}
+
+void checkTerrainCoverage(const Json& item) {
+    const auto& zoom=item.at("maximum_zoom");
+    const bool world=item.at("id")=="world-3d";
+    check(zoom.is_number_integer() && (world ? zoom==9 : zoom>=12 && zoom<=17) &&
+          item.at("sources").at("maximum_zoom")==zoom &&
+          item.at("terrain_sources").is_array() && !item.at("terrain_sources").empty(),
+          "Incomplete terrain candidate");
+    const auto expected=bbnpack::terrainCoverage(bbnpack::terrainRuns(item.at("coverage"),zoom.get<int>()));
+    for (const auto& [key,value]:expected.items())
+        check(item.at(key)==value, "Terrain coverage mismatch for "+key);
+}
+
+std::string canadianNotice();
+
+// Apply these checks both before rotating the catalogue and on public readback.
+// A retained compatible release can have a different generator from a new build.
+void validateEntry(const Json& item) {
+    validateFormat(item);
+    check(!field(item,"attribution").empty() && field(item,"disclosure").find("Not for navigation")!=std::string::npos,
+          "Missing attribution or navigation warning");
+    if (item.at("type")!="virtual") checkEncAgreement(item);
+    if (item.at("type")=="terrain") checkTerrainCoverage(item);
+    if (item.at("type")=="shapes")
+        check(item.at("basemap_levels")==Json::array({"low","medium","high","full"}), "Missing basemap levels");
+    if (item.at("type") == "hydro")
+        currentHydro(item, std::chrono::floor<std::chrono::seconds>(
+            std::chrono::system_clock::now()).time_since_epoch().count());
+}
+
+void candidate(const Json& item) {
+    validateEntry(item);
+    check(field(item,"generator")==pin(), "Mismatched compiler");
+    if (item.at("type")!="virtual") {
+        for (const auto& notice : fs::directory_iterator(bbnpack::root()/"LICENSES")) {
+            if (!notice.is_regular_file()) continue;
+            const auto name=notice.path().filename().string();
+            check(field(item.at("notice_sha256"),name.c_str())==bbnpack::sha256(notice.path()),
+                  "Outdated or missing source credit "+name);
+        }
+    }
+}
+
+// A rights decision only covers the documented use. The second gate binds
+// that decision to a concrete source inventory and a reviewed generation.
+void sourceApproval(const Json& item, const Json& review) {
+    const auto id=field(item,"id");
+    const auto& required=review.at("source_requirements").at(id);
+    check(required.is_array() && !required.empty(), "No source inventory for "+id);
+    for (const auto& key:required) {
+        const auto name=key.get<std::string>();
+        const auto& record=review.at("source_reviews").at(name);
+        check(record.at("decision")=="approved" && field(record,"terms_url").starts_with("https://") &&
+              !field(record,"scope").empty() && !field(record,"conditions").empty(),
+              "Source review outstanding for "+id+" / "+name);
+    }
+    const auto& sources=item.at("sources");
+    // Check actual inputs too. Terrain halos may cross provider boundaries.
+    auto needs=[&](const char* key) {
+        check(std::find(required.begin(),required.end(),key)!=required.end(),
+              id+" missing source requirement "+key);
+    };
+    if (sources.contains("noaa")) {
+        needs("noaa-enc");
+        needs("noaa-public-download");
+    }
+    if (sources.contains("shapes")) {
+        needs("osmshp");
+        needs("osm-odbl");
+        check(sources.at("shapes").at("sha256")==review.at("source_reviews").at("osmshp").at("catalogue_sha256"),
+              "Unreviewed shoreline catalogue");
+    }
+    for (auto group:{"japan","australia","europe"}) {
+        if (!sources.contains(group)) continue;
+        needs("osea-v6");
+        needs("osm-odbl");
+        if (std::string_view(group)=="japan") {
+            needs("nied-gttm-2020");
+            needs("gebco-2026");
+        }
+        if (std::string_view(group)=="australia") {
+            needs("ga-australia-2026");
+            needs("ga-perth-2026");
+            needs("gebco-2026");
+        }
+        if (std::string_view(group)=="europe") {
+            needs("pangaea-972152");
+            needs("pangaea-972153");
+            needs("gebco-2026");
+            for (auto key:{"no-kartverket-50m","fi-syke-2016","pangaea-938628",
+                           "es-socib-2026","emodnet-dtm-2024","nl-rws-grids"}) {
+                needs(key);
+                check(sources.at(group).at("sha256")==review.at("source_reviews").at(key).at("catalogue_sha256"),
+                      id+" has an unreviewed European depth catalogue for "+key);
+            }
+        }
+        check(sources.at(group).at("sha256")==review.at("source_reviews").at("osea-v6").at("catalogue_sha256").at(group),
+              "Unreviewed OSEA catalogue");
+    }
+    if (item.at("type")=="virtual")
+        check(item.at("redistribution")==false && item.at("volumes").empty(),
+              "Only provider instructions are approved");
+    if (id=="world-3d")
+        check(sources.at("world_grid")=="GEBCO_2026" &&
+              item.at("terrain_sources")==Json::array({Json::array({"GEBCO","2026","Approximate mean sea level"})}),
+              "Worldwide relief contains unreviewed inputs");
+    if (id=="tides-currents") {
+        needs("noaa-coops");
+        needs("chs-iwls");
+        check(sources.contains("iwls"),"Missing IWLS inventory");
+        const auto& ca=sources.at("iwls");
+        const auto& terms=review.at("source_reviews").at("chs-iwls");
+        check(ca.at("sha256")==terms.at("catalogue_sha256") &&
+              ca.at("stations")==terms.at("eligible_stations") &&
+              ca.at("terms_url")==terms.at("terms_url") && ca.at("licensee")==terms.at("licensee") &&
+              ca.at("notice_sha256")==terms.at("notice_sha256") &&
+              item.at("iwls_quality")==Json{{"qcFlagCode","2"},{"reviewed",false},{"units","m"},{"clock","UTC"}} &&
+              item.at("hydro_provider")=="NOAA CO-OPS + CHS IWLS" &&
+              field(ca,"url")==bbnpack::iwlsStations && ca.at("series")=="wlp" && ca.at("owner")=="CHS-SHC" &&
+              ca.at("licensee")=="Bareboat Necessities" && field(ca,"notice_sha256")==bbnpack::iwlsNoticeHash &&
+              item.at("station_counts").at("2")==ca.at("stations") && ca.at("stations").get<int>()>0 &&
+              item.at("iwls_datum")=="station datum" && field(item,"disclosure").starts_with(canadianNotice()),
+              "Missing Canadian coverage, source identity or licence notice");
+    }
+    check(review.at("packs").contains(id), "No reviewed build for "+id);
+    const auto& approval=review.at("packs").at(id);
+    check(approval.at("sources")==sources && approval.at("source_ids")==required &&
+          approval.at("input_sha256")==item.at("input_sha256"),"Changed sources require review");
+    if (id=="tides-currents") {
+        check(item.contains("reference_event_denials") && item.at("reference_event_denials").is_number_integer() &&
+              item.at("reference_event_denials")>=0 && approval.contains("reference_event_denials") &&
+              approval.at("reference_event_denials")==item.at("reference_event_denials"),
+              "Missing or changed reference event denial count");
+    }
+    if (id=="world-shapes")
+        check(approval.at("basemap_sources")==item.at("basemap_sources"),
+              "Changed basemap editions or mesh fingerprints");
+    if (item.at("type")=="terrain")
+        check(approval.at("terrain_sources")==item.at("terrain_sources"),"Changed terrain inventory");
+}
+
+void validate(const Json& item, const Json& reviews) {
+    candidate(item);
+    const auto generator = field(item, "generator");
+    check(reviews.contains(generator), "Missing generator approval");
+    const auto& review = reviews.at(generator);
+    const auto https = [](const Json& object, const char* key) {
+        return std::regex_match(object.value(key, ""), std::regex("https://[^/[:space:]]+[^[:space:]]*"));
+    };
+    sourceApproval(item,review);
+    for (auto key : {"reference_sha256","reference_manifest_list_sha256"})
+        check(std::regex_match(review.value(key,""),digestPattern),std::string("Missing reference digest for ")+key);
+    // The four native jobs consume the same artifact from a single generation job.
+    static const std::regex nativeJob(
+        R"(^https://github\.com/bareboat-necessities/bbn-chartplotter/actions/runs/([1-9][0-9]*)/job/([1-9][0-9]*)$)");
+    std::set<std::string> jobs;
+    std::string runId;
+    for (auto platform : platforms) {
+        const auto report=review.at("platform_reports").value(platform,"");
+        std::smatch match;
+        check(std::regex_match(report,match,nativeJob),std::string("Missing native report for ")+platform);
+        if (runId.empty()) runId=match[1].str();
+        check(match[1].str()==runId && jobs.insert(match[2].str()).second,
+              "Reader evidence must identify four jobs from the same reference build");
+    }
+    auto id = field(item, "id");
+    const auto& approval = review.at("packs").at(id);
+    check(https(approval, "review_url"), "Missing redistribution and coverage review");
+}
+
+// Exit 3 is reserved for valid candidates awaiting an exact review.
+// Malformed or incompatible payloads must fail the job, even in automatic mode.
+bool awaitingReview(const Json& item,const Json& reviews) {
+    candidate(item);
+    try {
+        validate(item,reviews);
+        return false;
+    } catch (const std::runtime_error& e) {
+        std::cerr << field(item,"id") << " held for review: " << e.what() << '\n';
+        return true;
+    }
+}
+
+void consistent(const Index& packs) {
+    Index references;
+    for (const auto& [id, item] : packs) {
+        for (const auto& dep : item.at("dependencies"))
+            check(packs.contains(dep.get<std::string>()), "Missing dependency for " + id);
+        const auto group = field(item, "collection");
+        const auto& inputs = item.at("sources");
+        // Terrain can use adjoining charts from other collections, including
+        // for virtual raster regions. Compare every shared source independently.
+        for (const std::string key : {"japan", "australia", "noaa", "europe", "shapes"}) {
+            const bool own = group == key && (item.at("type") == "terrain" || item.at("type") == "vector");
+            const bool basemap = key == "shapes" && id != "world-3d" && (item.at("type") == "terrain" || item.at("type") == "shapes");
+            if (!own && !basemap && !inputs.contains(key)) continue;
+            const auto& source = inputs.at(key);
+            check(source.is_object() && std::regex_match(field(source, "sha256"), digestPattern) &&
+                  references.emplace(key, source).first->second == source,
+                  "Inconsistent " + key + " snapshot in " + id + ", rebuild the cohort");
+        }
+    }
+}
+
+Json api(const std::string& suffix, Args options = {}) {
+    Args command{"gh", "api", releases + suffix};
+    command.insert(command.end(), options.begin(), options.end());
+    auto output = bbnpack::capture(command);
+    if (output.find_first_not_of(" \r\n\t") == std::string::npos) {
+        check(options == Args{"-X", "DELETE"}, "Missing GitHub API response");
+        return nullptr;
+    }
+    return Json::parse(output);
+}
+
+std::string resource(const Json& object) {
+    auto id = object.at("id").get<std::uint64_t>();
+    check(object.at("id").is_number_unsigned() && id > 0, "Invalid GitHub resource ID");
+    return "/" + std::to_string(id);
+}
+
+std::string canadianNotice() {
+    std::ifstream f(bbnpack::iwlsNoticePath(),std::ios::binary);
+    return std::string(std::istreambuf_iterator<char>(f),{});
+}
+std::string releaseBody(const std::string& tag) {
+    if (tag.starts_with("tides-currents-v1-"))
+        return "## Canadian IWLS predictions\n\n"+canadianNotice()+"\n"+marker;
+    return marker;
+}
+
+void managed(const Json& info, const std::string& expected) {
+    check(info.at("tag_name") == expected && info.at("body") == releaseBody(expected),
+          "Refusing to modify an unmanaged release " + expected);
+}
+
+// A failed 'gh api' may mean denied access, rate limiting or an outage.
+// Only a successful query with a visible repository and explicit null release
+// may start a new draft. Never turn command failure into permission to create.
+Json findRelease(const std::string& name) {
+    const auto response = Json::parse(bbnpack::capture({"gh", "api", "graphql", "-f",
+        R"(query=query($tag:String!){repository(owner:"bareboat-necessities",name:"bbn-charts-packs"){nameWithOwner release(tagName:$tag){databaseId tagName}}})",
+        "-f", "tag=" + name}));
+    check(!response.contains("errors"), "GitHub release query failed");
+    const auto& repository = response.at("data").at("repository");
+    check(repository.at("nameWithOwner") == repo, "Repository unavailable");
+    const auto& result = repository.at("release");
+    if (result.is_null()) return nullptr;
+    check(result.at("tagName") == name, "Unexpected release tag");
+    auto info = api(resource({{"id", result.at("databaseId")}}));
+    managed(info, name);
+    return info;
+}
+
+Json draft(const std::string& name) {
+    auto info = api("", {"-f", "tag_name=" + name, "-f", "body=" + releaseBody(name),
+                         "-F", "draft=true", "-f", "make_latest=false"});
+    managed(info, name);
+    check(info.at("draft") == true, "New release is not a draft");
+    return info;
+}
+
+void publishDraft(const Json& info) {
+    auto result = api(resource(info), {"-X", "PATCH", "-F", "draft=false", "-f", "make_latest=false"});
+    managed(result, field(info, "tag_name"));
+    check(result.at("draft") == false, "Release remained a draft");
+}
+
+Index assets(const Json& info) {
+    Index result;
+    for (unsigned i = 1; i <= 10; ++i) {
+        const auto page = api(resource(info) + "/assets?per_page=100&page=" + std::to_string(i));
+        check(page.is_array() && page.size() <= 100, "Invalid release asset response");
+        for (const auto& a : page)
+            check(result.emplace(field(a, "name"), a).second, "Duplicate release asset");
+        if (page.size() < 100) break;
+    }
+    return result;
+}
+
+struct Digest { std::uintmax_t size; std::string hash; };
+using Files = std::map<std::string, Digest>;
+
+Digest digest(const fs::path& path) {
+    check(!fs::is_symlink(path) && fs::is_regular_file(path), "Invalid file " + path.string());
+    return {fs::file_size(path), bbnpack::sha256(path)};
+}
+
+void verifyAssets(const Index& actual, const Files& expected) {
+    for (const auto& [name, d] : expected) {
+        check(actual.contains(name), "Missing release asset " + name);
+        const auto& a = actual.at(name);
+        check(a.at("state") == "uploaded" && a.at("size") == d.size &&
+              a.at("digest") == "sha256:" + d.hash, "Release asset integrity failure " + name);
+    }
+}
+
+Files expectedFiles(const Json& item, const fs::path& manifest) {
+    check(manifest.filename() == manifestName(item), "Unexpected manifest filename");
+    Files files{{manifestName(item), digest(manifest)}};
+    for (const auto& v : item.at("volumes"))
+        files.emplace(field(v, "name"), Digest{v.at("size").get<std::uint64_t>(), field(v, "sha256")});
+    return files;
+}
+
+void publicRelease(const Json& info,const std::string& name) {
+    managed(info,name);
+    check(info.at("draft")==false && info.at("prerelease")==false &&
+          info.at("published_at").is_string() && !field(info,"published_at").empty(),
+          "Release is not public: "+name);
+}
+
+void checkRelease(const Json& item, const fs::path& manifest) {
+    auto info = api("/tags/" + tag(item));
+    publicRelease(info,tag(item));
+    auto actual = assets(info);
+    auto expected = expectedFiles(item, manifest);
+    check(actual.size() == expected.size(), "Unexpected pack release assets");
+    verifyAssets(actual, expected);
+}
+
+void upload(const Json& item, const fs::path& manifest) {
+    auto files = expectedFiles(item, manifest);
+    for (const auto& [name, d] : files) {
+        if (name == manifestName(item)) continue;
+        auto local = digest(manifest.parent_path() / name);
+        check(local.size == d.size && local.hash == d.hash, "Local volume integrity failure " + name);
+    }
+    auto name = tag(item);
+    auto info = findRelease(name);
+    if (info.is_null()) info = draft(name);
+    if (info.at("draft") == true) {
+        auto existing = assets(info);
+        for (const auto& [file, d] : files) {
+            if (existing.contains(file)) verifyAssets(existing, {{file,d}});
+            else bbnpack::run({"gh", "release", "upload", name,
+                               fs::absolute(manifest.parent_path() / file).string(), "--repo", repo});
+        }
+        auto uploaded = assets(info);
+        check(uploaded.size() == files.size(), "Unexpected draft assets");
+        verifyAssets(uploaded, files);
+        // The promotion job checks every staged asset and the combined
+        // catalogue before making any new release public.
+        return;
+    }
+    checkRelease(item, manifest);
+}
+
+struct Workspace {
+    fs::path path = fs::temp_directory_path() / ("bbn-release-" + std::to_string(std::random_device{}()));
+    Workspace() { check(fs::create_directory(path), "Cannot create temporary directory"); }
+    ~Workspace() { std::error_code ec; fs::remove_all(path, ec); }
+};
+
+void download(const std::string& name, const fs::path& path) {
+    bbnpack::run({"gh", "release", "download", name, "--repo", repo,
+                  "-p", path.filename().string(), "--dir", path.parent_path().string()});
+}
+
+Index getCatalogue(const Json& info, const Workspace& work, std::string filename = "catalog.json") {
+    if (info.is_null()) return {};
+    managed(info, stable);
+    auto path = work.path / filename;
+    download(stable, path);
+    verifyAssets(assets(info), {{filename, digest(path)}});
+    auto data = readJson(path);
+    check(data.at("version") == 1, "Unknown catalogue schema");
+    auto index = indexPacks(data);
+    check(!index.empty(), "Empty catalogue");
+    for (const auto& [id, item] : index) validateFormat(item);
+    consistent(index);
+    return index;
+}
+
+// Read the same unauthenticated URLs as a new installation. The API digest
+// provides a separate check on the bytes GitHub accepted for each release.
+void verifySnapshot(const Index& actual, const Index* promoted) {
+    check(!actual.empty(),"Empty public catalogue");
+    if (promoted) check(actual==*promoted,"Public catalogue differs from promoted snapshot");
+}
+
+void verifyPublicPack(const Json& item, const Workspace& work, bool downloadVolumes, bool report) {
+    const auto id=field(item,"id");
+    const auto base="https://github.com/"+repo+"/releases/download/";
+    const auto release=tag(item);
+    const auto metadata=api("/tags/"+release);
+    publicRelease(metadata,release);
+    const auto files=assets(metadata);
+    const auto url=base+release+"/";
+    const auto manifest=work.path/manifestName(item);
+    bbnpack::fetch(url+manifestName(item),manifest,8u<<20);
+    check(readJson(manifest)==item,"Public manifest differs from catalogue for "+id);
+    const auto required=expectedFiles(item,manifest);
+    check(required.size()==files.size(),"Unexpected public release assets for "+id);
+    verifyAssets(files,required);
+    if (item.at("type")=="virtual")
+        check(item.at("redistribution")==false && files.size()==1,"Unexpected raster payload");
+    for (const auto& [name,d]:required) {
+        check(files.at(name).at("browser_download_url")==url+name,"Unexpected URL for "+name);
+        if (downloadVolumes && name!=manifestName(item)) {
+            const auto part=work.path/name;
+            bbnpack::fetch(url+name,part,d.size);
+            const auto bytes=digest(part);
+            check(bytes.size==d.size && bytes.hash==d.hash,"Public volume mismatch "+name);
+            fs::remove(part);
+        }
+    }
+    if (report) std::cout<<Json{{"id",id},{"tag",release},{"download_bytes",item.at("compressed_size")},
+        {"installed_bytes",item.at("installed_size")},{"assets",files.size()},
+        {"manifest_sha256",required.at(manifestName(item)).hash},
+        {"volume_check",downloadVolumes?"download":"github-digest"}}.dump()<<'\n';
+}
+
+void verifyPublic(bool downloadVolumes, const Index* promoted=nullptr) {
+    Workspace work;
+    const auto base="https://github.com/"+repo+"/releases/download/";
+    const auto path=work.path/"catalog.json";
+    const auto info=api("/tags/"+stable);
+    publicRelease(info,stable);
+    bbnpack::fetch(base+stable+"/catalog.json",path,8u<<20);
+    const Files expectedCatalogue{{"catalog.json",digest(path)}};
+    const auto catalogueFiles=assets(info);
+    verifyAssets(catalogueFiles,expectedCatalogue);
+    check(catalogueFiles.at("catalog.json").at("browser_download_url")==base+stable+"/catalog.json",
+          "Unexpected public catalogue URL");
+    const auto data=readJson(path);
+    check(data.at("version")==1,"Unknown catalogue schema");
+    const auto index=indexPacks(data);
+    verifySnapshot(index,promoted);
+    consistent(index);
+    for (const auto& [id,item]:index) {
+        validateEntry(item);
+        verifyPublicPack(item,work,downloadVolumes,true);
+    }
+    verifyAssets(assets(info),expectedCatalogue);
+    for (const auto& [id,definition]:definitions())
+        if (!index.contains(id)) std::cerr<<"Missing public pack "<<id<<'\n';
+    std::cerr<<"Verified "<<index.size()<<" of "<<definitions().size()<<" public packs\n";
+    // An incremental promotion must match every intended entry, even when
+    // only part of the catalogue is ready. Standalone audits require all IDs.
+    if (!promoted) check(index.size()==definitions().size(),"Incomplete public catalogue");
+}
+
+void renameAsset(const Json& asset, const std::string& name) {
+    auto response = api("/assets" + resource(asset), {"-X", "PATCH", "-f", "name=" + name});
+    check(response.at("name") == name && response.at("id") == asset.at("id"), "Failed to rename asset");
+}
+
+using bbnpack::generation::ChartRevisions;
+
+void promote(const Index& changes, const std::map<std::string, fs::path>& files) {
+    Workspace work;
+    auto info = findRelease(stable);
+    Index current;
+    if (!info.is_null() && (info.at("draft") == false || assets(info).contains("catalog.json")))
+        current = getCatalogue(info, work);
+    auto proposed = current;
+    ChartRevisions revisions;
+    for (const auto& [id, item] : changes) {
+        revisions.report(item,files.at(id).parent_path());
+        if (current.contains(id) && current.at(id) != item)
+            check(field(item,"revision") > field(current.at(id),"revision"), "Refusing catalogue regression " + id);
+        proposed[id] = item;
+    }
+    std::vector<Json> drafts;
+    for (const auto& [id,item]:changes) {
+        auto staged=findRelease(tag(item));
+        check(!staged.is_null(), "Missing staged release for "+id);
+        auto expected=expectedFiles(item,files.at(id));
+        auto actual=assets(staged);
+        check(actual.size()==expected.size(),"Unexpected staged assets for "+id);
+        verifyAssets(actual,expected);
+        if (staged.at("draft")==true) drafts.push_back(std::move(staged));
+        else publicRelease(staged,tag(item));
+    }
+    if (proposed == current) {
+        check(drafts.empty(),"Current catalogue references a draft");
+        if (!info.is_null() && info.at("draft") == true) publishDraft(info);
+        verifyPublic(false,&proposed);
+        return;
+    }
+    consistent(proposed);
+    // A previous manifest may now reference expired forecasts, a withdrawn
+    // release or damaged assets. Detect this before publishing any draft.
+    for (const auto& [id,item]:proposed) {
+        validateEntry(item);
+        if (!changes.contains(id)) verifyPublicPack(item,work,false,false);
+    }
+    Json entries = Json::array();
+    for (const auto& [id, item] : proposed) entries.push_back(item);
+    auto candidate = work.path / "pending.json";
+    {
+        std::ofstream stream;
+        stream.exceptions(std::ios::badbit | std::ios::failbit);
+        stream.open(candidate, std::ios::binary);
+        stream << Json{{"version", 1}, {"packs", entries}};
+        stream.close();
+    }
+    auto expected = digest(candidate);
+    check(expected.size <= (8u << 20), "Catalogue exceeds reader limit");
+    for (const auto& staged:drafts) publishDraft(staged);
+    for (const auto& [id,item]:changes) checkRelease(item,files.at(id));
+    if (info.is_null()) info = draft(stable);
+    bbnpack::run({"gh", "release", "upload", stable, candidate.string(), "--repo", repo, "--clobber"});
+    auto actual = assets(info);
+    verifyAssets(actual, {{"pending.json", expected}});
+    if (!current.empty()) {
+        // Detect a concurrent change before rotating the rollback copy.
+        verifyAssets(actual, {{"catalog.json", digest(work.path / "catalog.json")}});
+        if (actual.contains("previous.json"))
+            api("/assets" + resource(actual.at("previous.json")), {"-X", "DELETE"});
+        renameAsset(actual.at("catalog.json"), "previous.json");
+    }
+    try {
+        renameAsset(actual.at("pending.json"), "catalog.json");
+    } catch (...) {
+        if (!current.empty() && !assets(info).contains("catalog.json"))
+            renameAsset(actual.at("catalog.json"), "catalog.json");
+        throw;
+    }
+    verifyAssets(assets(info), {{"catalog.json", expected}});
+    if (info.at("draft") == true) publishDraft(info);
+    verifyPublic(false,&proposed);
+}
+
+bool obsolete(const Json& release, const Index& current, const Index& previous,
+              const std::set<std::string>& retained) {
+    if (!release.contains("body") || release.at("body") != releaseBody(field(release,"tag_name"))) return false;
+    const auto name = field(release, "tag_name");
+    static const std::regex pattern("([a-z0-9-]+)-v1-([0-9]{14}-[a-f0-9]{12})");
+    std::smatch parsed;
+    if (!std::regex_match(name, parsed, pattern) || retained.contains(name)) return false;
+    const auto id = parsed[1].str(), revision = parsed[2].str();
+    if (!definitions().contains(id)) return false;
+    // created_at may predate the upload by months. Drafts have no publication
+    // timestamp, so retain them until both build and last edit are old enough.
+    using namespace std::chrono;
+    auto oldEnough = [](const std::string& stamp, bool compact=false) {
+        if (stamp.size()!=(compact ? 14u : 20u)) return false;
+        std::tm utc{};
+        std::istringstream time(stamp);
+        time >> std::get_time(&utc, compact ? "%Y%m%d%H%M%S" : "%Y-%m-%dT%H:%M:%SZ");
+        if (time.fail() || time.peek()!=std::char_traits<char>::eof()) return false;
+        auto date=year{utc.tm_year+1900}/(utc.tm_mon+1)/utc.tm_mday;
+        if (!date.ok() || utc.tm_sec>59) return false;
+        auto when=sys_days(date)+hours(utc.tm_hour)+minutes(utc.tm_min)+seconds(utc.tm_sec);
+        return when + days(14) <= floor<seconds>(system_clock::now());
+    };
+    if (!release.contains("draft") || !release.at("draft").is_boolean()) return false;
+    const bool draft=release.at("draft");
+    auto stamp=release.find(draft ? "updated_at" : "published_at");
+    if (stamp==release.end() || !stamp->is_string() || !oldEnough(stamp->get<std::string>())) return false;
+    if (draft) return oldEnough(revision.substr(0,14),true);
+    if (!current.contains(id) || !previous.contains(id)) return false;
+    const auto a = field(current.at(id), "revision"), b = field(previous.at(id), "revision");
+    return release.at("draft") == false && a != b && revision < std::min(a,b);
+}
+
+void maintain() {
+    auto info = findRelease(stable);
+    if (info.is_null()) return;
+    check(info.at("draft") == false, "Catalogue unavailable");
+    Workspace work;
+    auto current = getCatalogue(info, work);
+    for (const auto& [id, item] : current) {
+        auto manifest = work.path / manifestName(item);
+        download(tag(item), manifest);
+        check(readJson(manifest) == item, "Manifest mismatch " + id);
+        checkRelease(item, manifest);
+    }
+    if (!assets(info).contains("previous.json")) return;
+    auto previous = getCatalogue(info, work, "previous.json");
+    std::set<std::string> retained;
+    for (const auto* index : {&current, &previous})
+        for (const auto& [id, item] : *index) retained.insert(tag(item));
+    // Bound cleanup to one page and recheck ownership immediately before deletion.
+    auto page = api("?per_page=100");
+    check(page.is_array() && page.size() <= 100, "Invalid maintenance response");
+    for (const auto& release : page) {
+        if (!obsolete(release, current, previous, retained)) continue;
+        auto latest = api(resource(release));
+        managed(latest, field(release, "tag_name"));
+        if (obsolete(latest, current, previous, retained)) api(resource(release), {"-X", "DELETE"});
+    }
+}
+
+void installedTerrainReport(const Json& item, const Json& installed) {
+    // Require every field from verifyTerrain, including the source and datum
+    // inventory read back from the installed database.
+    for (const char* key:{"maximum_zoom","terrain_index_sha256","terrain_tiles","tiles_per_zoom","terrain_sources"})
+        check(installed.at(key)==item.at(key), "Installed terrain mismatch for "+field(item,"id")+" / "+key);
+}
+
+void verifiedReport(const fs::path& dir, const Json& item) {
+    const auto id=field(item,"id");
+    const auto path=dir/"verified.txt";
+    check(!fs::is_symlink(path) && fs::is_regular_file(path) &&
+          fs::file_size(path)==id.size()+1, "Missing verification record for "+id);
+    std::ifstream record(path,std::ios::binary);
+    const std::string bytes{std::istreambuf_iterator<char>(record),{}};
+    check(bytes==id+"\n","Incorrect verification record for "+id);
+    if (item.at("type")=="terrain") installedTerrainReport(item,readJson(dir/"installed.json"));
+}
+
+// Report every requested pack even when some runners failed before creating a manifest.
+void inventory(const fs::path& folder) {
+    Index built;
+    ChartRevisions revisions;
+    const auto reviews=readJson(bbnpack::root()/"reviews.json");
+    std::size_t approved{};
+    std::cout << "## Universal pack candidates\n\n"
+              << "| Pack | Verified | Download bytes | Installed bytes | Release review |\n"
+              << "|---|---|---:|---:|---|\n";
+    for (const auto& [id,definition] : definitions()) {
+        const auto dir=folder/("report-"+id);
+        try {
+            const auto item=readJson(dir/manifestName(definition));
+            verifiedReport(dir,item);
+            check(item.at("id")==id, "Incorrect report identity");
+            candidate(item);
+            revisions.report(item,dir);
+            built.emplace(id,item);
+            bool reviewed=false;
+            try { validate(item,reviews); reviewed=true; ++approved; }
+            catch (const std::exception& e) { std::cerr<<id<<": "<<e.what()<<'\n'; }
+            std::cout << "| " << id << " | yes | " << item.at("compressed_size") << " | "
+                      << item.at("installed_size") << " | " << (reviewed?"approved":"pending") << " |\n";
+        } catch (const std::exception& e) {
+            std::cerr<<id<<": "<<e.what()<<'\n';
+            std::cout << "| " << id << " | missing or failed | — | — | blocked |\n";
+        }
+    }
+    std::cout << "\nVerified " << built.size() << "/" << definitions().size() << ". Release evidence accepted for " << approved
+              << "/" << definitions().size() << ". Virtual manifests exclude provider downloads. This check publishes nothing.\n";
+    check(built.size()==definitions().size(), "Incomplete full pack build");
+    consistent(built);
+}
+
+std::string iwlsNotice(std::string text, const std::string& licensee) {
+    constexpr std::string_view slot="[insert User's name or corporate name]";
+    auto pos=text.find(slot);
+    check(licensee=="Bareboat Necessities" && pos!=text.npos && text.rfind(slot)==pos,
+          "Invalid CHS licensee or notice template");
+    return text.replace(pos,slot.size(),licensee);
+}
+
+void selftest() {
+    auto reject = [](auto test) {
+        try { test(); } catch (const std::exception&) { return; }
+        throw std::runtime_error("Publication safety check accepted an invalid candidate");
+    };
+    const auto chs=readJson(bbnpack::root()/"reviews.json").at(pin()).at("source_reviews").at("chs-iwls");
+    const auto licensee=field(chs,"licensee");
+    check(marker.find("This product is not to be used for navigation.")!=marker.npos &&
+          marker.find(licensee)!=marker.npos && iwlsNotice("[insert User's name or corporate name]",licensee)==licensee,
+          "Missing warning or Canadian licensee");
+    reject([&]{iwlsNotice("missing name",licensee);});
+    check(releaseBody("tides-currents-v1-test").find(canadianNotice())!=std::string::npos &&
+          releaseBody("world-shapes-v1-test")==marker,"Incorrect notice scope");
+    Json forecast{{"sources",{{"provider","NOAA"}}},{"forecast_days",1u},{"valid_from",100u},{"expires",86500u}};
+    currentHydro(forecast,100);
+    reject([&]{ currentHydro(forecast,99); });
+    reject([&]{ currentHydro(forecast,86500); });
+    forecast["expires"]=86499u;
+    reject([&]{ currentHydro(forecast,100); });
+    forecast["expires"]=86500u;
+    forecast["sources"]["pilot"]=true;
+    reject([&]{ currentHydro(forecast,100); });
+    Json encItem{{"id","noaa-east"},{"sources",{{"noaa",{{"terms_url",bbnpack::encTerms},{"terms_sha256",bbnpack::reviewedEncTerms()},{"original_terms_sha256",bbnpack::encOriginalTermsSha256}}}}}};
+    checkEncAgreement(encItem);
+    encItem["sources"]["noaa"]["original_terms_sha256"]="changed";
+    reject([&]{ checkEncAgreement(encItem); });
+    encItem["sources"]["noaa"]["original_terms_sha256"]=bbnpack::encOriginalTermsSha256;
+    encItem["sources"]["noaa"]["terms_sha256"]="unreviewed";
+    reject([&]{ checkEncAgreement(encItem); });
+    encItem["id"]="osea-japan-3d";
+    reject([&]{ checkEncAgreement(encItem); });
+    encItem["sources"].erase("noaa");
+    checkEncAgreement(encItem);
+    auto area=definitions().at("world-3d");
+    area["sources"]["maximum_zoom"]=9;
+    area["terrain_sources"]=Json::array({"fixture"});
+    area.update(bbnpack::terrainCoverage(bbnpack::terrainRuns(area.at("coverage"),9)));
+    checkTerrainCoverage(area);
+    auto installed=area;
+    installedTerrainReport(area,installed);
+    installed.erase("terrain_index_sha256");
+    reject([&]{installedTerrainReport(area,installed);});
+    installed=area;
+    installed["terrain_sources"]=Json::array({"different"});
+    reject([&]{installedTerrainReport(area,installed);});
+    auto altered=area;
+    altered["terrain_index_sha256"]=std::string(64,'0');
+    reject([&]{ checkTerrainCoverage(altered); });
+    altered=area;
+    altered["tiles_per_zoom"][9]=0;
+    reject([&]{ checkTerrainCoverage(altered); });
+    altered=area;
+    altered["coverage"]=definitions().at("osea-japan-3d").at("coverage");
+    reject([&]{ checkTerrainCoverage(altered); });
+    auto item = definitions().at("brazil-raster");
+    const std::string hash(64,'a');
+    item.update({{"generator",pin()}, {"revision","20261221000000-abcdefabcdef"},
+                 {"input_sha256",hash}, {"content_sha256",std::string(emptyContent)}, {"compatibility","bbn-cache-1"},
+                 {"components",Json::object()},{"redistribution",false},
+                 {"volumes",Json::array()}, {"compressed_size",0}, {"installed_size",0}, {"file_count",0}});
+    Json reviews;
+    item["disclosure"]="Not for navigation";
+    ChartRevisions revisions;
+    revisions.add("noaa",Json{{"shared",hash}});
+    revisions.add("noaa",Json{{"shared",hash},{"inland",hash}});
+    revisions.add("europe",Json{{"shared",std::string(64,'b')}});
+    reject([&]{revisions.add("noaa",Json{{"shared",std::string(64,'b')}});});
+    reject([&]{revisions.add("noaa",Json{{"unverified","bad"}});});
+    const auto credit=item.at("attribution");
+    candidate(item);
+    {
+        Workspace report;
+        const auto path=report.path/"verified.txt";
+        reject([&]{verifiedReport(report.path,item);});
+        std::ofstream(path,std::ios::binary)<<"brazil-raster\n";
+        verifiedReport(report.path,item);
+        std::ofstream(path,std::ios::binary)<<"brazil-rastex\n";
+        reject([&]{verifiedReport(report.path,item);});
+        std::ofstream(path)<<"brazil-raster\nextra\n";
+        reject([&]{verifiedReport(report.path,item);});
+        auto retained=item;
+        retained["generator"]=std::string(40,'b');
+        validateEntry(retained);
+        reject([&]{candidate(retained);});
+        retained["disclosure"]="";
+        reject([&]{validateEntry(retained);});
+    }
+    const Index proposed{{"brazil-raster",item}};
+    verifySnapshot(proposed,&proposed);
+    reject([&]{verifySnapshot({},nullptr);});
+    auto stale=proposed;
+    stale.at("brazil-raster")["revision"]="20261220000000-abcdefabcdef";
+    reject([&]{verifySnapshot(stale,&proposed);});
+    const Json invalidRaster{{"content_sha256",hash},{"components",{{"chart.kap",42}}},{"redistribution",true}};
+    for (const auto& [key,value]:invalidRaster.items()) {
+        auto corrupt=item;
+        corrupt[key]=value;
+        reject([&]{validateFormat(corrupt);});
+    }
+    item["attribution"]="";
+    reject([&]{ candidate(item); });
+    item["attribution"]=credit;
+    reject([&]{ validate(item, reviews); });
+    auto& review = reviews[pin()];
+    // Physical board measurements are independent of the universal reader gate.
+    review["reference_sha256"]=hash;
+    review["reference_manifest_list_sha256"]=std::string(64,'a');
+    int job=0;
+    for (const auto* target : platforms)
+        review["platform_reports"][target] =
+            "https://github.com/bareboat-necessities/bbn-chartplotter/actions/runs/1/job/"+std::to_string(++job);
+    item["redistribution"]=false;
+    item["sources"]={{"catalogues",Json::array({"fixture"})}};
+    const auto required=Json::array({"raster-instructions"});
+    review["source_requirements"]["brazil-raster"]=required;
+    auto& record=review["source_reviews"]["raster-instructions"];
+    record={{"decision","approved"},{"scope","metadata only"},{"conditions","No charts"},
+            {"terms_url","https://example.org/terms"}};
+    review["packs"]["brazil-raster"] = {{"review_url","https://example.org/rights"},{"input_sha256",hash},
+                                         {"source_ids",required},{"sources",item.at("sources")}};
+    record["decision"]="pending";
+    reject([&]{ validate(item,reviews); });
+    record["decision"]="approved";
+    item["redistribution"]=true;
+    reject([&]{ validate(item,reviews); });
+    item["redistribution"]=false;
+    item["sources"]["other"]="unreviewed";
+    reject([&]{ validate(item,reviews); });
+    item["sources"].erase("other");
+    validate(item, reviews);
+    item["input_sha256"] = std::string(64,'c');
+    reject([&]{ validate(item, reviews); });
+    item["input_sha256"] = hash;
+    check(!awaitingReview(item,reviews),"Reviewed pack held");
+    auto unreviewed=reviews;
+    unreviewed[pin()]["packs"].erase("brazil-raster");
+    check(awaitingReview(item,unreviewed),"Missing build review ignored");
+    item["operation"] = "script";
+    reject([&]{awaitingReview(item,unreviewed);});
+    reject([&]{ validate(item, reviews); });
+    item["operation"] = "brazil-raster";
+    item["os"] = "linux";
+    reject([&]{ validate(item, reviews); });
+    item.erase("os");
+    for (const auto* target : {"linux-amd64","linux-arm64","windows-amd64","windows-arm64"}) {
+        auto partial = reviews;
+        auto& reports = partial[pin()]["platform_reports"];
+        reports.erase(target);
+        reports["pi4"] = reports["pi5"] = "https://example.org/hardware";
+        reject([&]{ validate(item, partial); });
+    }
+    for (const auto& url : {"https://github.com/bareboat-necessities/bbn-chartplotter/actions/runs/1/job/1",
+                            "https://github.com/bareboat-necessities/bbn-chartplotter/actions/runs/2/job/4"}) {
+        auto partial=reviews;
+        partial[pin()]["platform_reports"]["windows-arm64"]=url;
+        reject([&]{validate(item,partial);});
+    }
+    for (auto key : {"reference_sha256","reference_manifest_list_sha256"}) {
+        auto partial=reviews;
+        partial[pin()].erase(key);
+        reject([&]{validate(item,partial);});
+    }
+    auto hydroReview=readJson(bbnpack::root()/"reviews.json").at(pin());
+    auto hydro=definitions().at("tides-currents");
+    Json canadian={{"sha256",hash},{"series","wlp"},{"owner","CHS-SHC"},{"licensee","Bareboat Necessities"},
+                   {"terms_url",chs.at("terms_url")},{"notice_sha256",bbnpack::iwlsNoticeHash},
+                   {"url",bbnpack::iwlsStations},{"stations",2}};
+    hydro["sources"]={{"iwls",canadian},{"tidepredictions",{{"sha256",hash}}},
+                      {"currentpredictions",{{"sha256",hash}}}};
+    hydro["input_sha256"]=hash;
+    hydro["disclosure"]=canadianNotice();
+    hydro["hydro_provider"]="NOAA CO-OPS + CHS IWLS";
+    hydro["iwls_datum"]="station datum";
+    hydro["iwls_quality"]={{"qcFlagCode","2"},{"reviewed",false},{"units","m"},{"clock","UTC"}};
+    hydro["station_counts"]={{"0",2},{"1",2},{"2",2}};
+    auto& chsReview=hydroReview["source_reviews"]["chs-iwls"];
+    chsReview["decision"]="approved";
+    chsReview["catalogue_sha256"]=hash;
+    chsReview["eligible_stations"]=2;
+    hydroReview["packs"]["tides-currents"]={{"input_sha256",hash},{"sources",hydro.at("sources")},
+        {"source_ids",hydroReview.at("source_requirements").at("tides-currents")}};
+    reject([&]{sourceApproval(hydro,hydroReview);});
+    hydro["reference_event_denials"]=0;
+    hydroReview["packs"]["tides-currents"]["reference_event_denials"]=1;
+    reject([&]{sourceApproval(hydro,hydroReview);});
+    hydroReview["packs"]["tides-currents"]["reference_event_denials"]=0;
+    sourceApproval(hydro,hydroReview);
+    chsReview["catalogue_sha256"]=std::string(64,'f');
+    reject([&]{sourceApproval(hydro,hydroReview);});
+    chsReview["catalogue_sha256"]=hash;
+    chsReview["eligible_stations"]=3;
+    reject([&]{sourceApproval(hydro,hydroReview);});
+    chsReview["eligible_stations"]=2;
+    auto alteredHydro=hydro;
+    alteredHydro["station_counts"]["2"]=1;
+    reject([&]{sourceApproval(alteredHydro,hydroReview);});
+    alteredHydro=hydro;
+    alteredHydro["disclosure"]="Not for navigation";
+    reject([&]{sourceApproval(alteredHydro,hydroReview);});
+    hydroReview["source_reviews"]["chs-iwls"]["decision"]="conditional";
+    reject([&]{sourceApproval(hydro,hydroReview);});
+    auto mixed=review;
+    auto combined=item;
+    combined["id"]="osea-japan-3d";
+    combined["type"]="terrain";
+    combined["sources"]={{"noaa",Json::object()},{"japan",{{"sha256",hash}}}};
+    combined["terrain_sources"]=Json::array({"fixture"});
+    Json rights=Json::array({"noaa-enc","noaa-public-download","osm-odbl","osea-v6","nied-gttm-2020","gebco-2026"});
+    for (const auto& key:rights) mixed["source_reviews"][key.get<std::string>()]=record;
+    mixed["source_reviews"]["osea-v6"]["catalogue_sha256"]["japan"]=hash;
+    mixed["source_requirements"]["osea-japan-3d"]=rights;
+    auto& verified=mixed["packs"]["osea-japan-3d"];
+    verified={{"sources",combined.at("sources")},{"input_sha256",hash},{"source_ids",rights},
+              {"terrain_sources",combined.at("terrain_sources")}};
+    // A reviewed NOAA catalogue is sufficient for overlapping terrain.
+    sourceApproval(combined,mixed);
+    // Same terrain ID, different overlap. A matching OSEA digest alone is
+    // insufficient when the acquisition halo includes Australian bathymetry.
+    {
+        auto au=mixed;
+        auto coastal=combined;
+        coastal["sources"]["australia"]={{"sha256",hash}};
+        au["source_reviews"]["osea-v6"]["catalogue_sha256"]["australia"]=hash;
+        auto& sources=au["source_requirements"]["osea-japan-3d"];
+        auto& build=au["packs"]["osea-japan-3d"];
+        build["sources"]=coastal.at("sources");
+        for (const char* key:{"ga-australia-2026","ga-perth-2026"}) {
+            reject([&]{sourceApproval(coastal,au);});
+            au["source_reviews"][key]=record;
+            sources.push_back(key);
+            build["source_ids"]=sources;
+        }
+        sourceApproval(coastal,au);
+    }
+    // European chart inputs in any acquisition halo require the exact
+    // catalogue reviewed for the five Dutch model grids.
+    {
+        auto eu=mixed;
+        auto crossing=combined;
+        crossing["sources"]["europe"]={{"sha256",hash}};
+        eu["source_reviews"]["osea-v6"]["catalogue_sha256"]["europe"]=hash;
+        auto& sources=eu["source_requirements"]["osea-japan-3d"];
+        auto& build=eu["packs"]["osea-japan-3d"];
+        build["sources"]=crossing.at("sources");
+        for (const char* key:{"pangaea-972152","pangaea-972153","no-kartverket-50m","fi-syke-2016",
+                              "pangaea-938628","es-socib-2026","emodnet-dtm-2024","nl-rws-grids"}) {
+            reject([&]{sourceApproval(crossing,eu);});
+            eu["source_reviews"][key]=record;
+            eu["source_reviews"][key]["catalogue_sha256"]=hash;
+            sources.push_back(key);
+            build["source_ids"]=sources;
+        }
+        sourceApproval(crossing,eu);
+        eu["source_reviews"]["nl-rws-grids"]["catalogue_sha256"]=std::string(64,'d');
+        reject([&]{sourceApproval(crossing,eu);});
+    }
+    auto changedCatalogue=combined;
+    changedCatalogue["sources"]["noaa"]["active_sha256"]=std::string(64,'d');
+    reject([&]{sourceApproval(changedCatalogue,mixed);});
+    for (std::size_t i=0; i<rights.size(); ++i) {
+        auto missing=mixed;
+        missing["source_requirements"]["osea-japan-3d"].erase(i);
+        missing["packs"]["osea-japan-3d"]["source_ids"].erase(i);
+        reject([&]{sourceApproval(combined,missing);});
+    }
+    mixed["source_reviews"]["osea-v6"]["catalogue_sha256"]["japan"]="changed";
+    reject([&]{sourceApproval(combined,mixed);});
+    Json published{{"tag_name",stable},{"body",releaseBody(stable)},{"draft",false},
+                   {"prerelease",false},{"published_at","2026-12-22T00:00:00Z"}};
+    publicRelease(published,stable);
+    for (const auto key:{"draft","prerelease"}) {
+        auto invalid=published;
+        invalid[key]=true;
+        reject([&]{publicRelease(invalid,stable);});
+    }
+    published["published_at"]=nullptr;
+    reject([&]{publicRelease(published,stable);});
+    Index actual{{"x", {{"size",1},{"state","uploaded"},{"digest","sha256:"+hash}}}};
+    verifyAssets(actual, {{"x",{1,hash}}});
+    reject([&]{ verifyAssets(actual, {{"x",{1,"bad"}}}); });
+    reject([&]{ verifyAssets(actual, {{"x",{2,hash}}}); });
+    auto chart = definitions().at("osea-japan"), terrain = definitions().at("osea-japan-3d");
+    chart["sources"]["japan"] = {{"sha256",hash}};
+    terrain["sources"]["shapes"] = {{"sha256",hash}};
+    terrain["sources"]["japan"] = {{"sha256",std::string(64,'b')}};
+    reject([&]{ consistent({{"osea-japan",chart},{"osea-japan-3d",terrain}}); });
+    terrain["sources"]["japan"] = chart["sources"]["japan"];
+    consistent({{"osea-japan",chart},{"osea-japan-3d",terrain}});
+    auto other = definitions().at("noaa-east-3d");
+    other["sources"]["shapes"] = terrain["sources"]["shapes"];
+    other["sources"]["noaa"] = {{"sha256",hash}};
+    terrain["sources"]["noaa"] = {{"sha256",std::string(64,'b')}};
+    reject([&]{ consistent({{"noaa-east-3d",other},{"osea-japan-3d",terrain}}); });
+    other["sources"]["noaa"] = terrain["sources"]["noaa"];
+    consistent({{"noaa-east-3d",other},{"osea-japan-3d",terrain}});
+    other["sources"]["shapes"]["sha256"] = std::string(64,'b');
+    reject([&]{ consistent({{"noaa-east-3d",other},{"osea-japan-3d",terrain}}); });
+    const std::string ancient="2000-01-01T00:00:00Z", future="2999-01-01T00:00:00Z";
+    Json retired{{"body",marker},{"tag_name","brazil-raster-v1-20000101000000-abcdefabcdef"},
+                 {"draft",true},{"created_at",ancient},{"updated_at",ancient}};
+    check(obsolete(retired,{},{},{}), "Old managed draft retained");
+    check(!obsolete(retired,{},{},{field(retired,"tag_name")}), "Rollback asset unprotected");
+    retired["updated_at"]=future;
+    check(!obsolete(retired,{},{},{}),"Active draft targeted");
+    retired["draft"]=false;
+    Index current{{"brazil-raster",{{"revision","20020101000000-abcdefabcdef"}}}};
+    Index previous{{"brazil-raster",{{"revision","20010101000000-abcdefabcdef"}}}};
+    for (const auto& stamp:Json::array({nullptr,"invalid","2000-02-31T00:00:00Z",future})) {
+        retired["published_at"]=stamp;
+        check(!obsolete(retired,current,previous,{}),"Uncertain or recent publication targeted");
+    }
+    retired["published_at"]=ancient;
+    check(obsolete(retired,current,previous,{}),"Old superseded release retained");
+    retired["draft"]=true;
+    retired["updated_at"]=ancient;
+    retired["body"] = "unrelated";
+    check(!obsolete(retired,{},{},{}), "Foreign release targeted");
+    std::cout << "Release review, digest, source cohort and retention tests passed\n";
+}
+} // namespace
+
+int publish(int argc, char** argv) {
+    if (argc==4 && std::string_view(argv[2])=="iwls-notice") {
+        const auto chs=readJson(bbnpack::root()/"reviews.json").at(pin()).at("source_reviews").at("chs-iwls");
+        check(bbnpack::sha256(argv[3])==field(chs,"notice_template_sha256"),
+              "Changed CHS clause 10 notice. Review the current agreement.");
+        std::ifstream file(argv[3],std::ios::binary);
+        std::cout<<iwlsNotice(std::string(std::istreambuf_iterator<char>(file),{}),field(chs,"licensee"));
+        return 0;
+    }
+    check(argc == 3 || (argc == 5 && std::string(argv[3]) == "--folder"),
+          "Usage: publish inventory|reviewed|check|upload|promote|maintain|verify-public|verify-bytes|selftest [--folder DIR]");
+    const std::string op = argv[2];
+    if (op=="verify-public" || op=="verify-bytes") {
+        check(argc==3,"Public checks only use published data");
+        verifyPublic(op=="verify-bytes");
+        return 0;
+    }
+    if (op == "inventory") { inventory(argc==5 ? argv[4] : "reports"); return 0; }
+    if (op == "selftest") { selftest(); return 0; }
+    if (op == "maintain") { maintain(); return 0; }
+    if (op=="reviewed") {
+        auto ledger=readJson(bbnpack::root()/"reviews.json");
+        const auto& packs=ledger.at(pin()).at("packs");
+        Json selected=Json::array();
+        for (const auto& [id,record]:packs.items()) {
+            check(definitions().contains(id),"Unknown reviewed pack "+id);
+            selected.push_back(id);
+        }
+        std::cout<<selected.dump()<<'\n';
+        return 0;
+    }
+    check(op == "upload" || op == "promote" || op=="check", "Unknown publication command");
+    fs::path folder = argc == 5 ? argv[4] : "dist";
+    const auto reviews = readJson(bbnpack::root() / "reviews.json");
+    Index changes;
+    std::map<std::string, fs::path> paths;
+    if (fs::exists(folder)) for (const auto& entry : fs::recursive_directory_iterator(folder)) {
+        if (op != "promote" && entry.path().parent_path() != folder) continue;
+        if (!entry.path().filename().string().ends_with(".manifest.json")) continue;
+        const auto item = readJson(entry.path());
+        if (op=="check" && awaitingReview(item,reviews)) return 3;
+        if (op=="promote") verifiedReport(entry.path().parent_path(),item);
+        if (op=="promote" && fs::exists(entry.path().parent_path()/"held.txt")) {
+            check(awaitingReview(item,reviews),"Reviewed pack marked held");
+            continue;
+        }
+        validate(item, reviews);
+        auto id = field(item, "id");
+        check(changes.emplace(id, item).second, "Duplicate candidate " + id);
+        paths.emplace(id, entry.path());
+    }
+    if (op=="check") {
+        check(changes.size()==1,"Expected one candidate for review");
+        return 0;
+    }
+    if (changes.empty()) {
+        std::cout << "No changed manifests\n";
+        return 0;
+    }
+    consistent(changes);
+    if (op == "promote") promote(changes, paths);
+    else for (const auto& [id, item] : changes) upload(item, paths.at(id));
+    return 0;
+}

@@ -1,0 +1,181 @@
+[
+  {
+    "id": "noaa-west",
+    "generator": "454b01e536aefbdb38d4b09fb070f709bac06c19",
+    "revision": "20261222124608-7503390127d6",
+    "sources": {
+      "noaa": {
+        "active_sha256": "b415f3a9b067e3df6b4790b105829b4b28aefaaeb731932401c8e0d98dd0fb22",
+        "original_terms_sha256": "27b503af0727216809c8cc9cd73a8895073f43535f4e1bdba8b0b14c599f848f",
+        "sha256": "9169c111a16bd0219dc2414a193280cec0bc4f10f6f01d459822ce9d9e3913b8",
+        "terms_sha256": "3b42f5da884a8b4bd4c93b2b22a9dd93a25c8eb1feadd3d0fcc1b9347ca677ca",
+        "terms_url": "https://charts.noaa.gov/ENCs/Agreement.shtml",
+        "url": "https://www.charts.noaa.gov/ENCs/ENCProdCat_19115.xml"
+      }
+    },
+    "input_sha256": "7503390127d69d78622bb362ca2be207d0d252e487996a3429fb734bea012bd4",
+    "content_sha256": "3f09fe1953c9fd37772ca4e417c5078102f1d51522f8ca7846f3afbac9af42cc",
+    "volumes": [
+      {
+        "name": "noaa-west.bbnpak.001",
+        "sha256": "1174bd2720c6a8a3dfead9f2e0502ef2e12ebf6a0dd71387e6f629de4de5f41c",
+        "size": 876115791
+      }
+    ],
+    "compressed_size": 876115791,
+    "installed_size": 1291435007,
+    "coverage": {
+      "noaa": {
+        "assigned": 925,
+        "collection_bands": {
+          "1": 15,
+          "2": 87,
+          "3": 300,
+          "4": 2264,
+          "5": 4385,
+          "6": 63
+        },
+        "eligible": 7114,
+        "inventory_sha256": "7ec9b6edbbd764fc7b12d509ec169ecb33ef15b0597ecfb208b31a4676c8ff17",
+        "regional_counts": {
+          "noaa-east": 2601,
+          "noaa-gulf": 1110,
+          "noaa-lakes-rivers": 1662,
+          "noaa-north": 1193,
+          "noaa-pacific": 444,
+          "noaa-west": 925
+        },
+        "selected_bands": {
+          "1": 4,
+          "2": 10,
+          "3": 42,
+          "4": 238,
+          "5": 630,
+          "6": 1
+        },
+        "shared_references": 821,
+        "source_sha256": "9169c111a16bd0219dc2414a193280cec0bc4f10f6f01d459822ce9d9e3913b8",
+        "unassigned": 0
+      }
+    }
+  },
+  {
+    "id": "noaa-gulf",
+    "generator": "454b01e536aefbdb38d4b09fb070f709bac06c19",
+    "revision": "20261222124834-9230eb24899d",
+    "sources": {
+      "noaa": {
+        "active_sha256": "b415f3a9b067e3df6b4790b105829b4b28aefaaeb731932401c8e0d98dd0fb22",
+        "original_terms_sha256": "27b503af0727216809c8cc9cd73a8895073f43535f4e1bdba8b0b14c599f848f",
+        "sha256": "9169c111a16bd0219dc2414a193280cec0bc4f10f6f01d459822ce9d9e3913b8",
+        "terms_sha256": "3b42f5da884a8b4bd4c93b2b22a9dd93a25c8eb1feadd3d0fcc1b9347ca677ca",
+        "terms_url": "https://charts.noaa.gov/ENCs/Agreement.shtml",
+        "url": "https://www.charts.noaa.gov/ENCs/ENCProdCat_19115.xml"
+      }
+    },
+    "input_sha256": "9230eb24899d0935f308a3156598f8632ea94014969745525a61122af8ed5dfd",
+    "content_sha256": "313b906bc226d71f311d935e540042ae750433a93b43173430bafe940390b7f2",
+    "volumes": [
+      {
+        "name": "noaa-gulf.bbnpak.001",
+        "sha256": "a35b32bfb86cc4786e264005a55ca0391f7013cdf1ca2eba1d694671456915d2",
+        "size": 1031639613
+      }
+    ],
+    "compressed_size": 1031639613,
+    "installed_size": 1586716557,
+    "coverage": {
+      "noaa": {
+        "assigned": 1110,
+        "collection_bands": {
+          "1": 15,
+          "2": 87,
+          "3": 300,
+          "4": 2264,
+          "5": 4385,
+          "6": 63
+        },
+        "eligible": 7114,
+        "inventory_sha256": "7ec9b6edbbd764fc7b12d509ec169ecb33ef15b0597ecfb208b31a4676c8ff17",
+        "regional_counts": {
+          "noaa-east": 2601,
+          "noaa-gulf": 1110,
+          "noaa-lakes-rivers": 1662,
+          "noaa-north": 1193,
+          "noaa-pacific": 444,
+          "noaa-west": 925
+        },
+        "selected_bands": {
+          "1": 1,
+          "2": 9,
+          "3": 63,
+          "4": 300,
+          "5": 737
+        },
+        "shared_references": 821,
+        "source_sha256": "9169c111a16bd0219dc2414a193280cec0bc4f10f6f01d459822ce9d9e3913b8",
+        "unassigned": 0
+      }
+    }
+  },
+  {
+    "id": "noaa-lakes-rivers",
+    "generator": "454b01e536aefbdb38d4b09fb070f709bac06c19",
+    "revision": "20261222125140-73f9bcea1e40",
+    "sources": {
+      "noaa": {
+        "active_sha256": "b415f3a9b067e3df6b4790b105829b4b28aefaaeb731932401c8e0d98dd0fb22",
+        "original_terms_sha256": "27b503af0727216809c8cc9cd73a8895073f43535f4e1bdba8b0b14c599f848f",
+        "sha256": "9169c111a16bd0219dc2414a193280cec0bc4f10f6f01d459822ce9d9e3913b8",
+        "terms_sha256": "3b42f5da884a8b4bd4c93b2b22a9dd93a25c8eb1feadd3d0fcc1b9347ca677ca",
+        "terms_url": "https://charts.noaa.gov/ENCs/Agreement.shtml",
+        "url": "https://www.charts.noaa.gov/ENCs/ENCProdCat_19115.xml"
+      }
+    },
+    "input_sha256": "73f9bcea1e40b7ef907890c9ed09ebef55f67f56c0bc8f440d5b78defdb293cb",
+    "content_sha256": "9bb2b49d248a1628dc39b09ce9dd44e4125977fb2c60a85b2d6cce5a70323de3",
+    "volumes": [
+      {
+        "name": "noaa-lakes-rivers.bbnpak.001",
+        "sha256": "8288aba5c66353106845c2fc9aed5e8c98b50fb08ed275b60c8af3fd51b68523",
+        "size": 1219529114
+      }
+    ],
+    "compressed_size": 1219529114,
+    "installed_size": 1879399618,
+    "coverage": {
+      "noaa": {
+        "assigned": 1662,
+        "collection_bands": {
+          "1": 15,
+          "2": 87,
+          "3": 300,
+          "4": 2264,
+          "5": 4385,
+          "6": 63
+        },
+        "eligible": 7114,
+        "inventory_sha256": "7ec9b6edbbd764fc7b12d509ec169ecb33ef15b0597ecfb208b31a4676c8ff17",
+        "regional_counts": {
+          "noaa-east": 2601,
+          "noaa-gulf": 1110,
+          "noaa-lakes-rivers": 1662,
+          "noaa-north": 1193,
+          "noaa-pacific": 444,
+          "noaa-west": 925
+        },
+        "selected_bands": {
+          "1": 2,
+          "2": 12,
+          "3": 19,
+          "4": 515,
+          "5": 1074,
+          "6": 40
+        },
+        "shared_references": 821,
+        "source_sha256": "9169c111a16bd0219dc2414a193280cec0bc4f10f6f01d459822ce9d9e3913b8",
+        "unassigned": 0
+      }
+    }
+  }
+]

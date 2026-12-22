@@ -1,0 +1,215 @@
+{
+  "use": "source verification and offline sizing only",
+  "source": "https://github.com/bareboat-necessities/osm-chart-tiles/releases/download/tiles-europe-catalog-v6/catalog.json",
+  "source_sha256": "60d05144d4060356c7b2a3503bb94ccaae4b3fad2afa2fcd6d51ee696c54c0b8",
+  "geometry": {
+    "count": 105,
+    "bytes": 810788335
+  },
+  "depth": {
+    "count": 1075,
+    "bytes": 29279695
+  },
+  "github_release_checks": [
+    {
+      "tag": "tiles-europe-v6-n15-w15",
+      "id": 491930851,
+      "count": 4,
+      "bytes": 1336086
+    },
+    {
+      "tag": "tiles-europe-v6-n15-w30",
+      "id": 491930882,
+      "count": 4,
+      "bytes": 4625042
+    },
+    {
+      "tag": "tiles-europe-v6-n30-e0",
+      "id": 491930904,
+      "count": 147,
+      "bytes": 49378202
+    },
+    {
+      "tag": "tiles-europe-v6-n30-e15",
+      "id": 491930936,
+      "count": 240,
+      "bytes": 56353753
+    },
+    {
+      "tag": "tiles-europe-v6-n30-e30",
+      "id": 491930984,
+      "count": 12,
+      "bytes": 9749583
+    },
+    {
+      "tag": "tiles-europe-v6-n30-e45",
+      "id": 491931016,
+      "count": 7,
+      "bytes": 84545
+    },
+    {
+      "tag": "tiles-europe-v6-n30-w15",
+      "id": 491931051,
+      "count": 13,
+      "bytes": 31175909
+    },
+    {
+      "tag": "tiles-europe-v6-n30-w30",
+      "id": 491931098,
+      "count": 14,
+      "bytes": 5063038
+    },
+    {
+      "tag": "tiles-europe-v6-n30-w45",
+      "id": 491931128,
+      "count": 4,
+      "bytes": 587938
+    },
+    {
+      "tag": "tiles-europe-v6-n45-e0",
+      "id": 491931153,
+      "count": 250,
+      "bytes": 213728133
+    },
+    {
+      "tag": "tiles-europe-v6-n45-e15",
+      "id": 491931181,
+      "count": 138,
+      "bytes": 66671707
+    },
+    {
+      "tag": "tiles-europe-v6-n45-e30",
+      "id": 491931216,
+      "count": 6,
+      "bytes": 16918215
+    },
+    {
+      "tag": "tiles-europe-v6-n45-e45",
+      "id": 491931255,
+      "count": 2,
+      "bytes": 2430182
+    },
+    {
+      "tag": "tiles-europe-v6-n45-w15",
+      "id": 491931283,
+      "count": 16,
+      "bytes": 115784297
+    },
+    {
+      "tag": "tiles-europe-v6-n45-w30",
+      "id": 491931323,
+      "count": 14,
+      "bytes": 816054
+    },
+    {
+      "tag": "tiles-europe-v6-n45-w45",
+      "id": 491931355,
+      "count": 4,
+      "bytes": 294181
+    },
+    {
+      "tag": "tiles-europe-v6-n60-e0",
+      "id": 491931388,
+      "count": 129,
+      "bytes": 78261957
+    },
+    {
+      "tag": "tiles-europe-v6-n60-e15",
+      "id": 491931421,
+      "count": 118,
+      "bytes": 116185837
+    },
+    {
+      "tag": "tiles-europe-v6-n60-e30",
+      "id": 491931469,
+      "count": 12,
+      "bytes": 36968646
+    },
+    {
+      "tag": "tiles-europe-v6-n60-e45",
+      "id": 491931508,
+      "count": 10,
+      "bytes": 10324760
+    },
+    {
+      "tag": "tiles-europe-v6-n60-e60",
+      "id": 491931536,
+      "count": 4,
+      "bytes": 931110
+    },
+    {
+      "tag": "tiles-europe-v6-n60-w15",
+      "id": 491931572,
+      "count": 14,
+      "bytes": 8058797
+    },
+    {
+      "tag": "tiles-europe-v6-n60-w30",
+      "id": 491931594,
+      "count": 14,
+      "bytes": 14113594
+    },
+    {
+      "tag": "tiles-europe-v6-n60-w45",
+      "id": 491931623,
+      "count": 4,
+      "bytes": 226464
+    }
+  ],
+  "geometry_inputs": [
+    {
+      "run": 51061193546,
+      "matched": 61,
+      "archives": [
+        {
+          "artifact": 17549635350,
+          "zip_bytes": 119591317,
+          "zip_sha256": "3d0bdf4ccb012ed575bbbc651a9ecc6decbfd01362c8ccefc9a5a7fa74916555",
+          "name": "band-2"
+        },
+        {
+          "artifact": 17549131238,
+          "zip_bytes": 252606638,
+          "zip_sha256": "9d205cae668fe91defb5ca80a915c693c06c1571ea360a807d9f893a5cdb4774",
+          "name": "band-3"
+        },
+        {
+          "artifact": 17548307137,
+          "zip_bytes": 210560041,
+          "zip_sha256": "7b4e1c489761c79ee47bfa65e4e3a8dc224d0f7e96f6acfcf4dbbab2a8946ef2",
+          "name": "band-0"
+        },
+        {
+          "artifact": 17547174194,
+          "zip_bytes": 204922199,
+          "zip_sha256": "5bc21710ff34407af778124cf57a430536a3edd2b1939cc0be662fa5b8e042e3",
+          "name": "band-1"
+        }
+      ]
+    },
+    {
+      "run": 50909103699,
+      "matched": 44,
+      "archives": [
+        {
+          "artifact": 17485691720,
+          "zip_bytes": 207789054,
+          "zip_sha256": "92a1d91d1376bc683e8fbc5f67dbe75e87face286b75515880fc025f9cd819ed",
+          "name": "band-1"
+        },
+        {
+          "artifact": 17485156939,
+          "zip_bytes": 148058261,
+          "zip_sha256": "ad28d7f1abd127063a877aaa444f174b270f6d2ae7e282252dabf595e67d5a89",
+          "name": "band-2"
+        },
+        {
+          "artifact": 17484143613,
+          "zip_bytes": 257229292,
+          "zip_sha256": "8122552a5c08f01fe85bc6adee87b6366371ac55eb71751b32127ebaab66c475",
+          "name": "band-3"
+        }
+      ]
+    }
+  ]
+}

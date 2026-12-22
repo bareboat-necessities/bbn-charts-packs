@@ -1,0 +1,87 @@
+[
+  {
+    "dataset": "nl-rws-wnn-n-nap",
+    "datum": "NAP",
+    "edition": "2026-12-19 file date",
+    "url": "https://downloads.rijkswaterstaatdata.nl/bodemhoogte_1mtr/WNN_n_NAP.tif",
+    "hash_domain": "GeoTIFF",
+    "window": null,
+    "sha256": "8c382bbcd00c92524ccf672921b0f25828388b8e81815fb3bece14d0789bf527",
+    "hashed_bytes": 78761185,
+    "metadata": "https://www.nationaalgeoregister.nl/geonetwork/srv/api/records/1986875a-f58b-4511-8323-96881f456673/formatters/xml",
+    "metadata_sha256": "6155f41a6013426244118ee06c39e669ecfdf9221509f8256924caaa38675471",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "navigation_suitable": false
+  },
+  {
+    "dataset": "nl-rws-zd-zeetoegangsgeul-ijmuiden-lat",
+    "datum": "LAT",
+    "edition": "2026-03-01 file date",
+    "url": "https://downloads.rijkswaterstaatdata.nl/bodemhoogte_1mtr/ZD_zeetoegangsgeul_IJmuiden_LAT.tif",
+    "hash_domain": "GeoTIFF",
+    "window": null,
+    "sha256": "6a176dcbafbbed7da1b96373be41a5d564c2bb72b94df75ae88c6d1662cfc8f7",
+    "hashed_bytes": 595762228,
+    "metadata": "https://www.nationaalgeoregister.nl/geonetwork/srv/api/records/48259a21-983e-4f44-9f21-5fb7b89c0ebd/formatters/xml",
+    "metadata_sha256": "19be6b25a02289e9db8b3c79a9ab1e7fc0293f5154e431faee8e7d9985441542",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "navigation_suitable": false
+  },
+  {
+    "dataset": "nl-rws-zd-zuid-nap",
+    "datum": "NAP",
+    "edition": "2026-12-19 file date",
+    "url": "https://downloads.rijkswaterstaatdata.nl/bodemhoogte_1mtr/ZD_zuid_NAP.tif",
+    "hash_domain": "north-first elevation float32le",
+    "window": [
+      27369,
+      386154,
+      3872,
+      3769
+    ],
+    "sha256": "893222dd5051262c1fb34fb8817e6d38dc052f122b39bc19c5e0c009440c4089",
+    "hashed_bytes": 58374272,
+    "metadata": "https://www.nationaalgeoregister.nl/geonetwork/srv/api/records/54adb0e3-a17f-41fc-b0aa-13df1896bcbc/formatters/xml",
+    "metadata_sha256": "cd17841d5ddb87abea3a281e95262acd9a6dc110684fc14e91b7797edccf20aa",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "navigation_suitable": false
+  },
+  {
+    "dataset": "nl-rws-nn-waddenzee-nap",
+    "datum": "NAP",
+    "edition": "2026-12-18 file date",
+    "url": "https://downloads.rijkswaterstaatdata.nl/bodemhoogte_1mtr/NN_waddenzee_NAP.tif",
+    "hash_domain": "north-first elevation float32le",
+    "window": [
+      110199,
+      556322,
+      4128,
+      4154
+    ],
+    "sha256": "f3ec518de5bf403856900be0f36815c0b1d7f3490e2a1719ac465b97942c87bb",
+    "hashed_bytes": 68590848,
+    "metadata": "https://www.nationaalgeoregister.nl/geonetwork/srv/api/records/eafd7b8c-a60a-4721-b3c4-df7f37931cf6/formatters/xml",
+    "metadata_sha256": "7ef1f965ac1c6dd447f3a88ceb55905bcd8ea3163ebc6fa7b48c2c696aa254b6",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "navigation_suitable": false
+  },
+  {
+    "dataset": "nl-rws-zd-zeetoegangsgeul-rotterdam-lat",
+    "datum": "LAT",
+    "edition": "2026-03-02 file date",
+    "url": "https://downloads.rijkswaterstaatdata.nl/bodemhoogte_1mtr/ZD_zeetoegangsgeul_Rotterdam_LAT.tif",
+    "hash_domain": "north-first elevation float32le",
+    "window": [
+      57914,
+      448016,
+      4862,
+      4432
+    ],
+    "sha256": "df220cb5cc3ef6a60346739d30bd45c15a39851cfe79447f5d351acb17185e1d",
+    "hashed_bytes": 86193536,
+    "metadata": "https://www.nationaalgeoregister.nl/geonetwork/srv/api/records/851dcb53-ff98-41cb-ab8d-0433e11f12b2/formatters/xml",
+    "metadata_sha256": "820f64b7c9dcb645c5a654ac2eec60780b3a22c6304ca3558ee41713c2f8c3c8",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "navigation_suitable": false
+  }
+]

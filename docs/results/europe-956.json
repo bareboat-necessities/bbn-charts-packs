@@ -1,0 +1,429 @@
+[
+  {
+    "id": "osea-europe-britain",
+    "generator": "454b01e536aefbdb38d4b09fb070f709bac06c19",
+    "revision": "20261222122757-875ecc8bfa49",
+    "sources": {
+      "europe": {
+        "generation": "23975d5d84031436b3c958920d097c8b0158247fa70768304a48482844778b2c",
+        "sha256": "0c4ffdc7812034704408fb9fed7937c6720344aec3e0afa5d204c937b8b73e38",
+        "url": "https://github.com/bareboat-necessities/osm-chart-tiles/releases/download/tiles-europe-catalog-v6/catalog.json"
+      }
+    },
+    "input_sha256": "875ecc8bfa49418479d738e7c0b401e90d8015d8e1d51b4fd9a8e355e3ec6e19",
+    "content_sha256": "2f08ff1725060a3cbb1841039ac66db7b95b4d695a04df5d9fc41a2544256a50",
+    "volumes": [
+      {
+        "name": "osea-europe-britain.bbnpak.001",
+        "sha256": "d5e7bcd9658dc079ed75f8d46aab4da437a736a22afa9e8cc0e7525938a7e3bb",
+        "size": 1553060931
+      }
+    ],
+    "compressed_size": 1553060931,
+    "installed_size": 2124480553,
+    "coverage": {
+      "europe": {
+        "assigned": 3762,
+        "collection_bands": {
+          "1": 24,
+          "2": 216,
+          "3": 967,
+          "4": 9037,
+          "5": 9037
+        },
+        "eligible": 19281,
+        "inventory_sha256": "51084209c00407424b0cd39076a7dbd5146adc2b88dc1d2f69b16fe40a363b44",
+        "regional_counts": {
+          "osea-europe-britain": 3762,
+          "osea-europe-finland": 2984,
+          "osea-europe-north-sea": 444,
+          "osea-europe-norway": 3068,
+          "osea-europe-southeast": 2497,
+          "osea-europe-southwest": 5702,
+          "osea-europe-straits": 1637
+        },
+        "selected_bands": {
+          "1": 8,
+          "2": 41,
+          "3": 195,
+          "4": 1759,
+          "5": 1759
+        },
+        "shared_references": 813,
+        "source_sha256": "0c4ffdc7812034704408fb9fed7937c6720344aec3e0afa5d204c937b8b73e38",
+        "unassigned": 0
+      }
+    }
+  },
+  {
+    "id": "osea-europe-finland",
+    "generator": "454b01e536aefbdb38d4b09fb070f709bac06c19",
+    "revision": "20261222123915-2153ce4b5bfe",
+    "sources": {
+      "europe": {
+        "generation": "23975d5d84031436b3c958920d097c8b0158247fa70768304a48482844778b2c",
+        "sha256": "0c4ffdc7812034704408fb9fed7937c6720344aec3e0afa5d204c937b8b73e38",
+        "url": "https://github.com/bareboat-necessities/osm-chart-tiles/releases/download/tiles-europe-catalog-v6/catalog.json"
+      }
+    },
+    "input_sha256": "2153ce4b5bfe5133ddb904e39536e0a83fca7fbcb4113e34583314c418cd1223",
+    "content_sha256": "cab4082da0085f048eb39723c8b01ad1a14db61cc90e9601911e000157916ca4",
+    "volumes": [
+      {
+        "name": "osea-europe-finland.bbnpak.001",
+        "sha256": "2b97c2c80c6803bdb970048a432c202fdad32ccfc7b2805cf70f78994cbb5235",
+        "size": 1714617255
+      }
+    ],
+    "compressed_size": 1714617255,
+    "installed_size": 2331523050,
+    "coverage": {
+      "europe": {
+        "assigned": 2984,
+        "collection_bands": {
+          "1": 24,
+          "2": 216,
+          "3": 967,
+          "4": 9037,
+          "5": 9037
+        },
+        "eligible": 19281,
+        "inventory_sha256": "51084209c00407424b0cd39076a7dbd5146adc2b88dc1d2f69b16fe40a363b44",
+        "regional_counts": {
+          "osea-europe-britain": 3762,
+          "osea-europe-finland": 2984,
+          "osea-europe-north-sea": 444,
+          "osea-europe-norway": 3068,
+          "osea-europe-southeast": 2497,
+          "osea-europe-southwest": 5702,
+          "osea-europe-straits": 1637
+        },
+        "selected_bands": {
+          "1": 7,
+          "2": 49,
+          "3": 162,
+          "4": 1383,
+          "5": 1383
+        },
+        "shared_references": 813,
+        "source_sha256": "0c4ffdc7812034704408fb9fed7937c6720344aec3e0afa5d204c937b8b73e38",
+        "unassigned": 0
+      }
+    }
+  },
+  {
+    "id": "osea-europe-north-sea",
+    "generator": "454b01e536aefbdb38d4b09fb070f709bac06c19",
+    "revision": "20261222123604-ee4ea08542d0",
+    "sources": {
+      "europe": {
+        "generation": "23975d5d84031436b3c958920d097c8b0158247fa70768304a48482844778b2c",
+        "sha256": "0c4ffdc7812034704408fb9fed7937c6720344aec3e0afa5d204c937b8b73e38",
+        "url": "https://github.com/bareboat-necessities/osm-chart-tiles/releases/download/tiles-europe-catalog-v6/catalog.json"
+      }
+    },
+    "input_sha256": "ee4ea08542d09364ff5066db64bd10fc13b1e4c1e114e3bce50e2de2dc42720c",
+    "content_sha256": "3153751766700b7a6b59ef6749a1ab7f1befe0221611bdfbba2faf8361c41d49",
+    "volumes": [
+      {
+        "name": "osea-europe-north-sea.bbnpak.001",
+        "sha256": "fa49b2cc7b247d29fab83104073d5b0e7c98f5dc0d1e66a46fe08f400f175dc6",
+        "size": 1585836234
+      }
+    ],
+    "compressed_size": 1585836234,
+    "installed_size": 2276257656,
+    "coverage": {
+      "europe": {
+        "assigned": 444,
+        "collection_bands": {
+          "1": 24,
+          "2": 216,
+          "3": 967,
+          "4": 9037,
+          "5": 9037
+        },
+        "eligible": 19281,
+        "inventory_sha256": "51084209c00407424b0cd39076a7dbd5146adc2b88dc1d2f69b16fe40a363b44",
+        "regional_counts": {
+          "osea-europe-britain": 3762,
+          "osea-europe-finland": 2984,
+          "osea-europe-north-sea": 444,
+          "osea-europe-norway": 3068,
+          "osea-europe-southeast": 2497,
+          "osea-europe-southwest": 5702,
+          "osea-europe-straits": 1637
+        },
+        "selected_bands": {
+          "1": 3,
+          "2": 11,
+          "3": 30,
+          "4": 200,
+          "5": 200
+        },
+        "shared_references": 813,
+        "source_sha256": "0c4ffdc7812034704408fb9fed7937c6720344aec3e0afa5d204c937b8b73e38",
+        "unassigned": 0
+      }
+    }
+  },
+  {
+    "id": "osea-europe-norway",
+    "generator": "454b01e536aefbdb38d4b09fb070f709bac06c19",
+    "revision": "20261222124148-770668b738da",
+    "sources": {
+      "europe": {
+        "generation": "23975d5d84031436b3c958920d097c8b0158247fa70768304a48482844778b2c",
+        "sha256": "0c4ffdc7812034704408fb9fed7937c6720344aec3e0afa5d204c937b8b73e38",
+        "url": "https://github.com/bareboat-necessities/osm-chart-tiles/releases/download/tiles-europe-catalog-v6/catalog.json"
+      }
+    },
+    "input_sha256": "770668b738da6b71147e585bd9f5061b26a8bedfcef62bcf84ebe4a3bb8cf1d7",
+    "content_sha256": "8e8f9337f546f068cee25dba88645cdaee132662aac241c71b864457424b203e",
+    "volumes": [
+      {
+        "name": "osea-europe-norway.bbnpak.001",
+        "sha256": "6b8163cf9726fe02d4ee4c5db1d532d93a18826008c50a532eeff676e70bb886",
+        "size": 268435456
+      },
+      {
+        "name": "osea-europe-norway.bbnpak.002",
+        "sha256": "adb55873af2bbc85914dc74aed48cea1e4ccf424491c3520e2425d47360e6691",
+        "size": 268435456
+      },
+      {
+        "name": "osea-europe-norway.bbnpak.003",
+        "sha256": "8acadf41aad938329b001327248d24c7f1c8567b894e560cf713b94fda43dff5",
+        "size": 268435456
+      },
+      {
+        "name": "osea-europe-norway.bbnpak.004",
+        "sha256": "67a6dce7a1e3615d46e66e543d36c5c160be83638198166b61a6b06504390426",
+        "size": 268435456
+      },
+      {
+        "name": "osea-europe-norway.bbnpak.005",
+        "sha256": "38ef87fdf8faddb1a5c3387fd7d9574c5a855b6b49642c2101764d3aa3c81471",
+        "size": 268435456
+      },
+      {
+        "name": "osea-europe-norway.bbnpak.006",
+        "sha256": "8b27d689b0ab4f2ac33fe7560849dce87f152ec72630e72d19f4079bc7a73ef6",
+        "size": 268435456
+      },
+      {
+        "name": "osea-europe-norway.bbnpak.007",
+        "sha256": "43591fc0a76aecd8c05a68bbdfdf2e9532fdd1018d5ab4cee6dd74e642f02d0d",
+        "size": 268435456
+      },
+      {
+        "name": "osea-europe-norway.bbnpak.008",
+        "sha256": "664427254038527b16ec89d3718346c2638863ed28c8646c5564d2b46a88c290",
+        "size": 85153210
+      }
+    ],
+    "compressed_size": 1964201402,
+    "installed_size": 2640084378,
+    "coverage": {
+      "europe": {
+        "assigned": 3068,
+        "collection_bands": {
+          "1": 24,
+          "2": 216,
+          "3": 967,
+          "4": 9037,
+          "5": 9037
+        },
+        "eligible": 19281,
+        "inventory_sha256": "51084209c00407424b0cd39076a7dbd5146adc2b88dc1d2f69b16fe40a363b44",
+        "regional_counts": {
+          "osea-europe-britain": 3762,
+          "osea-europe-finland": 2984,
+          "osea-europe-north-sea": 444,
+          "osea-europe-norway": 3068,
+          "osea-europe-southeast": 2497,
+          "osea-europe-southwest": 5702,
+          "osea-europe-straits": 1637
+        },
+        "selected_bands": {
+          "1": 6,
+          "2": 44,
+          "3": 166,
+          "4": 1426,
+          "5": 1426
+        },
+        "shared_references": 813,
+        "source_sha256": "0c4ffdc7812034704408fb9fed7937c6720344aec3e0afa5d204c937b8b73e38",
+        "unassigned": 0
+      }
+    }
+  },
+  {
+    "id": "osea-europe-southwest",
+    "generator": "454b01e536aefbdb38d4b09fb070f709bac06c19",
+    "revision": "20261222122530-24fe80812a5b",
+    "sources": {
+      "europe": {
+        "generation": "23975d5d84031436b3c958920d097c8b0158247fa70768304a48482844778b2c",
+        "sha256": "0c4ffdc7812034704408fb9fed7937c6720344aec3e0afa5d204c937b8b73e38",
+        "url": "https://github.com/bareboat-necessities/osm-chart-tiles/releases/download/tiles-europe-catalog-v6/catalog.json"
+      }
+    },
+    "input_sha256": "24fe80812a5bcf5aedf0652bba1a19be677041bda88cb9bc24c4fe1a3c8a2b7c",
+    "content_sha256": "ab260463af8811acd583773bf2e7d12b304446dfed6947ea7b22859e92716a46",
+    "volumes": [
+      {
+        "name": "osea-europe-southwest.bbnpak.001",
+        "sha256": "5ad9d9b9c8e335bf9a8c8f615b2d826e8b263981662ae436e3fb194420bef5a4",
+        "size": 1528721989
+      }
+    ],
+    "compressed_size": 1528721989,
+    "installed_size": 2088834473,
+    "coverage": {
+      "europe": {
+        "assigned": 5702,
+        "collection_bands": {
+          "1": 24,
+          "2": 216,
+          "3": 967,
+          "4": 9037,
+          "5": 9037
+        },
+        "eligible": 19281,
+        "inventory_sha256": "51084209c00407424b0cd39076a7dbd5146adc2b88dc1d2f69b16fe40a363b44",
+        "regional_counts": {
+          "osea-europe-britain": 3762,
+          "osea-europe-finland": 2984,
+          "osea-europe-north-sea": 444,
+          "osea-europe-norway": 3068,
+          "osea-europe-southeast": 2497,
+          "osea-europe-southwest": 5702,
+          "osea-europe-straits": 1637
+        },
+        "selected_bands": {
+          "1": 11,
+          "2": 56,
+          "3": 309,
+          "4": 2663,
+          "5": 2663
+        },
+        "shared_references": 813,
+        "source_sha256": "0c4ffdc7812034704408fb9fed7937c6720344aec3e0afa5d204c937b8b73e38",
+        "unassigned": 0
+      }
+    }
+  },
+  {
+    "id": "osea-europe-straits",
+    "generator": "454b01e536aefbdb38d4b09fb070f709bac06c19",
+    "revision": "20261222123327-3ef0638a5013",
+    "sources": {
+      "europe": {
+        "generation": "23975d5d84031436b3c958920d097c8b0158247fa70768304a48482844778b2c",
+        "sha256": "0c4ffdc7812034704408fb9fed7937c6720344aec3e0afa5d204c937b8b73e38",
+        "url": "https://github.com/bareboat-necessities/osm-chart-tiles/releases/download/tiles-europe-catalog-v6/catalog.json"
+      }
+    },
+    "input_sha256": "3ef0638a50132cc703b68b5a38d35e65363bb6830af7f53266f240bbe75539ba",
+    "content_sha256": "1e7889510469ba0da3e1d71e875a05707f711ca6c125422e554109644af3de74",
+    "volumes": [
+      {
+        "name": "osea-europe-straits.bbnpak.001",
+        "sha256": "fe9aada7557b5cabf4b3ce081e37c52dadbc917cff5b74fa9d4bf4b3b8152db6",
+        "size": 1640428059
+      }
+    ],
+    "compressed_size": 1640428059,
+    "installed_size": 2231375283,
+    "coverage": {
+      "europe": {
+        "assigned": 1637,
+        "collection_bands": {
+          "1": 24,
+          "2": 216,
+          "3": 967,
+          "4": 9037,
+          "5": 9037
+        },
+        "eligible": 19281,
+        "inventory_sha256": "51084209c00407424b0cd39076a7dbd5146adc2b88dc1d2f69b16fe40a363b44",
+        "regional_counts": {
+          "osea-europe-britain": 3762,
+          "osea-europe-finland": 2984,
+          "osea-europe-north-sea": 444,
+          "osea-europe-norway": 3068,
+          "osea-europe-southeast": 2497,
+          "osea-europe-southwest": 5702,
+          "osea-europe-straits": 1637
+        },
+        "selected_bands": {
+          "1": 5,
+          "2": 17,
+          "3": 77,
+          "4": 769,
+          "5": 769
+        },
+        "shared_references": 813,
+        "source_sha256": "0c4ffdc7812034704408fb9fed7937c6720344aec3e0afa5d204c937b8b73e38",
+        "unassigned": 0
+      }
+    }
+  },
+  {
+    "id": "osea-europe-southeast",
+    "generator": "454b01e536aefbdb38d4b09fb070f709bac06c19",
+    "revision": "20261222122303-f5f82e81c412",
+    "sources": {
+      "europe": {
+        "generation": "23975d5d84031436b3c958920d097c8b0158247fa70768304a48482844778b2c",
+        "sha256": "0c4ffdc7812034704408fb9fed7937c6720344aec3e0afa5d204c937b8b73e38",
+        "url": "https://github.com/bareboat-necessities/osm-chart-tiles/releases/download/tiles-europe-catalog-v6/catalog.json"
+      }
+    },
+    "input_sha256": "f5f82e81c412f359105a28274acc6a0528b70be5a043b0eefb743d024a53d230",
+    "content_sha256": "26a984e8eca04c6b5d1fa026d2e726da98d53194d955986d6f7c1609f14548de",
+    "volumes": [
+      {
+        "name": "osea-europe-southeast.bbnpak.001",
+        "sha256": "c92f7f5869f79f0f5fd5243fade04e7e3976acb939f2d74fbe9dde0f47082caa",
+        "size": 1182970119
+      }
+    ],
+    "compressed_size": 1182970119,
+    "installed_size": 1588808421,
+    "coverage": {
+      "europe": {
+        "assigned": 2497,
+        "collection_bands": {
+          "1": 24,
+          "2": 216,
+          "3": 967,
+          "4": 9037,
+          "5": 9037
+        },
+        "eligible": 19281,
+        "inventory_sha256": "51084209c00407424b0cd39076a7dbd5146adc2b88dc1d2f69b16fe40a363b44",
+        "regional_counts": {
+          "osea-europe-britain": 3762,
+          "osea-europe-finland": 2984,
+          "osea-europe-north-sea": 444,
+          "osea-europe-norway": 3068,
+          "osea-europe-southeast": 2497,
+          "osea-europe-southwest": 5702,
+          "osea-europe-straits": 1637
+        },
+        "selected_bands": {
+          "1": 11,
+          "2": 71,
+          "3": 157,
+          "4": 1129,
+          "5": 1129
+        },
+        "shared_references": 813,
+        "source_sha256": "0c4ffdc7812034704408fb9fed7937c6720344aec3e0afa5d204c937b8b73e38",
+        "unassigned": 0
+      }
+    }
+  }
+]

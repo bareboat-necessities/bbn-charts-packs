@@ -1,0 +1,198 @@
+{
+  "coverage": {
+    "references": 3659,
+    "snapshot": {
+      "bands": {
+        "1": 24,
+        "2": 216,
+        "3": 212,
+        "4": 1565,
+        "5": 1565
+      },
+      "eligible": 3582,
+      "generator": "c0145c6797b38a598570e612bae721e6ee283570",
+      "inventory_sha256": "9af65b2ebcc1717ca087fae92803e20884664d1234a9bc0bcd21fb5d15ca3d82",
+      "regions": {
+        "osea-australia-east": 1490,
+        "osea-australia-other": 261,
+        "osea-australia-west": 1908
+      },
+      "shared_references": 77,
+      "source": {
+        "generation": "a95fff5312868342db056108335c318bfe24206f80b210244722b216e737aae0",
+        "sha256": "c1b3c97a06002deb8a5e81f62e25e2938ee0ae0a21b3b0747c86e9b846f83dd8",
+        "url": "https://github.com/bareboat-necessities/osm-chart-tiles/releases/download/tiles-australia-catalog-v6/catalog.json"
+      }
+    },
+    "unique_installed": 3582
+  },
+  "packs": [
+    {
+      "id": "osea-australia-east",
+      "chart_count": 1490,
+      "feature_count": 345294,
+      "compressed_size": 504266856,
+      "installed_size": 685988946,
+      "input_sha256": "fc3355fb9d2e96cdb2038f66248e27a2bdb4e693658d37223ce2058fd2b505a6",
+      "sources": {
+        "australia": {
+          "generation": "a95fff5312868342db056108335c318bfe24206f80b210244722b216e737aae0",
+          "sha256": "c1b3c97a06002deb8a5e81f62e25e2938ee0ae0a21b3b0747c86e9b846f83dd8",
+          "url": "https://github.com/bareboat-necessities/osm-chart-tiles/releases/download/tiles-australia-catalog-v6/catalog.json"
+        }
+      },
+      "volumes": [
+        {
+          "name": "osea-australia-east.bbnpak.001",
+          "sha256": "195d0245ec6ac8fceeccac2689db25258423ae107caa656bd574b3f90ba1ada5",
+          "size": 504266856
+        }
+      ],
+      "download_seconds": 22.693316965,
+      "installed_sha256": "e1869f37d4bb8183a5ea15a3ef940a69eb6f9e7af5e6cddd6bc8d6ff261f8af3",
+      "paired_images": {
+        "melbourne-day": "86d77d318687712e656a6490b13e6390f5d17a4f4053a5291856e22f93764f1a",
+        "melbourne-dusk": "2ac82b39cec4a9656c6abf69e2d08fa9a3c91c504b8c4a2467f050e061290f76",
+        "melbourne-night": "27cc5426a53e0c440383da2b660c895bb24aafddefeb3bb9eb1b404fa41d8507",
+        "melbourne-rotated": "999ca96ffd61bb3c895d6a9a92f39cfb6cf410cb2f7dabef044c0fd1a421655b",
+        "melbourne-tilted": "6cca0cd236ba36546bc7ee47788f5127d62f3ce20c09b880994c1f8c2abcff1c",
+        "sydney-day": "4cb54c5d546cce034e7e221ffee0ecc0166128f4a05b0c1b47df8b773b81fa88",
+        "sydney-dusk": "715f923bc5ed3ce9f840e2252370cbe9363f265b92796b8d5f73901796c07ffe",
+        "sydney-night": "c28cdc7bfb899d9ce09d499ed0220d04eabf066ee155f2f3de42f136dd11cd79",
+        "sydney-rotated": "a420819f16dd99be0b1d3e385986c83ec9b112b2fb0731305a7208b897695d3f",
+        "sydney-tilted": "1d518dd075a221fff99870dd37910ade970dbc457338c6c3857cb65913818285"
+      },
+      "times": {
+        "cold": {
+          "seconds": 28.581002,
+          "peak_KiB": 386472
+        },
+        "warm": {
+          "seconds": 0.674134,
+          "peak_KiB": 89948
+        },
+        "compress": {
+          "seconds": 5.844619,
+          "peak_KiB": 122984
+        },
+        "install": {
+          "seconds": 4.219951,
+          "peak_KiB": 69404
+        },
+        "verify": {
+          "seconds": 1.892356,
+          "peak_KiB": 35928
+        }
+      },
+      "manifest_sha256": "14970af8b8a2427eaf967e441efbc77835fd9c010b480755d743776013021c9d"
+    },
+    {
+      "id": "osea-australia-west",
+      "chart_count": 1908,
+      "feature_count": 207781,
+      "compressed_size": 374258374,
+      "installed_size": 509750041,
+      "input_sha256": "d3a5b1244da71d4d65f0f0e82cb6eb1a1f892a57e8070c2f19ea69eee2aafe07",
+      "sources": {
+        "australia": {
+          "generation": "a95fff5312868342db056108335c318bfe24206f80b210244722b216e737aae0",
+          "sha256": "c1b3c97a06002deb8a5e81f62e25e2938ee0ae0a21b3b0747c86e9b846f83dd8",
+          "url": "https://github.com/bareboat-necessities/osm-chart-tiles/releases/download/tiles-australia-catalog-v6/catalog.json"
+        }
+      },
+      "volumes": [
+        {
+          "name": "osea-australia-west.bbnpak.001",
+          "sha256": "7bab9b64cecb2c99f102bae0c175ae37d8cc3b22e8320de3ee78c06c6306e951",
+          "size": 374258374
+        }
+      ],
+      "download_seconds": 37.47938662,
+      "installed_sha256": "5b48b5af3db6e6bb61f52db317b82e28d6faf859570918ff3f5e8a5cbef355db",
+      "paired_images": {
+        "fremantle-day": "b7e3cb787b3d5bcc9b272ae372b06191ddc8a10c177ae479d85e8f3db31db8b7",
+        "fremantle-dusk": "37f8399db235fd6793031ac3fcdbaa06ab39dc674d7e8346917e712cf2caa126",
+        "fremantle-night": "fcbf6f07fc4d62225ceb5ce956622ba9e451d2348e812ee981c10927e6a6dc30",
+        "fremantle-rotated": "600eca9517b2812c2260d0e477eeb76bde4d4ae55bf80a6ae9517ac93383966a",
+        "fremantle-tilted": "90b73acc8979b19c2de44be34276d072662234827e07f323458b5680ae2a7b41"
+      },
+      "times": {
+        "cold": {
+          "seconds": 22.62396,
+          "peak_KiB": 334244
+        },
+        "warm": {
+          "seconds": 0.823122,
+          "peak_KiB": 90732
+        },
+        "compress": {
+          "seconds": 4.231357,
+          "peak_KiB": 119036
+        },
+        "install": {
+          "seconds": 4.518505,
+          "peak_KiB": 69448
+        },
+        "verify": {
+          "seconds": 1.657361,
+          "peak_KiB": 36192
+        }
+      },
+      "manifest_sha256": "686e18b266517eaf3a61e6e2878d7e4d21c43ff91003d67cfe6d6439878520ab"
+    },
+    {
+      "id": "osea-australia-other",
+      "chart_count": 261,
+      "feature_count": 33558,
+      "compressed_size": 80297943,
+      "installed_size": 110402582,
+      "input_sha256": "a03743a25ad7aa21d35485d755e5c838c7714652132d1d25e179fdd922d029dd",
+      "sources": {
+        "australia": {
+          "generation": "a95fff5312868342db056108335c318bfe24206f80b210244722b216e737aae0",
+          "sha256": "c1b3c97a06002deb8a5e81f62e25e2938ee0ae0a21b3b0747c86e9b846f83dd8",
+          "url": "https://github.com/bareboat-necessities/osm-chart-tiles/releases/download/tiles-australia-catalog-v6/catalog.json"
+        }
+      },
+      "volumes": [
+        {
+          "name": "osea-australia-other.bbnpak.001",
+          "sha256": "438a06be27351582c948cacb5c82f955b9343e997d6f155a4dea0f6343b162fc",
+          "size": 80297943
+        }
+      ],
+      "download_seconds": 32.116706811,
+      "installed_sha256": "25cc9cfd4015f494344f7e1995e5477ae4393265a732819a0aee686e319bbf41",
+      "paired_images": {
+        "cocos-day": "19d434a61f8715dde243de2aaa31361080c9a03302a89c1f4737a74a038d1b23",
+        "cocos-dusk": "7d1128ba9151f53ea3fee7b63888220695f76d050c7492cfc2e7a6b1e7a43905",
+        "cocos-night": "2b839cf8970ba60525c4b13be8a6ce7a514b512514fb94d47933bf6bf8803bfd",
+        "cocos-rotated": "d40db94ed2970f807dc9e4bc160d174b28dfdc88c610b0f593e091eb3fe2fde0",
+        "cocos-tilted": "551ff2571a970f042b28c3db9227c3ccc3576ff1f0cf84dfe60c46773fe6c8b6"
+      },
+      "times": {
+        "cold": {
+          "seconds": 8.873284,
+          "peak_KiB": 237916
+        },
+        "warm": {
+          "seconds": 0.366569,
+          "peak_KiB": 89916
+        },
+        "compress": {
+          "seconds": 0.879828,
+          "peak_KiB": 116888
+        },
+        "install": {
+          "seconds": 0.725506,
+          "peak_KiB": 69540
+        },
+        "verify": {
+          "seconds": 0.335392,
+          "peak_KiB": 35576
+        }
+      },
+      "manifest_sha256": "b7a3b8932d5359fd4bae3d79f605aa6a8e1e7a998a1bbdb9ec7325e76be534aa"
+    }
+  ]
+}

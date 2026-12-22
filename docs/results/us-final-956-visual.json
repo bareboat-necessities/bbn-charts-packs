@@ -1,0 +1,262 @@
+{
+  "chesapeake-day": {
+    "installed": {
+      "process_seconds": 0.786968095,
+      "selection": "Ready with 6 ENC cell(s), 3709 render batches and 1552151 triangles",
+      "sha256": "53ddcf1feacb4d183a9fea39e9a910ecc479eae073ebc37438e80f18b0d86b87"
+    },
+    "local": {
+      "process_seconds": 0.641559902,
+      "selection": "Ready with 6 ENC cell(s), 3709 render batches and 1552151 triangles",
+      "sha256": "53ddcf1feacb4d183a9fea39e9a910ecc479eae073ebc37438e80f18b0d86b87"
+    },
+    "match": true
+  },
+  "chesapeake-dusk": {
+    "installed": {
+      "process_seconds": 0.699828315,
+      "selection": "Ready with 6 ENC cell(s), 3709 render batches and 1552151 triangles",
+      "sha256": "9f1e115d581da5f5f266a911fb2acd014054903715edc60101401f158ec01c0a"
+    },
+    "local": {
+      "process_seconds": 0.644374032,
+      "selection": "Ready with 6 ENC cell(s), 3709 render batches and 1552151 triangles",
+      "sha256": "9f1e115d581da5f5f266a911fb2acd014054903715edc60101401f158ec01c0a"
+    },
+    "match": true
+  },
+  "chesapeake-night": {
+    "local": {
+      "process_seconds": 0.812640268,
+      "selection": "Ready with 6 ENC cell(s), 3709 render batches and 1552151 triangles",
+      "sha256": "4e16f41f8fe05a773f0d1e33f26f02483f22f1ea0bc70f28d51491c2bd074178"
+    },
+    "installed": {
+      "sha256": "4e16f41f8fe05a773f0d1e33f26f02483f22f1ea0bc70f28d51491c2bd074178",
+      "selection": "Ready with 6 ENC cell(s), 3709 render batches and 1552151 triangles",
+      "process_seconds": 0.702341
+    },
+    "match": true
+  },
+  "chesapeake-rotated": {
+    "local": {
+      "process_seconds": 1.0843618,
+      "selection": "Ready with 8 ENC cell(s), 5062 render batches and 1987403 triangles",
+      "sha256": "c03bc34764a7f3540f7bb6e43e6b10cfa99fa47430571acf4005926707f09a09"
+    },
+    "installed": {
+      "sha256": "c03bc34764a7f3540f7bb6e43e6b10cfa99fa47430571acf4005926707f09a09",
+      "selection": "Ready with 8 ENC cell(s), 5062 render batches and 1987403 triangles",
+      "process_seconds": 0.891408
+    },
+    "match": true
+  },
+  "chesapeake-tilted": {
+    "local": {
+      "process_seconds": 0.723086362,
+      "selection": "Ready with 6 ENC cell(s), 3709 render batches and 1552151 triangles",
+      "sha256": "2773c40108541373cbf07d0356987a97e5acb82a752509cc86dd97f1f14e4a30"
+    },
+    "installed": {
+      "sha256": "2773c40108541373cbf07d0356987a97e5acb82a752509cc86dd97f1f14e4a30",
+      "selection": "Ready with 6 ENC cell(s), 3709 render batches and 1552151 triangles",
+      "process_seconds": 1.361925
+    },
+    "match": true
+  },
+  "liberty-day": {
+    "installed": {
+      "process_seconds": 0.519287339,
+      "selection": "Ready with 5 ENC cell(s), 4626 render batches and 1012350 triangles",
+      "sha256": "8e906f58e27d2d78e016124338b17a87c940e17a86f00772f52443fc690a6f5d"
+    },
+    "local": {
+      "process_seconds": 0.568058846,
+      "selection": "Ready with 5 ENC cell(s), 4626 render batches and 1012350 triangles",
+      "sha256": "8e906f58e27d2d78e016124338b17a87c940e17a86f00772f52443fc690a6f5d"
+    },
+    "match": true
+  },
+  "liberty-dusk": {
+    "installed": {
+      "process_seconds": 0.694670262,
+      "selection": "Ready with 5 ENC cell(s), 4626 render batches and 1012350 triangles",
+      "sha256": "1e50380deb0cdf962e5a41afcbb72cf40b631ddc8a60a652dd6467c56d4ff31a"
+    },
+    "local": {
+      "process_seconds": 0.604818443,
+      "selection": "Ready with 5 ENC cell(s), 4626 render batches and 1012350 triangles",
+      "sha256": "1e50380deb0cdf962e5a41afcbb72cf40b631ddc8a60a652dd6467c56d4ff31a"
+    },
+    "match": true
+  },
+  "liberty-night": {
+    "installed": {
+      "process_seconds": 0.647192886,
+      "selection": "Ready with 5 ENC cell(s), 4626 render batches and 1012350 triangles",
+      "sha256": "2f73a0e3d6f4ac2aa0cf4299f77f3cc49728cecf4e3dbff2f0818aaa1bd831a6"
+    },
+    "local": {
+      "process_seconds": 0.785015968,
+      "selection": "Ready with 5 ENC cell(s), 4626 render batches and 1012350 triangles",
+      "sha256": "2f73a0e3d6f4ac2aa0cf4299f77f3cc49728cecf4e3dbff2f0818aaa1bd831a6"
+    },
+    "match": true
+  },
+  "liberty-rotated": {
+    "installed": {
+      "process_seconds": 0.811631884,
+      "selection": "Ready with 10 ENC cell(s), 7966 render batches and 1407724 triangles",
+      "sha256": "1a9fa2a87dc1856c91822a82d39ee5e89b313eea8031c6b8d46c966f18eeb1a0"
+    },
+    "local": {
+      "process_seconds": 0.714504317,
+      "selection": "Ready with 10 ENC cell(s), 7966 render batches and 1407724 triangles",
+      "sha256": "1a9fa2a87dc1856c91822a82d39ee5e89b313eea8031c6b8d46c966f18eeb1a0"
+    },
+    "match": true
+  },
+  "liberty-tilted": {
+    "installed": {
+      "process_seconds": 0.84710802,
+      "selection": "Ready with 5 ENC cell(s), 4626 render batches and 1012350 triangles",
+      "sha256": "5f7978503cd2891f8460c71af8e498093465b2f782a987f45391f4b9dc2473de"
+    },
+    "local": {
+      "process_seconds": 0.647665928,
+      "selection": "Ready with 5 ENC cell(s), 4626 render batches and 1012350 triangles",
+      "sha256": "5f7978503cd2891f8460c71af8e498093465b2f782a987f45391f4b9dc2473de"
+    },
+    "match": true
+  },
+  "ny-harbor-day": {
+    "installed": {
+      "process_seconds": 0.8663986,
+      "selection": "Ready with 4 ENC cell(s), 4203 render batches and 879505 triangles",
+      "sha256": "60a63f3edad819603c6f15c080b549bb96b1acadb9f48cda9b309ee0491565a8"
+    },
+    "local": {
+      "process_seconds": 1.024326451,
+      "selection": "Ready with 4 ENC cell(s), 4203 render batches and 879505 triangles",
+      "sha256": "60a63f3edad819603c6f15c080b549bb96b1acadb9f48cda9b309ee0491565a8"
+    },
+    "match": true
+  },
+  "ny-harbor-dusk": {
+    "installed": {
+      "process_seconds": 0.822019559,
+      "selection": "Ready with 4 ENC cell(s), 4203 render batches and 879505 triangles",
+      "sha256": "266f0abf0607effb418d7e6540907e4f6c7551426d6031675071b050e0cf74ef"
+    },
+    "local": {
+      "process_seconds": 0.859388936,
+      "selection": "Ready with 4 ENC cell(s), 4203 render batches and 879505 triangles",
+      "sha256": "266f0abf0607effb418d7e6540907e4f6c7551426d6031675071b050e0cf74ef"
+    },
+    "match": true
+  },
+  "ny-harbor-night": {
+    "installed": {
+      "process_seconds": 0.58605395,
+      "selection": "Ready with 4 ENC cell(s), 4203 render batches and 879505 triangles",
+      "sha256": "f5fc381e1d0b996f45d861dbc69a6917130e2287ca9969f1eaa62a5aa3fc8809"
+    },
+    "local": {
+      "process_seconds": 0.55967117,
+      "selection": "Ready with 4 ENC cell(s), 4203 render batches and 879505 triangles",
+      "sha256": "f5fc381e1d0b996f45d861dbc69a6917130e2287ca9969f1eaa62a5aa3fc8809"
+    },
+    "match": true
+  },
+  "ny-harbor-rotated": {
+    "installed": {
+      "process_seconds": 0.932045593,
+      "selection": "Ready with 11 ENC cell(s), 8021 render batches and 1547087 triangles",
+      "sha256": "5fbc3d8b29bf336c7081a8039f269151ef030eac8cb95607a2d4a249b176951c"
+    },
+    "local": {
+      "process_seconds": 0.898734832,
+      "selection": "Ready with 11 ENC cell(s), 8021 render batches and 1547087 triangles",
+      "sha256": "5fbc3d8b29bf336c7081a8039f269151ef030eac8cb95607a2d4a249b176951c"
+    },
+    "match": true
+  },
+  "ny-harbor-tilted": {
+    "installed": {
+      "process_seconds": 1.237423885,
+      "selection": "Ready with 9 ENC cell(s), 6891 render batches and 1277938 triangles",
+      "sha256": "6f6957d3b9c10e9c55341fde10957f66bcaa85ebcce05b92cc7050ff36ec2e09"
+    },
+    "local": {
+      "process_seconds": 0.722771599,
+      "selection": "Ready with 9 ENC cell(s), 6891 render batches and 1277938 triangles",
+      "sha256": "6f6957d3b9c10e9c55341fde10957f66bcaa85ebcce05b92cc7050ff36ec2e09"
+    },
+    "match": true
+  },
+  "alaska-day": {
+    "installed": {
+      "process_seconds": 1.180386959,
+      "selection": "Ready with 7 ENC cell(s), 13365 render batches and 2275734 triangles",
+      "sha256": "a1357d17e93acf2b9501053f58c2d5c3df9a17559f0d9c4c2114f5df8077984f"
+    },
+    "local": {
+      "process_seconds": 0.951411169,
+      "selection": "Ready with 7 ENC cell(s), 13365 render batches and 2275734 triangles",
+      "sha256": "a1357d17e93acf2b9501053f58c2d5c3df9a17559f0d9c4c2114f5df8077984f"
+    },
+    "match": true
+  },
+  "alaska-dusk": {
+    "installed": {
+      "process_seconds": 0.550617356,
+      "selection": "Ready with 7 ENC cell(s), 13365 render batches and 2275734 triangles",
+      "sha256": "9d8cee43049a18660ae9232f426767efbae5b1feb94a0f53dd158bfbc6390e2e"
+    },
+    "local": {
+      "process_seconds": 0.574157099,
+      "selection": "Ready with 7 ENC cell(s), 13365 render batches and 2275734 triangles",
+      "sha256": "9d8cee43049a18660ae9232f426767efbae5b1feb94a0f53dd158bfbc6390e2e"
+    },
+    "match": true
+  },
+  "alaska-night": {
+    "installed": {
+      "process_seconds": 0.576267125,
+      "selection": "Ready with 7 ENC cell(s), 13365 render batches and 2275734 triangles",
+      "sha256": "2e4bded40419d2fecc3205c51c1bb2b116f90c0b3160550a044a5edd1f01195a"
+    },
+    "local": {
+      "process_seconds": 0.564848712,
+      "selection": "Ready with 7 ENC cell(s), 13365 render batches and 2275734 triangles",
+      "sha256": "2e4bded40419d2fecc3205c51c1bb2b116f90c0b3160550a044a5edd1f01195a"
+    },
+    "match": true
+  },
+  "alaska-rotated": {
+    "installed": {
+      "process_seconds": 1.318842872,
+      "selection": "Ready with 9 ENC cell(s), 14882 render batches and 2535074 triangles",
+      "sha256": "154ef5c758da1717912a1a951c6ba1393432823016454c71afdd753c7bb7150b"
+    },
+    "local": {
+      "process_seconds": 0.758067933,
+      "selection": "Ready with 9 ENC cell(s), 14882 render batches and 2535074 triangles",
+      "sha256": "154ef5c758da1717912a1a951c6ba1393432823016454c71afdd753c7bb7150b"
+    },
+    "match": true
+  },
+  "alaska-tilted": {
+    "installed": {
+      "process_seconds": 0.668973888,
+      "selection": "Ready with 9 ENC cell(s), 14882 render batches and 2535074 triangles",
+      "sha256": "f4e0c507eff3f302fb3c9c3286705cb810f90a013f39fcf45318ec05cb7e6726"
+    },
+    "local": {
+      "process_seconds": 1.010880094,
+      "selection": "Ready with 9 ENC cell(s), 14882 render batches and 2535074 triangles",
+      "sha256": "f4e0c507eff3f302fb3c9c3286705cb810f90a013f39fcf45318ec05cb7e6726"
+    },
+    "match": true
+  }
+}
