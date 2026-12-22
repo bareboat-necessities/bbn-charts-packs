@@ -37,7 +37,7 @@ concurrency:
 jobs:
   plan:
     runs-on: ubuntu-24.04
-    container: public.ecr.aws/docker/library/debian:trixie
+    container: ${{ github.run_attempt == '1' && 'docker.io/library/debian:trixie' || 'public.ecr.aws/docker/library/debian:trixie' }}
     outputs:
       matrix: ${{ steps.select.outputs.matrix }}
       checksum: ${{ steps.compile.outputs.checksum }}
@@ -87,7 +87,7 @@ jobs:
 
   compiler:
     runs-on: ubuntu-24.04
-    container: public.ecr.aws/docker/library/debian:trixie
+    container: ${{ github.run_attempt == '1' && 'docker.io/library/debian:trixie' || 'public.ecr.aws/docker/library/debian:trixie' }}
     outputs:
       checksum: ${{ steps.bundle.outputs.checksum }}
     steps:
@@ -139,7 +139,7 @@ jobs:
     if: needs.plan.outputs.matrix != '[]'
     # Configure BBN_LARGE_X64_RUNNER with a Linux amd64 label for large cohorts.
     runs-on: ${{ vars.BBN_LARGE_X64_RUNNER || 'ubuntu-24.04' }}
-    container: public.ecr.aws/docker/library/debian:trixie
+    container: ${{ github.run_attempt == '1' && 'docker.io/library/debian:trixie' || 'public.ecr.aws/docker/library/debian:trixie' }}
     timeout-minutes: 350
     strategy:
       fail-fast: false
@@ -189,7 +189,9 @@ jobs:
           test -s share/bbn-chartplotter/gebco-2026-medium.nc
           test -s share/bbn-chartplotter/gebco-2026-bootstrap.sqlite3
           BBN_READER="$PWD/bin/chartplotter" native/test_package
-          native/terrain_e2e "$PWD/bin/chartplotter" "$PWD/bin/bbn-support-export"
+      - name: Verify all fifteen offline terrain regions together
+        if: strategy.job-index == 0
+        run: native/terrain_e2e "$PWD/bin/chartplotter" "$PWD/bin/bbn-support-export"
       - name: Prepare, check coverage, package, install and verify
         env:
           REBUILD: ${{ inputs.rebuild }}
@@ -243,7 +245,7 @@ jobs:
     needs: [plan, build]
     if: always() && needs.plan.outputs.publish == 'true' && (needs.build.result == 'success' || needs.plan.outputs.matrix == '[]')
     runs-on: ubuntu-24.04
-    container: public.ecr.aws/docker/library/debian:trixie
+    container: ${{ github.run_attempt == '1' && 'docker.io/library/debian:trixie' || 'public.ecr.aws/docker/library/debian:trixie' }}
     permissions:
       contents: write
     steps:

@@ -1,6 +1,10 @@
 // Local test only. The bundled grid exercises the complete Peru index without
 // requesting any regional upstream products or creating releasable assets.
 #include "common.hpp"
+#include "generation.hpp"
+#include "digest.hpp"
+#include <map>
+#include <vector>
 #include "package.hpp"
 #include "support.hpp"
 
@@ -89,11 +93,73 @@ void test(const fs::path& viewer, const fs::path& exporter) {
         {"export_s",seconds(exported-start)},{"verify_and_compress_s",seconds(packed-exported)},
         {"decode_s",seconds(decoded-verified)},{"install_s",seconds(installed-packed)},{"relocate_and_verify_s",seconds(verified-installed)}} << '\n';
 }
+
+// Generate each mask independently. At a shared coordinate, the same
+// offline source must give identical compressed sample bytes. Zoom 7
+// bounds this fixture without changing the production zoom or masks.
+void cohort(const fs::path& viewer, const fs::path& exporter) {
+    const Workspace work;
+    const auto output = work.path / "volumes";
+    const auto folder = "normalized-terrain-v3";
+    const auto catalog = Json::parse(std::ifstream(root()/"regions/catalog.json"));
+    std::string generator;
+    std::ifstream(root()/"generator.sha") >> generator;
+    std::vector<std::string> ids;
+    std::map<std::string,std::string> fingerprints;
+    std::size_t total{};
+    for (auto meta : catalog.at("packs")) {
+        if (meta.at("type")!="terrain") continue;
+        const auto id = meta.at("id").get<std::string>();
+        ids.push_back(id);
+        const auto cache = work.path/id;
+        const auto terrain = cache/folder;
+        fs::create_directories(terrain);
+        const auto index = terrain/"runs.txt";
+        const auto spans = terrainRuns(meta.at("coverage"),7);
+        std::ofstream stream(index);
+        stream.exceptions(std::ios::failbit | std::ios::badbit);
+        for (auto [z,y,first,last] : spans) stream << z << ' ' << y << ' ' << first << ' ' << last << '\n';
+        stream.close();
+        run({exporter.string(),cache.string(),"terrain",index.string()});
+        meta.update(verifyTerrain(terrain,spans));
+        meta.update({{"generator",generator},{"compatibility","bbn-cache-1"},{"terrain_schema",3},
+                     {"sources",{{"fixture","bundled GEBCO"}}},{"revision","local-test"},
+                     {"attribution","GEBCO fixture only. Unsafe for navigation."}});
+        (void)package(cache,meta,output,9,256*1024);
+    }
+    check(ids.size()==15,"Missing terrain regions");
+    const auto install = work.path/"installed";
+    run({viewer.string(),"--offline","--packs-dir",install.string(),"--install-pack-dir",output.string()});
+    const auto moved = work.path/"海 relocated";
+    fs::rename(install,moved);
+    run({viewer.string(),"--offline","--packs-dir",moved.string(),"--verify-packs"});
+    for (const auto& id : ids) {
+        const auto terrain = moved/id/"local-test"/folder;
+        run({exporter.string(),moved.string(),"check-terrain",(work.path/id/folder/"runs.txt").string()});
+        generation::Query rows(terrain/"pack.sqlite3",
+            "SELECT printf('%d/%d/%d',zoom,x,y),hex(samples) FROM terrain_tiles");
+        while (rows.next()) {
+            const auto key = rows.text(0);
+            const auto samples = rows.text(1);
+            check(!samples.empty(),"Empty terrain tile");
+            Digest digest;
+            digest.add(samples.data(),samples.size());
+            const auto hash = digest.finish();
+            if (fingerprints.emplace(key,hash).first->second!=hash)
+                throw std::runtime_error("Conflicting shared terrain tile "+key+" in "+id);
+            ++total;
+        }
+    }
+    check(total>fingerprints.size(),"No shared terrain tiles exercised");
+    std::cout << Json{{"regions",ids.size()},{"tiles",total},{"unique_tiles",fingerprints.size()},
+        {"shared_references",total-fingerprints.size()},{"fixture_zoom",7}} << '\n';
+}
 } // namespace
 
 int main(int argc,char** argv) try {
     if (argc!=3) throw std::invalid_argument("terrain_e2e CHARTPLOTTER BBN_SUPPORT_EXPORT");
     test(argv[1],argv[2]);
+    cohort(argv[1],argv[2]);
     return 0;
 } catch (const std::exception& error) {
     std::cerr<<error.what()<<'\n';

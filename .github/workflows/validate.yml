@@ -10,7 +10,7 @@ concurrency:
 jobs:
   unit:
     runs-on: ubuntu-24.04
-    container: public.ecr.aws/docker/library/debian:trixie
+    container: ${{ github.run_attempt == '1' && 'docker.io/library/debian:trixie' || 'public.ecr.aws/docker/library/debian:trixie' }}
     steps:
       - name: Install native dependencies
         run: |
