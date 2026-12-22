@@ -1,4 +1,5 @@
 #include "support.hpp"
+#include "digest.hpp"
 #include "common.hpp"
 
 #include <geos_c.h>
@@ -15,6 +16,7 @@
 #include <map>
 #include <memory>
 #include <numbers>
+#include <numeric>
 #include <stdexcept>
 #include <string>
 #include <utility>
@@ -195,8 +197,24 @@ std::vector<TerrainRun> terrainRuns(const Json& geometry,int zoom) {
     return result;
 }
 
-Json verifyTerrain(const fs::path& directory,const std::vector<TerrainRun>& expected) {
+Json terrainCoverage(const std::vector<TerrainRun>& expected) {
     verifyHierarchy(expected);
+    Digest digest;
+    std::vector<std::uint64_t> counts(expected.back().zoom+1);
+    for (auto [z,y,first,last] : expected) {
+        const auto line=std::format("{} {} {} {}\n",z,y,first,last);
+        digest.add(line.data(),line.size());
+        counts.at(z)+=last-first+1;
+    }
+    return {{"terrain_index_sha256",digest.finish()},{"tiles_per_zoom",counts},
+            {"terrain_tiles",std::accumulate(counts.begin(),counts.end(),std::uint64_t{})},
+            {"maximum_zoom",expected.back().zoom}};
+}
+
+Json verifyTerrain(const fs::path& directory,const std::vector<TerrainRun>& expected) {
+    auto result=terrainCoverage(expected);
+    if (sha256(directory/"runs.txt")!=result.at("terrain_index_sha256").get<std::string>())
+        throw std::runtime_error("Terrain index differs from canonical coverage");
     const auto db = openReadOnly(directory/"pack.sqlite3");
     if (expected.empty() || scalar(db,"PRAGMA application_id")!=0x42424e54 ||
         scalar(db,"PRAGMA user_version")!=3)
@@ -216,7 +234,9 @@ Json verifyTerrain(const fs::path& directory,const std::vector<TerrainRun>& expe
     Statement sources(db,"SELECT DISTINCT source,version,datum FROM terrain_tiles ORDER BY 1,2,3");
     Json items=Json::array();
     while (sources.next()) items.push_back({sources.text(0),sources.text(1),sources.text(2)});
-    return {{"terrain_tiles",count},{"maximum_zoom",expected.back().zoom},{"terrain_sources",items}};
+    if (count!=result.at("terrain_tiles").get<std::int64_t>()) throw std::runtime_error("Incorrect terrain tile count");
+    result["terrain_sources"]=std::move(items);
+    return result;
 }
 
 namespace {

@@ -20,6 +20,12 @@ Repeat from path length for exactly `file_count` records. No padding, links, tim
 
 Use an isolated closed cache. The writer checkpoints SQLite, returns databases to delete journal mode, runs integrity checks, excludes sidecars, and serializes files in sorted order. The client validates sizes and hashes, writes a staging directory and a compact local header index, and checks databases before changing the SQLite registry. Installation does not import feature rows. Existing revisions remain independent. The registry keeps active metadata, geographic bounds and retired revisions. Use the reader's verify command to recompute the stream digest from files on disk.
 
+## Terrain coverage
+
+The SHA-256 in `terrain_index_sha256` covers the exact bytes of `normalized-terrain-v3/runs.txt`. Each ASCII line has four decimal integers separated by one space and ends with LF. Fields are zoom, row, first column and last column (inclusive). Canonical ranges are sorted, disjoint and merged. Every child range has a complete parent range up to the single world root. `tiles_per_zoom` lists counts from zoom zero through `maximum_zoom`.
+
+The publisher reconstructs these ranges from the catalogue geometry with the same edge halo and checks the digest and counts. The native installer checks the index, zoom counts and unique database coordinates before activation. A relocated installation undergoes a second independent check in the producer job. These checks establish coordinate coverage. Elevation accuracy and the visual continuity of adjacent rendered regions require separate validation.
+
 ## Portability checks still required
 
 SQLite must support R-tree and FTS5. Verify relative generation references and shard routing with the same fixture on every target. Binary page layouts have size and offset assertions. Pending native tests include full portrayal, terrain, shapes and predictions on both Windows targets and physical Raspberry Pi hardware. Review every change to persistent fields before advancing compatibility.

@@ -1,5 +1,11 @@
 # Measurements
 
+## Terrain coverage and recovery
+
+The C++ generator and Chartplotter index reader agreed on all 15 masks at zoom 12, covering 29,515 row intervals and 9,678,258 tile references including parents and edge support. This offline comparison checked range endpoints, SHA-256, zoom and tile counts. Generating the corresponding full-resolution heights and comparing the seams across regions are separate checks.
+
+A local Linux amd64 test of the Peru mask used bundled GEBCO and 2,454 tiles through zoom 12. Installation of 12 deliberately small volumes took 0.101 s, relocation and verification 0.091 s, and decoding 0.119 s. The installer rejected changes to the maximum zoom, the index hash and one zoom's tile count. The prior revision passed verification after each rejected update. With all 15 test regions installed through zoom 7, the 3,418 shared sample references agreed. This fixture omits online regional inputs and does not measure microSD performance.
+
 ## Regional source planning
 
 A local offline C++ planning run over all 15 regional masks at acquisition zoom 7 counted 9,231 input windows. Provider limits expanded those windows to 641,487 selections. The previous loop invoked a viewer process per selection. The batched exporter uses one process per region and retained 6,004,607 distinct provider-tile keys from 14,605,618 references. Deduplication operates within each pack. This measures selection work only. Provider caches, substitutions and additional metadata requests affect actual traffic. The largest plan, NOAA West North, still contains 1,233,546 keys and needs a full runner measurement.
@@ -22,6 +28,8 @@ Four shards reduced mean replay time by 10.7% on arm64 and increased it by 4.3% 
 [NOAA Pacific](https://github.com/bareboat-necessities/bbn-charts-packs/actions/runs/50960799025/job/157327264140) verified 444 charts and 204,540 features with five matching comparisons. Cold preparation took 22.72 s and installation 2.23 s for 357,719,504 compressed bytes and 532,736,903 installed bytes.
 
 [OSEA Southeast Europe](https://github.com/bareboat-necessities/bbn-charts-packs/actions/runs/50960799025/job/157327264246) verified 2,222 charts and 787,343 features with ten matching comparisons. Cold preparation took 38.71 s and installation 5.05 s for 1,131,768,336 compressed bytes and 1,533,215,990 installed bytes.
+
+[Peru raster](https://github.com/bareboat-necessities/bbn-charts-packs/actions/runs/50960799025/job/157327264264) acquired and installed 104 charts in 21.48 s on hosted Linux amd64. The relocated directory occupied 319,527,753 bytes. Offline verification and removal passed. Provider acquisition is included in that timing.
 
 [Brazil raster](https://github.com/bareboat-necessities/bbn-charts-packs/actions/runs/50960799025/job/157327264139) acquired and installed 550 indexed charts in 25.99 s. The relocated directory measured 537,230,083 bytes including registry overhead. Offline verification and removal passed. The virtual manifest contained no chart images.
 

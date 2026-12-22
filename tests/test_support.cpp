@@ -87,7 +87,13 @@ void terrain() {
         INSERT INTO terrain_tiles VALUES(1,0,0,0,'bbn-pack-v1','GEBCO','2026','MSL');
     )");
     std::vector<TerrainRun> spans{{0,0,0,0}};
-    check(verifyTerrain(fixture.path,spans).at("terrain_tiles")==1);
+    std::ofstream(fixture.path/"runs.txt")<<"0 0 0 0\n";
+    const auto proof=verifyTerrain(fixture.path,spans);
+    check(proof.at("terrain_tiles")==1 && proof.at("tiles_per_zoom")==nlohmann::json::array({1}));
+    check(proof.at("terrain_index_sha256")==sha256(fixture.path/"runs.txt"));
+    std::ofstream(fixture.path/"runs.txt")<<"0 0 0 0\n1 0 1 1\n";
+    rejects([&] { (void)verifyTerrain(fixture.path,spans); });
+    std::ofstream(fixture.path/"runs.txt")<<"0 0 0 0\n";
     rejects([&] { (void)verifyTerrain(fixture.path,{{0,0,0,0},{1,1,0,1}}); });
     fixture.sql("pack.sqlite3","UPDATE terrain_tiles SET generation='bad'");
     rejects([&] { (void)verifyTerrain(fixture.path,spans); });

@@ -95,6 +95,18 @@
         }
       }
     },
-    {"if": {"properties": {"type": {"const": "terrain"}}}, "then": {"required": ["terrain_schema"]}}
+    {
+      "if": {"properties": {"type": {"const": "terrain"}}},
+      "then": {
+        "required": ["terrain_schema", "terrain_index_sha256", "terrain_tiles", "maximum_zoom", "tiles_per_zoom", "terrain_sources"],
+        "properties": {
+          "terrain_index_sha256": {"$ref": "#/$defs/sha"},
+          "terrain_tiles": {"type": "integer", "minimum": 1},
+          "maximum_zoom": {"type": "integer", "minimum": 12, "maximum": 17},
+          "tiles_per_zoom": {"type": "array", "minItems": 13, "maxItems": 18, "items": {"type": "integer", "minimum": 1}},
+          "terrain_sources": {"type": "array", "minItems": 1}
+        }
+      }
+    }
   ]
 }

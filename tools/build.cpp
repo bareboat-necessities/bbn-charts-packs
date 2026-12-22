@@ -399,9 +399,15 @@ void build(const Options& opts) {
             for (const auto& [key, value] : reopened.items())
                 if (manifest.at(key) != value) throw std::runtime_error("Installed hydro metadata mismatch for " + key);
         }
-        if (item.at("type") == "terrain")
+        if (item.at("type") == "terrain") {
+            const auto folder=location / opts.id / revision / "normalized-terrain-v3";
+            const auto installed=verifyTerrain(folder,terrainRuns(item.at("coverage"),item.at("maximum_zoom").get<int>()));
+            for (const auto& [key,value]:installed.items())
+                if (manifest.at(key)!=value) throw std::runtime_error("Installed terrain differs for "+key);
+            writeText(opts.report / "installed.json",installed.dump());
             timed(opts.report, "decode", {opts.binary.parent_path() / "bbn-support-export", location,
-                "check-terrain", location / opts.id / revision / "normalized-terrain-v3/runs.txt"});
+                "check-terrain", folder / "runs.txt"});
+        }
         if (item.at("type") == "vector") {
             const auto installed = verifyInventory(location / opts.id / revision, data.expected);
             writeText(opts.report / "installed.json", installed.dump());

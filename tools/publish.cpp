@@ -140,6 +140,17 @@ void checkEncAgreement(const Json& item) {
           "Missing or changed NOAA ENC agreement");
 }
 
+void checkTerrainCoverage(const Json& item) {
+    const auto& zoom=item.at("maximum_zoom");
+    check(zoom.is_number_integer() && zoom>=12 && zoom<=17 &&
+          item.at("sources").at("maximum_zoom")==zoom &&
+          item.at("terrain_sources").is_array() && !item.at("terrain_sources").empty(),
+          "Incomplete terrain candidate");
+    const auto expected=bbnpack::terrainCoverage(bbnpack::terrainRuns(item.at("coverage"),zoom.get<int>()));
+    for (const auto& [key,value]:expected.items())
+        check(item.at(key)==value, "Terrain coverage mismatch for "+key);
+}
+
 void candidate(const Json& item) {
     validateFormat(item);
     check(field(item,"generator")==pin(), "Mismatched compiler");
@@ -154,9 +165,7 @@ void candidate(const Json& item) {
                   "Outdated or missing source credit "+name);
         }
     }
-    if (item.at("type")=="terrain")
-        check(item.at("maximum_zoom")>=12 && item.at("sources").at("maximum_zoom")==item.at("maximum_zoom") &&
-              item.at("terrain_tiles")>0 && !item.at("terrain_sources").empty(), "Incomplete terrain candidate");
+    if (item.at("type")=="terrain") checkTerrainCoverage(item);
     if (item.at("type")=="shapes")
         check(item.at("basemap_levels")==Json::array({"crude","low","medium","high","full"}), "Missing basemap levels");
     if (item.at("type") == "hydro")
@@ -518,6 +527,20 @@ void selftest() {
     reject([&]{ checkEncAgreement(encItem); });
     encItem["sources"].erase("noaa");
     checkEncAgreement(encItem);
+    auto area=definitions().at("peru-3d");
+    area["sources"]["maximum_zoom"]=12;
+    area["terrain_sources"]=Json::array({"fixture"});
+    area.update(bbnpack::terrainCoverage(bbnpack::terrainRuns(area.at("coverage"),12)));
+    checkTerrainCoverage(area);
+    auto altered=area;
+    altered["terrain_index_sha256"]=std::string(64,'0');
+    reject([&]{ checkTerrainCoverage(altered); });
+    altered=area;
+    altered["tiles_per_zoom"][12]=0;
+    reject([&]{ checkTerrainCoverage(altered); });
+    altered=area;
+    altered["coverage"]=definitions().at("osea-japan-3d").at("coverage");
+    reject([&]{ checkTerrainCoverage(altered); });
     auto item = definitions().at("brazil-raster");
     const std::string hash(64,'a');
     item.update({{"generator",pin()}, {"revision","20261221000000-abcdefabcdef"},

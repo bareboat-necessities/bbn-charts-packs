@@ -102,6 +102,32 @@ void test(const fs::path& viewer, const fs::path& exporter) {
     for (const auto* name:{"pack.sqlite3","runs.txt"})
         check(sha256(payload/folder/name)==sha256(destination/name),"Installed payload bytes changed");
 
+    // Corruption of coverage metadata alone must never replace a working revision.
+    auto rejectUpdate = [&](const char* key, Json value, const char* diagnostic) {
+        auto altered=manifest;
+        altered["revision"]="bad-update";
+        altered[key]=std::move(value);
+        const auto file=output/"peru-3d.manifest.json";
+        std::ofstream(file)<<altered;
+        const auto log=work.path/"rejection.log";
+        bool refused=false;
+        try {
+            run({viewer.string(),"--offline","--packs-dir",moved.string(),"--install-pack",file.string()},log);
+        } catch (const std::runtime_error&) {
+            std::ifstream stream(log);
+            std::string line;
+            while (std::getline(stream,line)) if (line.find(diagnostic)!=std::string::npos) refused=true;
+        }
+        check(refused,"Installer accepted invalid terrain coverage or failed unexpectedly");
+        check(!fs::exists(moved/"peru-3d/bad-update"),"Rejected terrain revision was published");
+        run({viewer.string(),"--offline","--packs-dir",moved.string(),"--verify-pack","peru-3d"});
+    };
+    rejectUpdate("maximum_zoom",11,"Terrain depth differs");
+    rejectUpdate("terrain_index_sha256",std::string(64,'0'),"Wrong terrain coverage index");
+    auto counts=manifest.at("tiles_per_zoom");
+    counts[12]=counts.at(12).get<std::uint64_t>()+1;
+    rejectUpdate("tiles_per_zoom",counts,"Incomplete terrain index");
+
     auto seconds=[](auto elapsed) { return std::chrono::duration<double>(elapsed).count(); };
     std::cout << Json{{"tiles",details.at("terrain_tiles")},{"volumes",manifest.at("volumes").size()},
         {"installed_bytes",manifest.at("installed_size")},{"compressed_bytes",manifest.at("compressed_size")},
