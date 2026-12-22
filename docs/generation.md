@@ -4,7 +4,7 @@ The C++20 generator uses GEOS to select intersecting vector sources, SQLite to c
 
 The first attempt uses the official Debian Trixie image on Docker Hub. A GitHub Actions rerun uses the public ECR mirror if the first registry is unavailable or throttled. Use **Re-run failed jobs** to preserve successful jobs.
 
-The compiler and native planning jobs run concurrently. The regional matrix has no workflow concurrency cap. GitHub allocates runners according to the available account capacity. PRs put the largest vector regions first. Regional workers install runtime libraries and retrieve both binaries instead of installing the build toolchain. The generator fetches the NOAA active and polygon catalogues in parallel, selects up to 16 CPU workers for chart preparation and counts the four SQLite shards concurrently. It keeps the four-way Zstandard worker limit for normal compression. These settings affect generation resources only. Every reader uses the same files.
+The compiler and native planning jobs run concurrently. CMake passes `-j "$(nproc)"` to the selected build system and CTest uses the same parallelism. An exact GitHub Actions cache hit for the pinned compiler commit and workflow SHA-256 skips the second checkout, development packages and Chartplotter compilation. Both the archive digest and embedded generator pin must match. A missing or invalid cache triggers a fresh build. The cache contains build tools and bundled terrain fixtures only. All regional installation, verification and coverage checks still run. The regional matrix has no workflow concurrency cap. GitHub allocates runners according to the available account capacity. PRs put the largest vector regions first. Regional workers install runtime libraries and retrieve both binaries instead of installing the build toolchain. The generator fetches the NOAA active and polygon catalogues in parallel, selects up to 16 CPU workers for chart preparation and counts the four SQLite shards concurrently. It keeps the four-way Zstandard worker limit for normal compression. These settings affect generation resources only. Every reader uses the same files.
 
 Once per nonempty matrix, the first build job also runs the offline terrain integration test. It checks the Peru mask through zoom 12 and then generates all 15 masks independently through zoom 7. It installs them together, moves the registry, verifies the files, decodes each region through the installed reader and compares every shared tile's compressed samples. The local Linux amd64 fixture contained 14,391 references to 10,973 unique tiles. All 3,418 duplicate references matched. The bundled GEBCO grid exercises the reader and overlap handling. Regional sources, mixed resolution seams and rendered normals still need separate checks.
 
@@ -29,10 +29,10 @@ For a local rehearsal, use an isolated checkout of the pinned BBN tree at `plott
 ```sh
 test "$(git -C plotter rev-parse HEAD)" = "$(cat generator.sha)"
 cmake -S plotter -B bin -G Ninja -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF
-cmake --build bin --parallel 4 --target chartplotter bbn-support-export
+cmake --build bin -j "$(nproc)" --target chartplotter bbn-support-export
 cmake -S . -B native -G Ninja -DCMAKE_BUILD_TYPE=Release
-cmake --build native --parallel 3
-ctest --test-dir native --output-on-failure
+cmake --build native -j "$(nproc)"
+ctest --test-dir native -j "$(nproc)" --output-on-failure
 native/bbn-pack jobs region:japan
 native/bbn-pack build --binary bin/chartplotter --id osea-japan --incremental
 ```

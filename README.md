@@ -44,8 +44,8 @@ Build the C++20 tools on Debian Trixie amd64 with the following commands.
 ```sh
 sudo apt install build-essential cmake ninja-build pkg-config libcurl4-openssl-dev libssl-dev libgeos-dev libxml2-dev libsqlite3-dev nlohmann-json3-dev libxxhash0 libzstd-dev
 cmake -S . -B native -G Ninja -DCMAKE_BUILD_TYPE=Release
-cmake --build native --parallel 4
-ctest --test-dir native --output-on-failure
+cmake --build native -j "$(nproc)"
+ctest --test-dir native -j "$(nproc)" --output-on-failure
 native/bbn-pack jobs all
 native/bbn-pack benchmark /path/to/closed/cache --level 9
 ```

@@ -25,7 +25,7 @@ jobs:
       - name: Compile and run native unit tests
         run: |
           cmake -S . -B native -G Ninja -DCMAKE_BUILD_TYPE=Release
-          cmake --build native --parallel 3
-          ctest --test-dir native --output-on-failure
+          cmake --build native -j "$(nproc)"
+          ctest --test-dir native -j "$(nproc)" --output-on-failure
           native/bbn-pack jobs all
           native/bbn-pack build --binary bin/chartplotter --id brazil-raster

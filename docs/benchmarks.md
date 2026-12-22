@@ -1,5 +1,11 @@
 # Measurements
 
+## Parallel regional pilot at 917fb10
+
+[Hosted Linux amd64 run 50950280497](https://github.com/bareboat-necessities/bbn-charts-packs/actions/runs/50950280497) passed 16 of 16 pilots and 115 screenshot comparisons. The final installed identity audit found 7,114 NOAA, 19,281 European, 3,582 Australian and 1,633 Japanese charts. Fourteen regional jobs overlapped. The measured interval from compiler start through audit completion was 14 min 46 s (02:03:22–02:18:08 UTC on 22 December 2026). The preceding three-job run took 28 min 46 s through the last regional job, with one early NOAA failure and no final audit. Runner availability and different test outcomes limit this comparison.
+
+The compiler job took 7 min 29 s, including 6 min 17 s from the CMake build command to final linking. This run predates compiler bundle caching. It provides a cold baseline only.
+
 ## Regional validation at 929d785
 
 [Run 50945331997](https://github.com/bareboat-necessities/bbn-charts-packs/actions/runs/50945331997) used Chartplotter 2215743 on hosted Linux amd64. All nine OSEA packs passed, including the previously failing Helsinki and Adriatic views and the new Melilla, Fremantle and Cocos Islands cases. All 75 OSEA comparisons and 30 NOAA comparisons matched exactly. These views used the existing portrayal catalogue and disabled relief and basemap. Neither physical Raspberry Pi performance nor full terrain rendering was measured here.

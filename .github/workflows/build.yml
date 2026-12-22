@@ -59,8 +59,8 @@ jobs:
         name: Compile and test generation tools once
         run: |
           cmake -S . -B native -G Ninja -DCMAKE_BUILD_TYPE=Release
-          cmake --build native --parallel "$(nproc)"
-          ctest --test-dir native --output-on-failure
+          cmake --build native -j "$(nproc)"
+          ctest --test-dir native -j "$(nproc)" --output-on-failure
           find native -maxdepth 1 -type f -executable -print0 | tar --null -T - -czf tools.tar.gz
           echo "checksum=$(sha256sum tools.tar.gz | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
@@ -91,17 +91,11 @@ jobs:
     outputs:
       checksum: ${{ steps.bundle.outputs.checksum }}
     steps:
-      - name: Install generation dependencies
+      - name: Install checkout and cache utilities
         run: |
           test "$(uname -m)" = x86_64
-          df -h .
           apt-get -o Acquire::Retries=3 update -qq
-          apt-get -o Acquire::Retries=3 install -y --no-install-recommends \
-            build-essential ca-certificates curl cmake fonts-dejavu-core fonts-noto-cjk git gh glslang-tools ninja-build \
-            pkg-config time xvfb xauth mesa-vulkan-drivers \
-            libarchive-dev liblzma-dev libcairo2-dev libcurl4-openssl-dev libgdal-dev libgeos-dev libhdf5-dev liblua5.4-dev \
-            libnetcdf-dev libpng-dev libpango1.0-dev libfribidi-dev librsvg2-dev \
-            libsdl2-dev libsqlite3-dev libssl-dev libvulkan-dev libxml2-dev nlohmann-json3-dev libxxhash0 libzstd-dev zlib1g-dev
+          apt-get -o Acquire::Retries=3 install -y --no-install-recommends ca-certificates git zstd
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0
         with:
           persist-credentials: false
@@ -109,23 +103,64 @@ jobs:
         run: |
           grep -Ex '[a-f0-9]{40}' generator.sha
           echo "pin=$(cat generator.sha)" >> "$GITHUB_OUTPUT"
+          echo "key=bbn-trixie-amd64-v1-$(cat generator.sha)-$(sha256sum .github/workflows/build.yml | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+      - id: restore
+        uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25
+        with:
+          path: |
+            compiler.tar.gz
+            compiler.sha256
+          key: ${{ steps.pin.outputs.key }}
+      - id: verify
+        name: Check cached compiler digest and embedded pin
+        run: |
+          if [ "${{ steps.restore.outputs.cache-hit }}" = true ] &&
+             [ "$(sha256sum compiler.tar.gz)" = "$(cat compiler.sha256)" ] &&
+             tar xOf compiler.tar.gz generator.sha | cmp - generator.sha; then
+            echo "reuse=true" >> "$GITHUB_OUTPUT"
+          else
+            rm -f compiler.tar.gz compiler.sha256
+          fi
+      - name: Install generation dependencies
+        if: steps.verify.outputs.reuse != 'true'
+        run: |
+          df -h .
+          apt-get -o Acquire::Retries=3 install -y --no-install-recommends \
+            build-essential cmake glslang-tools ninja-build \
+            pkg-config \
+            libarchive-dev liblzma-dev libcairo2-dev libcurl4-openssl-dev libgdal-dev libgeos-dev libhdf5-dev liblua5.4-dev \
+            libnetcdf-dev libpng-dev libpango1.0-dev libfribidi-dev librsvg2-dev \
+            libsdl2-dev libsqlite3-dev libssl-dev libvulkan-dev libxml2-dev nlohmann-json3-dev libxxhash0 libzstd-dev zlib1g-dev
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0
+        if: steps.verify.outputs.reuse != 'true'
         with:
           repository: bareboat-necessities/bbn-chartplotter
           ref: ${{ steps.pin.outputs.pin }}
           path: plotter
           persist-credentials: false
       - name: Compile BBN
+        if: steps.verify.outputs.reuse != 'true'
         run: |
           test "$(git -c safe.directory='*' -C plotter rev-parse HEAD)" = "$(cat generator.sha)"
           cmake -S plotter -B bin -G Ninja -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF
-          cmake --build bin --parallel "$(nproc)" --target chartplotter bbn-support-export
-      - id: bundle
+          cmake --build bin -j "$(nproc)" --target chartplotter bbn-support-export
+      - if: steps.verify.outputs.reuse != 'true'
         name: Bundle the pinned native BBN executables and offline terrain fixture
         run: |
           install -d share/bbn-chartplotter
           install -m 644 plotter/assets/gebco-2026-medium.nc plotter/assets/gebco-2026-bootstrap.sqlite3 plotter/assets/GEBCO-NOTICE.md share/bbn-chartplotter/
           tar czf compiler.tar.gz bin/chartplotter bin/bbn-support-export share/bbn-chartplotter generator.sha
+          sha256sum compiler.tar.gz > compiler.sha256
+      - uses: actions/cache/save@caa296126883cff596d87d8935842f9db880ef25
+        if: steps.restore.outputs.cache-hit != 'true'
+        with:
+          path: |
+            compiler.tar.gz
+            compiler.sha256
+          key: ${{ steps.pin.outputs.key }}
+      - id: bundle
+        run: |
+          sha256sum -c compiler.sha256
           echo "checksum=$(sha256sum compiler.tar.gz | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
