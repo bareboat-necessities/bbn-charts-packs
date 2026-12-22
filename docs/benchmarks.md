@@ -2,6 +2,21 @@
 
 Earlier 15-mask, Peru-only and five-level shoreline measurements below predate the four-tier global base. See [current terrain fixtures](support.md) for the 14-mask catalogue.
 
+## Hosted runner results, 22 December 2026
+
+[Reader 42301a92](https://github.com/bareboat-necessities/bbn-chartplotter/commit/42301a929d959cb0df28253b4a953cfe576d57b5) passed [all four hosted targets](https://github.com/bareboat-necessities/bbn-chartplotter/actions/runs/50981023652). One Linux amd64 artifact, manifest list SHA-256 `2ede4875b9fbc18244d310d75b1a0355575398a21061a2a7ad551e79a8220a6d`, reopened after relocation on Linux and Windows amd64 and arm64. Each target checked 127 synthetic vector meshes, four geographic shards, terrain, Low through Full basemap levels, 90 days of tide data, two current bins and transport recovery.
+
+The [Japan feature-store comparison](https://github.com/bareboat-necessities/bbn-chartplotter/actions/runs/50981023720) verified 1,633 charts and 815,892 records with four writers. Two runs per setting averaged 18.513 s for four shards and 20.796 s for two on hosted Linux arm64. On hosted Linux amd64, four averaged 12.965 s and eight averaged 12.652 s. Physical Raspberry Pi measurements remain separate.
+
+[First chart batch](https://github.com/bareboat-necessities/bbn-charts-packs/actions/runs/50983450114/job/157397872471), hosted Linux amd64. These figures predate the additional per-member NOAA review scan. Acquisition is separate from local installation.
+
+| Region | Charts | Features | Source transfer (s) | Cold preparation (s) | Download bytes | Installed bytes | Install (s) | Verify (s) | Install peak RSS (KiB) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| NOAA East | 3,675 | 2,058,057 | 11.81 | 241.66 | 3,332,819,179 | 5,066,448,259 | 28.10 | 11.88 | 93,596 |
+| OSEA Australia West | 1,908 | 160,962 | 2.10 | 11.30 | 332,926,721 | 441,227,668 | 2.04 | 0.84 | 93,908 |
+
+Each prepared inventory matched the corresponding installed inventory. All 15 NOAA and five OSEA screenshot pairs had identical hashes. Warm preparation checks took 0.85 and 0.40 seconds respectively. The virtual Peru test installed 104 sheets in 19.08 seconds including provider acquisition, then verified the relocated 319,527,753-byte directory offline.
+
 ## Hosted Linux amd64, 21 December 2026
 
 [Run 50972692471](https://github.com/bareboat-necessities/bbn-charts-packs/actions/runs/50972692471) used reader ec5f23d. The following jobs succeeded independently. The full tides job failed. See [source review](redistribution.md) for the regional results. These measurements cover the previous generator and notice set. They are separate from physical Pi targets.

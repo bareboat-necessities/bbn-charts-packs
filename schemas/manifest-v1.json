@@ -56,6 +56,10 @@
   },
   "allOf": [
     {
+      "if": {"properties": {"sources": {"required": ["noaa"]}}},
+      "then": {"required": ["enc_members_sha256"], "properties": {"enc_members_sha256": {"$ref": "#/$defs/sha"}}}
+    },
+    {
       "if": {"properties": {"id": {"const": "world-3d"}}},
       "then": {
         "required": ["detail_max_zoom"],

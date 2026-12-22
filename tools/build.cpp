@@ -1,5 +1,6 @@
 // Universal prepared packs are generated once with the pinned native BBN compiler.
 #include "generation.hpp"
+#include "enc_review.hpp"
 #include "audit.hpp"
 #include "coverage.hpp"
 #include "coverage_geometry.hpp"
@@ -195,6 +196,13 @@ void assemble(const Options& opts, const fs::path& work, const Snapshot& data, J
                 const auto agreement = directory / "USERAGREEMENT.TXT";
                 if (!fs::is_regular_file(agreement) || sha256(agreement)!=encOriginalTermsSha256)
                     throw std::runtime_error("NOAA exchange-set agreement is missing or changed. Review the original notice before packaging.");
+                const auto report=opts.report/"enc-members.jsonl";
+                std::ofstream evidence(report,std::ios::binary);
+                evidence.exceptions(std::ios::badbit | std::ios::failbit);
+                for (const auto& [id,record]:records.items())
+                    evidence << "[" << Json(id).dump() << "," << encReview(directory/(id+".zip")) << "]\n";
+                evidence.close();
+                item["enc_members_sha256"]=sha256(report);
                 const auto live = plan(group, directory / "catalog-v1.txt");
                 for (auto& [id, record] : records.items())
                     if (!live.at("inventory").contains(id)) throw std::runtime_error("NOAA inventory changed for " + id);
@@ -332,6 +340,12 @@ void build(const Options& opts) {
     Json fingerprints = Json::object();
     for (auto dir : {"tools", "LICENSES"}) {
         for (auto& file : fs::directory_iterator(root() / dir)) {
+            // Release retention, CLI benchmarks and map/coverage utilities
+            // do not change a prepared payload. Keep the codecs, generation
+            // logic, shared headers and all distribution notices in the key.
+            const auto name=file.path().filename();
+            if (name=="publish.cpp" || name=="benchmark.cpp" || name=="region_map.cpp" ||
+                name=="coverage_main.cpp") continue;
             const auto ext = file.path().extension();
             if (file.is_regular_file() && (ext == ".cpp" || ext == ".hpp" || ext == ".md"))
                 fingerprints[file.path().lexically_relative(root()).generic_string()] = sha256(file.path());

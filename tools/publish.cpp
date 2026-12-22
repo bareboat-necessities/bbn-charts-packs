@@ -201,9 +201,32 @@ void sourceApproval(const Json& item, const Json& review) {
               "Source review outstanding for "+id+" / "+name);
     }
     const auto& sources=item.at("sources");
-    if (sources.contains("noaa"))
-        check(review.at("source_reviews").at("noaa-public-download").at("decision")=="approved",
-              "Public download cannot enforce NOAA recipient agreement");
+    // Check actual inputs too. Terrain halos may cross provider boundaries.
+    auto needs=[&](const char* key) {
+        check(std::find(required.begin(),required.end(),key)!=required.end(),
+              id+" missing source requirement "+key);
+    };
+    if (sources.contains("noaa")) {
+        needs("noaa-enc");
+        needs("noaa-public-download");
+    }
+    if (sources.contains("shapes")) {
+        needs("osmshp");
+        needs("osm-odbl");
+        check(sources.at("shapes").at("sha256")==review.at("source_reviews").at("osmshp").at("catalogue_sha256"),
+              "Unreviewed shoreline catalogue");
+    }
+    for (auto group:{"japan","australia","europe"}) {
+        if (!sources.contains(group)) continue;
+        needs("osea-v6");
+        needs("osm-odbl");
+        if (std::string_view(group)=="europe") {
+            needs("pangaea-972152");
+            needs("pangaea-972153");
+        }
+        check(sources.at(group).at("sha256")==review.at("source_reviews").at("osea-v6").at("catalogue_sha256").at(group),
+              "Unreviewed OSEA catalogue");
+    }
     if (item.at("type")=="virtual")
         check(item.at("redistribution")==false && item.at("volumes").empty(),
               "Only provider instructions are approved");
@@ -217,6 +240,10 @@ void sourceApproval(const Json& item, const Json& review) {
     const auto& approval=review.at("packs").at(id);
     check(approval.at("sources")==sources && approval.at("source_ids")==required &&
           approval.at("input_sha256")==item.at("input_sha256"),"Changed sources require review");
+    if (sources.contains("noaa"))
+        check(std::regex_match(field(item,"enc_members_sha256"),digestPattern) &&
+              approval.at("enc_members_sha256")==item.at("enc_members_sha256"),
+              "Missing or changed NOAA exchange set inventory");
     if (id=="world-shapes")
         check(approval.at("basemap_sources")==item.at("basemap_sources"),
               "Changed basemap editions or mesh fingerprints");
@@ -479,16 +506,25 @@ bool obsolete(const Json& release, const Index& current, const Index& previous,
     if (!std::regex_match(name, parsed, pattern) || retained.contains(name)) return false;
     const auto id = parsed[1].str(), revision = parsed[2].str();
     if (!definitions().contains(id)) return false;
-    std::tm utc{};
-    std::istringstream time(field(release, "created_at"));
-    time >> std::get_time(&utc, "%Y-%m-%dT%H:%M:%SZ");
-    if (time.fail() || time.peek() != std::char_traits<char>::eof()) return false;
+    // created_at may predate the upload by months. Drafts have no publication
+    // timestamp, so retain them until both build and last edit are old enough.
     using namespace std::chrono;
-    auto date = year{utc.tm_year+1900}/(utc.tm_mon+1)/utc.tm_mday;
-    if (!date.ok()) return false;
-    auto created = sys_days(date) + hours(utc.tm_hour) + minutes(utc.tm_min) + seconds(utc.tm_sec);
-    if (created + days(14) > system_clock::now()) return false;
-    if (release.at("draft") == true) return true;
+    auto oldEnough = [](const std::string& stamp, bool compact=false) {
+        if (stamp.size()!=(compact ? 14u : 20u)) return false;
+        std::tm utc{};
+        std::istringstream time(stamp);
+        time >> std::get_time(&utc, compact ? "%Y%m%d%H%M%S" : "%Y-%m-%dT%H:%M:%SZ");
+        if (time.fail() || time.peek()!=std::char_traits<char>::eof()) return false;
+        auto date=year{utc.tm_year+1900}/(utc.tm_mon+1)/utc.tm_mday;
+        if (!date.ok() || utc.tm_sec>59) return false;
+        auto when=sys_days(date)+hours(utc.tm_hour)+minutes(utc.tm_min)+seconds(utc.tm_sec);
+        return when + days(14) <= floor<seconds>(system_clock::now());
+    };
+    if (!release.contains("draft") || !release.at("draft").is_boolean()) return false;
+    const bool draft=release.at("draft");
+    auto stamp=release.find(draft ? "updated_at" : "published_at");
+    if (stamp==release.end() || !stamp->is_string() || !oldEnough(stamp->get<std::string>())) return false;
+    if (draft) return oldEnough(revision.substr(0,14),true);
     if (!current.contains(id) || !previous.contains(id)) return false;
     const auto a = field(current.at(id), "revision"), b = field(previous.at(id), "revision");
     return release.at("draft") == false && a != b && revision < std::min(a,b);
@@ -646,6 +682,33 @@ void selftest() {
         reports["pi4"] = reports["pi5"] = "https://example.org/hardware";
         reject([&]{ validate(item, partial); });
     }
+    auto mixed=review;
+    auto combined=item;
+    combined["id"]="osea-japan-3d";
+    combined["type"]="terrain";
+    combined["sources"]={{"noaa",Json::object()},{"japan",{{"sha256",hash}}}};
+    combined["terrain_sources"]=Json::array({"fixture"});
+    Json rights=Json::array({"noaa-enc","noaa-public-download","osm-odbl","osea-v6"});
+    for (const auto& key:rights) mixed["source_reviews"][key.get<std::string>()]=record;
+    mixed["source_reviews"]["osea-v6"]["catalogue_sha256"]["japan"]=hash;
+    mixed["source_requirements"]["osea-japan-3d"]=rights;
+    auto& verified=mixed["packs"]["osea-japan-3d"];
+    verified={{"sources",combined.at("sources")},{"input_sha256",hash},{"source_ids",rights},
+              {"terrain_sources",combined.at("terrain_sources")}};
+    reject([&]{sourceApproval(combined,mixed);});
+    combined["enc_members_sha256"]=hash;
+    verified["enc_members_sha256"]=std::string(64,'d');
+    reject([&]{sourceApproval(combined,mixed);});
+    verified["enc_members_sha256"]=hash;
+    sourceApproval(combined,mixed);
+    for (std::size_t i=0; i<rights.size(); ++i) {
+        auto missing=mixed;
+        missing["source_requirements"]["osea-japan-3d"].erase(i);
+        missing["packs"]["osea-japan-3d"]["source_ids"].erase(i);
+        reject([&]{sourceApproval(combined,missing);});
+    }
+    mixed["source_reviews"]["osea-v6"]["catalogue_sha256"]["japan"]="changed";
+    reject([&]{sourceApproval(combined,mixed);});
     Index actual{{"x", {{"size",1},{"state","uploaded"},{"digest","sha256:"+hash}}}};
     verifyAssets(actual, {{"x",{1,hash}}});
     reject([&]{ verifyAssets(actual, {{"x",{1,"bad"}}}); });
@@ -666,9 +729,24 @@ void selftest() {
     consistent({{"noaa-east-3d",other},{"osea-japan-3d",terrain}});
     other["sources"]["shapes"]["sha256"] = std::string(64,'b');
     reject([&]{ consistent({{"noaa-east-3d",other},{"osea-japan-3d",terrain}}); });
-    Json retired{{"body",marker},{"tag_name",tag(item)},{"draft",true},{"created_at","2000-01-01T00:00:00Z"}};
+    const std::string ancient="2000-01-01T00:00:00Z", future="2999-01-01T00:00:00Z";
+    Json retired{{"body",marker},{"tag_name","brazil-raster-v1-20000101000000-abcdefabcdef"},
+                 {"draft",true},{"created_at",ancient},{"updated_at",ancient}};
     check(obsolete(retired,{},{},{}), "Old managed draft retained");
-    check(!obsolete(retired,{},{},{tag(item)}), "Rollback asset unprotected");
+    check(!obsolete(retired,{},{},{field(retired,"tag_name")}), "Rollback asset unprotected");
+    retired["updated_at"]=future;
+    check(!obsolete(retired,{},{},{}),"Active draft targeted");
+    retired["draft"]=false;
+    Index current{{"brazil-raster",{{"revision","20020101000000-abcdefabcdef"}}}};
+    Index previous{{"brazil-raster",{{"revision","20010101000000-abcdefabcdef"}}}};
+    for (const auto& stamp:Json::array({nullptr,"invalid","2000-02-31T00:00:00Z",future})) {
+        retired["published_at"]=stamp;
+        check(!obsolete(retired,current,previous,{}),"Uncertain or recent publication targeted");
+    }
+    retired["published_at"]=ancient;
+    check(obsolete(retired,current,previous,{}),"Old superseded release retained");
+    retired["draft"]=true;
+    retired["updated_at"]=ancient;
     retired["body"] = "unrelated";
     check(!obsolete(retired,{},{},{}), "Foreign release targeted");
     std::cout << "Release review, digest, source cohort and retention tests passed\n";
