@@ -8,6 +8,12 @@ The compiler and native planning jobs run concurrently. CMake passes `-j "$(npro
 
 Once per nonempty matrix, the first build job also runs the offline terrain integration test. It checks the Peru mask through zoom 12 and then generates all 15 masks independently through zoom 7. It installs them together, moves the registry, verifies the files, decodes each region through the installed reader and compares every shared tile's compressed samples. The local Linux amd64 fixture contained 14,391 references to 10,973 unique tiles. All 3,418 duplicate references matched. The bundled GEBCO grid exercises the reader and overlap handling. Regional sources, mixed resolution seams and rendered normals still need separate checks.
 
+### Terrain acquisition
+
+The generator writes the exact acquisition windows to `terrain-windows.txt` in its scratch cache. The native exporter runs once per region, reuses the viewer's tile selection and subdivides capped windows before transferring any rasters. It deduplicates by provider, zoom, X and Y, then transfers in parallel across providers using the existing download memory budget. Parent requests and finer requests remain distinct. A failed required transfer fails the build.
+
+Use `bbn-support-export CACHE terrain-plan WINDOWS` for an offline count of the windows, raw requests and unique provider tiles. Each line of WINDOWS contains west, south, east and north in decimal degrees separated by spaces. Split at the date line. The production `terrain-inputs` operation additionally downloads the plan. Neither operation changes the output tile mask.
+
 ### Full inventory and release status
 
 The audit summary lists each of the 32 definitions, verification status, byte counts and release review status. A missing job, incomplete verification, inconsistent snapshot or reduced terrain zoom fails the full build. Run `native/bbn-pack publish inventory --folder reports` on downloaded reports to reproduce the summary. The command does not upload anything. Approval is a separate check against the exact revision and a missing approval always blocks the corresponding release. A green pull request cannot publish. Production publication runs from main with the publication option or on schedule.

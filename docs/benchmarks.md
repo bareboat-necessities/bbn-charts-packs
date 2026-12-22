@@ -1,5 +1,15 @@
 # Measurements
 
+## Regional source planning
+
+A local offline C++ planning run over all 15 regional masks at acquisition zoom 7 counted 9,231 input windows. Provider limits expanded those windows to 641,487 selections. The previous loop invoked a viewer process per selection. The batched exporter uses one process per region and retained 6,004,607 distinct provider-tile keys from 14,605,618 references. Deduplication operates within each pack. This measures selection work only. Provider caches, substitutions and additional metadata requests affect actual traffic. The largest plan, NOAA West North, still contains 1,233,546 keys and needs a full runner measurement.
+
+## Additional hosted results at 4122eaf
+
+[NOAA Lakes and Rivers](https://github.com/bareboat-necessities/bbn-charts-packs/actions/runs/50960799025/job/157327264168) verified 1,662 charts and 772,198 features with ten matching visual comparisons. Cold preparation took 109.67 s, compression 15.94 s, installation 9.56 s and verification 6.09 s. The download contained 1,219,833,231 bytes and installed to 1,879,224,921 bytes.
+
+[Brazil raster](https://github.com/bareboat-necessities/bbn-charts-packs/actions/runs/50960799025/job/157327264139) acquired and installed 550 indexed charts in 25.99 s. The relocated directory measured 537,230,083 bytes including registry overhead. Offline verification and removal passed. The virtual manifest contained no chart images.
+
 ## NOAA East in the all-pack run at 4122eaf
 
 [Hosted Linux amd64 job](https://github.com/bareboat-necessities/bbn-charts-packs/actions/runs/50960799025/job/157327264160) used Chartplotter 02d70b6. The [report](https://github.com/bareboat-necessities/bbn-charts-packs/actions/runs/50960799025/artifacts/17507243257) records 3,675 charts in six usage bands, 2,058,057 features and 25,500 files. The NOAA partition assigned all 7,114 eligible cells with 783 shared references. The East prepared and installed inventories had the same SHA-256, `4a7355f773665b660b96fe40251cced51e6e00d498fc56d9d0058ade43769666`. All 15 rendered comparisons matched at Chesapeake, New York Harbor and Liberty in day, dusk, night, rotated and tilted views.

@@ -150,28 +150,6 @@ public:
     }
 };
 
-void acquireRegion(const fs::path& binary,const fs::path& cache,Box extent) {
-    const auto [w,s,e,n] = extent;
-    auto log = cache/"relief-download.log";
-    std::exception_ptr failure;
-    try {
-        run({binary.string(),"--cache-dir",cache.string(),"--download-relief-bbox",
-             std::format("{},{},{},{}",w,s,e,n)},log);
-    } catch (...) { failure = std::current_exception(); }
-    std::ifstream stream(log);
-    if (!stream) throw std::runtime_error("Missing relief transfer report");
-    bool capped = false;
-    for (std::string line; std::getline(stream,line);)
-        if (line.find("exceeds the tile limit") != std::string::npos) capped = true;
-    if (!capped) {
-        if (failure) std::rethrow_exception(failure);
-        return;
-    }
-    if (std::max(e-w,n-s)<0.001) throw std::runtime_error("Relief provider request remains capped");
-    for (auto [a,b] : {std::pair{w,(w+e)/2},std::pair{(w+e)/2,e}})
-        for (auto [c,d] : {std::pair{s,(s+n)/2},std::pair{(s+n)/2,n}})
-            acquireRegion(binary,cache,{a,c,b,d});
-}
 } // namespace
 
 // The index contains sorted, merged inclusive intervals. Mapping a child
@@ -387,10 +365,18 @@ Json prepareSupport(const fs::path& binary,const fs::path& cache,const Json& ite
     for (auto [z,row,first,last]:spans) out << z << ' ' << row << ' ' << first << ' ' << last << '\n';
     out.close();
     cli({"--download-relief-world","--relief-resolution","full"});
+    const auto windows = cache/"terrain-windows.txt";
+    std::ofstream regions(windows);
+    regions.exceptions(std::ios::failbit|std::ios::badbit);
     for (auto [z,row,first,last]:spans) {
         if (z!=std::min(7,zoom)) continue;
-        for (int x=first; x<=last;++x) acquireRegion(binary,cache,bounds(z,x,row));
+        for (int x=first; x<=last;++x) {
+            const auto [w,s,e,n] = bounds(z,x,row);
+            regions << std::format("{} {} {} {}\n",w,s,e,n);
+        }
     }
+    regions.close();
+    run({exporter,cache.string(),"terrain-inputs",windows.string()});
     cli({"--prepare-cached-relief","--offline"});
     cli({"--relief-cache-verify"});
     run({exporter,cache.string(),"terrain",index.string()});

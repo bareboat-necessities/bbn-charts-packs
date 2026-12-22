@@ -53,6 +53,21 @@ void test(const fs::path& viewer, const fs::path& exporter) {
     for (auto [z,y,first,last]:spans) stream << z << ' ' << y << ' ' << first << ' ' << last << '\n';
     stream.close();
 
+    // Check that the pinned exporter implements batch acquisition. Planning
+    // a repeated window must leave its per-provider inventory unchanged.
+    const auto windows=work.path/"windows.txt";
+    auto plan=[&](int copies) {
+        std::ofstream out(windows);
+        for (int i=0; i<copies; ++i) out << "-74 40 -71 43\n";
+        out.close();
+        const auto result=capture({exporter.string(),cache.string(),"terrain-plan",windows.string()});
+        const auto first=result.find("unique=");
+        check(first!=std::string::npos && result.find("gebco=")!=std::string::npos,"Missing provider plan");
+        return result.substr(first);
+    };
+    const auto once=plan(1);
+    check(once==plan(2),"Repeated windows changed the provider inventory");
+
     const auto start=Clock::now();
     run({exporter.string(),cache.string(),"terrain",index.string()});
     const auto exported=Clock::now();
