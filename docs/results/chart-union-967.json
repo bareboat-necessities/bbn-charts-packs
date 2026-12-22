@@ -1,0 +1,119 @@
+{
+  "australia": {
+    "references": 3659,
+    "snapshot": {
+      "bands": {
+        "1": 24,
+        "2": 216,
+        "3": 212,
+        "4": 1565,
+        "5": 1565
+      },
+      "eligible": 3582,
+      "generator": "c0145c6797b38a598570e612bae721e6ee283570",
+      "inventory_sha256": "9af65b2ebcc1717ca087fae92803e20884664d1234a9bc0bcd21fb5d15ca3d82",
+      "regions": {
+        "osea-australia-east": 1490,
+        "osea-australia-other": 261,
+        "osea-australia-west": 1908
+      },
+      "shared_references": 77,
+      "source": {
+        "generation": "a95fff5312868342db056108335c318bfe24206f80b210244722b216e737aae0",
+        "sha256": "c1b3c97a06002deb8a5e81f62e25e2938ee0ae0a21b3b0747c86e9b846f83dd8",
+        "url": "https://github.com/bareboat-necessities/osm-chart-tiles/releases/download/tiles-australia-catalog-v6/catalog.json"
+      }
+    },
+    "unique_installed": 3582
+  },
+  "europe": {
+    "references": 20103,
+    "snapshot": {
+      "bands": {
+        "1": 24,
+        "2": 216,
+        "3": 967,
+        "4": 9038,
+        "5": 9038
+      },
+      "eligible": 19283,
+      "generator": "c0145c6797b38a598570e612bae721e6ee283570",
+      "inventory_sha256": "aa4adbd20d23a843fcb6b0e06a95b2e9b526d89f2981ab87ff0c72e9a5328a9d",
+      "regions": {
+        "osea-europe-britain": 3942,
+        "osea-europe-finland": 2984,
+        "osea-europe-north-sea": 444,
+        "osea-europe-norway": 2873,
+        "osea-europe-southeast": 2497,
+        "osea-europe-southwest": 5702,
+        "osea-europe-straits": 1661
+      },
+      "shared_references": 820,
+      "source": {
+        "generation": "1e80a8c5a56ad8df24cd0b5ad750beaa37f747d100bd2a1bc2c18ce6a21e5649",
+        "sha256": "6904a7b805b6f00f3820a2458589da063dff44c87d88f242290a98558cb7fdc2",
+        "url": "https://github.com/bareboat-necessities/osm-chart-tiles/releases/download/tiles-europe-catalog-v6/catalog.json"
+      }
+    },
+    "unique_installed": 19283
+  },
+  "japan": {
+    "references": 1633,
+    "snapshot": {
+      "bands": {
+        "1": 9,
+        "2": 81,
+        "3": 93,
+        "4": 725,
+        "5": 725
+      },
+      "eligible": 1633,
+      "generator": "c0145c6797b38a598570e612bae721e6ee283570",
+      "inventory_sha256": "ca9001c3e924c74f54423939b70ebeebed852d21ee96e95b619981aa9b9625fb",
+      "regions": {
+        "osea-japan": 1633
+      },
+      "shared_references": 0,
+      "source": {
+        "generation": "73db961621d6bf28263d94cfec0686b58b82f99744ddd4cd6371dcde954c3643",
+        "sha256": "536bea488fff1e567b1a96abb7399fd660b36c742338b01e89d865fd47255e4f",
+        "url": "https://github.com/bareboat-necessities/osm-chart-tiles/releases/download/tiles-japan-catalog-v6/catalog.json"
+      }
+    },
+    "unique_installed": 1633
+  },
+  "noaa": {
+    "references": 7935,
+    "snapshot": {
+      "bands": {
+        "1": 15,
+        "2": 87,
+        "3": 300,
+        "4": 2264,
+        "5": 4385,
+        "6": 63
+      },
+      "eligible": 7114,
+      "generator": "c0145c6797b38a598570e612bae721e6ee283570",
+      "inventory_sha256": "7ec9b6edbbd764fc7b12d509ec169ecb33ef15b0597ecfb208b31a4676c8ff17",
+      "regions": {
+        "noaa-east": 2601,
+        "noaa-gulf": 1110,
+        "noaa-lakes-rivers": 1662,
+        "noaa-north": 1193,
+        "noaa-pacific": 444,
+        "noaa-west": 925
+      },
+      "shared_references": 821,
+      "source": {
+        "active_sha256": "ac853703e23f88e6b001855f23a1f6d65eb66f6a59a18e566872d7abb745e503",
+        "original_terms_sha256": "27b503af0727216809c8cc9cd73a8895073f43535f4e1bdba8b0b14c599f848f",
+        "sha256": "e5f3be6acb7cf41c283d002122084ae507dce299ede5dc163947fd1140e27d1f",
+        "terms_sha256": "3b42f5da884a8b4bd4c93b2b22a9dd93a25c8eb1feadd3d0fcc1b9347ca677ca",
+        "terms_url": "https://charts.noaa.gov/ENCs/Agreement.shtml",
+        "url": "https://www.charts.noaa.gov/ENCs/ENCProdCat_19115.xml"
+      }
+    },
+    "unique_installed": 7114
+  }
+}
