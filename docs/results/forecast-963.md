@@ -10,7 +10,28 @@ On December 22, 2026 the resumed local NOAA snapshot finished with every station
 
 Regular and event products overlap. The NOAA series contain 16,484,832 regular tide samples and 29,890,224 regular current samples. All 2,242 subordinate tide and 1,885 subordinate current IDs had either events or an explicit denial. Malakal Harbor (1841275) had no MLLW high/low events. NOAA returned neither MLLW samples nor events for 8764311 and 9450623. The current denials comprised 178 unsupported predictions and 105 weak or variable bins. A transport error never counts as a denial. The 28 Canadian exceptions were inactive stations with confirmed empty windows and subwindows.
 
-Three NOAA tide references (8660754, 8762483, 9751388) and four current bins (KOD0906/31, SEA0304/12, SEA0304/14, SEA0710/21) retained regular samples without supplementary event rows. Their status requires a separate recheck because reference event loading can suppress transport errors. A repeat check of the 82 older denial records is also required. This diagnostic grants no forecast release approval.
+Three NOAA tide references (8660754, 8762483, 9751388) and four current bins (KOD0906/31, SEA0304/12, SEA0304/14, SEA0710/21) retained regular samples without supplementary event rows. The exporter previously suppressed errors while requesting supplementary events at reference stations. The [follow-up](https://github.com/bareboat-necessities/bbn-chartplotter/pull/238) validates the whole request, retries failed windows in segments and records event-only denials separately. This diagnostic grants no forecast release approval.
+
+## Repeat checks on 22 December
+
+The repeat export of 82 earlier unavailability records reproduced the same 82 station and bin pairs. This includes ACT1746, whose earlier HTTP error could not establish a denial. The sorted list SHA-256 was `23851c2a8fe18d0f0cfd3f333c92733e0f066af03a2a684b1aa3e2b307029abb`.
+
+A [fresh 90-day subset export](https://github.com/bareboat-necessities/bbn-chartplotter/blob/b2f7dd54ca927b5d689bab06a603cc5179d07f84/docs/results/pack-reference-events.md) retained all 91,728 regular samples across the seven reference IDs. NOAA returned 2,722 events across all four current bins. The three tide stations received explicit MLLW event denials across the full window and each retry interval. The repeated sample files matched the originals byte for byte.
+
+A second scratch test used these event products, matching by the external station, product, bin and unchanged sample path. It combined the results with the completed same-day NOAA and Canadian diagnostics and ran the stricter pack validator. After installation and relocation, the reader decoded 7,661 NOAA event series containing 4,105,741 events. All four end-of-window queries passed. The three reference stations with samples but no extrema are distinct from the 314 fully unavailable products.
+
+| Revised diagnostic | Measurement |
+| --- | ---: |
+| Compressed bytes across three volumes | 292,536,789 |
+| Installed bytes | 1,004,733,965 |
+| Verify and package | 12.22 s |
+| Offline installation | 5.82 s |
+| Relocation, cleanup, verification and event scan | 5.83 s |
+| Four offline queries | 0.100 s |
+
+These local results use the build 963 installer with a mixed diagnostic snapshot. Run a fresh full generation on one validated commit before any release.
+
+
 
 ## Offline installation
 
