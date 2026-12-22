@@ -30,6 +30,12 @@ cat > native/bbn-pack <<'EOF'
 #!/bin/bash
 set -eu
 if [[ $1 == publish ]]; then
+    if [[ $2 == check ]]; then
+        test -z "${GH_TOKEN:-}"
+        if [[ -f "$4/osea-australia-west.manifest.json" ]]; then exit 3; fi
+        if [[ -f "$4/osea-australia-east.manifest.json" ]]; then exit 1; fi
+        exit 0
+    fi
     test "$GH_TOKEN" = test-token
     test -f "$4/osea-japan.manifest.json"
     echo uploaded > uploaded
@@ -42,7 +48,7 @@ touch report/private.log dist/volume
 case $3 in
   noaa-pacific) exit 1 ;;
   noaa-east) echo old > report/unchanged ;;
-  osea-japan) echo '{}' > "dist/$3.manifest.json"; cp "dist/$3.manifest.json" report/ ;;
+  osea-japan|osea-australia-west|osea-australia-east) echo '{}' > "dist/$3.manifest.json"; cp "dist/$3.manifest.json" report/ ;;
   *) exit 2 ;;
 esac
 EOF
@@ -55,3 +61,19 @@ PUBLISH=false bash ci/batch.sh noaa-east
 test -s reports/report-noaa-east/unchanged
 test ! -e reports/report-noaa-east/verified.txt
 test -z "$(find . -name '.batch-*' -o -name private.log -o -name volume)"
+
+# Automatic publication isolates review holds. Corrupt inputs and explicit
+# requests for unapproved releases must still fail.
+mkdir automatic
+cd automatic
+ln -s ../ci ci
+ln -s ../native native
+GITHUB_EVENT_NAME=push bash ci/batch.sh osea-australia-west osea-japan
+test -f uploaded
+test -s reports/report-osea-australia-west/held.txt
+test ! -e reports/report-osea-japan/held.txt
+if GITHUB_EVENT_NAME=schedule bash ci/batch.sh osea-australia-east; then exit 1; fi
+test ! -e reports/report-osea-australia-east/held.txt
+mv reports first
+if bash ci/batch.sh osea-australia-west; then exit 1; fi
+test ! -e reports/report-osea-australia-west/held.txt

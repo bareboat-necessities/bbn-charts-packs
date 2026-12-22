@@ -1,6 +1,9 @@
 name: Universal prepared packs
 on:
   pull_request:
+  push:
+    branches: [main]
+    paths: [reviews.json, generator.sha]
   workflow_dispatch:
     inputs:
       selection:
@@ -31,9 +34,9 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: native-pack-cohort-${{ github.ref }}-${{ (inputs.publish || github.event_name == 'schedule') && 'release' || inputs.selection }}
+  group: native-pack-cohort-${{ github.ref }}-${{ (inputs.publish || github.event_name == 'schedule' || github.event_name == 'push') && 'release' || inputs.selection }}
   # Preserve active evidence collection across PR updates.
-  cancel-in-progress: ${{ github.event_name != 'pull_request' && github.event_name != 'schedule' && !inputs.publish }}
+  cancel-in-progress: ${{ github.event_name != 'pull_request' && github.event_name != 'schedule' && github.event_name != 'push' && !inputs.publish }}
 
 jobs:
   plan:
@@ -73,12 +76,16 @@ jobs:
       - id: select
         env:
           SELECTION: ${{ inputs.selection || 'weekly' }}
-          PUBLISH: ${{ (inputs.publish || github.event_name == 'schedule') && github.ref == 'refs/heads/main' && github.repository == 'bareboat-necessities/bbn-charts-packs' }}
+          PUBLISH: ${{ (inputs.publish || github.event_name == 'schedule' || github.event_name == 'push') && github.ref == 'refs/heads/main' && github.repository == 'bareboat-necessities/bbn-charts-packs' }}
         run: |
           set -eu
           grep -Ex '[a-f0-9]{40}' generator.sha
           if [ "${{ github.event_name }}" = pull_request ]; then SELECTION=all; fi
-          selected=$(native/bbn-pack jobs "$SELECTION")
+          if [ "$GITHUB_EVENT_NAME" = push ]; then
+            selected=$(native/bbn-pack publish reviewed)
+          else
+            selected=$(native/bbn-pack jobs "$SELECTION")
+          fi
           matrix=$(printf '%s\n' "$selected" | native/pack-batches)
           echo "$matrix" >> "$GITHUB_STEP_SUMMARY"
           echo "matrix=$matrix" >> "$GITHUB_OUTPUT"
@@ -305,7 +312,7 @@ jobs:
 
   catalogue:
     needs: [plan, build, audit]
-    if: always() && (needs.audit.result == 'success' || needs.audit.result == 'skipped') && needs.plan.outputs.publish == 'true' && (needs.build.result == 'success' || needs.plan.outputs.matrix == '[]')
+    if: always() && (needs.audit.result == 'success' || needs.audit.result == 'skipped') && needs.plan.outputs.publish == 'true' && (needs.build.result == 'success' || (needs.plan.outputs.matrix == '[]' && github.event_name == 'schedule'))
     runs-on: ubuntu-24.04
     container: ${{ github.run_attempt == '1' && 'docker.io/library/debian:trixie' || 'public.ecr.aws/docker/library/debian:trixie' }}
     permissions:

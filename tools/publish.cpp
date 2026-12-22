@@ -267,6 +267,19 @@ void validate(const Json& item, const Json& reviews) {
     check(https(approval, "review_url"), "Missing redistribution and coverage review");
 }
 
+// Exit 3 is reserved for valid candidates awaiting an exact review.
+// Malformed or incompatible payloads must fail the job, even in automatic mode.
+bool awaitingReview(const Json& item,const Json& reviews) {
+    candidate(item);
+    try {
+        validate(item,reviews);
+        return false;
+    } catch (const std::runtime_error& e) {
+        std::cerr << field(item,"id") << " held for review: " << e.what() << '\n';
+        return true;
+    }
+}
+
 void consistent(const Index& packs) {
     Index references;
     for (const auto& [id, item] : packs) {
@@ -409,7 +422,9 @@ void upload(const Json& item, const fs::path& manifest) {
         auto uploaded = assets(info);
         check(uploaded.size() == files.size(), "Unexpected draft assets");
         verifyAssets(uploaded, files);
-        publishDraft(info);
+        // The promotion job checks every staged asset and the combined
+        // catalogue before making any new release public.
+        return;
     }
     checkRelease(item, manifest);
 }
@@ -453,12 +468,22 @@ void promote(const Index& changes, const std::map<std::string, fs::path>& files)
         current = getCatalogue(info, work);
     auto proposed = current;
     for (const auto& [id, item] : changes) {
-        checkRelease(item, files.at(id));
         if (current.contains(id) && current.at(id) != item)
             check(field(item,"revision") > field(current.at(id),"revision"), "Refusing catalogue regression " + id);
         proposed[id] = item;
     }
+    std::vector<Json> drafts;
+    for (const auto& [id,item]:changes) {
+        auto staged=findRelease(tag(item));
+        check(!staged.is_null(), "Missing staged release for "+id);
+        auto expected=expectedFiles(item,files.at(id));
+        auto actual=assets(staged);
+        check(actual.size()==expected.size(),"Unexpected staged assets for "+id);
+        verifyAssets(actual,expected);
+        if (staged.at("draft")==true) drafts.push_back(std::move(staged));
+    }
     if (proposed == current) {
+        check(drafts.empty(),"Current catalogue references a draft");
         if (!info.is_null() && info.at("draft") == true) publishDraft(info);
         return;
     }
@@ -475,6 +500,8 @@ void promote(const Index& changes, const std::map<std::string, fs::path>& files)
     }
     auto expected = digest(candidate);
     check(expected.size <= (8u << 20), "Catalogue exceeds reader limit");
+    for (const auto& staged:drafts) publishDraft(staged);
+    for (const auto& [id,item]:changes) checkRelease(item,files.at(id));
     if (info.is_null()) info = draft(stable);
     bbnpack::run({"gh", "release", "upload", stable, candidate.string(), "--repo", repo, "--clobber"});
     auto actual = assets(info);
@@ -669,7 +696,12 @@ void selftest() {
     item["input_sha256"] = std::string(64,'c');
     reject([&]{ validate(item, reviews); });
     item["input_sha256"] = hash;
+    check(!awaitingReview(item,reviews),"Reviewed pack held");
+    auto unreviewed=reviews;
+    unreviewed[pin()]["packs"].erase("brazil-raster");
+    check(awaitingReview(item,unreviewed),"Missing build review ignored");
     item["operation"] = "script";
+    reject([&]{awaitingReview(item,unreviewed);});
     reject([&]{ validate(item, reviews); });
     item["operation"] = "brazil-raster";
     item["os"] = "linux";
@@ -755,24 +787,44 @@ void selftest() {
 
 int publish(int argc, char** argv) {
     check(argc == 3 || (argc == 5 && std::string(argv[3]) == "--folder"),
-          "Usage: publish inventory|upload|promote|maintain|selftest [--folder DIR]");
+          "Usage: publish inventory|reviewed|check|upload|promote|maintain|selftest [--folder DIR]");
     const std::string op = argv[2];
     if (op == "inventory") { inventory(argc==5 ? argv[4] : "reports"); return 0; }
     if (op == "selftest") { selftest(); return 0; }
     if (op == "maintain") { maintain(); return 0; }
-    check(op == "upload" || op == "promote", "Unknown publication command");
+    if (op=="reviewed") {
+        auto ledger=readJson(bbnpack::root()/"reviews.json");
+        const auto& packs=ledger.at(pin()).at("packs");
+        Json selected=Json::array();
+        for (const auto& [id,record]:packs.items()) {
+            check(definitions().contains(id),"Unknown reviewed pack "+id);
+            selected.push_back(id);
+        }
+        std::cout<<selected.dump()<<'\n';
+        return 0;
+    }
+    check(op == "upload" || op == "promote" || op=="check", "Unknown publication command");
     fs::path folder = argc == 5 ? argv[4] : "dist";
     const auto reviews = readJson(bbnpack::root() / "reviews.json");
     Index changes;
     std::map<std::string, fs::path> paths;
     if (fs::exists(folder)) for (const auto& entry : fs::recursive_directory_iterator(folder)) {
-        if (op == "upload" && entry.path().parent_path() != folder) continue;
+        if (op != "promote" && entry.path().parent_path() != folder) continue;
         if (!entry.path().filename().string().ends_with(".manifest.json")) continue;
         const auto item = readJson(entry.path());
+        if (op=="check" && awaitingReview(item,reviews)) return 3;
+        if (op=="promote" && fs::exists(entry.path().parent_path()/"held.txt")) {
+            check(awaitingReview(item,reviews),"Reviewed pack marked held");
+            continue;
+        }
         validate(item, reviews);
         auto id = field(item, "id");
         check(changes.emplace(id, item).second, "Duplicate candidate " + id);
         paths.emplace(id, entry.path());
+    }
+    if (op=="check") {
+        check(changes.size()==1,"Expected one candidate for review");
+        return 0;
     }
     if (changes.empty()) {
         std::cout << "No changed manifests\n";
