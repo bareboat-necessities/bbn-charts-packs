@@ -1,4 +1,5 @@
 #include "support.hpp"
+#include "common.hpp"
 #include <sqlite3.h>
 #include <chrono>
 #include <filesystem>
@@ -57,6 +58,26 @@ void coverage() {
     rejects([&] { (void)terrainRuns(mask,18); });
     rejects([&] { (void)terrainRuns(nlohmann::json::object(),5); });
 }
+void regionalCoverage() {
+    auto catalog=nlohmann::json::parse(std::ifstream(bbnpack::root()/"regions/catalog.json"));
+    unsigned regions=0;
+    std::uint64_t ranges=0,tiles=0;
+    for (const auto& item:catalog.at("packs")) {
+        if (item.at("type")!="terrain") continue;
+        const auto runs=terrainRuns(item.at("coverage"),12);
+        check(!runs.empty() && runs.back().zoom==12);
+        ++regions;
+        ranges+=runs.size();
+        for (const auto& run:runs) tiles+=run.last-run.first+1;
+    }
+    check(regions==15);
+    std::cout<<regions<<" terrain masks, "<<ranges<<" ranges, "<<tiles<<" tile references including parents and halo\n";
+    rejects([]{verifyHierarchy({});});
+    rejects([]{verifyHierarchy({{0,0,0,0},{2,0,0,0}});});
+    rejects([]{verifyHierarchy({{0,0,0,0},{1,0,0,0},{2,0,0,3}});});
+    rejects([]{verifyHierarchy({{0,0,0,0},{1,0,0,1},{1,0,1,1}});});
+    rejects([]{verifyHierarchy({{0,0,0,0},{1,2,0,1}});});
+}
 void terrain() {
     Fixture fixture;
     fixture.sql("pack.sqlite3",R"(
@@ -101,6 +122,7 @@ void hydro() {
 
 int main() try {
     coverage();
+    regionalCoverage();
     terrain();
     hydro();
     std::cout<<"Terrain coverage, database and hydro verification passed\n";

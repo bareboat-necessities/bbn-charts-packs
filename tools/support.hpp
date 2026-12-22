@@ -10,6 +10,7 @@ struct TerrainRun {
     bool operator==(const TerrainRun&) const = default;
 };
 
+void verifyHierarchy(const std::vector<TerrainRun>& runs);
 std::vector<TerrainRun> terrainRuns(const nlohmann::json& geometry, int zoom);
 nlohmann::json verifyTerrain(const std::filesystem::path& directory,
                              const std::vector<TerrainRun>& expected);

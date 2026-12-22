@@ -15,6 +15,8 @@ The pack carries only the following terrain files.
 - `normalized-terrain-v3/pack.sqlite3` stores terrain schema 3 samples, classifications, error metadata and source contributions. The tile generation key is `bbn-pack-v1` within this immutable revision.
 - `normalized-terrain-v3/runs.txt` lists inclusive horizontal spans as four decimal integers per line in zoom, row, first column, last column order. The generator compares every database key to the expected spans. Workers use the index before opening a database, with at most two cached handles per worker.
 
+The default zoom-12 masks contain 29,515 merged ranges covering 9,678,258 tile references across all 15 regions, including shared tiles and halos. The generator verifies every child interval against its parent row before requesting elevation data and again when validating the database. These counts describe planned coverage. They do not establish that any source has been downloaded or that adjacent heightfields agree.
+
 The current export defaults to zoom 12. `BBN_TERRAIN_ZOOM` controls the level used for generation experiments. BBN still applies mutable chart surface information at display time and can sample other terrain for finer levels. The current exporter does not bake vector-derived depth adjustments into the heightfields. Full-scale coverage, seam comparisons, resource use, and higher-detail acceptance remain unverified.
 
 ## Tides and currents

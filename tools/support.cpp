@@ -17,6 +17,7 @@
 #include <stdexcept>
 #include <string>
 #include <utility>
+#include <tuple>
 
 namespace bbnpack {
 namespace {
@@ -168,6 +169,28 @@ void acquireRegion(const fs::path& binary,const fs::path& cache,Box extent) {
 }
 } // namespace
 
+// The index contains sorted, merged inclusive intervals. Mapping a child
+// interval onto its parent row must fit in one parent interval. Check the
+// entire tree without materializing one record per tile.
+void verifyHierarchy(const std::vector<TerrainRun>& runs) {
+    if (runs.empty() || runs.front()!=TerrainRun{0,0,0,0})
+        throw std::runtime_error("Missing terrain root");
+    const auto key=[](const TerrainRun& r){return std::tuple{r.zoom,r.row,r.first};};
+    for (std::size_t i=1;i<runs.size();++i) {
+        const auto& r=runs[i];
+        const auto& prev=runs[i-1];
+        if (r.zoom<1 || r.zoom>17 || r.row<0 || r.row>=(1<<r.zoom) ||
+            r.first<0 || r.last<r.first || r.last>=(1<<r.zoom) ||
+            key(r)<=key(prev) || (prev.zoom==r.zoom && prev.row==r.row && prev.last+1>=r.first))
+            throw std::runtime_error("Invalid terrain range ordering or extent");
+        auto parent=std::ranges::upper_bound(runs,std::tuple{r.zoom-1,r.row/2,r.first/2},{},key);
+        if (parent==runs.begin()) throw std::runtime_error("Missing terrain ancestor");
+        --parent;
+        if (parent->zoom!=r.zoom-1 || parent->row!=r.row/2 || parent->last<r.last/2)
+            throw std::runtime_error("Incomplete terrain parent coverage");
+    }
+}
+
 std::vector<TerrainRun> terrainRuns(const Json& geometry,int zoom) {
     if (zoom<0 || zoom>17) throw std::runtime_error("Invalid terrain zoom");
     Context context;
@@ -184,10 +207,13 @@ std::vector<TerrainRun> terrainRuns(const Json& geometry,int zoom) {
     std::unique_ptr<const GEOSPreparedGeometry,decltype(destroyPrepared)> mask(
         GEOSPrepare_r(ctx,geom.get()),destroyPrepared);
     if (!mask) throw std::runtime_error("Cannot prepare terrain region");
-    return Quadtree(ctx,mask.get(),zoom).index();
+    auto result=Quadtree(ctx,mask.get(),zoom).index();
+    verifyHierarchy(result);
+    return result;
 }
 
 Json verifyTerrain(const fs::path& directory,const std::vector<TerrainRun>& expected) {
+    verifyHierarchy(expected);
     const auto db = openReadOnly(directory/"pack.sqlite3");
     if (expected.empty() || scalar(db,"PRAGMA application_id")!=0x42424e54 ||
         scalar(db,"PRAGMA user_version")!=3)
