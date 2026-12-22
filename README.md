@@ -38,7 +38,7 @@ For a USB installation keep the manifest and every volume together. A fresh prof
 - [Generator, weekly schedule, validation and rollback](docs/generation.md)
 - [Portable format and installation](docs/format.md)
 - [Terrain, shapes and harmonics](docs/support.md)
-- [Source rights and restrictions](docs/redistribution.md) and [credits](LICENSES/credits.md)
+- [Release notices and source credits](docs/release-notices.md), including [source rights and restrictions](docs/redistribution.md)
 - [Benchmark measurements and limitations](docs/benchmarks.md)
 
 Build the C++20 tools on Debian Trixie amd64 with the following commands.
