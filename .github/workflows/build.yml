@@ -52,6 +52,7 @@ jobs:
       pin: ${{ steps.select.outputs.pin }}
       publish: ${{ steps.select.outputs.publish }}
       trials: ${{ steps.select.outputs.trials }}
+      staged: ${{ steps.select.outputs.staged }}
     steps:
       - name: Install generation toolchain
         run: |
@@ -89,6 +90,7 @@ jobs:
           set -eu
           grep -Ex '[a-f0-9]{40}' generator.sha
           trials='[]'
+          staged=$(jq -c --arg pin "$(cat generator.sha)" '.[$pin].packs | to_entries | map(select(.value.staged_manifest_sha256 != null) | .key)' reviews.json)
           if [ "$TRIAL" = true ] || [ "$GITHUB_EVENT_NAME" = push ] || [ "$GITHUB_EVENT_NAME" = pull_request ]; then
             reviewed=$(native/bbn-pack publish reviewed)
             all=$(native/bbn-pack jobs all)
@@ -98,7 +100,9 @@ jobs:
               selected='[]'
               trials=$(echo "$all" | jq -c --argjson c "$charts" --argjson r "$reviewed" '. - $c - $r' | native/pack-batches)
             elif [ "$GITHUB_EVENT_NAME" = pull_request ]; then
-              selected=$(echo "$charts" | jq -c --argjson r "$reviewed" '. + $r | unique')
+              # Previously staged terrain has already passed the full
+              # native round-trip. Its review commit must not repeat it.
+              selected=$(echo "$charts" | jq -c --argjson r "$reviewed" --argjson s "$staged" '. + ($r - $s) | unique')
             else
               selected=$reviewed
             fi
@@ -108,6 +112,7 @@ jobs:
           matrix=$(printf '%s\n' "$selected" | native/pack-batches)
           echo "$matrix" >> "$GITHUB_STEP_SUMMARY"
           echo "trials=$trials" >> "$GITHUB_OUTPUT"
+          echo "staged=$staged" >> "$GITHUB_OUTPUT"
           echo "matrix=$matrix" >> "$GITHUB_OUTPUT"
           echo "pin=$(cat generator.sha)" >> "$GITHUB_OUTPUT"
           echo "publish=$PUBLISH" >> "$GITHUB_OUTPUT"
@@ -270,7 +275,10 @@ jobs:
         env:
           REBUILD: ${{ inputs.rebuild }}
           PUBLISH: ${{ github.job == 'build' && needs.plan.outputs.publish || 'false' }}
-          GH_TOKEN: ${{ github.job == 'build' && needs.plan.outputs.publish == 'true' && github.token || '' }}
+          # Only main's dedicated regional workflow can save private drafts.
+          STAGED_PACKS: ${{ join(fromJSON(needs.plan.outputs.staged), ' ') }}
+          STAGE_TERRAIN: ${{ inputs.pending_terrain && github.ref == 'refs/heads/main' && github.repository == 'bareboat-necessities/bbn-charts-packs' }}
+          GH_TOKEN: ${{ ((github.job == 'build' && needs.plan.outputs.publish == 'true') || (inputs.pending_terrain && github.ref == 'refs/heads/main' && github.repository == 'bareboat-necessities/bbn-charts-packs')) && github.token || '' }}
         run: |
           set -eu
           export VK_DRIVER_FILES=$(find /usr/share/vulkan/icd.d -name "lvp_icd*.json" -print -quit)
@@ -285,7 +293,7 @@ jobs:
           name: ${{ github.job }}-report-${{ matrix.name }}
           overwrite: true
           path: reports/
-          retention-days: 7
+          retention-days: 30
       - if: always()
         run: df -h .
 
@@ -379,7 +387,7 @@ jobs:
     needs: [plan, compiler]
     if: inputs.pending_terrain && needs.plan.outputs.trials != '[]'
     permissions:
-      contents: read
+      contents: write
     runs-on: ${{ vars.BBN_LARGE_X64_RUNNER || 'ubuntu-24.04' }}
     container: ${{ github.run_attempt == '1' && 'docker.io/library/debian:trixie' || 'public.ecr.aws/docker/library/debian:trixie' }}
     timeout-minutes: 350

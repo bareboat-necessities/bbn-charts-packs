@@ -198,7 +198,7 @@ void candidate(const Json& item) {
 
 // A rights decision only covers the documented use. The second gate binds
 // that decision to a concrete source inventory and a reviewed generation.
-void sourceApproval(const Json& item, const Json& review) {
+void sourceTerms(const Json& item, const Json& review) {
     const auto id=field(item,"id");
     const auto& required=review.at("source_requirements").at(id);
     check(required.is_array() && !required.empty(), "No source inventory for "+id);
@@ -265,6 +265,13 @@ void sourceApproval(const Json& item, const Json& review) {
         check(sources.at("xtide").at("sha256")==review.at("source_reviews").at("xtide").at("archive_sha256"),
               "Unreviewed TCD edition");
     }
+}
+// A draft stays private while the exact installed inventory is reviewed.
+void sourceApproval(const Json& item, const Json& review) {
+    sourceTerms(item,review);
+    const auto id=field(item,"id");
+    const auto& required=review.at("source_requirements").at(id);
+    const auto& sources=item.at("sources");
     check(review.at("packs").contains(id), "No reviewed build for "+id);
     const auto& approval=review.at("packs").at(id);
     check(approval.at("sources")==sources && approval.at("source_ids")==required &&
@@ -511,7 +518,7 @@ void checkRelease(const Json& item, const fs::path& manifest) {
     verifyAssets(actual, expected);
 }
 
-void upload(const Json& item, const fs::path& manifest) {
+void upload(const Json& item, const fs::path& manifest, bool draftOnly=false) {
     auto files = expectedFiles(item, manifest);
     for (const auto& [name, d] : files) {
         if (name == manifestName(item)) continue;
@@ -535,6 +542,7 @@ void upload(const Json& item, const fs::path& manifest) {
         // catalogue before making any new release public.
         return;
     }
+    check(!draftOnly,"Unreviewed candidate must not target a public release");
     checkRelease(item, manifest);
 }
 
@@ -794,6 +802,52 @@ void verifiedReport(const fs::path& dir, const Json& item) {
     if (item.at("type")=="terrain") installedTerrainReport(item,readJson(dir/"installed.json"));
 }
 
+// The normal publisher still requires the exact review and all platform
+// evidence. Only private regional drafts may be saved before that review.
+void stageTerrain(const fs::path& dir, const Json& reviews) {
+    const auto dist=dir/"dist", report=dir/"report";
+    unsigned staged=0;
+    for (const auto& entry:fs::directory_iterator(dist)) {
+        if (!entry.path().filename().string().ends_with(".manifest.json")) continue;
+        const auto item=readJson(entry.path());
+        candidate(item);
+        check(item.at("type")=="terrain" && item.at("id")!="world-3d","Only regional terrain may be staged");
+        sourceTerms(item,reviews.at(pin()));
+        verifiedReport(report,item);
+        check(digest(report/manifestName(item)).hash==digest(entry.path()).hash,"Stage report differs from packed manifest");
+        upload(item,entry.path(),true);
+        ++staged;
+    }
+    check(staged==1,"Expected one regional terrain candidate");
+}
+
+void stagedReview(const Json& item,const fs::path& manifest,const Json& reviews) {
+    validate(item,reviews);
+    check(item.at("type")=="terrain" && item.at("id")!="world-3d","Only regional terrain may be reused");
+    const auto& approval=reviews.at(pin()).at("packs").at(field(item,"id"));
+    check(approval.at("staged_manifest_sha256")==digest(manifest).hash,
+          "Reviewed staged manifest digest differs");
+    verifiedReport(manifest.parent_path(),item);
+}
+
+void verifyStaged(const fs::path& report,const Json& reviews) {
+    unsigned found=0;
+    for (const auto& entry:fs::directory_iterator(report)) {
+        if (!entry.path().filename().string().ends_with(".manifest.json")) continue;
+        const auto item=readJson(entry.path());
+        stagedReview(item,entry.path(),reviews);
+        const auto info=findRelease(tag(item));
+        check(!info.is_null(),"Missing staged terrain release");
+        const auto required=expectedFiles(item,entry.path());
+        const auto actual=assets(info);
+        check(actual.size()==required.size(),"Unexpected staged terrain assets");
+        verifyAssets(actual,required);
+        if (!info.at("draft").get<bool>()) publicRelease(info,tag(item));
+        ++found;
+    }
+    check(found==1,"Expected one reviewed staged terrain report");
+}
+
 // Report every requested pack even when some runners failed before creating a manifest.
 void inventory(const fs::path& folder) {
     Index built;
@@ -977,6 +1031,7 @@ void selftest() {
     check(!awaitingReview(item,reviews),"Reviewed pack held");
     auto unreviewed=reviews;
     unreviewed[pin()]["packs"].erase("brazil-raster");
+    sourceTerms(item,unreviewed.at(pin())); // private staging may precede exact review
     check(awaitingReview(item,unreviewed),"Missing build review ignored");
     item["operation"] = "script";
     reject([&]{awaitingReview(item,unreviewed);});
@@ -1157,7 +1212,7 @@ int publish(int argc, char** argv) {
         return 0;
     }
     check(argc == 3 || (argc == 5 && std::string(argv[3]) == "--folder"),
-          "Usage: publish inventory|reviewed|check|upload|promote|maintain|compact-notes|verify-public|verify-bytes|selftest [--folder DIR]");
+          "Usage: publish inventory|reviewed|check|upload|stage-terrain|verify-staged|promote|maintain|compact-notes|verify-public|verify-bytes|selftest [--folder DIR]");
     const std::string op = argv[2];
     if (op=="verify-public" || op=="verify-bytes") {
         check(argc==3,"Public checks only use published data");
@@ -1177,6 +1232,13 @@ int publish(int argc, char** argv) {
             selected.push_back(id);
         }
         std::cout<<selected.dump()<<'\n';
+        return 0;
+    }
+    if (op=="stage-terrain" || op=="verify-staged") {
+        check(argc==5,"A directory is required");
+        const auto reviews=readJson(bbnpack::root()/"reviews.json");
+        if (op=="stage-terrain") stageTerrain(argv[4],reviews);
+        else verifyStaged(argv[4],reviews);
         return 0;
     }
     check(op == "upload" || op == "promote" || op=="check", "Unknown publication command");

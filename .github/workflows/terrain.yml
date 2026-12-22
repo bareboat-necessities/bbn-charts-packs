@@ -2,14 +2,14 @@ name: Regional terrain validation
 on:
   push:
     branches: [main]
-    paths: [generator.sha]
+    paths: [generator.sha, .github/workflows/terrain.yml]
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
   regional:
-    # The reusable workflow declares publication jobs. Those jobs are
-    # skipped in this mode. The trial matrix itself has contents: read.
+    # Main-only trials save verified regional packs as private drafts.
+    # Public promotion remains gated by exact review records.
     permissions:
       contents: write
     uses: ./.github/workflows/build.yml

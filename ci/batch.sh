@@ -45,7 +45,17 @@ for id in "$@"; do
     started=$SECONDS
     result=failed
     oom_before=$(oom_count)
-    if generate; then
+    if [[ $PUBLISH == true && $GITHUB_EVENT_NAME == push && " ${STAGED_PACKS:-} " == *" $id "* ]]; then
+        # The reviewed report is committed by the maintainer. Recheck its
+        # exact manifest and remote volume digests; don't rebuild the relief.
+        mkdir "$scratch/report"
+        cp docs/results/staged/"$id"/{"$id".manifest.json,installed.json,verified.txt} "$scratch/report/"
+        if GH_TOKEN="$token" native/bbn-pack publish verify-staged --folder "$scratch/report"; then
+            result=passed
+        else
+            result=failed
+        fi
+    elif generate; then
         if [[ $PUBLISH == true && ! -s $scratch/report/unchanged ]]; then
             if native/bbn-pack publish check --folder "$scratch/dist"; then
                 GH_TOKEN="$token" native/bbn-pack publish upload --folder "$scratch/dist" && result=passed
@@ -53,6 +63,12 @@ for id in "$@"; do
                 printf '%s\n' "$id" > "$scratch/report/held.txt"
                 echo "::warning::$id verified but awaiting release review"
                 result=held
+            fi
+        elif [[ ${STAGE_TERRAIN:-false} == true && ! -s $scratch/report/unchanged ]]; then
+            if GH_TOKEN="$token" native/bbn-pack publish stage-terrain --folder "$scratch"; then
+                result=passed
+            else
+                result=failed
             fi
         else
             result=passed
