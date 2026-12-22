@@ -7,8 +7,8 @@ work=$(mktemp -d)
 trap 'rm -rf -- "$work"' EXIT
 cd "$work"
 "$generator" jobs all | "$planner" > plan
-[[ $(grep -o '"name":' plan | wc -l) == 12 ]]
-[[ $(grep -o '"terrain-[0-9]*"' plan | wc -l) == 7 ]]
+[[ $(grep -o '"name":' plan | wc -l) == 13 ]]
+[[ $(grep -o '"terrain-[0-9]*"' plan | wc -l) == 8 ]]
 [[ $(echo '[]' | "$planner") == '[]' ]]
 for selection in noaa vector virtual terrain region:japan osea-japan world-3d weekly; do
     "$generator" jobs "$selection" | "$planner" > subset

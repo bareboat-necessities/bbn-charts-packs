@@ -37,6 +37,13 @@ void rights() {
             packs.erase("noaa-gulf");
             packs.erase("noaa-gulf-3d");
         }
+        if (&review!=&registry.at(pin) && required.contains("noaa-west-north")) {
+            for (std::string suffix:{"","-3d"}) {
+                packs["noaa-west-north"+suffix]=packs.at("noaa-west"+suffix);
+                packs.erase("noaa-west"+suffix);
+                packs.erase("noaa-north"+suffix);
+            }
+        }
         check(required.size()==packs.size(),"Source requirements differ from catalogue");
         for (const auto& [id,pack]:packs.items()) {
             const auto& inputs=required.at(id);
@@ -130,8 +137,8 @@ void schedule() {
     check(select(packs, "europe", 1).size() == 10, "European selection");
     check(select(packs, "region:noaa-east", 1).size() == 2, "Regional selection");
     check(select(packs, "region:noaa-gulf", 1).size() == 2, "Gulf selection");
-    check(select(packs, "noaa", 1).size() == 10, "Five NOAA regions and matching terrain");
-    check(select(packs, "terrain", 1).size() == 15, "Terrain selection");
+    check(select(packs, "noaa", 1).size() == 12, "Six NOAA regions and matching terrain");
+    check(select(packs, "terrain", 1).size() == 16, "Terrain selection");
     check(select(packs, "region:world-shapes", 1) == Json::array({"world-shapes","world-3d"}), "World terrain selection");
     check(select(packs, "osea-japan", 1) == Json::array({"osea-japan"}), "Single selection");
     reject([&]{ select(packs, "../typo", 1); });

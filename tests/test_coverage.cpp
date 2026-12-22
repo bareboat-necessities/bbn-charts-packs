@@ -33,7 +33,7 @@ void catalog() {
     auto rows = Json::parse(std::ifstream(root()/"regions/catalog.json"));
     std::map<std::string, Json> index;
     for (auto& item : rows.at("packs")) index.emplace(item.at("id").get<std::string>(), item);
-    require(index.size() == 33 && rows.at("packs").size() == 33, "Unexpected catalogue size");
+    require(index.size() == 35 && rows.at("packs").size() == 35, "Unexpected catalogue size");
     // Check the full area, including offshore waters without a chart fixture.
     auto original = read(Json::parse(R"({"type":"Polygon","coordinates":[[
         [-102,35],[-102,18],[-85,9],[-55,9],[-50,42],[-64,48],
@@ -43,6 +43,14 @@ void catalog() {
     auto both = checked(GEOSUnion_r(ctx(), east.get(), gulf.get()));
     require(GEOSEquals_r(ctx(), original.get(), both.get()) == 1 &&
             GEOSTouches_r(ctx(), east.get(), gulf.get()) == 1, "Gap or overlap in NOAA East/Gulf split");
+    auto pacificCoast = read(Json::parse(R"({"type":"MultiPolygon","coordinates":[[
+        [[-180,90],[-180,48],[-147,44],[-132,25],[-113,27],[-110,48],[-114,61],
+         [-100,75],[-100,90],[-180,90]]],[[[155,90],[155,48],[180,48],[180,90],[155,90]]]]})"));
+    auto west = read(index.at("noaa-west").at("coverage"));
+    auto north = read(index.at("noaa-north").at("coverage"));
+    auto coast = checked(GEOSUnion_r(ctx(), west.get(), north.get()));
+    require(GEOSEquals_r(ctx(), pacificCoast.get(), coast.get()) == 1 &&
+            GEOSTouches_r(ctx(), west.get(), north.get()) == 1, "Gap or overlap in NOAA West/North split");
     for (const auto* id : {"brazil-raster", "peru-raster"}) {
         const auto& row = index.at(id);
         require(!row.contains("terrain"), "Unexpected raster-specific relief");
@@ -68,13 +76,14 @@ void catalog() {
             ++relief;
         }
     }
-    require(relief == 15, "Expected 15 terrain selections");
+    require(relief == 16, "Expected 16 terrain selections");
     const std::map<std::string, std::vector<std::pair<double,double>>> points = {
         {"world-3d", {{-179.9,-70},{179.9,75},{-77,-12},{140,35},{0,0}}},
         {"noaa-east", {{-76.4,38.1},{-66.1,18.4},{-80.14,25.77}}},
         {"noaa-gulf", {{-89.9,29.9},{-82.6,27.7},{-94.8,29.3},{-81.8,24.45}}},
         {"noaa-lakes-rivers", {{-73.92,41.25},{-87,44},{-122.8,45.63}}},
-        {"noaa-west-north", {{179.9,52},{-179.9,52},{-122,37}}},
+        {"noaa-west", {{-122,37},{-124,46},{-122.35,47.6}}},
+        {"noaa-north", {{179.9,52},{-179.9,52},{-134.4,58.3},{-156.8,71.3}}},
         {"noaa-pacific", {{-157.84,21.3},{144.75,13.4}}},
         {"osea-europe-north", {{5.73,58.97},{27.8,58},{31.6,61},{35.5,62}}},
         {"osea-europe-northwest", {{2.33,48.85},{14.4,50.08},{-2.2,53.48},{4.9,52.4}}},
@@ -109,7 +118,7 @@ void noaaCases(const fs::path& source, const fs::path& active) {
     };
     setEdition(1);
     auto result = plan("noaa", source, active);
-    require(result.at("packs").at("noaa-west-north") == Json::array({"US1TEST1"}) &&
+    require(result.at("packs").at("noaa-north") == Json::array({"US1TEST1"}) &&
             result.at("shared_references") == 0, "Incorrect date line or cancelled chart handling");
     setEdition(2);
     rejects([&]{ plan("noaa", source, active); }, "inventory mismatch");

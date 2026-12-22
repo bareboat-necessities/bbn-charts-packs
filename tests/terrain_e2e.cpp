@@ -180,7 +180,7 @@ void cohort(const fs::path& viewer, const fs::path& exporter) {
         }
         fs::remove(terrain/"pack.sqlite3");
     }
-    check(ids.size()==15,"Missing terrain regions");
+    check(ids.size()==16,"Missing terrain regions");
     const auto install = work.path/"installed";
     run({viewer.string(),"--offline","--packs-dir",install.string(),"--install-pack-dir",output.string()});
     const auto moved = work.path/"海 relocated";

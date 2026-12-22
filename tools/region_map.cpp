@@ -77,7 +77,7 @@ void sync(Json& rows, const Path& bbn) {
 }
 
 void render(const Json& rows, std::ostream& out) {
-    constexpr std::array colors{"#14788b","#b65324","#585bac","#8b3582","#59811c"};
+    constexpr std::array colors{"#14788b","#b65324","#585bac","#8b3582","#59811c","#235fab"};
     out << R"(<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 1248">
 <rect width="960" height="1248" fill="#fff"/>
 <g font-family="sans-serif" font-size="16" fill="#162e40">

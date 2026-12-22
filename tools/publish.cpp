@@ -88,7 +88,7 @@ Index indexPacks(const Json& source) {
 
 const Index& definitions() {
     static const Index index = indexPacks(readJson(bbnpack::root() / "regions/catalog.json"));
-    check(index.size() == 33, "Expected 33 logical packs");
+    check(index.size() == 35, "Expected 35 logical packs");
     return index;
 }
 
@@ -640,8 +640,8 @@ void inventory(const fs::path& folder) {
             std::cout << "| " << id << " | missing or failed | — | — | blocked |\n";
         }
     }
-    std::cout << "\nVerified " << built.size() << "/33. Release evidence accepted for " << approved
-              << "/33. Virtual manifests exclude provider downloads. This check publishes nothing.\n";
+    std::cout << "\nVerified " << built.size() << "/35. Release evidence accepted for " << approved
+              << "/35. Virtual manifests exclude provider downloads. This check publishes nothing.\n";
     check(built.size()==definitions().size(), "Incomplete full pack build");
     consistent(built);
 }

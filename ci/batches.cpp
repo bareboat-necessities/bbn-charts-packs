@@ -12,10 +12,10 @@ using Names = std::vector<std::string>;
 
 namespace {
 // Rounded phase totals in seconds from Actions run 50972692471.
-// East and Gulf divide the former combined weight by cell count. These are weights, not timeouts. Unknown regions get a neutral weight.
+// Split NOAA regions divide their former combined weights by cell count. These are weights, not timeouts. Unknown regions get a neutral weight.
 int weight(const std::string& id) {
     static const std::map<std::string,int> seconds{
-        {"noaa-east",299},{"noaa-gulf",127},{"noaa-west-north",254},{"noaa-lakes-rivers",125},{"noaa-pacific",59},
+        {"noaa-east",299},{"noaa-gulf",127},{"noaa-west",111},{"noaa-north",143},{"noaa-lakes-rivers",125},{"noaa-pacific",59},
         {"osea-europe-north",316},{"osea-europe-northwest",233},{"osea-europe-southwest",132},
         {"osea-europe-southeast",86},{"osea-japan",56},{"osea-australia-east",40},
         {"osea-australia-west",25},{"osea-australia-other",10},{"osea-africa-mideast",15},
