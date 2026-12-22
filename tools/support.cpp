@@ -360,11 +360,18 @@ Json verifyHydro(const fs::path& directory,int days) {
         LEFT JOIN products p ON p.station=s.id AND p.kind=0
         LEFT JOIN files f ON f.path=p.path
         LEFT JOIN supplemental e ON e.station=s.id AND e.kind=3
+        LEFT JOIN reference_event_denials d ON d.station=s.id
         WHERE b.id IS NULL OR b.x0<>s.lon OR b.y0<>s.lat OR b.x1<>s.lon OR b.y1<>s.lat
         OR s.subordinate IS NULL OR s.subordinate NOT IN (0,1)
         OR (s.product<>2 AND p.path IS NOT NULL AND p.path NOT LIKE 'noaa/%')
         OR (s.subordinate=0 AND f.path IS NULL AND u.station IS NULL)
-        OR (s.subordinate=1 AND e.station IS NULL AND u.station IS NULL)
+        OR (s.product IN (0,1) AND e.station IS NULL AND u.station IS NULL AND d.station IS NULL)
+        OR (d.station IS NOT NULL AND (
+            u.station IS NOT NULL OR e.station IS NOT NULL OR s.subordinate<>0 OR
+            p.path IS NULL OR d.reason IS NULL OR
+            NOT ((s.product=0 AND d.reason='NOAA returned no MLLW high/low events for this window')
+              OR (s.product=1 AND d.reason IN ('NOAA does not provide current predictions for this station',
+                                               'NOAA reports weak and variable currents for this bin')))))
         OR (u.station IS NOT NULL AND (
             p.station IS NOT NULL OR e.station IS NOT NULL OR u.reason IS NULL OR
             NOT ((s.product=1 AND u.reason IN ('NOAA does not provide current predictions for this station',
@@ -379,6 +386,7 @@ Json verifyHydro(const fs::path& directory,int days) {
                   "LEFT JOIN files f ON p.path=f.path WHERE s.id IS NULL OR f.path IS NULL OR p.kind<>0") ||
         scalar(db,"SELECT count(*) FROM files WHERE path NOT IN (SELECT path FROM products)") ||
         scalar(db,"SELECT count(*) FROM supplemental e LEFT JOIN stations s ON e.station=s.id WHERE s.id IS NULL") ||
+        scalar(db,"SELECT count(*) FROM reference_event_denials d LEFT JOIN stations s ON d.station=s.id WHERE s.id IS NULL") ||
         scalar(db,"SELECT count(*) FROM unavailable u LEFT JOIN stations s ON u.station=s.id WHERE s.id IS NULL"))
         throw std::runtime_error("Unbound hydro products or unexpected live data");
     if (scalar(db,R"(
@@ -428,6 +436,7 @@ Json verifyHydro(const fs::path& directory,int days) {
         checkProduct(path,events.integer(2),1u<<18);
     }
     Json result={{"station_counts",counts},{"unavailable",unavailable},{"forecast_days",days},
+            {"reference_event_denials",scalar(db,"SELECT count(*) FROM reference_event_denials")},
             {"valid_from",begin},{"expires",end},{"hydro_provider","NOAA CO-OPS"},{"tide_datum","MLLW"}};
     if (canadian) {
         result["hydro_provider"]="NOAA CO-OPS + CHS IWLS";

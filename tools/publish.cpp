@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Mikhail Grushinskiy
 #include "common.hpp"
+#include "audit.hpp"
 #include "support.hpp"
 
 #include <nlohmann/json.hpp>
@@ -249,7 +250,7 @@ void sourceApproval(const Json& item, const Json& review) {
             needs("pangaea-972153");
             needs("gebco-2026");
             for (auto key:{"no-kartverket-50m","fi-syke-2016","pangaea-938628",
-                           "es-socib-2026","emodnet-dtm-2024"}) {
+                           "es-socib-2026","emodnet-dtm-2024","nl-rws-grids"}) {
                 needs(key);
                 check(sources.at(group).at("sha256")==review.at("source_reviews").at(key).at("catalogue_sha256"),
                       id+" has an unreviewed European depth catalogue for "+key);
@@ -287,6 +288,12 @@ void sourceApproval(const Json& item, const Json& review) {
     const auto& approval=review.at("packs").at(id);
     check(approval.at("sources")==sources && approval.at("source_ids")==required &&
           approval.at("input_sha256")==item.at("input_sha256"),"Changed sources require review");
+    if (id=="tides-currents") {
+        check(item.contains("reference_event_denials") && item.at("reference_event_denials").is_number_integer() &&
+              item.at("reference_event_denials")>=0 && approval.contains("reference_event_denials") &&
+              approval.at("reference_event_denials")==item.at("reference_event_denials"),
+              "Missing or changed reference event denial count");
+    }
     if (id=="world-shapes")
         check(approval.at("basemap_sources")==item.at("basemap_sources"),
               "Changed basemap editions or mesh fingerprints");
@@ -605,30 +612,7 @@ void renameAsset(const Json& asset, const std::string& name) {
     check(response.at("name") == name && response.at("id") == asset.at("id"), "Failed to rename asset");
 }
 
-// A complete set of IDs alone does not show that adjacent regions installed
-// the same revision of a shared chart. Compare the native reader's fingerprints
-// within each upstream collection before allowing any drafts to become public.
-struct ChartRevisions {
-    std::map<std::pair<std::string,std::string>,std::string> seen;
-
-    void add(const std::string& collection, const Json& installed) {
-        check(installed.is_object() && !installed.empty(),"Missing chart revisions");
-        for (const auto& [id,value]:installed.items()) {
-            const auto digest=value.get<std::string>();
-            check(!id.empty() && std::regex_match(digest,digestPattern),"Invalid chart revision in "+collection);
-            const auto it=seen.try_emplace(std::make_pair(collection,id),digest).first;
-            check(it->second==digest,"Conflicting installed revisions for "+collection+" chart "+id);
-        }
-    }
-
-    void report(const Json& item, const fs::path& dir) {
-        if (item.at("type")!="vector") return;
-        const auto installed=readJson(dir/"installed.json");
-        check(installed.size()==item.at("chart_count") && installed==readJson(dir/"prepared.json"),
-              "Installed revisions differ from preparation for "+field(item,"id"));
-        add(field(item,"collection"),installed);
-    }
-};
+using bbnpack::generation::ChartRevisions;
 
 void promote(const Index& changes, const std::map<std::string, fs::path>& files) {
     Workspace work;
@@ -959,6 +943,11 @@ void selftest() {
     chsReview["eligible_stations"]=2;
     hydroReview["packs"]["tides-currents"]={{"input_sha256",hash},{"sources",hydro.at("sources")},
         {"source_ids",hydroReview.at("source_requirements").at("tides-currents")}};
+    reject([&]{sourceApproval(hydro,hydroReview);});
+    hydro["reference_event_denials"]=0;
+    hydroReview["packs"]["tides-currents"]["reference_event_denials"]=1;
+    reject([&]{sourceApproval(hydro,hydroReview);});
+    hydroReview["packs"]["tides-currents"]["reference_event_denials"]=0;
     sourceApproval(hydro,hydroReview);
     chsReview["catalogue_sha256"]=std::string(64,'f');
     reject([&]{sourceApproval(hydro,hydroReview);});
@@ -1006,6 +995,28 @@ void selftest() {
             build["source_ids"]=sources;
         }
         sourceApproval(coastal,au);
+    }
+    // European chart inputs in any acquisition halo require the exact
+    // catalogue reviewed for the five Dutch model grids.
+    {
+        auto eu=mixed;
+        auto crossing=combined;
+        crossing["sources"]["europe"]={{"sha256",hash}};
+        eu["source_reviews"]["osea-v6"]["catalogue_sha256"]["europe"]=hash;
+        auto& sources=eu["source_requirements"]["osea-japan-3d"];
+        auto& build=eu["packs"]["osea-japan-3d"];
+        build["sources"]=crossing.at("sources");
+        for (const char* key:{"pangaea-972152","pangaea-972153","no-kartverket-50m","fi-syke-2016",
+                              "pangaea-938628","es-socib-2026","emodnet-dtm-2024","nl-rws-grids"}) {
+            reject([&]{sourceApproval(crossing,eu);});
+            eu["source_reviews"][key]=record;
+            eu["source_reviews"][key]["catalogue_sha256"]=hash;
+            sources.push_back(key);
+            build["source_ids"]=sources;
+        }
+        sourceApproval(crossing,eu);
+        eu["source_reviews"]["nl-rws-grids"]["catalogue_sha256"]=std::string(64,'d');
+        reject([&]{sourceApproval(crossing,eu);});
     }
     auto changedCatalogue=combined;
     changedCatalogue["sources"]["noaa"]["active_sha256"]=std::string(64,'d');

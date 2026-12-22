@@ -162,6 +162,8 @@ void hydro() {
         CREATE TABLE products(station,kind,path);
         CREATE TABLE files(path,bytes,start,end,checksum);
         CREATE TABLE supplemental(station,kind,checksum);
+        CREATE TABLE reference_event_denials(station INTEGER PRIMARY KEY,reason TEXT NOT NULL);
+        INSERT INTO reference_event_denials VALUES(1,'NOAA returned no MLLW high/low events for this window');
         INSERT INTO stations VALUES(1,0,0,2,2),(2,1,1,3,3),(3,1,0,4,4);
         INSERT INTO bounds VALUES(1,2,2,2,2),(2,3,3,3,3),(3,4,4,4,4);
         INSERT INTO unavailable VALUES(3,'NOAA does not provide current predictions for this station');
@@ -178,6 +180,17 @@ void hydro() {
     const auto series=fixture.path/"noaa/4f00c3653735bf83.bin";
     std::ofstream(series,std::ios::binary) << samples;
     std::ofstream(fixture.path/"noaa/2-3.bin",std::ios::binary) << "fixture";
+    check(verifyHydro(fixture.path,1).at("reference_event_denials")==1);
+    fixture.sql("hydro.sqlite","DELETE FROM reference_event_denials");
+    rejects([&]{(void)verifyHydro(fixture.path,1);});
+    fixture.sql("hydro.sqlite","INSERT INTO reference_event_denials VALUES(1,'HTTP 403')");
+    rejects([&]{(void)verifyHydro(fixture.path,1);});
+    fixture.sql("hydro.sqlite","UPDATE reference_event_denials SET reason='NOAA returned no MLLW high/low events for this window'");
+    for (int id : {2,3,99}) {
+        fixture.sql("hydro.sqlite",("UPDATE reference_event_denials SET station="+std::to_string(id)).c_str());
+        rejects([&]{(void)verifyHydro(fixture.path,1);});
+    }
+    fixture.sql("hydro.sqlite","UPDATE reference_event_denials SET station=1");
     check(verifyHydro(fixture.path,1).at("unavailable")==1);
     fixture.sql("hydro.sqlite","UPDATE unavailable SET reason='NOAA reports weak and variable currents for this bin' WHERE station=3");
     check(verifyHydro(fixture.path,1).at("unavailable")==1);

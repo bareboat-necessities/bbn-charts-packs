@@ -202,7 +202,7 @@ void installedUnion(const fs::path& dir) {
         manifest["sources"]["europe"]["sha256"] = "release";
         writeText(root / (id + ".manifest.json"), manifest.dump());
         writeText(root / "coverage.json", Json{{"europe", coverage}}.dump());
-        Json records = {{"openseamap:b", "shared"}, {id == "north" ? "openseamap:a" : "openseamap:c", "local"}};
+        Json records = {{"openseamap:b", std::string(64, 'b')}, {id == "north" ? "openseamap:a" : "openseamap:c", std::string(64, 'a')}};
         writeText(root / "prepared.json", records.dump());
         writeText(root / "installed.json", records.dump());
     }
@@ -216,8 +216,16 @@ void installedUnion(const fs::path& dir) {
     changed["sources"]["europe"].erase("generation");
     writeText(manifest, changed.dump());
     auto records = readJson(south / "installed.json");
+    // The counts and source are unchanged, and each region agrees with
+    // its own preparation. A different revision of b must still fail.
+    records["openseamap:b"] = std::string(64, 'c');
+    writeText(south / "installed.json", records.dump());
+    writeText(south / "prepared.json", records.dump());
+    reject([&]{ audit(index, dir); });
+    records["openseamap:b"] = std::string(64, 'b');
+    writeText(south / "prepared.json", records.dump());
     records.erase("openseamap:c");
-    records["openseamap:unexpected"] = "local";
+    records["openseamap:unexpected"] = std::string(64, 'a');
     writeText(south / "installed.json", records.dump());
     reject([&]{ audit(index, dir); });
     writeText(south / "prepared.json", records.dump());
