@@ -88,8 +88,21 @@ For cleanup, the 14-day grace period starts at publication for public assets. Dr
 
 Edit the chart and matching relief definitions in `regions/catalog.json`.
 Keep both polygons identical, map the region to a supported provider, add a
-visual comparison and record the required sources. Run the inventory tests
-and regenerate the map with `native/region_map`. The definitions file plans
+visual comparison and record the required sources.
+
+The inventory assertions protect the agreed release scope. When adding a
+new chart and terrain pair, update the definition and terrain counts in
+`tests/test_coverage.cpp` and the installed terrain count in
+`tests/terrain_e2e.cpp`. For example, one additional vector pair changes
+39 definitions and 18 terrain selections to 41 and 19. Add representative
+points for the new region and its boundaries, check the full source union
+and verify identical masks for the pair. Run the native inventory and
+terrain tests. Keep the 39 and 18 checks when only moving a boundary.
+
+Preview the map with `native/region_map --preview < regions/catalog.json > preview.svg`.
+The legend expands for additional regions in a collection. Regenerate
+`regions/coverage.svg` with `native/region_map` before running CTest.
+The definitions file plans
 builds. Only the verified release manifests enter the version 1 catalogue at
 `releases/download/catalog-v1/catalog.json`. Each manifest includes the ID,
 region, collection, coverage, revision, volumes and checksums. The reader

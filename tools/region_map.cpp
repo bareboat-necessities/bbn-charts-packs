@@ -76,11 +76,10 @@ void sync(Json& rows, const Path& bbn) {
     }
 }
 
-void render(const Json& rows, std::ostream& out) {
+void render(const Json& rows, std::ostream& svg) {
+    std::ostringstream out;
     constexpr std::array colors{"#14788b","#b65324","#585bac","#8b3582","#59811c","#235fab","#af3c71"};
-    out << R"(<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 1248">
-<rect width="960" height="1248" fill="#fff"/>
-<g font-family="sans-serif" font-size="16" fill="#162e40">
+    out << R"(<g font-family="sans-serif" font-size="16" fill="#162e40">
 <text x="24" y="36" font-weight="bold" font-size="22">BBN geographical selections</text>
 <text x="24" y="62">Longitude and latitude in degrees. Overlap includes shared charts. These outlines show selection areas only.</text>
 )";
@@ -101,7 +100,10 @@ void render(const Json& rows, std::ostream& out) {
         auto scale = std::min(540/(east-west),240/(north-south));
         auto x = [&](double lon){ return std::round((50+(lon-west)*scale)*100)/100; };
         auto y = [&](double lat){ return std::round((top+(north-lat)*scale)*100)/100; };
-        out << "<rect x='10' y='" << top-5 << "' width='940' height='279' fill='#f1f7fa'/>\n";
+        // Leave room for the last legend row even as a collection grows.
+        const int spacing = items.size() > 6 ? 34 : 38;
+        const int height = std::max(279, 70 + (static_cast<int>(items.size()) - 1) * spacing);
+        out << "<rect x='10' y='" << top-5 << "' width='940' height='" << height << "' fill='#f1f7fa'/>\n";
         for (int lon=-180; lon<=180; lon+=30) {
             if (lon < west || lon > east) continue;
             out << "<path d='M" << x(lon) << ' ' << top << 'V' << y(south) << "' stroke='#c5d4db'/>\n"
@@ -112,9 +114,10 @@ void render(const Json& rows, std::ostream& out) {
             out << "<path d='M50 " << y(lat) << 'H' << x(east) << "' stroke='#c5d4db'/>\n"
                 << "<text text-anchor='end' x='46' y='" << y(lat)+6 << "'>" << lat << "</text>\n";
         }
-        int i = 0;
-        for (auto* item : items) {
-            auto color = colors.at(i);
+        for (std::size_t i = 0; i < items.size(); ++i) {
+            const auto* item = items[i];
+            const std::string color = i < colors.size() ? colors[i] :
+                "hsl(" + std::to_string((i * 137) % 360) + ",65%,33%)";
             auto name = item->at("id").get<std::string>();
             require(name.find_first_not_of("abcdefghijklmnopqrstuvwxyz-0123456789") == name.npos, "Unsafe pack ID");
             out << "<path d='";
@@ -125,14 +128,17 @@ void render(const Json& rows, std::ostream& out) {
                     out << 'Z';
                 }
             }
-            auto line = top + 40 + i++ * (items.size()>6 ? 34 : 38);
+            const int line = top + 40 + static_cast<int>(i) * spacing;
             out << "' stroke='" << color << "' fill='" << color << "' fill-rule='evenodd' fill-opacity='0.49'/>\n"
                 << "<rect x='628' y='" << line-14 << "' width='16' height='16' fill='" << color << "'/>\n"
                 << "<text x='656' y='" << line << "'>" << name << "</text>\n";
         }
-        top += 290;
+        top += height + 11;
     }
-    out << "</g></svg>\n";
+    const int height = top + 6;
+    svg << "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 960 " << height << "\">\n"
+        << "<rect width=\"960\" height=\"" << height << "\" fill=\"#fff\"/>\n"
+        << out.str() << "</g></svg>\n";
 }
 
 void save(const Path& path, const std::string& contents) {
@@ -146,7 +152,11 @@ void save(const Path& path, const std::string& contents) {
 } // namespace
 
 int main(int argc, char** argv) try {
-    require(argc == 1 || argc == 2, "Supply an optional chartplotter checkout to update sheet footprints");
+    require(argc == 1 || argc == 2, "Usage: region_map [--preview | CHARTPLOTTER_CHECKOUT]");
+    if (argc == 2 && std::string_view(argv[1]) == "--preview") {
+        render(Json::parse(std::cin).at("packs"), std::cout);
+        return 0;
+    }
     auto dir = root()/"regions";
     auto catalog = Json::parse(std::ifstream(dir/"catalog.json"));
     auto& rows = catalog.at("packs");

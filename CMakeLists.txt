@@ -35,5 +35,7 @@ if(BUILD_TESTING)
     target_link_libraries(test_${name} PRIVATE pack_core)
     add_test(NAME ${name} COMMAND test_${name})
   endforeach()
+  add_test(NAME region_preview COMMAND bash "${CMAKE_CURRENT_SOURCE_DIR}/tests/region_map.sh"
+    "$<TARGET_FILE:region_map>" "${CMAKE_CURRENT_SOURCE_DIR}/regions")
   add_test(NAME publication COMMAND bbn-pack publish selftest)
 endif()
