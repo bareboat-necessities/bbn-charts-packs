@@ -106,6 +106,10 @@ Native generation compares the NOAA station inventory with the prepared database
 
 ## Verify public distribution
 
+After promotion the publisher reads the public catalogue back and compares the entire snapshot with the intended entries, including retained revisions. A retry that finds the intended snapshot already in place repeats this check. The publisher checks each public manifest and GitHub asset digest and prints the number of verified entries against the total in the definitions. This permits a staged rollout while keeping incomplete coverage visible. A failed readback fails the job. Inspect the public URLs and rerun verification before retrying publication, since the release may already be visible.
+
+Both virtual manifests must declare the matching built-in operation, forbid redistribution, have empty components, zero installed files and bytes, and carry the SHA-256 digest of empty content. The release contains only the manifest.
+
 Run `native/bbn-pack publish verify-public` with GitHub CLI read access. It fetches the public catalogue and manifests over unauthenticated HTTPS, compares every item to the local definitions and checks GitHub's uploaded asset states, canonical URLs, byte sizes and SHA-256 digests. It requires one instruction manifest and no volumes for each virtual raster operation. It checks that the catalogue digest still matches at the end. A partial rollout prints the verified entries as JSON lines and exits unsuccessfully with missing IDs. Drafts and prereleases fail.
 
 Use `native/bbn-pack publish verify-bytes` to independently download and hash every public volume too. Budget for the entire collection's network traffic and one volume of temporary space. Neither command writes to GitHub.

@@ -98,6 +98,9 @@ std::string tag(const Json& item) {
 
 std::string manifestName(const Json& item) { return field(item, "id") + ".manifest.json"; }
 
+constexpr std::string_view emptyContent =
+    "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855";
+
 void validateFormat(const Json& item) {
     const auto id = field(item, "id");
     const auto& expected = definitions().at(id);
@@ -136,7 +139,9 @@ void validateFormat(const Json& item) {
     if (item.at("collection")=="europe" && item.at("type")=="vector")
         check(total < 2000000000ULL, "European chart pack exceeds aggregate download budget: "+id);
     if (raster) {
-        check(item.at("installed_size") == 0 && item.at("file_count") == 0 && item.at("operation") == id,
+        check(item.at("installed_size") == 0 && item.at("file_count") == 0 && item.at("operation") == id &&
+              item.at("redistribution") == false && item.at("components") == Json::object() &&
+              field(item,"content_sha256") == emptyContent,
               "Virtual packs cannot contain raster data or custom operations");
     } else {
         check(item.at("installed_size").is_number_unsigned() && item.at("installed_size") > 0 &&
@@ -518,7 +523,12 @@ void publicRelease(const Json& info,const std::string& name) {
 
 // Read the same unauthenticated URLs as a new installation. The API digest
 // provides a separate check on the bytes GitHub accepted for each release.
-void verifyPublic(bool downloadVolumes) {
+void verifySnapshot(const Index& actual, const Index* promoted) {
+    check(!actual.empty(),"Empty public catalogue");
+    if (promoted) check(actual==*promoted,"Public catalogue differs from promoted snapshot");
+}
+
+void verifyPublic(bool downloadVolumes, const Index* promoted=nullptr) {
     Workspace work;
     const auto base="https://github.com/"+repo+"/releases/download/";
     const auto path=work.path/"catalog.json";
@@ -526,11 +536,21 @@ void verifyPublic(bool downloadVolumes) {
     publicRelease(info,stable);
     bbnpack::fetch(base+stable+"/catalog.json",path,8u<<20);
     const Files expectedCatalogue{{"catalog.json",digest(path)}};
-    verifyAssets(assets(info),expectedCatalogue);
+    const auto catalogueFiles=assets(info);
+    verifyAssets(catalogueFiles,expectedCatalogue);
+    check(catalogueFiles.at("catalog.json").at("browser_download_url")==base+stable+"/catalog.json",
+          "Unexpected public catalogue URL");
     const auto data=readJson(path);
     check(data.at("version")==1,"Unknown catalogue schema");
     const auto index=indexPacks(data);
-    for (const auto& [id,item]:index) validateFormat(item);
+    verifySnapshot(index,promoted);
+    for (const auto& [id,item]:index) {
+        validateFormat(item);
+        checkEncAgreement(item);
+        if (item.at("type")=="terrain") checkTerrainCoverage(item);
+        if (item.at("type")=="shapes")
+            check(item.at("basemap_levels")==Json::array({"low","medium","high","full"}),"Missing public basemap levels");
+    }
     consistent(index);
     for (const auto& [id,item]:index) {
         const auto release=tag(item);
@@ -567,7 +587,10 @@ void verifyPublic(bool downloadVolumes) {
     verifyAssets(assets(info),expectedCatalogue);
     for (const auto& [id,definition]:definitions())
         if (!index.contains(id)) std::cerr<<"Missing public pack "<<id<<'\n';
-    check(index.size()==definitions().size(),"Incomplete public catalogue");
+    std::cerr<<"Verified "<<index.size()<<" of "<<definitions().size()<<" public packs\n";
+    // An incremental promotion must match every intended entry, even when
+    // only part of the catalogue is ready. Standalone audits require all IDs.
+    if (!promoted) check(index.size()==definitions().size(),"Incomplete public catalogue");
 }
 
 void renameAsset(const Json& asset, const std::string& name) {
@@ -600,6 +623,7 @@ void promote(const Index& changes, const std::map<std::string, fs::path>& files)
     if (proposed == current) {
         check(drafts.empty(),"Current catalogue references a draft");
         if (!info.is_null() && info.at("draft") == true) publishDraft(info);
+        verifyPublic(false,&proposed);
         return;
     }
     consistent(proposed);
@@ -637,6 +661,7 @@ void promote(const Index& changes, const std::map<std::string, fs::path>& files)
     }
     verifyAssets(assets(info), {{"catalog.json", expected}});
     if (info.at("draft") == true) publishDraft(info);
+    verifyPublic(false,&proposed);
 }
 
 bool obsolete(const Json& release, const Index& current, const Index& previous,
@@ -791,12 +816,25 @@ void selftest() {
     auto item = definitions().at("brazil-raster");
     const std::string hash(64,'a');
     item.update({{"generator",pin()}, {"revision","20261221000000-abcdefabcdef"},
-                 {"input_sha256",hash}, {"content_sha256",hash}, {"compatibility","bbn-cache-1"},
+                 {"input_sha256",hash}, {"content_sha256",std::string(emptyContent)}, {"compatibility","bbn-cache-1"},
+                 {"components",Json::object()},{"redistribution",false},
                  {"volumes",Json::array()}, {"compressed_size",0}, {"installed_size",0}, {"file_count",0}});
     Json reviews;
     item["disclosure"]="Not for navigation";
     const auto credit=item.at("attribution");
     candidate(item);
+    const Index proposed{{"brazil-raster",item}};
+    verifySnapshot(proposed,&proposed);
+    reject([&]{verifySnapshot({},nullptr);});
+    auto stale=proposed;
+    stale.at("brazil-raster")["revision"]="20261220000000-abcdefabcdef";
+    reject([&]{verifySnapshot(stale,&proposed);});
+    const Json invalidRaster{{"content_sha256",hash},{"components",{{"chart.kap",42}}},{"redistribution",true}};
+    for (const auto& [key,value]:invalidRaster.items()) {
+        auto corrupt=item;
+        corrupt[key]=value;
+        reject([&]{validateFormat(corrupt);});
+    }
     item["attribution"]="";
     reject([&]{ candidate(item); });
     item["attribution"]=credit;
