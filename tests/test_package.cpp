@@ -120,7 +120,19 @@ void testCompressionRetry(const fs::path& base) {
     const auto size = original.at("compressed_size").get<std::uint64_t>();
     const auto out = base / "retry";
     fs::create_directory(out);
+    auto malformed = meta;
+    malformed.erase("collection");
+    rejected("missing vector collection", [&] { bbnpack::packageForRelease(cache, malformed, out); });
+    expect(fs::is_empty(out), "Malformed collection left output");
     write(out/"other.bbnpak.001", "keep");
+    const auto collision = out/"test-north.manifest.json";
+    write(collision, "existing manifest");
+    const auto preserved = sha256(collision);
+    rejected("manifest collision", [&] { bbnpack::packageForRelease(cache, meta, out, size); });
+    expect(sha256(collision)==preserved && !fs::exists(out/"test-north.bbnpak.001") &&
+           std::distance(fs::directory_iterator(out),fs::directory_iterator())==2,
+           "Failed retry damaged existing output or left partial files");
+    fs::remove(collision);
     auto retry = bbnpack::packageForRelease(cache, meta, out, size);
     expect(original.at("volumes") != dense.at("volumes"), "Indistinguishable compression fixture");
     expect(retry.at("volumes")==dense.at("volumes") &&
