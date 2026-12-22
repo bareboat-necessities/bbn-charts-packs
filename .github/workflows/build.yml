@@ -121,9 +121,11 @@ jobs:
           cmake -S plotter -B bin -G Ninja -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF
           cmake --build bin --parallel 4 --target chartplotter bbn-support-export
       - id: bundle
-        name: Bundle the pinned native BBN executables
+        name: Bundle the pinned native BBN executables and offline terrain fixture
         run: |
-          tar czf compiler.tar.gz bin/chartplotter bin/bbn-support-export generator.sha
+          install -d share/bbn-chartplotter
+          install -m 644 plotter/assets/gebco-2026-medium.nc plotter/assets/gebco-2026-bootstrap.sqlite3 plotter/assets/GEBCO-NOTICE.md share/bbn-chartplotter/
+          tar czf compiler.tar.gz bin/chartplotter bin/bbn-support-export share/bbn-chartplotter generator.sha
           echo "checksum=$(sha256sum compiler.tar.gz | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
@@ -183,7 +185,9 @@ jobs:
         run: |
           echo "$CHECKSUM  compiler.tar.gz" | sha256sum -c -
           test "$(tar xOf compiler.tar.gz generator.sha)" = "$PIN"
-          tar xzf compiler.tar.gz bin
+          tar xzf compiler.tar.gz bin share/bbn-chartplotter
+          test -s share/bbn-chartplotter/gebco-2026-medium.nc
+          test -s share/bbn-chartplotter/gebco-2026-bootstrap.sqlite3
           BBN_READER="$PWD/bin/chartplotter" native/test_package
           native/terrain_e2e "$PWD/bin/chartplotter" "$PWD/bin/bbn-support-export"
       - name: Prepare, check coverage, package, install and verify
@@ -217,6 +221,11 @@ jobs:
             report/metrics.json
             report/coverage.json
             report/visual.json
+            report/expected.json
+            report/prepared.json
+            report/*.log
+            report/screenshots/**/*.png
+            report/screenshots/**/*.log
             report/unchanged
           retention-days: 7
       - name: Check approvals and release digests
