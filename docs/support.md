@@ -60,6 +60,12 @@ The network-free `terrain_e2e` test takes the paths to `chartplotter` and `bbn-s
 
 An earlier Peru fixture also reopened every installed tile through BBN’s read-only terrain path. It decoded all 2,454 tiles with nonempty provenance in 0.109 s, using no local normalization. Generation applies the same `check-terrain` command after installation. The hydro tests also verify that offline lookups against an installed station pack leave the ordinary hydro cache directory absent on a fresh machine.
 
+### Incomplete NOAA responses
+
+The [earlier full run](https://github.com/bareboat-necessities/bbn-charts-packs/actions/runs/50983450114/job/157397872480) stopped on a missing predictions field. Its final log also listed an unavailable subordinate forecast. The log did not identify the station behind the fatal error. The exporter retries invalid or truncated sample windows in disjoint inclusive ranges of up to seven days, split at calendar year boundaries. It checks ten-minute continuity and rejects missing segments. If a retry fails, its diagnostic includes the station, current bin and affected dates.
+
+On December 22 the updated six-station pilot completed locally on Linux amd64 in 17.21 seconds for acquisition and preparation. Installation took 0.114 seconds and relocation, cleanup and verification took 0.113 seconds. The payload was 220,807 compressed and 900,905 installed bytes. This run used the workspace trust bundle and memory-backed storage. A fixture supplied the malformed response to exercise the retry path. The live pilot does not establish complete station coverage.
+
 ### Live NOAA and IWLS forecast pilot
 
 Run `native/hydro_e2e "$PWD/bin/chartplotter" "$PWD/bin/bbn-support-export"` from the repository root with the pinned Linux tools. Pull requests run it once in the world shapes job. This is a separate temporary installation. The test selects tide stations 1612340 and 1610367 and current stations ACT1616 and ACT0091 at bin 1 from the live catalogues. It also selects CHS water-level stations 00490 and 04315. It requires both NOAA reference and subordinate products for 90 days. It verifies samples, splits the archive, removes the source, installs offline, relocates to a Unicode path and checks the Canadian series and notice and queries the four NOAA stations through Chartplotter with an empty writable cache.

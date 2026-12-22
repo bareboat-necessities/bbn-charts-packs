@@ -53,6 +53,22 @@ For these five packs and the Peru instructions, `evidence_input_sha256` in [revi
 
 After removing the ZIP inventory step, the input fingerprints were recomputed from the reported source snapshots for NOAA East, the five OSEA regions and both virtual manifests. The original keys reproduced exactly and the metadata and licence hashes remained unchanged. The new keys apply only to matching fresh builds. Recipient assent and restrictions on independent third-party inputs still apply.
 
+### Forecast retry and collection evidence
+
+[Chartplotter 230](https://github.com/bareboat-necessities/bbn-chartplotter/pull/230) passed the [four native readers](https://github.com/bareboat-necessities/bbn-chartplotter/actions/runs/50990312387). Those reports belong to 094548c6. The [forecast retry](https://github.com/bareboat-necessities/bbn-chartplotter/pull/231) uses a new generator pin and requires separate native evidence.
+
+[Batch 3](https://github.com/bareboat-necessities/bbn-charts-packs/actions/runs/50983450114/job/157397872805) used 42301a92 on hosted Linux amd64. All four vector inventories matched after installation. All 35 local and installed image pairs had identical SHA-256 digests. The installed world terrain index, tile counts at every zoom and GEBCO 2026 source list matched the manifest.
+
+| Pack | Charts or tiles | Download bytes | Installed bytes | Install seconds |
+| --- | ---: | ---: | ---: | ---: |
+| noaa-lakes-rivers | 1662 | 1219873333 | 1878629570 | 11.73 |
+| noaa-west-north | 2116 | 2602682582 | 3731323081 | 19.88 |
+| osea-australia-other | 261 | 36058554 | 43992811 | 0.48 |
+| osea-japan | 1633 | 850588911 | 1217815807 | 6.28 |
+| world-3d | 349525 | 609286952 | 956635299 | 2.70 |
+
+The [changes to the compiler](https://github.com/bareboat-necessities/bbn-chartplotter/compare/42301a929d959cb0df28253b4a953cfe576d57b5...6611ce3ffa3a51cba59093b94de8e13d4a575d34) affect hydro acquisition, display and tests. The thirteen non-hydro source decisions are limited to the same editions and notices. Replaying each prior input reproduced its evidence hash. The proposed generator input hashes use the new pin and packaging sources. The Brazil instructions also regenerated under that pin with zero files and zero volumes. No prior artifact or reader report can authorize a release with a different pin. All packs require successful generation, installation and matching inputs before upload. Changed OSEA editions, including new bathymetry releases, require a separate source decision.
+
 ### Review of overlapping terrain inputs
 
 The acquisition halo selects NOAA for Japan and Australia Other. NOAA West North uses Japanese inputs, and NOAA Pacific uses both Japanese and Australian inputs. Every regional terrain build uses the OSMSHP basemap. Check actual source keys in the manifest against the relevant reviewed catalogue hashes. A new upstream bathymetry release, including [Pacific additions](https://github.com/bareboat-necessities/osm-chart-tiles/pull/70), requires an independent review of the new notices and consumer support.
