@@ -56,8 +56,12 @@
     {
       "if": {"properties": {"type": {"const": "virtual"}}},
       "then": {
-        "required": ["operation", "redistribution"],
+        "required": ["operation", "redistribution", "indexed_sheets", "indexed_footprints", "indexed_ids"],
         "properties": {
+          "indexed_sheets": {"type": "integer", "minimum": 1, "maximum": 100000},
+          "indexed_footprints": {"type": "integer", "minimum": 1},
+          "indexed_ids": {"type": "array", "uniqueItems": true, "minItems": 1, "maxItems": 100000,
+            "items": {"type": "string", "pattern": "^(brasil|peru):.+$", "maxLength": 128}},
           "volumes": {"const": []}, "file_count": {"const": 0}, "installed_size": {"const": 0},
           "compressed_size": {"const": 0}, "redistribution": {"const": false}
         },

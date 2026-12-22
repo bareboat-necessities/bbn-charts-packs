@@ -37,8 +37,15 @@ of a cell to a neighbouring region.
 | osea-australia-west | 1,908 | osea-australia-west-3d |
 | osea-australia-other | 261 | osea-australia-other-3d |
 | osea-japan | 1,633 | osea-japan-3d |
-| brazil-raster | 616 | brazil-3d |
+| brazil-raster | 550 | brazil-3d |
 | peru-raster | 104 | peru-3d |
+
+The pinned Brazil snapshot has 616 panel footprints across 550 indexed chart IDs.
+The six sheets 4361A, 2140, 233, 2791, 2792 and 702 lack supported horizontal
+datum metadata and are absent from both the BBN geographic and member indexes.
+The union retains all 616 supported footprints. Peru starts with 104 indexed IDs
+and may discover additional sheets. Verification compares inventory identities,
+so adding a different chart cannot hide a missing indexed one.
 
 Upstream catalogue sizes sum to 789,319,963 bytes of active individual NOAA
 ZIPs, 84,166,232 bytes of Japan packages, 79,292,667 bytes of Australia

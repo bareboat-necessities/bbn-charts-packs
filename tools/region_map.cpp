@@ -21,11 +21,16 @@ void refreshSheets(Json& row, const Path& source) {
     std::ifstream file(source);
     require(file.good(), "Cannot read " + source.string());
     Parts boxes;
+    std::set<std::string> identities;
+    const std::string prefix = row.at("id") == "brazil-raster" ? "brasil:" : "peru:";
     std::string line;
     while (std::getline(file, line)) {
         auto start = line.find("{\"");
         if (start == line.npos) continue;
-        auto brace = line.find('{', start+2);
+        auto end = line.find('"', start+2);
+        require(end != line.npos && end > start+2, "Missing sheet identity");
+        identities.insert(prefix + line.substr(start+2, end-start-2));
+        auto brace = line.find('{', end+1);
         require(brace != line.npos, "Malformed sheet index");
         std::istringstream input(line.substr(brace+1));
         double west, south, east, north;
@@ -36,7 +41,9 @@ void refreshSheets(Json& row, const Path& source) {
         boxes.push_back(rectangle(west,south,east,north));
     }
     require(file.eof() && !boxes.empty(), "Could not parse raster sheet index");
-    row["indexed_sheets"] = boxes.size();
+    row["indexed_sheets"] = identities.size();
+    row["indexed_footprints"] = boxes.size();
+    row["indexed_ids"] = identities;
     auto geometry = combine(std::move(boxes));
     auto previous = read(row.at("coverage"));
     if (predicate(GEOSEquals_r(ctx(), previous.get(), geometry.get()))) return;

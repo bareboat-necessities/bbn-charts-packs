@@ -6,6 +6,7 @@
 #include <fstream>
 #include <iostream>
 #include <map>
+#include <set>
 
 using namespace bbnpack;
 using namespace bbnpack::geo;
@@ -33,6 +34,18 @@ void catalog() {
     std::map<std::string, Json> index;
     for (auto& item : rows.at("packs")) index.emplace(item.at("id").get<std::string>(), item);
     require(index.size() == 32 && rows.at("packs").size() == 32, "Unexpected catalogue size");
+    for (const auto* id : {"brazil-raster", "peru-raster"}) {
+        const auto& row = index.at(id);
+        const bool brazil = row.at("id") == "brazil-raster";
+        const auto& ids = row.at("indexed_ids");
+        const auto unique = ids.get<std::set<std::string>>();
+        require(ids.is_array() && unique.size() == ids.size() &&
+                row.at("indexed_sheets") == ids.size() && ids.size() == (brazil ? 550 : 104) &&
+                row.at("indexed_footprints") == (brazil ? 616 : 104),
+                "Raster identities and footprint counts are inconsistent");
+        for (const auto& key : unique)
+            require(key.starts_with(brazil ? "brasil:" : "peru:"), "Wrong raster provider identity");
+    }
     int relief = 0;
     for (const auto& [id, item] : index) {
         Mask mask(read(item.at("coverage")));

@@ -1,5 +1,28 @@
 # Measurements
 
+## Hosted pilot at 6934e50
+
+[Generation run 50933772699](https://github.com/bareboat-necessities/bbn-charts-packs/actions/runs/50933772699) used Linux amd64 and Chartplotter 6577415. The following timings are seconds. Installation reused the prepared portrayal catalogue. The comparison checks identical PNG hashes on this runner. No Raspberry Pi storage or GPU performance is inferred.
+
+| Metric | Japan | NOAA East |
+|---|---:|---:|
+| Chart IDs | 1,633 | 3,675 |
+| Feature records | 815,892 | 2,058,057 |
+| Cached .pack and .zip bytes including portrayal | 84,855,986 | 378,147,507 |
+| Source acquisition and filtering | 1.005 | 9.390 |
+| Cold preparation | 38.34 | 240.87 |
+| Warm preparation | 0.37 | 0.95 |
+| Packaging | 7.91 | 38.46 |
+| Compressed bytes | 850,241,084 | 3,331,558,079 |
+| Installed bytes | 1,217,518,663 | 5,067,079,869 |
+| Installation | 4.45 | 29.30 |
+| Installation peak KiB | 93,784 | 93,532 |
+| Verification | 2.38 | 14.03 |
+| Identical PNG pairs | 10/10 | 15/15 |
+
+NOAA East spans two volumes of 1,887,436,800 and 1,444,121,279 bytes. The NOAA planner found zero unassigned IDs across 7,114 eligible cells. Only the eastern selection was prepared in this run. Japan had zero unassigned IDs. Peru acquired 104 sheets, took 22.74 seconds including direct acquisition, occupied 319,527,753 bytes in the relocated directory and passed offline verification. Brazil exposed a distinction between 550 supported chart identities and 616 panel footprints. Six other source sheets have no supported datum. The original Brazil job failed and requires a new validation run.
+
+
 On 21 December 2026 the Japan source catalogue listed 31 archives. All 31 downloaded files matched the listed SHA-256 values and totaled 84,166,232 bytes. These are already compressed upstream assets. The table measures the incremental effect of wrapping them alone in the BBN format. It excludes prepared meshes, feature databases, network transfer and installation.
 
 These historical source-only measurements used the earlier writer on Linux amd64 with memory-backed storage. Decode time includes a SHA-256 check of the full decompressed stream. Peak RSS covers the entire benchmark process.

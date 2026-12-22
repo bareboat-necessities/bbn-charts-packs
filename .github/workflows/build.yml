@@ -77,7 +77,7 @@ jobs:
           set -eu
           grep -Ex '[a-f0-9]{40}' generator.sha
           if [ "${{ github.event_name }}" = pull_request ]; then
-            matrix='["osea-japan","noaa-east","brazil-raster","peru-raster"]'
+            matrix='["brazil-raster","peru-raster","osea-japan","noaa-east","noaa-lakes-rivers","noaa-west-north","noaa-pacific","osea-europe-north","osea-europe-northwest","osea-europe-southwest","osea-europe-southeast","osea-africa-mideast","osea-australia-east","osea-australia-west","osea-australia-other","world-shapes"]'
           else
             matrix=$(native/bbn-pack jobs "$SELECTION")
           fi
@@ -210,6 +210,12 @@ jobs:
           bin/chartplotter --packs-dir "$PWD/relocated-海" --offline --verify-pack "$ID"
           du -sb "relocated-海" | tee report/raster.time
           bin/chartplotter --packs-dir "$PWD/relocated-海" --offline --remove-pack "$ID"
+      - name: Print pilot measurements
+        if: always()
+        run: |
+          for result in report/*.time report/metrics.json; do
+            if test -f "$result"; then echo "$result"; cat "$result"; echo; fi
+          done
       - name: Save generation report
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
