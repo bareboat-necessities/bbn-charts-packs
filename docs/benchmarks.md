@@ -383,3 +383,14 @@ The following older-generator terrain attempts reached complete chart preparatio
 | [Gulf](https://github.com/bareboat-necessities/bbn-charts-packs/actions/runs/51000870383/job/157459283488) | 4,813 | 2,461,728 | 452,900,310 | 469.32 | 73,988 | 60 | 1 h 09 m 36 s |
 
 Southwest Europe's first failure was the GLO-30 crop 11/927/845. A local GDAL replay of [the source granule](https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N30_00_W017_00_DEM/Copernicus_DSM_COG_10_N30_00_W017_00_DEM.tif) (SHA-256 `2073fb1eb794b2fded2552ec0d4fa54f14ac795acf1ea59bfb6ec4a3de093e03`) reproduced a valid Float32 crop with 0% valid samples. Its northern edge at 30.000138° falls just south of the granule's southern edge. The Gulf's first failure was a GEBCO HTTP 429. The logs identify only the first failure in each set. Do not assume one fix covers all requests. Australia East and NOAA Pacific then failed while looking up the same overlapping Australian OSEA cell on the old reader.
+
+### NOAA terrain job limits in run 51000870383
+
+Two earlier generator jobs hit the 350-minute job limit. The final progress counter includes failed requests and is printed only every 256 attempts. The fractions below are the last observed counters. Neither pack produced a verified volume or a final report artifact.
+
+| Region and log | Planned GEBCO / CRM / GLO-90 / GLO-30 requests | Last recorded counter | Time from plan to last counter | Next pack in batch |
+| --- | --- | ---: | ---: | --- |
+| [East](https://github.com/bareboat-necessities/bbn-charts-packs/actions/runs/51000870383/job/157459283253) | 23,257 / 5,284 / 86,549 / 70,097 | 181,248 / 185,187 | 5 h 30 m 35 s | Australia Other did not start |
+| [North](https://github.com/bareboat-necessities/bbn-charts-packs/actions/runs/51000870383/job/157459283262) | 150,651 / 100 / 527,277 / 457,135 | 1,061,888 / 1,135,163 | 5 h 38 m 21 s | Australia West did not start |
+
+East logged a NOAA CRM HTTP 500 at 9/162/230, an unexpected DAP2 schema or crop size at 10/311/388 and a slow transfer at 10/320/378. North logged a GEBCO HTTP 429 at 10/55/331. Failed transfers cannot establish absence of coverage. Preserve the requested windows and validate each source before composing terrain.
