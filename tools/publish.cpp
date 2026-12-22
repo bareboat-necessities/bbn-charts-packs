@@ -289,8 +289,21 @@ void validate(const Json& item, const Json& reviews) {
         return std::regex_match(object.value(key, ""), std::regex("https://[^/[:space:]]+[^[:space:]]*"));
     };
     sourceApproval(item,review);
-    for (auto platform : platforms)
-        check(https(review.at("platform_reports"), platform), std::string("Missing native report for ") + platform);
+    for (auto key : {"reference_sha256","reference_manifest_list_sha256"})
+        check(std::regex_match(review.value(key,""),digestPattern),std::string("Missing reference digest for ")+key);
+    // The four native jobs consume the same artifact from a single generation job.
+    static const std::regex nativeJob(
+        R"(^https://github\.com/bareboat-necessities/bbn-chartplotter/actions/runs/([1-9][0-9]*)/job/([1-9][0-9]*)$)");
+    std::set<std::string> jobs;
+    std::string runId;
+    for (auto platform : platforms) {
+        const auto report=review.at("platform_reports").value(platform,"");
+        std::smatch match;
+        check(std::regex_match(report,match,nativeJob),std::string("Missing native report for ")+platform);
+        if (runId.empty()) runId=match[1].str();
+        check(match[1].str()==runId && jobs.insert(match[2].str()).second,
+              "Reader evidence must identify four jobs from the same reference build");
+    }
     auto id = field(item, "id");
     const auto& approval = review.at("packs").at(id);
     check(https(approval, "review_url"), "Missing redistribution and coverage review");
@@ -727,8 +740,12 @@ void selftest() {
     reject([&]{ validate(item, reviews); });
     auto& review = reviews[pin()];
     // Physical board measurements are independent of the universal reader gate.
-    for (const auto* target : {"linux-amd64","linux-arm64","windows-amd64","windows-arm64"})
-        review["platform_reports"][target] = "https://example.org/native";
+    review["reference_sha256"]=hash;
+    review["reference_manifest_list_sha256"]=std::string(64,'a');
+    int job=0;
+    for (const auto* target : platforms)
+        review["platform_reports"][target] =
+            "https://github.com/bareboat-necessities/bbn-chartplotter/actions/runs/1/job/"+std::to_string(++job);
     item["redistribution"]=false;
     item["sources"]={{"catalogues",Json::array({"fixture"})}};
     const auto required=Json::array({"raster-instructions"});
@@ -768,6 +785,17 @@ void selftest() {
         reports.erase(target);
         reports["pi4"] = reports["pi5"] = "https://example.org/hardware";
         reject([&]{ validate(item, partial); });
+    }
+    for (const auto& url : {"https://github.com/bareboat-necessities/bbn-chartplotter/actions/runs/1/job/1",
+                            "https://github.com/bareboat-necessities/bbn-chartplotter/actions/runs/2/job/4"}) {
+        auto partial=reviews;
+        partial[pin()]["platform_reports"]["windows-arm64"]=url;
+        reject([&]{validate(item,partial);});
+    }
+    for (auto key : {"reference_sha256","reference_manifest_list_sha256"}) {
+        auto partial=reviews;
+        partial[pin()].erase(key);
+        reject([&]{validate(item,partial);});
     }
     auto hydroReview=readJson(bbnpack::root()/"reviews.json").at(pin());
     auto hydro=definitions().at("tides-currents");

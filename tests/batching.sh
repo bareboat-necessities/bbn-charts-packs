@@ -15,6 +15,7 @@ cd "$work"
 [[ $(cat plan) == *'"packs":["noaa-north-3d"]'* ]]
 [[ $(echo '["new-3d","other-3d","future-3d"]' | "$planner") == '[{"name":"terrain-1","packs":["new-3d"]},{"name":"terrain-2","packs":["other-3d","future-3d"]}]' ]]
 [[ $(echo '["new-3d","other-3d"]' | "$planner") == '[{"name":"terrain-1","packs":["new-3d","other-3d"]}]' ]]
+[[ $(echo '["osea-japan-3d","noaa-gulf-3d"]' | "$planner") == *'"packs":["noaa-gulf-3d","osea-japan-3d"]'* ]]
 for selection in noaa vector virtual terrain region:japan osea-japan world-3d weekly; do
     "$generator" jobs "$selection" | "$planner" > subset
 done
@@ -51,7 +52,13 @@ test "$5" = "$(dirname "$PWD")/bin/chartplotter"
 test "$6" = --incremental
 touch report/private.log dist/volume
 case $3 in
+  test-timeout) echo "Regional inputs 256/777 private provider name" >&2; sleep 10 ;;
   noaa-pacific) exit 1 ;;
+  test-images)
+    mkdir -p report/screenshots/{local,installed}
+    touch report/screenshots/{installed,local}/{frame.png,private.log}
+    ln -s "$PWD/report/private.log" report/screenshots/local/link.png
+    echo '{}' > "dist/$3.manifest.json"; cp "dist/$3.manifest.json" report/ ;;
   noaa-east) echo old > report/unchanged ;;
   osea-japan|osea-australia-west|osea-australia-east) echo '{}' > "dist/$3.manifest.json"; cp "dist/$3.manifest.json" report/ ;;
   *) exit 2 ;;
@@ -82,3 +89,14 @@ test ! -e reports/report-osea-australia-east/held.txt
 mv reports first
 if bash ci/batch.sh osea-australia-west; then exit 1; fi
 test ! -e reports/report-osea-australia-west/held.txt
+
+if BBN_BATCH_SECONDS=1 PUBLISH=false bash ci/batch.sh test-timeout test-expired; then exit 1; fi
+test -s reports/report-test-timeout/timeout.txt
+test -s reports/report-test-expired/timeout.txt
+test ! -e reports/report-test-timeout/verified.txt
+test ! -e reports/report-test-expired/verified.txt
+grep -Eq $'^[0-9]+\t256\t777$' reports/report-test-timeout/progress.tsv
+PUBLISH=false bash ci/batch.sh test-images
+test -f reports/report-test-images/screenshots/local/frame.png
+test -f reports/report-test-images/screenshots/installed/frame.png
+test -z "$(find reports -name 'private.log' -o -type l)"

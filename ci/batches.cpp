@@ -91,7 +91,13 @@ Json plan(const Names& ids) {
     const auto single=terrain.size()%2;
     for (std::size_t i=0; i<count; ++i) {
         Names pair{terrain[i]};
-        if (i>=single) pair.push_back(terrain[terrain.size()-1-(i-single)]);
+        if (i>=single) {
+            // Finish the smaller region before the longer acquisition can
+            // exhaust the job clock. Preserve selection order for equal cost.
+            const auto& other=terrain[terrain.size()-1-(i-single)];
+            pair.push_back(other);
+            if (terrainWeight(other)<terrainWeight(pair.front())) std::swap(pair[0],pair[1]);
+        }
         add("terrain-"+std::to_string(i+1),pair);
     }
     return result;
