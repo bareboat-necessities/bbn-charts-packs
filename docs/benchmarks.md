@@ -1,6 +1,6 @@
 # Measurements
 
-Earlier 15-mask, Peru-only and five-level shoreline measurements below predate the four-tier global base. See [current terrain fixtures](support.md) for the 14-mask catalogue.
+Earlier 15-mask, Peru-only and five-level shoreline measurements below predate the four-tier global base. See [current terrain fixtures](support.md) for the 18 terrain masks.
 
 ## Seven European regions and six NOAA regions
 
