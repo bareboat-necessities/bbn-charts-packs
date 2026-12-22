@@ -1,1 +1,263 @@
-{}
+{
+  "ec5f23de2857e877600168ad53d6bdf4fa49ef14": {
+    "reviewed_on": "2026-12-21",
+    "source_reviews": {
+      "brazil-instructions": {
+        "decision": "approved",
+        "terms_url": "https://www.marinha.mil.br/chm/dados-do-segnav/cartas-raster",
+        "scope": "BBN metadata for the 2025-11-13 Brazil provider snapshot",
+        "conditions": "Preserve DHN/CHM credit and commercial restrictions. No archive, imagery or prepared charts."
+      },
+      "peru-instructions": {
+        "decision": "approved",
+        "terms_url": "https://www.dhn.mil.pe/sehinav/index.php?seccion=carta_raster",
+        "scope": "BBN metadata linking to DHN and SEHINAV",
+        "conditions": "Retain both provider notices. No sheets or provider files. Review both catalogue fingerprints."
+      },
+      "gebco-2026": {
+        "decision": "approved",
+        "terms_url": "https://www.gebco.net/data-products/gridded-bathymetry/terms-of-use",
+        "scope": "Resampling of the published GEBCO 2026 grid",
+        "conditions": "Include original citation, changes, datum, disclaimer and no endorsement. Exclude individual surveys and other grids."
+      },
+      "noaa-coops": {
+        "decision": "approved",
+        "terms_url": "https://tidesandcurrents.noaa.gov/disclaimers.html",
+        "scope": "Unannotated NOAA government station, tide and current prediction products",
+        "conditions": "Check restrictions per product. Credit CO-OPS, identify conversion, dates and validity. Exclude observations and third-party inputs."
+      },
+      "osm-odbl": {
+        "decision": "approved",
+        "terms_url": "https://www.openstreetmap.org/copyright",
+        "scope": "OpenStreetMap database content under ODbL 1.0",
+        "conditions": "Keep attribution visible. Offer the adapted database under ODbL with license notice. Review third-party layers separately."
+      },
+      "noaa-enc": {
+        "decision": "pending",
+        "terms_url": "https://charts.noaa.gov/ENCs/Agreement.shtml",
+        "scope": "NOAA ENCs including modified products",
+        "conditions": "Producer assent recorded. Verify third-party exchange-set notices, recipient assent for release access and origin links."
+      },
+      "osmshp": {
+        "decision": "pending",
+        "terms_url": "https://github.com/chartcatalogs/shapefiles",
+        "scope": "Four OSMSHP shoreline databases",
+        "conditions": "Verify selected editions, complete attribution and adapted database access."
+      },
+      "osea-v6": {
+        "decision": "pending",
+        "terms_url": "https://github.com/bareboat-necessities/osm-chart-tiles/blob/main/OSEA-NOTICES.md",
+        "scope": "OSEA geography, maritime features and supplemental layers",
+        "conditions": "Match the exact v6 catalogue and all regional depth supplements to notices. Exclude restricted exchanges."
+      },
+      "portrayal": {
+        "decision": "pending",
+        "terms_url": "https://github.com/iho-ohi/S-101_Portrayal-Catalogue/tree/05063500e898544c90078ab78a61efc72b7e62f3",
+        "scope": "Derived portrayal geometry",
+        "conditions": "Verify embedded geometry rights and absence of raw catalogues, fonts and symbols."
+      },
+      "regional-relief": {
+        "decision": "pending",
+        "terms_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/dff7b403af03329507c4e811c34d683db1d5e1bc/LICENSES/TERRAIN.md",
+        "scope": "All additional regional terrain sources and adjacent chart inputs",
+        "conditions": "Enumerate actual grids and versions including Copernicus and NOAA CRM. Verify surveys, licences, datum, notices and every overlapping chart source."
+      },
+      "chs-iwls": {
+        "decision": "excluded",
+        "terms_url": "https://www.tides.gc.ca/en/licence-agreement",
+        "scope": "Canadian observations and forecasts",
+        "conditions": "No redistribution under the NOAA approval."
+      },
+      "xtide": {
+        "decision": "excluded",
+        "terms_url": "https://flaterco.com/xtide/files.html",
+        "scope": "Third-party harmonics",
+        "conditions": "Require a separate dataset-specific redistribution review."
+      }
+    },
+    "source_requirements": {
+      "noaa-east": [
+        "noaa-enc",
+        "portrayal"
+      ],
+      "noaa-east-3d": [
+        "noaa-enc",
+        "portrayal",
+        "gebco-2026",
+        "regional-relief"
+      ],
+      "noaa-lakes-rivers": [
+        "noaa-enc",
+        "portrayal"
+      ],
+      "noaa-lakes-rivers-3d": [
+        "noaa-enc",
+        "portrayal",
+        "gebco-2026",
+        "regional-relief"
+      ],
+      "noaa-west-north": [
+        "noaa-enc",
+        "portrayal"
+      ],
+      "noaa-west-north-3d": [
+        "noaa-enc",
+        "portrayal",
+        "gebco-2026",
+        "regional-relief"
+      ],
+      "noaa-pacific": [
+        "noaa-enc",
+        "portrayal"
+      ],
+      "noaa-pacific-3d": [
+        "noaa-enc",
+        "portrayal",
+        "gebco-2026",
+        "regional-relief"
+      ],
+      "osea-europe-north": [
+        "osm-odbl",
+        "osea-v6",
+        "portrayal"
+      ],
+      "osea-europe-north-3d": [
+        "osm-odbl",
+        "osea-v6",
+        "portrayal",
+        "gebco-2026",
+        "regional-relief"
+      ],
+      "osea-europe-northwest": [
+        "osm-odbl",
+        "osea-v6",
+        "portrayal"
+      ],
+      "osea-europe-northwest-3d": [
+        "osm-odbl",
+        "osea-v6",
+        "portrayal",
+        "gebco-2026",
+        "regional-relief"
+      ],
+      "osea-europe-southwest": [
+        "osm-odbl",
+        "osea-v6",
+        "portrayal"
+      ],
+      "osea-europe-southwest-3d": [
+        "osm-odbl",
+        "osea-v6",
+        "portrayal",
+        "gebco-2026",
+        "regional-relief"
+      ],
+      "osea-europe-southeast": [
+        "osm-odbl",
+        "osea-v6",
+        "portrayal"
+      ],
+      "osea-europe-southeast-3d": [
+        "osm-odbl",
+        "osea-v6",
+        "portrayal",
+        "gebco-2026",
+        "regional-relief"
+      ],
+      "osea-africa-mideast": [
+        "osm-odbl",
+        "osea-v6",
+        "portrayal"
+      ],
+      "osea-africa-mideast-3d": [
+        "osm-odbl",
+        "osea-v6",
+        "portrayal",
+        "gebco-2026",
+        "regional-relief"
+      ],
+      "osea-australia-east": [
+        "osm-odbl",
+        "osea-v6",
+        "portrayal"
+      ],
+      "osea-australia-east-3d": [
+        "osm-odbl",
+        "osea-v6",
+        "portrayal",
+        "gebco-2026",
+        "regional-relief"
+      ],
+      "osea-australia-west": [
+        "osm-odbl",
+        "osea-v6",
+        "portrayal"
+      ],
+      "osea-australia-west-3d": [
+        "osm-odbl",
+        "osea-v6",
+        "portrayal",
+        "gebco-2026",
+        "regional-relief"
+      ],
+      "osea-australia-other": [
+        "osm-odbl",
+        "osea-v6",
+        "portrayal"
+      ],
+      "osea-australia-other-3d": [
+        "osm-odbl",
+        "osea-v6",
+        "portrayal",
+        "gebco-2026",
+        "regional-relief"
+      ],
+      "osea-japan": [
+        "osm-odbl",
+        "osea-v6",
+        "portrayal"
+      ],
+      "osea-japan-3d": [
+        "osm-odbl",
+        "osea-v6",
+        "portrayal",
+        "gebco-2026",
+        "regional-relief"
+      ],
+      "brazil-raster": [
+        "brazil-instructions"
+      ],
+      "peru-raster": [
+        "peru-instructions"
+      ],
+      "world-shapes": [
+        "osm-odbl",
+        "osmshp"
+      ],
+      "world-3d": [
+        "gebco-2026"
+      ],
+      "tides-currents": [
+        "noaa-coops"
+      ]
+    },
+    "platform_reports": {
+      "linux-amd64": "https://github.com/bareboat-necessities/bbn-chartplotter/actions/runs/50970644063/job/157358250870",
+      "linux-arm64": "https://github.com/bareboat-necessities/bbn-chartplotter/actions/runs/50970644063/job/157358251656"
+    },
+    "packs": {
+      "brazil-raster": {
+        "source_ids": [
+          "brazil-instructions"
+        ],
+        "sources": {
+          "catalogues": [
+            "https://github.com/chartcatalogs/br_rnc_archive/releases/tag/2025-11-13"
+          ]
+        },
+        "input_sha256": "b1b199b9f129380c3b173e596ded63f70163750ca53e54ae36ded36888ab707f",
+        "review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/dff7b403af03329507c4e811c34d683db1d5e1bc/docs/redistribution.md#brazil-metadata-only"
+      }
+    }
+  }
+}

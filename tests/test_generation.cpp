@@ -21,6 +21,32 @@ void reject(auto&& action) {
     throw std::runtime_error("Accepted invalid input");
 }
 
+void rights() {
+    std::string pin;
+    std::ifstream(bbnpack::root()/"generator.sha") >> pin;
+    const auto registry=readJson(bbnpack::root()/"reviews.json");
+    const auto& review=registry.at(pin);
+    const auto& required=review.at("source_requirements");
+    const auto& decisions=review.at("source_reviews");
+    const auto packs=catalogue();
+    check(required.size()==packs.size(),"Source requirements differ from catalogue");
+    for (const auto& [id,pack]:packs.items()) {
+        const auto& inputs=required.at(id);
+        check(inputs.is_array() && !inputs.empty(),"Missing source requirements");
+        for (const auto& key:inputs) {
+            const auto& record=decisions.at(key.get<std::string>());
+            check(record.at("terms_url").get<std::string>().starts_with("https://") &&
+                  !record.at("scope").empty() && !record.at("conditions").empty(),"Missing decision evidence");
+        }
+    }
+    for (const auto& [id,record]:review.at("packs").items()) {
+        check(record.at("source_ids")==required.at(id) && !record.at("sources").empty(),
+              "Approval lacks exact source evidence");
+        for (const auto& key:required.at(id))
+            check(decisions.at(key.get<std::string>()).at("decision")=="approved","Unresolved rights");
+    }
+}
+
 void schedule() {
     const auto packs = catalogue();
     for (const auto& [id, item] : packs.items())
@@ -113,6 +139,7 @@ void inventory(const fs::path& dir) {
 } // namespace
 
 int main() {
+    rights();
     schedule();
     check(bbnpack::retryHttp("https://www.charts.noaa.gov/ENCs/ENCProdCat_19115.xml", 404) &&
           bbnpack::retryHttp("https://www.charts.noaa.gov/ENCs/ENCProdCat.xml", 404) &&
