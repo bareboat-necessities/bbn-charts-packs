@@ -15,3 +15,44 @@ OSM extracts include [Geofabrik](https://download.geofabrik.de/) and [BBBike](ht
 Independent of the ODbL geography. Mareike Keller, Jochen Mohrmann, Julian B Stauffer and Sophie Baban (2025), RV HEINCKE HE622 multibeam bathymetry, PANGAEA. [Tiefe Rinne, Helgoland, PANGAEA.972152](https://doi.org/10.1594/PANGAEA.972152) and [Sylt, PANGAEA.972153](https://doi.org/10.1594/PANGAEA.972153). Both are [Creative Commons Attribution 4.0 International](https://creativecommons.org/licenses/by/4.0/). Retain attribution, license and source links and indicate further changes.
 
 OSEA derived one-metre contours from the June 2023 grids, negated elevation, transformed UTM 32N coordinates to WGS84, split at tile edges and grouped paths. These historical interpolated depths refer to mean sea level. Accuracy and subsequent seabed changes are unknown. They do not establish a safe depth or official chart datum.
+
+## Conditional notices for additional OSEA v6 layers
+
+The following credits accompany the [source notice at 3b5d303](https://github.com/bareboat-necessities/osm-chart-tiles/blob/3b5d303d979a98d6743af87bc3d0b50da429845c/OSEA-NOTICES.md). Each applies only where the matching catalogue includes that layer. This list does not imply that a particular release includes every source.
+
+## Pacific bathymetry
+
+These independent evaluation layers are separate from the ODbL geography.
+Do not use them for navigation or safety at sea. No endorsement is implied.
+The grids were sampled on a common geographic lattice, clipped and converted
+to contours and depth ranges. Elevations were negated where necessary.
+No sampled pixel is a sounding. No conversion to a chart datum was made.
+
+* Commonwealth of Australia (Geoscience Australia) 2026, [AusBathyTopo Australia 250 m](https://doi.org/10.26186/151280) and [AusBathyTopo Perth 30 m](https://doi.org/10.26186/151514), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Includes Australian Hydrographic Office material © Commonwealth of Australia 2009–2026, reproduced in the source compilations by permission. Both compilations use data collected by the [CSIRO Marine National Facility](https://ror.org/01mae9353). The Commonwealth gives no warranty of accuracy, completeness, currency or fitness for purpose. Retain the original dataset credits and source lists.
+* N. Chikasada (2020), NIED, [Global tsunami Terrain Model](https://doi.org/10.17598/NIED.0021), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Includes Cabinet Office models and GEBCO 2019. The two arc-second lattice includes resampled, blended data.
+* GEBCO Bathymetric Compilation Group 2026 (2026). [The GEBCO_2026 Grid, a continuous terrain model for oceans and land at 15 arc-second intervals](https://doi.org/10.5285/4f68d5c7-45eb-f999-e063-7086abc036fa). Public domain. [Terms and disclaimer](https://www.gebco.net/data-products/gridded-bathymetry-data). Supplied as is, without warranty. GEBCO, IHO and IOC do not endorse this product.
+
+## European depth derivatives
+
+* © Kartverket, [50 m seabed terrain model](https://kartkatalog.geonorge.no/metadata/uuid/8896c751-f3e0-4e4c-86e2-7579cea1f111). Selected windows reprojected, masked, contoured and generalized.
+* Syke, [Järvien ja jokien syvyysaineisto](https://www.syke.fi/en/environmental-data/downloadable-spatial-datasets), 2016. Selected inland isolines transformed, clipped and simplified.
+* Contextual visualization only — EMODnet Bathymetry Consortium (2024), [European DTM](https://doi.org/10.12770/cf51df64-56f9-4a99-b1aa-36b8d7b743a1). Derived contours and areas from interpolated elevations. [Product metadata and use warning](https://erddap.emodnet.eu/erddap/info/bathymetry_dtm_2024/index.html).
+* Mohrmann, J.; Kampmeier, M. (2021), [RV Littorina L13-20 research survey](https://doi.org/10.1594/PANGAEA.938628). Derived contours and areas from the reprojected TIFF.
+* Soriano-González et al. (2026), SOCIB, [High-resolution coastal topobathymetries v1.0.0](https://doi.org/10.5281/zenodo.20379067). Latest reviewed slices, quality masking, resampling, derived contours and areas.
+
+These inputs are credited under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Processing is by OSEA. No endorsement is implied. These derivatives are unsuitable for navigation or safety at sea. They never constitute complete survey coverage.
+
+### Dutch channel grids
+
+**Partially surveyed. Not for navigation.** Rijkswaterstaat states that these
+standalone elevations must not be used as a means of navigation. They are not
+maintained in accordance with Notices to Mariners. Do not infer safe passage,
+depth under keel or current channel limits from the colors or lines.
+
+[Source files and individual metadata](https://downloads.rijkswaterstaatdata.nl/bodemhoogte_1mtr/)
+from Rijkswaterstaat, Netherlands, [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/).
+Amsterdam, Vlissingen and the Marsdiep use NAP. The IJmuiden and Rotterdam
+sea approaches use LAT. OSEA clips and resamples the grids and converts
+elevations to supplementary depth contours and areas in the original datum.
+Survey dates vary. Coverage edges are not physical steps in the seabed.
+These are unofficial derivatives without endorsement by Rijkswaterstaat.

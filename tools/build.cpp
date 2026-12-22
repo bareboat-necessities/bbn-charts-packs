@@ -138,6 +138,7 @@ Snapshot snapshot(const Json& index, const Json& item, const fs::path& work) {
         data.sources["shapes"] = {{"url", shapesUrl}, {"sha256", sha256(path)}};
     }
     if (type == "terrain" || type == "hydro") data.sources["refresh_week"] = timestamp("%G-W%V");
+    if (type == "terrain") data.sources["maximum_zoom"] = terrainZoom();
     if (type == "hydro") {
         data.sources["forecast_days"] = forecastDays();
         for (const std::string product : {"tidepredictions", "currentpredictions"}) {
@@ -298,6 +299,15 @@ void build(const Options& opts) {
         {"safety_profile", {{"shallow_contour", 5}, {"safety_depth", 30}, {"safety_contour", 30}, {"deep_contour", 30}}},
         {"attribution", item.value("attribution", contents(root() / "LICENSES/credits.md"))}
     });
+    // Virtual packs have no installed files. Carry their notice in the manifest itself.
+    item["disclosure"] = item.at("type") == "virtual" ?
+        "Provider acquisition only. No chart image rights are granted by this manifest. Check edition, datum and local terms before use. Not for navigation." :
+        "Unofficial BBN derivative for evaluation. Not for navigation or safety at sea. Preserve source notices and attribution. See LICENSES in the installed pack.";
+    item["notice_sha256"] = Json::object();
+    if (item.at("type") != "virtual")
+        for (const auto& notice : fs::directory_iterator(root()/"LICENSES"))
+            if (notice.is_regular_file())
+                item["notice_sha256"][notice.path().filename().string()] = sha256(notice.path());
     Json fingerprints = Json::object();
     for (auto dir : {"tools", "LICENSES"}) {
         for (auto& file : fs::directory_iterator(root() / dir)) {
@@ -342,6 +352,9 @@ void build(const Options& opts) {
         if (compare) snapshots(opts.binary,opts.id,work/"cache",{},opts.report);
         payload = work / "payload";
         exportCache(work / "cache", payload, item.at("type").get<std::string>());
+        // The immutable payload now owns the output. Free large source grids
+        // and prove the installed terrain decoder cannot fall back to them.
+        if (item.at("type") == "terrain") fs::remove_all(work / "cache");
     }
     fs::create_directories(opts.output);
     rusage before{}, after{};

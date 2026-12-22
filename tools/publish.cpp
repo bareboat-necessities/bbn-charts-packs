@@ -26,7 +26,13 @@ namespace fs = std::filesystem;
 
 const std::string repo = "bareboat-necessities/bbn-charts-packs";
 const std::string releases = "repos/" + repo + "/releases";
-const std::string marker = "BBN universal chart packs v1";
+const std::string marker = R"(BBN universal chart packs v1
+
+**Unofficial. Not for navigation or safety at sea.** Charts, terrain and predictions may be incomplete or outdated. Consult current official charts, corrections and local warnings. No source agency endorses BBN. This distribution does not satisfy federal chart carriage requirements.
+
+Read the matching manifest for the exact data sources, transformations, revision, attribution and validity. Preserve the notices under LICENSES when sharing. [Source credits and terms](https://github.com/bareboat-necessities/bbn-charts-packs/tree/main/LICENSES).
+
+Where applicable, © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), including OpenSeaMap. The adapted OSM databases in the downloads are available under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). NOAA ENC and CO-OPS data are processed by BBN. Terrain may include the [GEBCO_2026 Grid](https://doi.org/10.5285/4f68d5c7-45eb-f999-e063-7086abc036fa), GEBCO Bathymetric Compilation Group 2026. Interpolated grid values are not surveyed soundings. Virtual raster manifests contain no chart images.)";
 const std::string stable = "catalog-v1";
 constexpr const char* platforms[]{"linux-amd64", "linux-arm64", "windows-amd64", "windows-arm64", "pi4", "pi5"};
 const std::regex revisionPattern("[0-9]{14}-[a-f0-9]{12}");
@@ -125,13 +131,32 @@ void currentHydro(const Json& item, std::int64_t now) {
     check(bbnpack::forecastCurrent(item,now), "Expired, incomplete or future prediction window");
 }
 
-void validate(const Json& item, const Json& reviews) {
+void candidate(const Json& item) {
     validateFormat(item);
+    check(field(item,"generator")==pin(), "Mismatched compiler");
+    check(!field(item,"attribution").empty() && field(item,"disclosure").find("Not for navigation")!=std::string::npos,
+          "Missing attribution or navigation warning");
+    if (item.at("type")!="virtual") {
+        for (const auto& notice : fs::directory_iterator(bbnpack::root()/"LICENSES")) {
+            if (!notice.is_regular_file()) continue;
+            const auto name=notice.path().filename().string();
+            check(field(item.at("notice_sha256"),name.c_str())==bbnpack::sha256(notice.path()),
+                  "Outdated or missing source credit "+name);
+        }
+    }
+    if (item.at("type")=="terrain")
+        check(item.at("maximum_zoom")>=12 && item.at("sources").at("maximum_zoom")==item.at("maximum_zoom") &&
+              item.at("terrain_tiles")>0 && !item.at("terrain_sources").empty(), "Incomplete terrain candidate");
+    if (item.at("type")=="shapes")
+        check(item.at("basemap_levels")==Json::array({"crude","low","medium","high","full"}), "Missing basemap levels");
     if (item.at("type") == "hydro")
         currentHydro(item, std::chrono::floor<std::chrono::seconds>(
             std::chrono::system_clock::now()).time_since_epoch().count());
+}
+
+void validate(const Json& item, const Json& reviews) {
+    candidate(item);
     const auto generator = field(item, "generator");
-    check(generator == pin(), "Unreviewed generator");
     check(reviews.contains(generator), "Missing generator approval");
     const auto& review = reviews.at(generator);
     const auto https = [](const Json& object, const char* key) {
@@ -428,6 +453,39 @@ void maintain() {
     }
 }
 
+// Report every requested pack even when some runners failed before creating a manifest.
+void inventory(const fs::path& folder) {
+    Index built;
+    const auto reviews=readJson(bbnpack::root()/"reviews.json");
+    std::size_t approved{};
+    std::cout << "## Universal pack candidates\n\n"
+              << "| Pack | Verified | Download bytes | Installed bytes | Release review |\n"
+              << "|---|---|---:|---:|---|\n";
+    for (const auto& [id,definition] : definitions()) {
+        const auto dir=folder/("report-"+id);
+        try {
+            const auto item=readJson(dir/manifestName(definition));
+            std::ifstream record(dir/"verified.txt");
+            std::string completed;
+            check((record>>completed) && completed==id && item.at("id")==id, "Verification did not finish");
+            candidate(item);
+            built.emplace(id,item);
+            bool reviewed=false;
+            try { validate(item,reviews); reviewed=true; ++approved; }
+            catch (const std::exception& e) { std::cerr<<id<<": "<<e.what()<<'\n'; }
+            std::cout << "| " << id << " | yes | " << item.at("compressed_size") << " | "
+                      << item.at("installed_size") << " | " << (reviewed?"approved":"pending") << " |\n";
+        } catch (const std::exception& e) {
+            std::cerr<<id<<": "<<e.what()<<'\n';
+            std::cout << "| " << id << " | missing or failed | — | — | blocked |\n";
+        }
+    }
+    std::cout << "\nVerified " << built.size() << "/32. Release evidence accepted for " << approved
+              << "/32. Virtual manifests exclude provider downloads. This check publishes nothing.\n";
+    check(built.size()==definitions().size(), "Incomplete full pack build");
+    consistent(built);
+}
+
 void selftest() {
     auto reject = [](auto test) {
         try { test(); } catch (const std::exception&) { return; }
@@ -448,6 +506,12 @@ void selftest() {
                  {"input_sha256",hash}, {"content_sha256",hash}, {"compatibility","bbn-cache-1"},
                  {"volumes",Json::array()}, {"compressed_size",0}, {"installed_size",0}, {"file_count",0}});
     Json reviews;
+    item["disclosure"]="Not for navigation";
+    const auto credit=item.at("attribution");
+    candidate(item);
+    item["attribution"]="";
+    reject([&]{ candidate(item); });
+    item["attribution"]=credit;
     reject([&]{ validate(item, reviews); });
     auto& review = reviews[pin()];
     for (auto platform : platforms) review["platform_reports"][platform] = "https://example.org/native";
@@ -495,8 +559,9 @@ void selftest() {
 
 int publish(int argc, char** argv) {
     check(argc == 3 || (argc == 5 && std::string(argv[3]) == "--folder"),
-          "Usage: publish upload|promote|maintain|selftest [--folder DIR]");
+          "Usage: publish inventory|upload|promote|maintain|selftest [--folder DIR]");
     const std::string op = argv[2];
+    if (op == "inventory") { inventory(argc==5 ? argv[4] : "reports"); return 0; }
     if (op == "selftest") { selftest(); return 0; }
     if (op == "maintain") { maintain(); return 0; }
     check(op == "upload" || op == "promote", "Unknown publication command");

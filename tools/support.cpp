@@ -254,6 +254,10 @@ std::vector<char> checkProduct(const fs::path& path, std::int64_t checksum, std:
 }
 }
 
+int terrainZoom() {
+    return setting("BBN_TERRAIN_ZOOM",12,0,17);
+}
+
 int forecastDays() {
     return setting("BBN_HYDRO_DAYS",90,1,90);
 }
@@ -373,7 +377,7 @@ Json prepareSupport(const fs::path& binary,const fs::path& cache,const Json& ite
     }
     if (id=="world-shapes") return {{"basemap_levels",levels},{"basemap_sources",versions}};
 
-    int zoom=setting("BBN_TERRAIN_ZOOM",12,0,17);
+    const int zoom=item.at("sources").at("maximum_zoom").get<int>();
     auto spans=terrainRuns(item.at("coverage"),zoom);
     const auto directory=cache/"normalized-terrain-v3";
     fs::create_directories(directory);

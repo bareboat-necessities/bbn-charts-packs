@@ -20,7 +20,7 @@
   "required": [
     "id", "name", "type", "provider", "region", "collection", "format", "version", "portable", "byte_order",
     "depth_shades", "feature_shards", "compatibility", "generator", "revision", "generated_utc",
-    "sources", "input_sha256", "content_sha256", "coverage", "dependencies", "attribution",
+    "sources", "input_sha256", "content_sha256", "coverage", "dependencies", "attribution", "disclosure", "notice_sha256",
     "compressed_size", "installed_size", "file_count", "volumes", "components"
   ],
   "properties": {
@@ -33,6 +33,8 @@
     "name": {"$ref": "#/$defs/label"}, "provider": {"$ref": "#/$defs/label"},
     "collection": {"$ref": "#/$defs/label"}, "region": {"$ref": "#/$defs/label"},
     "attribution": {"$ref": "#/$defs/label"},
+    "disclosure": {"type": "string", "pattern": "Not for navigation"},
+    "notice_sha256": {"type": "object", "additionalProperties": {"$ref": "#/$defs/sha"}},
     "revision": {"type": "string", "pattern": "^[0-9]{14}-[a-f0-9]{12}$"},
     "generator": {"type": "string", "pattern": "^[a-f0-9]{40}$"},
     "generated_utc": {"type": "string", "format": "date-time", "pattern": "Z$"},

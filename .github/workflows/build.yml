@@ -76,11 +76,8 @@ jobs:
         run: |
           set -eu
           grep -Ex '[a-f0-9]{40}' generator.sha
-          if [ "${{ github.event_name }}" = pull_request ]; then
-            matrix='["noaa-east","osea-europe-north","noaa-west-north","osea-europe-northwest","osea-europe-southwest","noaa-lakes-rivers","world-shapes","osea-europe-southeast","osea-japan","noaa-pacific","osea-australia-east","osea-australia-west","brazil-raster","peru-raster","osea-africa-mideast","osea-australia-other"]'
-          else
-            matrix=$(native/bbn-pack jobs "$SELECTION")
-          fi
+          if [ "${{ github.event_name }}" = pull_request ]; then SELECTION=all; fi
+          matrix=$(native/bbn-pack jobs "$SELECTION")
           echo "matrix=$matrix" >> "$GITHUB_OUTPUT"
           echo "pin=$(cat generator.sha)" >> "$GITHUB_OUTPUT"
           echo "publish=$PUBLISH" >> "$GITHUB_OUTPUT"
@@ -103,7 +100,15 @@ jobs:
         run: |
           grep -Ex '[a-f0-9]{40}' generator.sha
           echo "pin=$(cat generator.sha)" >> "$GITHUB_OUTPUT"
-          echo "key=bbn-trixie-amd64-v1-$(cat generator.sha)-$(sha256sum .github/workflows/build.yml | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+          # Matrix, review and reporting edits do not change the compiler.
+          recipe=$(sed -n '/^      - name: Install generation dependencies$/,/^      - uses: actions\/cache\/save@/p' .github/workflows/build.yml)
+          test -n "$recipe"
+          digest=$(printf '%s\n' "$recipe" | sha256sum | cut -d' ' -f1)
+          # The first full build can reuse the identical compiler from 0fb940f.
+          if [ "$digest" = 455f31a9231cba03c6490ef4505809484aae32da130007e091e9c3670249bcf1 ]; then
+            digest=1592916edd008f9c8ab306a4b61f4e30d97723ea17245d94792fb98b1a0567aa
+          fi
+          echo "key=bbn-trixie-amd64-v1-$(cat generator.sha)-$digest" >> "$GITHUB_OUTPUT"
       - id: restore
         uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25
         with:
@@ -250,7 +255,12 @@ jobs:
         if: github.event_name == 'pull_request' && matrix.pack == 'world-shapes'
         run: |
           native/hydro_e2e "$PWD/bin/chartplotter" "$PWD/bin/bbn-support-export" > report/hydro.time
-      - name: Print pilot measurements
+      - name: Record completed verification
+        run: |
+          if test -f "report/$ID.manifest.json"; then
+            printf '%s\n' "$ID" > report/verified.txt
+          fi
+      - name: Print pack measurements
         if: always()
         run: |
           for result in report/*.time report/metrics.json report/coverage.json report/visual.json; do
@@ -271,6 +281,7 @@ jobs:
             report/installed.json
             report/visual.json
             report/unchanged
+            report/verified.txt
           retention-days: 7
       - name: Check approvals and release digests
         if: needs.plan.outputs.publish == 'true'
@@ -282,7 +293,7 @@ jobs:
 
   audit:
     needs: [plan, build]
-    if: github.event_name == 'pull_request' || (inputs.rebuild && (inputs.selection == 'all' || inputs.selection == 'vector'))
+    if: "!cancelled() && needs.plan.result == 'success' && (github.event_name == 'pull_request' || (inputs.rebuild && (inputs.selection == 'all' || inputs.selection == 'vector')))"
     runs-on: ubuntu-24.04
     container: ${{ github.run_attempt == '1' && 'docker.io/library/debian:trixie' || 'public.ecr.aws/docker/library/debian:trixie' }}
     steps:
@@ -301,15 +312,22 @@ jobs:
         with:
           pattern: report-*
           path: reports
-      - name: Compare all installed chart identities against upstream
+      - name: Verify the native audit tools
         env:
           CHECKSUM: ${{ needs.plan.outputs.checksum }}
         run: |
           echo "$CHECKSUM  tools.tar.gz" | sha256sum -c -
           tar xzf tools.tar.gz
+      - name: Report all 32 production candidates, including missing jobs
+        if: github.event_name == 'pull_request' || inputs.selection == 'all'
+        run: native/bbn-pack publish inventory --folder reports >> "$GITHUB_STEP_SUMMARY"
+      - name: Compare all installed chart identities against upstream
+        if: "!cancelled()"
+        run: |
           native/bbn-pack audit reports > coverage-union.json
           cat coverage-union.json
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always() && hashFiles('coverage-union.json') != ''
         with:
           name: coverage-union
           path: coverage-union.json
