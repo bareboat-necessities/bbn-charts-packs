@@ -1,4 +1,4 @@
-# Redistribution review, 21 December 2026
+# Redistribution review, 22 December 2026
 
 The inputs of a particular build determine its release eligibility. Neither an upstream release nor a successful compile grants redistribution rights. Record evidence in a reviewed change to [reviews.json](../reviews.json) before uploading. Code licences and data licences are independent.
 
@@ -17,9 +17,15 @@ The inputs of a particular build determine its release eligibility. Neither an u
 
 ## Source decisions for the four-level generator
 
-The [review registry](../reviews.json) uses the [pinned reader](https://github.com/bareboat-necessities/bbn-chartplotter/commit/ec5f23de2857e877600168ad53d6bdf4fa49ef14). Source decisions describe permitted uses. A build record additionally binds the exact generator, pack, complete source object, source requirements, input fingerprint and, for relief, the observed terrain source list. A change in any of these needs another review. A pending source blocks distribution even with a matching fingerprint.
+The [review registry](../reviews.json) keeps historical evidence separate from the [current reader](https://github.com/bareboat-necessities/bbn-chartplotter/commit/350fd9057c5509c343099b71b08fa1f5bec5dd3e). The reports below used the [previous reader](https://github.com/bareboat-necessities/bbn-chartplotter/commit/ec5f23de2857e877600168ad53d6bdf4fa49ef14). Source decisions describe permitted uses. A build record additionally binds the exact generator, pack, complete source object, source requirements, input fingerprint and, for relief, the observed terrain source list. A change in any of these needs another review. A pending source blocks distribution even with a matching fingerprint.
 
-See the [December source decisions](december-source-review.md) for the reviewed catalogue fingerprints and exclusions. The platform evidence currently covers four hosted readers. Physical Pi 4 and Pi 5 measurements are optional for publication.
+See the [December source decisions](december-source-review.md) for the reviewed catalogue fingerprints and exclusions. The previous reader passed four hosted checks. The new pin requires its own four reports. Physical Pi 4 and Pi 5 measurements are optional for publication.
+
+### Current generator
+
+The [hydro change](https://github.com/bareboat-necessities/bbn-chartplotter/compare/ec5f23de2857e877600168ad53d6bdf4fa49ef14...350fd9057c5509c343099b71b08fa1f5bec5dd3e) changes forecast acquisition and availability. It leaves the vector exporter, artwork separation and terrain codecs intact. Source decisions retain the original scope. The [new terrain notices](../LICENSES/TERRAIN.md) cover the Copernicus credit and warning requirements for adapted public GLO-30 and GLO-90. Any unreviewed blended survey or additional input still blocks distribution. Historical manifests cannot satisfy the new pin.
+
+The current native Brazil build emitted input fingerprint `f56435a106192d284b099e54140f7bf8a0e2da5202e12b6757658f304e0f8726`. It retains the exact supported snapshot and contains only instructions. The previous hosted [provider acquisition](https://github.com/bareboat-necessities/bbn-charts-packs/actions/runs/50972692471/job/157363015542) passed offline verification. Require the same validation on this pin.
 
 ### Brazil metadata only
 
@@ -54,6 +60,7 @@ Each report below matched the reviewed catalogue, assigned every eligible chart 
 | [osea-europe-southeast](https://github.com/bareboat-necessities/bbn-charts-packs/actions/runs/50972692471/job/157363015568) | 2222 | 1132482491 | 1532946750 | 7.42 | 4.02 |
 | [osea-australia-east](https://github.com/bareboat-necessities/bbn-charts-packs/actions/runs/50972692471/artifacts/17512942512) | 1490 | 481516080 | 649818917 | 2.90 | 1.45 |
 | [osea-europe-north](https://github.com/bareboat-necessities/bbn-charts-packs/actions/runs/50972692471/artifacts/17513830033) | 7527 | 4591228730 | 6284099195 | 32.31 | 12.61 |
+| [osea-africa-mideast](https://github.com/bareboat-necessities/bbn-charts-packs/actions/runs/50972692471/job/157363015488) | 295 | 140309165 | 164075347 | 0.67 | 0.29 |
 
 ### Other sources
 

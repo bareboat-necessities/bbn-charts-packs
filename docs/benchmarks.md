@@ -9,12 +9,15 @@ Earlier 15-mask, Peru-only and five-level shoreline measurements below predate t
 | Selection | Archive bytes | Installed bytes | Installation (s) | Verification (s) |
 | --- | ---: | ---: | ---: | ---: |
 | NOAA, four regions summed | 7,512,270,064 | 11,210,395,770 | 62.78 | 32.32 |
+| OSEA Europe, five regions summed | 10,257,206,480 | 14,150,119,574 | 75.81 | 32.56 |
 | Japan | 849,996,905 | 1,217,618,668 | 4.18 | 2.23 |
 | Australia, three regions summed | 850,496,830 | 1,135,058,814 | 5.39 | 2.43 |
 | World shapes | 1,213,291,713 | 1,293,986,080 | 2.47 | 1.24 |
 | World 3D | 609,380,074 | 956,655,248 | 2.63 | 1.57 |
 
 The four NOAA inventories reopened 7,114 distinct charts from 7,897 entries. All 783 shared references had consistent revisions. All 40 NOAA visual comparisons matched. NOAA distribution still requires recipient acceptance.
+
+Europe reopened all 19,281 expected chart IDs from 19,930 regional entries. Its 649 shared references had identical revisions and all 45 comparisons matched. Together the 13 vector regions passed 115 comparisons.
 
 Japan took 39.37 seconds for cold preparation and 7.14 seconds for compression. The installed inventory matched 1,633 upstream logical IDs. Australia's installed union matched all 3,582 IDs across five usage bands. Its 3,659 regional entries shared 77 references with identical revision hashes. Both comparisons expanded band 4 physical frames into bands 4 and 5. Across these two collections all 30 visual comparisons matched.
 

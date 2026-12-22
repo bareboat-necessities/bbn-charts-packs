@@ -555,6 +555,25 @@
           "pangaea-972152",
           "pangaea-972153"
         ]
+      },
+      "osea-africa-mideast": {
+        "review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/actions/runs/50972692471/job/157363015488",
+        "input_sha256": "c8f3bd6821244de9b6156fb01baf1dc9c9e2fc516a7bee7e0c95ed684e66d3aa",
+        "sources": {
+          "europe": {
+            "generation": "23975d5d84031436b3c958920d097c8b0158247fa70768304a48482844778b2c",
+            "sha256": "0c4ffdc7812034704408fb9fed7937c6720344aec3e0afa5d204c937b8b73e38",
+            "url": "https://github.com/bareboat-necessities/osm-chart-tiles/releases/download/tiles-europe-catalog-v6/catalog.json"
+          }
+        },
+        "source_ids": [
+          "osm-odbl",
+          "osea-v6",
+          "portrayal",
+          "osmshp",
+          "pangaea-972152",
+          "pangaea-972153"
+        ]
       }
     }
   }
