@@ -10,6 +10,11 @@ cd "$work"
 [[ $(grep -o '"name":' plan | wc -l) == 14 ]]
 [[ $(grep -o '"terrain-[0-9]*"' plan | wc -l) == 9 ]]
 [[ $(echo '[]' | "$planner") == '[]' ]]
+# All charts must have a slot ahead of long regional source acquisition.
+[[ $(cat plan) == *'"charts-4"'*'"terrain-1"'* ]]
+[[ $(cat plan) == *'"packs":["noaa-north-3d"]'* ]]
+[[ $(echo '["new-3d","other-3d","future-3d"]' | "$planner") == '[{"name":"terrain-1","packs":["new-3d"]},{"name":"terrain-2","packs":["other-3d","future-3d"]}]' ]]
+[[ $(echo '["new-3d","other-3d"]' | "$planner") == '[{"name":"terrain-1","packs":["new-3d","other-3d"]}]' ]]
 for selection in noaa vector virtual terrain region:japan osea-japan world-3d weekly; do
     "$generator" jobs "$selection" | "$planner" > subset
 done

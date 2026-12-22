@@ -425,6 +425,7 @@ void build(const Options& opts) {
             throw std::runtime_error("Installed reader did not display the reviewed NOAA ENC agreement");
         timed(opts.report, "verify", {opts.binary, "--cache-dir", work / "cache", "--offline", "--packs-dir", location, "--verify-pack", opts.id});
         if (item.at("type") == "hydro") {
+            verifyNoaaStations(location / opts.id / revision / "hydro/hydro.sqlite",work);
             const auto reopened = verifyHydro(location / opts.id / revision / "hydro", item.at("forecast_days").get<int>());
             for (const auto& [key, value] : reopened.items())
                 if (manifest.at(key) != value) throw std::runtime_error("Installed hydro metadata mismatch for " + key);

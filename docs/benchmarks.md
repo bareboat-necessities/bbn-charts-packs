@@ -302,3 +302,42 @@ The [pilot run 50930068124](https://github.com/bareboat-necessities/bbn-charts-p
 The six successful vector cases had identical prepared and installed inventory reports and 60 matching visual comparison hashes. The regional counts include shared charts. The world relief index held 349,525 tiles through zoom 9. Both world packs used Low, Medium, High and Full.
 
 Australia East failed during cache discovery after its upstream catalogue gained modeled depth companions. The forecast batch failed on Malakal Harbor (1841275). The six-station NOAA and CHS pilot in batch 1 passed separately. The full forecast export remains necessary.
+
+### Third chart batch
+
+[Batch 3](https://github.com/bareboat-necessities/bbn-charts-packs/actions/runs/51000870383/job/157459283293) used the same 187a0f41 compiler. The following four vector packs passed installation and offline verification. Their installed inventories matched the prepared inventories. Across the first three batches all 90 local and installed image pairs had equal hashes.
+
+| Pack | Charts | Compressed bytes | Installed bytes | Cold preparation s | Install s | Verify s |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| noaa-lakes-rivers | 1662 | 1219497071 | 1879207106 | 119.51 | 9.69 | 6.19 |
+| noaa-west | 925 | 875470184 | 1291578367 | 76.63 | 6.58 | 3.99 |
+| osea-europe-southwest | 5702 | 1525768238 | 2087544233 | 89.93 | 12.62 | 5.45 |
+| osea-japan | 1633 | 851043557 | 1217856767 | 44.24 | 5.21 | 3.00 |
+
+Brazil acquired and installed directly from the provider in 32.74 seconds and occupied 537230096 bytes including the registry. Australia Other failed with the same incompatible reader as Australia East.
+
+### Regional terrain acquisition
+
+Offline planning on Linux amd64 used the compiler from [run 51000870383](https://github.com/bareboat-necessities/bbn-charts-packs/actions/runs/51000870383) with the complete zoom 12 region masks and the exporter's zoom 7 windows. Counts cover all levels, with parents and adjacent boundary tiles. The 5,037,506 planned source requests are deduplicated within each pack by provider and tile key. They measure work before any network activity. Cached tiles, unavailable coverage and providers that use several HTTP requests per tile affect actual network transfers.
+
+| Region | Output tiles | Planned source requests |
+| --- | ---: | ---: |
+| noaa-east-3d | 237050 | 185187 |
+| noaa-gulf-3d | 65622 | 73988 |
+| noaa-lakes-rivers-3d | 155712 | 164897 |
+| noaa-west-3d | 171332 | 140426 |
+| noaa-north-3d | 2187602 | 1135163 |
+| noaa-pacific-3d | 823450 | 553079 |
+| osea-europe-norway-3d | 503530 | 326941 |
+| osea-europe-straits-3d | 85991 | 109219 |
+| osea-europe-finland-3d | 488653 | 325849 |
+| osea-europe-britain-3d | 196254 | 151004 |
+| osea-europe-north-sea-3d | 34233 | 49322 |
+| osea-europe-southwest-3d | 269880 | 206962 |
+| osea-europe-southeast-3d | 721051 | 474692 |
+| osea-australia-east-3d | 106087 | 87240 |
+| osea-australia-west-3d | 147048 | 118054 |
+| osea-australia-other-3d | 993670 | 637790 |
+| osea-japan-3d | 475542 | 297693 |
+
+The counts guide job ordering only. Neither the planner's source selection nor the packaged detail levels change with scheduling.

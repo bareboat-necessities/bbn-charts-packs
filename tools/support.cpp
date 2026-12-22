@@ -270,6 +270,45 @@ bool forecastCurrent(const Json& manifest, std::int64_t now) {
     return days <= 90 && start <= now && end > now && end-start >= days*86400;
 }
 
+// An internally consistent DB can still be missing stations or current bins.
+// Compare the full upstream identity set, including explicit provider denials.
+void verifyNoaaStations(const fs::path& database,const fs::path& snapshot) {
+    using Key=std::tuple<int,std::string,std::int64_t>;
+    std::map<Key,bool> expected;
+    for (int product : {0,1}) {
+        const auto file=product==0 ? "tidepredictions.json" : "currentpredictions.json";
+        const auto data=Json::parse(std::ifstream(snapshot/file));
+        const auto& rows=data.at("stations");
+        if (!rows.is_array() || rows.empty() || rows.size()!=data.at("count"))
+            throw std::runtime_error(std::string("Incomplete NOAA inventory ")+file);
+        for (const auto& row:rows) {
+            const auto id=row.at("id").get<std::string>();
+            std::int64_t bin=0;
+            if (product==1) {
+                const auto& value=row.at("currbin");
+                if (!value.is_number_integer() || value<0 || value>INT32_MAX)
+                    throw std::runtime_error("Invalid current bin for "+id);
+                bin=value.get<std::int64_t>();
+            }
+            if (id.empty() || !expected.emplace(Key{product,id,bin},row.value("type","")=="S").second)
+                throw std::runtime_error("Invalid or duplicate NOAA station "+id);
+        }
+    }
+    auto db=openReadOnly(database);
+    Statement actual(db,"SELECT product,external,bin,subordinate FROM stations WHERE product IN (0,1)");
+    while (actual.next()) {
+        const auto key=Key{actual.integer(0),actual.text(1),actual.integer(2)};
+        const auto it=expected.find(key);
+        if (it==expected.end() || it->second!=actual.integer(3))
+            throw std::runtime_error("Unexpected NOAA forecast station or bin "+std::get<1>(key));
+        expected.erase(it);
+    }
+    if (!expected.empty()) {
+        const auto& [product,id,bin]=expected.begin()->first;
+        throw std::runtime_error(std::format("Missing NOAA product {} station {} bin {}",product,id,bin));
+    }
+}
+
 Json verifyHydro(const fs::path& directory,int days) {
     if (days<1 || days>90) throw std::runtime_error("Invalid prediction window");
     auto db = openReadOnly(directory/"hydro.sqlite");
@@ -369,6 +408,7 @@ Json prepareSupport(const fs::path& binary,const fs::path& cache,const Json& ite
             if (sha256(snapshot/(product+".json"))!=sources.at(product).at("sha256").get<std::string>())
                 throw std::runtime_error("Changed station inventory "+product);
         run({exporter,cache.string(),"hydro-snapshot",std::to_string(days),snapshot.string()});
+        verifyNoaaStations(cache/"hydro/hydro.sqlite",snapshot);
         const auto& iwls=sources.at("iwls");
         if (sha256(snapshot/"iwls.json")!=iwls.at("sha256").get<std::string>())
             throw std::runtime_error("Changed IWLS station inventory");

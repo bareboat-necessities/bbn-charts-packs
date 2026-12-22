@@ -11,20 +11,45 @@ using Json = nlohmann::json;
 using Names = std::vector<std::string>;
 
 namespace {
-// Rounded phase totals in seconds from Actions run 50972692471.
-// European split weights are estimates until the first per-region timings arrive.
-// Split NOAA regions divide their former combined weights by cell count. These are weights, not timeouts. Unknown regions get a neutral weight.
+// Sum of measured phase seconds from run 51000870383 where available.
+// Other values use prior pilot estimates. Unknown IDs remain schedulable.
 int weight(const std::string& id) {
     static const std::map<std::string,int> seconds{
-        {"noaa-east",299},{"noaa-gulf",127},{"noaa-west",111},{"noaa-north",143},{"noaa-lakes-rivers",125},{"noaa-pacific",59},
-        {"osea-europe-norway",116},{"osea-europe-straits",108},{"osea-europe-finland",100},
-        {"osea-europe-britain",110},{"osea-europe-north-sea",130},{"osea-europe-southwest",132},
-        {"osea-europe-southeast",101},{"osea-japan",56},{"osea-australia-east",40},
+        {"noaa-east",243},{"noaa-gulf",127},{"noaa-west",111},{"noaa-north",267},{"noaa-lakes-rivers",165},{"noaa-pacific",59},
+        {"osea-europe-norway",155},{"osea-europe-straits",131},{"osea-europe-finland",144},
+        {"osea-europe-britain",110},{"osea-europe-north-sea",130},{"osea-europe-southwest",129},
+        {"osea-europe-southeast",65},{"osea-japan",65},{"osea-australia-east",40},
         {"osea-australia-west",25},{"osea-australia-other",10},
-        {"brazil-raster",28},{"peru-raster",12},{"world-3d",17},{"world-shapes",7}
+        {"brazil-raster",33},{"peru-raster",12},{"world-3d",17},{"world-shapes",7}
     };
     auto it=seconds.find(id);
     return it==seconds.end() ? 60 : it->second;
+}
+
+// Unique provider tile requests from terrain-plan on the zoom-7 windows.
+// This is a scheduling hint only. The catalogue controls membership.
+int terrainWeight(const std::string& id) {
+    static const std::map<std::string,int> requests{
+        {"noaa-east-3d",185187},
+        {"noaa-gulf-3d",73988},
+        {"noaa-lakes-rivers-3d",164897},
+        {"noaa-west-3d",140426},
+        {"noaa-north-3d",1135163},
+        {"noaa-pacific-3d",553079},
+        {"osea-europe-norway-3d",326941},
+        {"osea-europe-straits-3d",109219},
+        {"osea-europe-finland-3d",325849},
+        {"osea-europe-britain-3d",151004},
+        {"osea-europe-north-sea-3d",49322},
+        {"osea-europe-southwest-3d",206962},
+        {"osea-europe-southeast-3d",474692},
+        {"osea-australia-east-3d",87240},
+        {"osea-australia-west-3d",118054},
+        {"osea-australia-other-3d",637790},
+        {"osea-japan-3d",297693}
+    };
+    auto it=requests.find(id);
+    return it==requests.end() ? 185187 : it->second;
 }
 
 Json plan(const Names& ids) {
@@ -52,19 +77,22 @@ Json plan(const Names& ids) {
         groups[slot].push_back(id);
         load[slot]+=weight(id);
     }
-    // Pair large and small regions using parent preparation as a rough proxy.
-    // Limit retries and exposure to the hosted runner's six-hour limit.
+    // Queue all chart batches before terrain. Otherwise four slow relief
+    // downloads can leave the final chart and raster reports waiting for hours.
+    for (std::size_t i=0; i<groups.size(); ++i)
+        add("charts-"+std::to_string(i+1),groups[i]);
+
     std::stable_sort(terrain.begin(),terrain.end(),[](const auto& a,const auto& b){
-        return weight(a.substr(0,a.size()-3))>weight(b.substr(0,b.size()-3));
+        return terrainWeight(a)>terrainWeight(b);
     });
+    // An odd-sized selection leaves the heaviest region alone, then pairs
+    // the next largest with the smallest. Each retry costs at most two packs.
     const auto count=(terrain.size()+1)/2;
-    for (std::size_t i=0; i<std::max(count,groups.size()); ++i) {
-        if (i<count) {
-            Names pair{terrain[i]};
-            if (i+count<terrain.size()) pair.push_back(terrain[terrain.size()-1-i]);
-            add("terrain-"+std::to_string(i+1),pair);
-        }
-        if (i<groups.size()) add("charts-"+std::to_string(i+1),groups[i]);
+    const auto single=terrain.size()%2;
+    for (std::size_t i=0; i<count; ++i) {
+        Names pair{terrain[i]};
+        if (i>=single) pair.push_back(terrain[terrain.size()-1-(i-single)]);
+        add("terrain-"+std::to_string(i+1),pair);
     }
     return result;
 }

@@ -100,6 +100,32 @@ void terrain() {
     fixture.sql("pack.sqlite3","UPDATE terrain_tiles SET generation='bad'");
     rejects([&] { (void)verifyTerrain(fixture.path,spans); });
 }
+void noaaInventory() {
+    Fixture f;
+    std::ofstream(f.path/"tidepredictions.json")
+        << R"({"count":1,"stations":[{"id":"1841275","type":"S"}]})";
+    std::ofstream(f.path/"currentpredictions.json")
+        << R"({"count":2,"stations":[{"id":"A","currbin":0,"type":"H"},{"id":"A","currbin":2,"type":"S"}]})";
+    f.sql("hydro.sqlite",R"(
+        CREATE TABLE stations(product,external,bin,subordinate);
+        INSERT INTO stations VALUES(0,'1841275',0,1),(1,'A',0,0),(1,'A',2,1),(2,'Canadian',0,0);
+    )");
+    const auto verify=[&]{verifyNoaaStations(f.path/"hydro.sqlite",f.path);};
+    verify();
+    f.sql("hydro.sqlite","UPDATE stations SET bin=1 WHERE bin=2");
+    rejects(verify);
+    f.sql("hydro.sqlite","UPDATE stations SET bin=2,subordinate=0 WHERE bin=1");
+    rejects(verify);
+    f.sql("hydro.sqlite","UPDATE stations SET subordinate=1 WHERE bin=2; DELETE FROM stations WHERE product=0");
+    rejects(verify);
+    f.sql("hydro.sqlite","INSERT INTO stations VALUES(0,'1841275',0,1),(0,'extra',0,1)");
+    rejects(verify);
+    f.sql("hydro.sqlite","DELETE FROM stations WHERE external='extra'");
+    verify();
+    std::ofstream(f.path/"currentpredictions.json")
+        << R"({"count":3,"stations":[{"id":"A","currbin":0,"type":"H"},{"id":"A","currbin":2,"type":"S"},{"id":"A","currbin":2,"type":"S"}]})";
+    rejects(verify);
+}
 void hydro() {
     Fixture fixture;
     fixture.sql("hydro.sqlite",R"(
@@ -177,6 +203,7 @@ int main() try {
     coverage();
     regionalCoverage();
     terrain();
+    noaaInventory();
     hydro();
     std::cout<<"Terrain coverage, database and hydro verification passed\n";
 } catch (const std::exception& error) {
