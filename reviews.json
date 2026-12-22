@@ -6852,9 +6852,47 @@
         "copernicus-dem"
       ]
     },
-    "platform_reports": {},
-    "packs": {},
-    "reference_sha256": "",
-    "reference_manifest_list_sha256": ""
+    "platform_reports": {
+      "linux-arm64": "https://github.com/bareboat-necessities/bbn-chartplotter/actions/runs/51049592739/job/157622652610",
+      "windows-amd64": "https://github.com/bareboat-necessities/bbn-chartplotter/actions/runs/51049592739/job/157622652623",
+      "windows-arm64": "https://github.com/bareboat-necessities/bbn-chartplotter/actions/runs/51049592739/job/157622652660",
+      "linux-amd64": "https://github.com/bareboat-necessities/bbn-chartplotter/actions/runs/51049592739/job/157622652862"
+    },
+    "packs": {
+      "world-shapes": {
+        "review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/c7139cea51ad56edd6027234e937fbf41aae5556/docs/results/shoreline-956.md",
+        "input_sha256": "1752b2df6dbc95e89e526f6fbe233c61f8dc2daccd601dcb086e862e103f1bb6",
+        "sources": {
+          "shapes": {
+            "sha256": "0119302102ff115f239371dd155f2dd7103e2d62c01cede74ca3d024a9311266",
+            "url": "https://raw.githubusercontent.com/chartcatalogs/catalogs/master/OSMSHP_Catalog.xml"
+          }
+        },
+        "source_ids": [
+          "osm-odbl",
+          "osmshp"
+        ],
+        "basemap_sources": {
+          "full": {
+            "fingerprint": "1214e4d844eda7fc93ae428fe57a5d5e818078ec924ad37a74638aa8654d2816",
+            "version": "2024.4"
+          },
+          "high": {
+            "fingerprint": "b4701ee4b62343c62d890e0c557c198ec9bcb60dc4c180f84677df0f1e4d4b64",
+            "version": "2024.4"
+          },
+          "low": {
+            "fingerprint": "00e2d30c50e72170872c38ae19f2b66cbe7e83df54ff057cbba82dc761d153bd",
+            "version": "2024.4"
+          },
+          "medium": {
+            "fingerprint": "e84e60b1e401df05ce65ea978548668818687ed3ffea89a4f670fcf9283a657b",
+            "version": "2024.4"
+          }
+        }
+      }
+    },
+    "reference_sha256": "dc44848735edefea5b6dfa5cb828fd5ea1132342009fa5288b3d40e113be8daa",
+    "reference_manifest_list_sha256": "abd8f0a9ce6a65ae2b19183a8a42bc6bb365671b1f24afb0b858ac6f63c2138b"
   }
 }
