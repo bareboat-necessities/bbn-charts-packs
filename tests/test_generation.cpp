@@ -35,7 +35,7 @@ void schedule() {
     check(select(packs, "europe", 1).size() == 10, "European selection");
     check(select(packs, "region:noaa-east", 1).size() == 2, "Regional selection");
     check(select(packs, "terrain", 1).size() == 14, "Terrain selection");
-    check(select(packs, "region:latam", 1) == Json::array({"latam-3d"}), "Shared terrain selection");
+    check(select(packs, "region:world-shapes", 1) == Json::array({"world-shapes","world-3d"}), "World terrain selection");
     check(select(packs, "osea-japan", 1) == Json::array({"osea-japan"}), "Single selection");
     reject([&]{ select(packs, "../typo", 1); });
 }

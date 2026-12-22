@@ -67,7 +67,7 @@ void sync(Json& rows, const Path& bbn) {
             refreshSheets(row, bbn/"src/downloader/peru_raster_sheets.inc");
         if (row.at("id") == "brazil-raster")
             refreshSheets(row, bbn/"src/raster/brazil_snapshot_coverage.inc");
-        if (row.at("type") != "terrain" || row.at("id") == "latam-3d") continue;
+        if (row.at("type") != "terrain") continue;
         auto chart = std::find_if(rows.begin(), rows.end(), [&](const auto& p){
             return p.at("id") == row.at("charts");
         });
@@ -84,13 +84,13 @@ void render(const Json& rows, std::ostream& out) {
 <text x="24" y="36" font-weight="bold" font-size="22">BBN geographical selections</text>
 <text x="24" y="62">Longitude and latitude in degrees. Overlap includes shared charts. These outlines show selection areas only.</text>
 )";
-    const std::vector<std::set<std::string>> groups{{"noaa"},{"europe"},{"australia"},{"japan","peru","brazil","latam"}};
+    const std::vector<std::set<std::string>> groups{{"noaa"},{"europe"},{"australia"},{"japan","peru","brazil"}};
     int top = 82;
     for (const auto& group : groups) {
         std::vector<const Json*> items;
         Parts parts;
         for (const auto& row : rows) {
-            if ((row.at("type") != "vector" && row.at("type") != "virtual" && row.at("id") != "latam-3d") ||
+            if ((row.at("type") != "vector" && row.at("type") != "virtual") ||
                 !group.contains(row.at("collection").get<std::string>())) continue;
             items.push_back(&row);
             parts.push_back(read(row.at("coverage")));

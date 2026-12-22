@@ -60,9 +60,9 @@ inline Json select(const Json& index, const std::string& selector, int weekday) 
             switch (weekday) { // Sunday is 0, reserved for catalogue maintenance.
             case 1: matches = type == "virtual" || group == "noaa"; break;
             case 2: matches = group == "japan"; break;
-            case 3: matches = type == "hydro" || type == "shapes"; break;
+            case 3: matches = type == "hydro" || group == "world"; break;
             case 4: matches = group == "europe"; break;
-            case 5: matches = group == "noaa" || group == "latam"; break;
+            case 5: matches = group == "noaa"; break;
             case 6: matches = group == "australia"; break;
             }
         } else {

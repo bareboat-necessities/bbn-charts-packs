@@ -56,6 +56,24 @@
   },
   "allOf": [
     {
+      "if": {"properties": {"id": {"const": "world-3d"}}},
+      "then": {
+        "required": ["detail_max_zoom"],
+        "properties": {
+          "type": {"const": "terrain"},
+          "detail_max_zoom": {"const": {"low":3,"medium":5,"high":7,"full":9}},
+          "maximum_zoom": {"const": 9},
+          "terrain_tiles": {"const": 349525},
+          "tiles_per_zoom": {"const": [1,4,16,64,256,1024,4096,16384,65536,262144]}
+        }
+      },
+      "else": {"properties": {"maximum_zoom":{"minimum":12},"tiles_per_zoom":{"minItems":13}}}
+    },
+    {
+      "if": {"properties": {"type":{"const":"shapes"}}},
+      "then": {"required":["basemap_levels"],"properties":{"basemap_levels":{"const":["low","medium","high","full"]}}}
+    },
+    {
       "if": {"properties": {"type": {"const": "virtual"}}},
       "then": {
         "required": ["operation", "redistribution", "indexed_sheets", "indexed_footprints", "indexed_ids"],
@@ -102,8 +120,8 @@
         "properties": {
           "terrain_index_sha256": {"$ref": "#/$defs/sha"},
           "terrain_tiles": {"type": "integer", "minimum": 1},
-          "maximum_zoom": {"type": "integer", "minimum": 12, "maximum": 17},
-          "tiles_per_zoom": {"type": "array", "minItems": 13, "maxItems": 18, "items": {"type": "integer", "minimum": 1}},
+          "maximum_zoom": {"type": "integer", "minimum": 9, "maximum": 17},
+          "tiles_per_zoom": {"type": "array", "minItems": 10, "maxItems": 18, "items": {"type": "integer", "minimum": 1}},
           "terrain_sources": {"type": "array", "minItems": 1}
         }
       }

@@ -1,6 +1,6 @@
 # Measurements
 
-The earlier 15-mask and Peru-only measurements below predate consolidation. See [current terrain fixtures](support.md) for the 14-mask catalogue including shared Latin America relief.
+Earlier 15-mask, Peru-only and five-level shoreline measurements below predate the four-tier global base. See [current terrain fixtures](support.md) for the 14-mask catalogue.
 
 ## Terrain coverage and recovery
 

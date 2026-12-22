@@ -12,10 +12,10 @@ This repository builds portable caches for [BBN Chartplotter](https://github.com
 | OSEA Europe including Africa and Middle East | 5 | 5 | |
 | OSEA Australia | 3 | 3 | |
 | OSEA Japan | 1 | 1 | |
-| Brazil and Peru direct provider acquisition with shared Latin America relief | 2 | 1 | |
-| World shapes and tides/currents | | | 2 |
+| Brazil and Peru direct provider acquisition | 2 | — | |
+| World shapes, worldwide 3D and tides/currents | | 1 | 2 |
 
-The [map and assignment report](regions/README.md) describe coverage and shared boundaries. Vector terrain inherits the chart mask. `latam-3d` covers Latin America and the Caribbean independently of the Brazil and Peru raster downloads. Each regional selection can span multiple 1,800 MiB volumes. Brazil and Peru have declarative manifests and no redistributable chart payload here.
+The [map and assignment report](regions/README.md) describe coverage and shared boundaries. Vector terrain inherits the chart mask. `world-3d` supplies independent global relief in the same four scale bands as `world-shapes` from Low through Full. Each regional selection can span multiple 1,800 MiB volumes. Brazil and Peru have declarative manifests and no redistributable chart payload here.
 
 ## Using the catalogue
 

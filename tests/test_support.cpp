@@ -64,8 +64,10 @@ void regionalCoverage() {
     std::uint64_t ranges=0,tiles=0;
     for (const auto& item:catalog.at("packs")) {
         if (item.at("type")!="terrain") continue;
-        const auto runs=terrainRuns(item.at("coverage"),12);
-        check(!runs.empty() && runs.back().zoom==12);
+        const int limit=item.at("id")=="world-3d" ? 9 : 12;
+        const auto runs=terrainRuns(item.at("coverage"),limit);
+        check(!runs.empty() && runs.back().zoom==limit);
+        if (limit==9) check(terrainCoverage(runs).at("terrain_tiles")==349525);
         ++regions;
         ranges+=runs.size();
         for (const auto& run:runs) tiles+=run.last-run.first+1;

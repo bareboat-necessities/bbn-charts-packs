@@ -4,9 +4,9 @@ The C++20 generator uses GEOS to select intersecting vector sources, SQLite to c
 
 The first attempt uses the official Debian Trixie image on Docker Hub. A GitHub Actions rerun uses the public ECR mirror if the first registry is unavailable or throttled. Use **Re-run failed jobs** to preserve successful jobs.
 
-The compiler and native planning jobs run concurrently. CMake passes `-j "$(nproc)"` to the selected build system and CTest uses the same parallelism. An exact GitHub Actions cache hit for the pinned compiler commit and compiler recipe SHA-256 skips the second checkout, development packages and Chartplotter compilation. Both the archive digest and embedded generator pin must match. A missing or invalid cache triggers a fresh build. The cache contains build tools and bundled terrain fixtures only. All regional installation, verification and coverage checks still run. The regional matrix has no workflow concurrency cap. GitHub allocates runners according to the available account capacity. Each pull request uses the same native `jobs all` selection as a complete rebuild. The 14 regional terrain jobs and the full NOAA station export run alongside the vector, shapes and virtual packs. The small offline and live tests supplement those production attempts. Regional workers install runtime libraries and retrieve both binaries instead of installing the build toolchain. The generator fetches the NOAA active and polygon catalogues in parallel, selects up to 16 CPU workers for chart preparation and counts the four SQLite shards concurrently. It keeps the four-way Zstandard worker limit for normal compression. These settings affect generation resources only. Every reader uses the same files.
+The compiler and native planning jobs run concurrently. CMake passes `-j "$(nproc)"` to the selected build system and CTest uses the same parallelism. An exact GitHub Actions cache hit for the pinned compiler commit and compiler recipe SHA-256 skips the second checkout, development packages and Chartplotter compilation. Both the archive digest and embedded generator pin must match. A missing or invalid cache triggers a fresh build. The cache contains build tools and bundled terrain fixtures only. All regional installation, verification and coverage checks still run. The regional matrix has no workflow concurrency cap. GitHub allocates runners according to the available account capacity. Each pull request uses the same native `jobs all` selection as a complete rebuild. The 14 terrain jobs and the full NOAA station export run alongside the vector, shapes and virtual packs. The small offline and live tests supplement those production attempts. Regional workers install runtime libraries and retrieve both binaries instead of installing the build toolchain. The generator fetches the NOAA active and polygon catalogues in parallel, selects up to 16 CPU workers for chart preparation and counts the four SQLite shards concurrently. It keeps the four-way Zstandard worker limit for normal compression. These settings affect generation resources only. Every reader uses the same files.
 
-Once per nonempty matrix, the first build job also runs the offline terrain integration test. It checks a LatAm subset near Lima through zoom 12 and then generates all 14 masks independently through zoom 7. It installs them together, moves the registry, verifies the files, decodes each region through the installed reader and compares every shared tile's compressed samples. The local Linux amd64 fixture contained 13,011 references to 9,601 unique tiles. All 3,410 duplicate references matched. The bundled GEBCO grid exercises the reader and overlap handling. Regional sources, mixed resolution seams and rendered normals still need separate checks.
+Once per nonempty matrix, the first build job also runs the offline terrain integration test. It checks a New York subset through zoom 12 and then generates the 13 regional masks through zoom 7 and worldwide terrain through zoom 9. It installs them together, moves the registry, verifies the files, decodes each region through the installed reader and compares every shared tile's compressed samples. The bundled GEBCO grid exercises the reader and overlap handling. Regional sources, mixed resolution seams and rendered normals still need separate checks.
 
 ### Terrain acquisition
 
@@ -20,15 +20,15 @@ The audit summary lists each of the 31 definitions, verification status, byte co
 
 ## Manual builds
 
-Use **Actions → Universal prepared packs → Run workflow**. Select an exact ID such as `osea-japan`, standalone `latam-3d`, a region such as `region:japan` (including terrain), a collection such as `europe`, a provider such as `osea`, a type such as `terrain`, or `all`. Choose **rebuild** to ignore the prior input fingerprint. Publication defaults to off. The reusable workflow accepts the same inputs. The weekly clock is UTC.
+Use **Actions → Universal prepared packs → Run workflow**. Select an exact ID such as `osea-japan`, standalone `world-3d`, a region such as `region:japan` (including terrain), a collection such as `europe`, a provider such as `osea`, a type such as `terrain`, or `all`. Choose **rebuild** to ignore the prior input fingerprint. Publication defaults to off. The reusable workflow accepts the same inputs. The weekly clock is UTC.
 
 | Day at 05:23 UTC | Cohort |
 | --- | --- |
 | Monday | NOAA and accompanying terrain, Peru and Brazil virtual manifests |
 | Tuesday | OSEA Japan and terrain |
-| Wednesday | World shapes and hydrography |
+| Wednesday | World shapes, worldwide 3D and hydrography |
 | Thursday | OSEA Europe and terrain |
-| Friday | NOAA retry and changed inputs, shared `latam-3d` terrain |
+| Friday | NOAA retry and changed inputs |
 | Saturday | OSEA Australia and terrain |
 | Sunday | Verify active manifests and uploaded digests, clean eligible managed releases |
 

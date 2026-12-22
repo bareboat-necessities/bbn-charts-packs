@@ -142,7 +142,8 @@ void checkEncAgreement(const Json& item) {
 
 void checkTerrainCoverage(const Json& item) {
     const auto& zoom=item.at("maximum_zoom");
-    check(zoom.is_number_integer() && zoom>=12 && zoom<=17 &&
+    const bool world=item.at("id")=="world-3d";
+    check(zoom.is_number_integer() && (world ? zoom==9 : zoom>=12 && zoom<=17) &&
           item.at("sources").at("maximum_zoom")==zoom &&
           item.at("terrain_sources").is_array() && !item.at("terrain_sources").empty(),
           "Incomplete terrain candidate");
@@ -167,7 +168,7 @@ void candidate(const Json& item) {
     }
     if (item.at("type")=="terrain") checkTerrainCoverage(item);
     if (item.at("type")=="shapes")
-        check(item.at("basemap_levels")==Json::array({"crude","low","medium","high","full"}), "Missing basemap levels");
+        check(item.at("basemap_levels")==Json::array({"low","medium","high","full"}), "Missing basemap levels");
     if (item.at("type") == "hydro")
         currentHydro(item, std::chrono::floor<std::chrono::seconds>(
             std::chrono::system_clock::now()).time_since_epoch().count());
@@ -201,7 +202,7 @@ void consistent(const Index& packs) {
         // for virtual raster regions. Compare every shared source independently.
         for (const std::string key : {"japan", "australia", "noaa", "europe", "shapes"}) {
             const bool own = group == key && (item.at("type") == "terrain" || item.at("type") == "vector");
-            const bool basemap = key == "shapes" && (item.at("type") == "terrain" || item.at("type") == "shapes");
+            const bool basemap = key == "shapes" && id != "world-3d" && (item.at("type") == "terrain" || item.at("type") == "shapes");
             if (!own && !basemap && !inputs.contains(key)) continue;
             const auto& source = inputs.at(key);
             check(source.is_object() && std::regex_match(field(source, "sha256"), digestPattern) &&
@@ -527,16 +528,16 @@ void selftest() {
     reject([&]{ checkEncAgreement(encItem); });
     encItem["sources"].erase("noaa");
     checkEncAgreement(encItem);
-    auto area=definitions().at("latam-3d");
-    area["sources"]["maximum_zoom"]=12;
+    auto area=definitions().at("world-3d");
+    area["sources"]["maximum_zoom"]=9;
     area["terrain_sources"]=Json::array({"fixture"});
-    area.update(bbnpack::terrainCoverage(bbnpack::terrainRuns(area.at("coverage"),12)));
+    area.update(bbnpack::terrainCoverage(bbnpack::terrainRuns(area.at("coverage"),9)));
     checkTerrainCoverage(area);
     auto altered=area;
     altered["terrain_index_sha256"]=std::string(64,'0');
     reject([&]{ checkTerrainCoverage(altered); });
     altered=area;
-    altered["tiles_per_zoom"][12]=0;
+    altered["tiles_per_zoom"][9]=0;
     reject([&]{ checkTerrainCoverage(altered); });
     altered=area;
     altered["coverage"]=definitions().at("osea-japan-3d").at("coverage");
@@ -580,15 +581,15 @@ void selftest() {
     reject([&]{ consistent({{"osea-japan",chart},{"osea-japan-3d",terrain}}); });
     terrain["sources"]["japan"] = chart["sources"]["japan"];
     consistent({{"osea-japan",chart},{"osea-japan-3d",terrain}});
-    auto other = definitions().at("latam-3d");
+    auto other = definitions().at("noaa-east-3d");
     other["sources"]["shapes"] = terrain["sources"]["shapes"];
     other["sources"]["noaa"] = {{"sha256",hash}};
     terrain["sources"]["noaa"] = {{"sha256",std::string(64,'b')}};
-    reject([&]{ consistent({{"latam-3d",other},{"osea-japan-3d",terrain}}); });
+    reject([&]{ consistent({{"noaa-east-3d",other},{"osea-japan-3d",terrain}}); });
     other["sources"]["noaa"] = terrain["sources"]["noaa"];
-    consistent({{"latam-3d",other},{"osea-japan-3d",terrain}});
+    consistent({{"noaa-east-3d",other},{"osea-japan-3d",terrain}});
     other["sources"]["shapes"]["sha256"] = std::string(64,'b');
-    reject([&]{ consistent({{"latam-3d",other},{"osea-japan-3d",terrain}}); });
+    reject([&]{ consistent({{"noaa-east-3d",other},{"osea-japan-3d",terrain}}); });
     Json retired{{"body",marker},{"tag_name",tag(item)},{"draft",true},{"created_at","2000-01-01T00:00:00Z"}};
     check(obsolete(retired,{},{},{}), "Old managed draft retained");
     check(!obsolete(retired,{},{},{tag(item)}), "Rollback asset unprotected");

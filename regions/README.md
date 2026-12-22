@@ -8,7 +8,7 @@ Each vector chart entry and its relief entry share the same GeoJSON MultiPolygon
 in WGS 84 longitude and latitude degrees. The masks select charts. Availability,
 survey quality and detail depend on the upstream data. Use an approved system for navigation.
 
-The independent `latam-3d` selection covers Mexico, Central America, the Caribbean and South America, including offshore areas around the Galápagos and Rapa Nui. Its hand-drawn selection mask is independent of raster sheet extents, including distant overview sheets. It uses the terrain input pipeline and draws no depth values from printed raster soundings. Both virtual manifests reference the same optional relief pack. No raster chart download is needed for standalone terrain.
+`world-3d` uses the global `world-shapes` mask. It provides relief independently of the two virtual raster downloads.
 
 ## Source inventory check on 21 December 2026
 
@@ -39,8 +39,8 @@ of a cell to a neighbouring region.
 | osea-australia-west | 1,908 | osea-australia-west-3d |
 | osea-australia-other | 261 | osea-australia-other-3d |
 | osea-japan | 1,633 | osea-japan-3d |
-| brazil-raster | 550 | latam-3d |
-| peru-raster | 104 | latam-3d |
+| brazil-raster | 550 | — |
+| peru-raster | 104 | — |
 
 The pinned Brazil snapshot has 616 panel footprints across 550 indexed chart IDs.
 The six sheets 4361A, 2140, 233, 2791, 2792 and 702 lack supported horizontal
@@ -82,8 +82,8 @@ installation and Raspberry Pi performance require separate measurements.
 The native coverage tools require C++20, libxml2, GEOS C (3.13 or newer for
 the map generator), OpenSSL and nlohmann JSON. Install the repository build
 dependencies and run from the project root. Passing a chartplotter checkout to
-`region_map` also refreshes the indexed raster masks and the corresponding
-vector terrain geometry. Without that argument it only redraws the map.
+`region_map` also refreshes the indexed raster masks and the paired
+terrain geometry. Without that argument it only redraws the map.
 
 ```sh
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release

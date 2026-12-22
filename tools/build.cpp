@@ -71,7 +71,7 @@ std::map<std::string, Ids> vectorInputs(const Json& index, const Json& item) {
     std::map<std::string, Ids> result;
     if (item.at("type") == "vector") {
         result[item.at("collection").get<std::string>()].insert(item.at("id").get<std::string>());
-    } else if (item.at("type") == "terrain") {
+    } else if (item.at("type") == "terrain" && item.at("id") != "world-3d") {
         const auto area = geo::read(item.at("coverage"));
         const auto halo = geo::checked(GEOSBuffer_r(geo::ctx(), area.get(), 0.25, 8));
         for (auto& [id, entry] : index.items()) {
@@ -136,13 +136,16 @@ Snapshot snapshot(const Json& index, const Json& item, const fs::path& work) {
         else data.sources[group]["generation"] = readJson(source).at("generation");
     }
     auto& type = item.at("type");
-    if (type == "terrain" || type == "shapes") {
+    if ((type == "terrain" && item.at("id") != "world-3d") || type == "shapes") {
         auto path = work / "shapes.xml";
         fetch(shapesUrl, path);
         data.sources["shapes"] = {{"url", shapesUrl}, {"sha256", sha256(path)}};
     }
     if (type == "terrain" || type == "hydro") data.sources["refresh_week"] = timestamp("%G-W%V");
-    if (type == "terrain") data.sources["maximum_zoom"] = terrainZoom();
+    if (item.at("id") == "world-3d") {
+        data.sources["maximum_zoom"] = item.at("detail_max_zoom").at("full");
+        data.sources["world_grid"] = "GEBCO_2026";
+    } else if (type == "terrain") data.sources["maximum_zoom"] = terrainZoom();
     if (type == "hydro") {
         data.sources["forecast_days"] = forecastDays();
         for (const std::string product : {"tidepredictions", "currentpredictions"}) {

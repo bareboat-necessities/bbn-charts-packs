@@ -36,6 +36,7 @@ void catalog() {
     require(index.size() == 31 && rows.at("packs").size() == 31, "Unexpected catalogue size");
     for (const auto* id : {"brazil-raster", "peru-raster"}) {
         const auto& row = index.at(id);
+        require(!row.contains("terrain"), "Unexpected raster-specific relief");
         const bool brazil = row.at("id") == "brazil-raster";
         const auto& ids = row.at("indexed_ids");
         const auto unique = ids.get<std::set<std::string>>();
@@ -52,12 +53,6 @@ void catalog() {
         require(item.at("portable") && item.at("feature_shards") == 4 && item.at("depth_shades") == 4,
                 "Invalid format defaults");
         if (item.at("type") == "terrain") {
-            if (id == "latam-3d") {
-                for (const auto* raster : {"brazil-raster","peru-raster"})
-                    require(index.at(raster).at("terrain") == id, "Missing shared Latin America relief");
-                ++relief;
-                continue;
-            }
             const auto& chart = index.at(item.at("charts").get<std::string>());
             require(chart.at("coverage") == item.at("coverage") && chart.at("terrain") == id,
                     "Invalid matching terrain coverage");
@@ -66,8 +61,7 @@ void catalog() {
     }
     require(relief == 14, "Expected 14 terrain selections");
     const std::map<std::string, std::vector<std::pair<double,double>>> points = {
-        {"latam-3d", {{-117,32.5},{-79.5,9},{-66,18},{-58,7},{-60,-3},{-43,-23},
-                       {-77,-12},{-71,-33},{-68,-55},{-90,-1},{-109.35,-27.1}}},
+        {"world-3d", {{-179.9,-70},{179.9,75},{-77,-12},{140,35},{0,0}}},
         {"noaa-east", {{-76.4,38.1},{-66.1,18.4},{-89.9,29.9}}},
         {"noaa-lakes-rivers", {{-73.92,41.25},{-87,44},{-122.8,45.63}}},
         {"noaa-west-north", {{179.9,52},{-179.9,52},{-122,37}}},

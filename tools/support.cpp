@@ -357,23 +357,25 @@ Json prepareSupport(const fs::path& binary,const fs::path& cache,const Json& ite
         args.insert(args.begin(),{binary.string(),"--cache-dir",cache.string()});
         run(args);
     };
-    cli({"--install-basemap","all"});
-    constexpr std::array levels{"crude","low","medium","high","full"};
-    Json versions=Json::object();
-    for (std::size_t i=0;i<levels.size();++i) {
-        const auto level=levels[i];
-        auto db=openReadOnly(cache/"basemap/prepared"/level/"mesh.sqlite");
-        const auto version=scalar(db,"PRAGMA user_version");
-        if (scalar(db,"PRAGMA application_id")!=0x42424d50 || (version!=2 && (version!=3 || i!=4)))
-            throw std::runtime_error(std::string("Incompatible basemap mesh ")+level);
-        Statement metadata(db,"SELECT resolution,version,fingerprint,pages,frames FROM metadata WHERE rowid=1");
-        if (!metadata.next() || metadata.integer(0)!=static_cast<int>(i) || metadata.integer(3)<=0 ||
-            metadata.integer(3)!=scalar(db,"SELECT count(*) FROM pages") || metadata.integer(4)<=0 ||
-            metadata.integer(4)!=scalar(db,"SELECT count(*) FROM frames"))
-            throw std::runtime_error(std::string("Incomplete basemap ")+level);
-        versions[level]={{"version",metadata.text(1)},{"fingerprint",metadata.text(2)}};
+    if (id!="world-3d") {
+        cli({"--install-basemap","all"});
+        constexpr std::array levels{"low","medium","high","full"};
+        Json versions=Json::object();
+        for (std::size_t i=0;i<levels.size();++i) {
+            const auto level=levels[i];
+            auto db=openReadOnly(cache/"basemap/prepared"/level/"mesh.sqlite");
+            const auto version=scalar(db,"PRAGMA user_version");
+            if (scalar(db,"PRAGMA application_id")!=0x42424d50 || (version!=2 && (version!=3 || i!=3)))
+                throw std::runtime_error(std::string("Incompatible basemap mesh ")+level);
+            Statement metadata(db,"SELECT resolution,version,fingerprint,pages,frames FROM metadata WHERE rowid=1");
+            if (!metadata.next() || metadata.integer(0)!=1+static_cast<int>(i) || metadata.integer(3)<=0 ||
+                metadata.integer(3)!=scalar(db,"SELECT count(*) FROM pages") || metadata.integer(4)<=0 ||
+                metadata.integer(4)!=scalar(db,"SELECT count(*) FROM frames"))
+                throw std::runtime_error(std::string("Incomplete basemap ")+level);
+            versions[level]={{"version",metadata.text(1)},{"fingerprint",metadata.text(2)}};
+        }
+        if (id=="world-shapes") return {{"basemap_levels",levels},{"basemap_sources",versions}};
     }
-    if (id=="world-shapes") return {{"basemap_levels",levels},{"basemap_sources",versions}};
 
     const int zoom=item.at("sources").at("maximum_zoom").get<int>();
     auto spans=terrainRuns(item.at("coverage"),zoom);
@@ -385,6 +387,11 @@ Json prepareSupport(const fs::path& binary,const fs::path& cache,const Json& ite
     for (auto [z,row,first,last]:spans) out << z << ' ' << row << ' ' << first << ' ' << last << '\n';
     out.close();
     cli({"--download-relief-world","--relief-resolution","full"});
+    // The continuous global pyramid needs no regional raster inventory.
+    if (id=="world-3d") {
+        run({exporter,cache.string(),"terrain",index.string()});
+        return verifyTerrain(directory,spans);
+    }
     const auto windows = cache/"terrain-windows.txt";
     std::ofstream regions(windows);
     regions.exceptions(std::ios::failbit|std::ios::badbit);

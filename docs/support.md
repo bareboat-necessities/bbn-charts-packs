@@ -4,20 +4,22 @@ The Linux generator builds `chartplotter` and the headless `bbn-support-export` 
 
 ## World shapes
 
-`world-shapes` uses `--install-basemap all`. Each level from Crude through Full needs its own BBN mesh database under `basemap/prepared`. The exporter checks the BBN application ID on each file. The viewer opens the available levels read-only, retains its local cache for overrides, and skips automatic downloads for installed levels.
+`world-shapes` uses `--install-basemap all`. Each level from Low through Full needs its own BBN mesh database under `basemap/prepared`. The exporter checks the BBN application ID on each file. The viewer opens the available levels read-only, retains its local cache for overrides, and skips automatic downloads for installed levels.
 
 ## Terrain
 
-Thirteen terrain selections inherit vector coverage. `latam-3d` uses its own regional geometry, independent of raster coverage. Web Mercator rows run north to south, with canonical eastward columns wrapping at the antimeridian. A one-tile halo surrounds the requested footprint at each zoom. Every ancestor down to the world root is included. The generator subdivides capped provider requests. It acquires the full worldwide grid and regional DEMs, then composes normalized heightfields with BBN’s shared terrain library.
+Thirteen terrain selections inherit vector coverage. `world-3d` shares the worldwide shapes extent. It uses the full world relief acquisition path without fetching regional rasters, chart archives or shoreline polygons. The four level caps for Low, Medium, High and Full are zooms 3, 5, 7 and 9. All 349,525 tiles from zoom 0 through 9 are required. The shared parents keep the hierarchy continuous. Web Mercator rows run north to south, with canonical eastward columns wrapping at the antimeridian. A one-tile halo surrounds the requested footprint at each zoom. Every ancestor down to the world root is included. The generator subdivides capped provider requests. It acquires the full worldwide grid and regional DEMs, then composes normalized heightfields with BBN’s shared terrain library.
+
+A Linux amd64 offline test used the bundled GEBCO grid to export all 349,525 world tiles in 24.68 seconds. Verification and compression took 4.59 seconds. The 18 test volumes totalled 586,546,479 bytes and installed to 910,171,768 bytes. The viewer reopened the relocated pack alongside 13 regional fixtures through zoom 7. All 11,788 shared tile references matched. The test used memory-backed storage and the same input grid for all regions. Production source quality, release size, mixed-source seams and Raspberry Pi timing remain unverified.
 
 The pack carries only the following terrain files.
 
 - `normalized-terrain-v3/pack.sqlite3` stores terrain schema 3 samples, classifications, error metadata and source contributions. The tile generation key is `bbn-pack-v1` within this immutable revision.
 - `normalized-terrain-v3/runs.txt` lists inclusive horizontal spans as four decimal integers per line in zoom, row, first column, last column order. The generator compares every database key to the expected spans. Workers use the index before opening a database, with at most two cached handles per worker.
 
-The default zoom-12 masks contain 28,826 merged ranges covering 8,357,583 tile references across all 14 regions, including shared tiles and halos. The generator verifies every child interval against its parent row before requesting elevation data and again when validating the database. These counts describe planned coverage. They do not establish that any source has been downloaded or that adjacent heightfields agree.
+The default regional zoom-12 and global zoom-9 masks contain 27,107 merged ranges covering 7,998,978 tile references across all 14 regions, including shared tiles and halos. The generator verifies every child interval against its parent row before requesting elevation data and again when validating the database. These counts describe planned coverage. They do not establish that any source has been downloaded or that adjacent heightfields agree.
 
-The current export defaults to zoom 12. `BBN_TERRAIN_ZOOM` controls the level used for generation experiments. BBN still applies mutable chart surface information at display time and can sample other terrain for finer levels. The current exporter does not bake vector-derived depth adjustments into the heightfields. Full-scale coverage, seam comparisons, resource use, and higher-detail acceptance remain unverified.
+The regional export defaults to zoom 12. `BBN_TERRAIN_ZOOM` controls the level used for generation experiments. BBN still applies mutable chart surface information at display time and can sample other terrain for finer levels. The current exporter does not bake vector-derived depth adjustments into the heightfields. Full-scale coverage, seam comparisons, resource use, and higher-detail acceptance remain unverified.
 
 ## Tides and currents
 
@@ -31,7 +33,7 @@ The 21 December 2026 metadata check returned 3,502 tide records and 4,448 curren
 
 ## Local Linux amd64 measurements
 
-Before the LatAm consolidation the C++ quadtree constructed all 15 terrain indexes through zoom 12 in 0.253 s on the development machine. The earlier Python implementation took 2.444 s, including interpreter startup. Concatenating indexes in catalogue order produced the same 29,515 spans and 9,678,258 tile references. SHA-256 was `4c18ac71dfc8e49d005189c87eb74799efd03af4c7534a2079e81dd81c3c489d` for both outputs. Counts include halos and overlap between packs.
+In the earlier regional layout the C++ quadtree constructed all 15 terrain indexes through zoom 12 in 0.253 s on the development machine. The earlier Python implementation took 2.444 s, including interpreter startup. Concatenating indexes in catalogue order produced the same 29,515 spans and 9,678,258 tile references. SHA-256 was `4c18ac71dfc8e49d005189c87eb74799efd03af4c7534a2079e81dd81c3c489d` for both outputs. Counts include halos and overlap between packs.
 
 A separate native exporter test used the bundled GEBCO grid and all 1,365 world tiles at zooms 0 through 5. The Linux amd64 build used GCC 14 at -O1, eight workers, fresh output directories on tmpfs and no network. The three runs include process startup. They exclude chart and regional source acquisition.
 
@@ -42,7 +44,7 @@ A separate native exporter test used the bundled GEBCO grid and all 1,365 world 
 
 The comparison checked every tile's key, error, provenance, resolution, uncertainty and compressed samples. All six outputs matched on these fields. The exporter writes batches of 16 directly to the destination and limits pending terrain work to 16 plus twice the worker count. These results describe coarse-grid export only. Full provider-backed generation and Raspberry Pi installation require separate measurements.
 
-The network-free `terrain_e2e` test takes the paths to `chartplotter` and `bbn-support-export`. It exports a synthetic Lima-area subset through zoom 12 using the bundled grid, installs offline, relocates to a Unicode path and verifies file hashes. A local Linux amd64 run exported 1,102 tiles in 0.420 s, compressed and checked them in 0.064 s, installed eight volumes in 0.109 s and relocated and verified them in 0.106 s. Those volumes totalled 2,063,466 bytes with 3,241,165 bytes installed. These figures describe the fixture only.
+The network-free `terrain_e2e` test takes the paths to `chartplotter` and `bbn-support-export`. It exports a New York subset, tests rejected updates and verifies regional and world terrain together after Unicode relocation.
 
 An earlier Peru fixture also reopened every installed tile through BBN’s read-only terrain path. It decoded all 2,454 tiles with nonempty provenance in 0.109 s, using no local normalization. Generation applies the same `check-terrain` command after installation. The hydro tests also verify that offline lookups against an installed station pack leave the ordinary hydro cache directory absent on a fresh machine.
 

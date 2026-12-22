@@ -1,4 +1,4 @@
-// Local test only. The bundled grid exercises a Lima-area subset without
+// Local test only. The bundled grid exercises a New York subset without
 // requesting any regional upstream products or creating releasable assets.
 #include "common.hpp"
 #include "generation.hpp"
@@ -46,9 +46,9 @@ void test(const fs::path& viewer, const fs::path& exporter) {
     auto catalog = Json::parse(std::ifstream(root()/"regions/catalog.json"));
     Json meta;
     for (const auto& pack:catalog.at("packs"))
-        if (pack.at("id")=="latam-3d") meta=pack;
+        if (pack.at("id")=="noaa-east-3d") meta=pack;
     // Bound the high-resolution synthetic test. The cohort below uses the full mask.
-    meta["coverage"] = Json::parse(R"({"type":"MultiPolygon","coordinates":[[[[-78,-13],[-76,-13],[-76,-11],[-78,-11],[-78,-13]]]]})");
+    meta["coverage"] = Json::parse(R"({"type":"MultiPolygon","coordinates":[[[[-75,39],[-73,39],[-73,41],[-75,41],[-75,39]]]]})");
     const auto spans=terrainRuns(meta.at("coverage"),12);
     std::ofstream stream(index);
     stream.exceptions(std::ios::failbit|std::ios::badbit);
@@ -91,13 +91,13 @@ void test(const fs::path& viewer, const fs::path& exporter) {
     const auto packed=Clock::now();
     const auto install=work.path/"installed";
     run({viewer.string(),"--offline","--packs-dir",install.string(),"--install-pack",
-         (output/"latam-3d.manifest.json").string()});
+         (output/"noaa-east-3d.manifest.json").string()});
     const auto installed=Clock::now();
     const auto moved=work.path/"海 moved";
     fs::rename(install,moved);
-    run({viewer.string(),"--offline","--packs-dir",moved.string(),"--verify-pack","latam-3d"});
+    run({viewer.string(),"--offline","--packs-dir",moved.string(),"--verify-pack","noaa-east-3d"});
     const auto verified=Clock::now();
-    const auto destination=moved/"latam-3d/local-test"/folder;
+    const auto destination=moved/"noaa-east-3d/local-test"/folder;
     run({exporter.string(),moved.string(),"check-terrain",(payload/folder/"runs.txt").string()});
     const auto decoded=Clock::now();
     check(details==verifyTerrain(destination,spans),"Relocation changed terrain coverage");
@@ -109,7 +109,7 @@ void test(const fs::path& viewer, const fs::path& exporter) {
         auto altered=manifest;
         altered["revision"]="bad-update";
         altered[key]=std::move(value);
-        const auto file=output/"latam-3d.manifest.json";
+        const auto file=output/"noaa-east-3d.manifest.json";
         std::ofstream(file)<<altered;
         const auto log=work.path/"rejection.log";
         bool refused=false;
@@ -121,8 +121,8 @@ void test(const fs::path& viewer, const fs::path& exporter) {
             while (std::getline(stream,line)) if (line.find(diagnostic)!=std::string::npos) refused=true;
         }
         check(refused,"Installer accepted invalid terrain coverage or failed unexpectedly");
-        check(!fs::exists(moved/"latam-3d/bad-update"),"Rejected terrain revision was published");
-        run({viewer.string(),"--offline","--packs-dir",moved.string(),"--verify-pack","latam-3d"});
+        check(!fs::exists(moved/"noaa-east-3d/bad-update"),"Rejected terrain revision was published");
+        run({viewer.string(),"--offline","--packs-dir",moved.string(),"--verify-pack","noaa-east-3d"});
     };
     rejectUpdate("maximum_zoom",11,"Terrain depth differs");
     rejectUpdate("terrain_index_sha256",std::string(64,'0'),"Wrong terrain coverage index");
@@ -158,17 +158,27 @@ void cohort(const fs::path& viewer, const fs::path& exporter) {
         const auto terrain = cache/folder;
         fs::create_directories(terrain);
         const auto index = terrain/"runs.txt";
-        const auto spans = terrainRuns(meta.at("coverage"),7);
+        const auto spans = terrainRuns(meta.at("coverage"),id=="world-3d" ? 9 : 7);
         std::ofstream stream(index);
         stream.exceptions(std::ios::failbit | std::ios::badbit);
         for (auto [z,y,first,last] : spans) stream << z << ' ' << y << ' ' << first << ' ' << last << '\n';
         stream.close();
+        const auto begin=Clock::now();
         run({exporter.string(),cache.string(),"terrain",index.string()});
+        const auto exported=Clock::now();
         meta.update(verifyTerrain(terrain,spans));
         meta.update({{"generator",generator},{"compatibility","bbn-cache-1"},{"terrain_schema",3},
                      {"sources",{{"fixture","bundled GEBCO"}}},{"revision","local-test"},
                      {"attribution","GEBCO fixture only. Unsafe for navigation."}});
-        (void)package(cache,meta,output,9,256*1024);
+        const auto manifest=package(cache,meta,output,6,32*1024*1024);
+        if (id=="world-3d") {
+            check(manifest.at("terrain_tiles")==349525,"Incomplete worldwide pyramid");
+            std::cout << Json{{"id",id},{"compressed_bytes",manifest.at("compressed_size")},
+                {"installed_bytes",manifest.at("installed_size")},{"volumes",manifest.at("volumes").size()},
+                {"export_s",std::chrono::duration<double>(exported-begin).count()},
+                {"verify_and_compress_s",std::chrono::duration<double>(Clock::now()-exported).count()}} << std::endl;
+        }
+        fs::remove(terrain/"pack.sqlite3");
     }
     check(ids.size()==14,"Missing terrain regions");
     const auto install = work.path/"installed";
@@ -195,7 +205,7 @@ void cohort(const fs::path& viewer, const fs::path& exporter) {
     }
     check(total>fingerprints.size(),"No shared terrain tiles exercised");
     std::cout << Json{{"regions",ids.size()},{"tiles",total},{"unique_tiles",fingerprints.size()},
-        {"shared_references",total-fingerprints.size()},{"fixture_zoom",7}} << '\n';
+        {"shared_references",total-fingerprints.size()},{"regional_zoom",7},{"world_zoom",9}} << '\n';
 }
 } // namespace
 
