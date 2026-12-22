@@ -14,4 +14,16 @@ Moving Skagerrak to Straits freed space in Norway. Two boundary trials exposed n
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | Finland | 2,984 | 1,120,307 | 1,828,673,775 | 2,531,487,040 | 197.88 | 2.17 | 12.24 | 6.21 | 10/10 |
 
-Storage was RAM-backed. The same level 9 writer used a 256 MiB volume cap. The harness reclaimed consumed scratch files and checked the compressed volumes before installation. Compression timings include a second SHA-256 pass. Finland took 32.85 s for acquisition and 21.03 s for compression. The warm run recorded zero decode and mesh calls. The prepared and installed ID maps matched byte for byte with digest `66a5255955097e8e2dd67f9478aa7e2605266ac9471286cbba31bc305ab46819`. Peak child RSS during installation was 171,288 KiB including the parent before exec. This exceeds the working memory target and needs separate process profiling.
+Storage was RAM-backed. The same level 9 writer used a 256 MiB volume cap. The harness reclaimed consumed scratch files and checked the compressed volumes before installation. Compression timings include a second SHA-256 pass. Finland took 32.85 s for acquisition and 21.03 s for compression. The warm run recorded zero decode and mesh calls. The prepared and installed ID maps matched byte for byte with digest `66a5255955097e8e2dd67f9478aa7e2605266ac9471286cbba31bc305ab46819`. Peak child RSS during installation was 171,288 KiB including the parent before exec. The parent footprint prevents using this number to determine the installer's memory requirement.
+
+## Norway and Skagerrak boundary trial
+
+The third mask retained the Stavanger approaches. All 3,033 prepared and installed IDs matched (SHA-256 `2e56fd62189196af69da719f43aec4732d49c221ddccadb013e4b276607722d1`). Both locations passed all five frame comparisons, including rotation and tilt. The warm run had zero decode, mesh and feature-commit calls. All eight volume hashes passed. Their **2,003,262,579 bytes** still exceeded the regional limit by 3,262,579 bytes, so the generator rejected this candidate. The installed size was 2,784,999,504 bytes for 1,378,027 features.
+
+| Download s | Cold s | Warm s | Compress s | Install s | Verify s |
+|---:|---:|---:|---:|---:|---:|
+| 41.23 | 216.11 | 2.55 | 23.77 | 14.76 | 7.50 |
+
+A separate small launcher isolated the two reader processes. They peaked at 69,568 and 35,208 KiB respectively. Linux reported 175,264 KiB for both when measured directly from the generator. A control experiment spawning `/bin/true` from a process with 180 MiB of resident test data reproduced this artifact. The direct measurement was 185,728 KiB. Starting the same command through a clean native measurement process reported 9,044 KiB. Keep earlier combined peaks separate from measurements of reader working memory. All these observations used Linux amd64 and RAM-backed storage.
+
+The next footprint trial groups the Faroes and Shetland with Britain. Native planning retains all 19,283 IDs, their revisions, attachments, footprints and bands across 20,103 regional references. Norway selects 2,873 and Britain selects 3,942. The other five selections are unchanged from the third mask. Planning alone cannot establish that these selections pass the size or rendering checks.
