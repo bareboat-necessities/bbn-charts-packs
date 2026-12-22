@@ -1,0 +1,33 @@
+{
+  "europe": {
+    "references": 20094,
+    "snapshot": {
+      "bands": {
+        "1": 24,
+        "2": 216,
+        "3": 967,
+        "4": 9037,
+        "5": 9037
+      },
+      "eligible": 19281,
+      "generator": "454b01e536aefbdb38d4b09fb070f709bac06c19",
+      "inventory_sha256": "51084209c00407424b0cd39076a7dbd5146adc2b88dc1d2f69b16fe40a363b44",
+      "regions": {
+        "osea-europe-britain": 3762,
+        "osea-europe-finland": 2984,
+        "osea-europe-north-sea": 444,
+        "osea-europe-norway": 3068,
+        "osea-europe-southeast": 2497,
+        "osea-europe-southwest": 5702,
+        "osea-europe-straits": 1637
+      },
+      "shared_references": 813,
+      "source": {
+        "generation": "23975d5d84031436b3c958920d097c8b0158247fa70768304a48482844778b2c",
+        "sha256": "0c4ffdc7812034704408fb9fed7937c6720344aec3e0afa5d204c937b8b73e38",
+        "url": "https://github.com/bareboat-necessities/osm-chart-tiles/releases/download/tiles-europe-catalog-v6/catalog.json"
+      }
+    },
+    "unique_installed": 19281
+  }
+}
