@@ -80,6 +80,24 @@ void regionalCoverage() {
     rejects([]{verifyHierarchy({{0,0,0,0},{1,0,0,1},{1,0,1,1}});});
     rejects([]{verifyHierarchy({{0,0,0,0},{1,2,0,1}});});
 }
+void terrainInputs() {
+    Fixture fixture;
+    auto verify=[&]{ verifyTerrainInputs(fixture.path); };
+    rejects(verify);
+    fs::create_directory(fixture.path/"relief-v1");
+    constexpr auto db="relief-v1/source-catalog.sqlite3";
+    fixture.sql(db,"CREATE TABLE source_catalog(path TEXT,identity TEXT,source TEXT,datum TEXT)");
+    rejects(verify);
+    fixture.sql(db,"INSERT INTO source_catalog VALUES('relief-v1/grid.nc','1','GEBCO','MSL')");
+    rejects(verify);
+    std::ofstream(fixture.path/"relief-v1/grid.nc") << "fixture";
+    verify();
+    fixture.sql(db,"UPDATE source_catalog SET path='relief-v1/../relief-v1/grid.nc'");
+    rejects(verify);
+    fixture.sql(db,"UPDATE source_catalog SET path='relief-v1/grid.nc',identity=''");
+    rejects(verify);
+}
+
 void terrain() {
     Fixture fixture;
     fixture.sql("pack.sqlite3",R"(
@@ -282,6 +300,7 @@ void hydro() {
 int main() try {
     coverage();
     regionalCoverage();
+    terrainInputs();
     terrain();
     noaaInventory();
     iwlsInventory();

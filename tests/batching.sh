@@ -7,15 +7,17 @@ work=$(mktemp -d)
 trap 'rm -rf -- "$work"' EXIT
 cd "$work"
 "$generator" jobs all | "$planner" > plan
-[[ $(grep -o '"name":' plan | wc -l) == 14 ]]
-[[ $(grep -o '"terrain-[0-9]*"' plan | wc -l) == 9 ]]
+[[ $(grep -o '"name":' plan | wc -l) == 17 ]]
+[[ $(grep -o '"terrain-[0-9]*"' plan | wc -l) == 12 ]]
 [[ $(echo '[]' | "$planner") == '[]' ]]
 # All charts must have a slot ahead of long regional source acquisition.
 [[ $(cat plan) == *'"charts-4"'*'"terrain-1"'* ]]
 [[ $(cat plan) == *'"packs":["noaa-north-3d"]'* ]]
-[[ $(echo '["new-3d","other-3d","future-3d"]' | "$planner") == '[{"name":"terrain-1","packs":["new-3d"]},{"name":"terrain-2","packs":["other-3d","future-3d"]}]' ]]
+[[ $(echo '["new-3d","other-3d","future-3d"]' | "$planner") == '[{"name":"terrain-1","packs":["new-3d","future-3d"]},{"name":"terrain-2","packs":["other-3d"]}]' ]]
 [[ $(echo '["new-3d","other-3d"]' | "$planner") == '[{"name":"terrain-1","packs":["new-3d","other-3d"]}]' ]]
-[[ $(echo '["osea-japan-3d","noaa-gulf-3d"]' | "$planner") == *'"packs":["noaa-gulf-3d","osea-japan-3d"]'* ]]
+[[ $(echo '["osea-japan-3d","noaa-gulf-3d"]' | "$planner") == *'"packs":["osea-japan-3d"]'*'"packs":["noaa-gulf-3d"]'* ]]
+[[ $(cat plan) == *'"packs":["osea-australia-other-3d"]'* ]]
+[[ $(cat plan) == *'"packs":["noaa-gulf-3d","noaa-east-3d"]'* ]]
 for selection in noaa vector virtual terrain region:japan osea-japan world-3d weekly; do
     "$generator" jobs "$selection" | "$planner" > subset
 done

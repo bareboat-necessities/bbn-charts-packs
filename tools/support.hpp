@@ -16,6 +16,7 @@ std::vector<TerrainRun> terrainRuns(const nlohmann::json& geometry, int zoom);
 nlohmann::json terrainCoverage(const std::vector<TerrainRun>& expected);
 nlohmann::json verifyTerrain(const std::filesystem::path& directory,
                              const std::vector<TerrainRun>& expected);
+void verifyTerrainInputs(const std::filesystem::path& cache);
 int terrainZoom();
 int forecastDays();
 bool forecastCurrent(const nlohmann::json& manifest, std::int64_t now);
