@@ -26,63 +26,67 @@ void rights() {
     std::string pin;
     std::ifstream(bbnpack::root()/"generator.sha") >> pin;
     const auto registry=readJson(bbnpack::root()/"reviews.json");
-    const auto& review=registry.at(pin);
-    const auto& required=review.at("source_requirements");
-    const auto& decisions=review.at("source_reviews");
-    const auto packs=catalogue();
-    check(required.size()==packs.size(),"Source requirements differ from catalogue");
-    for (const auto& [id,pack]:packs.items()) {
-        const auto& inputs=required.at(id);
-        check(inputs.is_array() && !inputs.empty(),"Missing source requirements");
-        const auto needs=[&](const char* name) {
-            return std::find(inputs.begin(),inputs.end(),name)!=inputs.end();
-        };
-        if (id.starts_with("noaa-"))
-            check(needs("noaa-enc") && needs("noaa-public-download"),"Missing recipient agreement review");
-        if (id.starts_with("osea-"))
-            check(needs("osea-v6") && needs("osmshp"),"Missing base geography review");
-        if (id.starts_with("osea-europe-") || id.starts_with("osea-africa-"))
-            check(needs("pangaea-972152") && needs("pangaea-972153"),"Missing depth supplement review");
-        for (const auto& key:inputs) {
-            const auto& record=decisions.at(key.get<std::string>());
-            check(record.at("terms_url").get<std::string>().starts_with("https://") &&
-                  !record.at("scope").empty() && !record.at("conditions").empty(),"Missing decision evidence");
-        }
-    }
-    for (const auto& [id,record]:review.at("packs").items()) {
-        check(record.at("source_ids")==required.at(id) && !record.at("sources").empty(),
-              "Approval lacks exact source evidence");
-        if (record.at("sources").contains("noaa"))
-            check(decisions.at("noaa-public-download").at("decision")=="approved",
-                  "Overlapping ENC data requires recipient agreement review");
-        if (id.starts_with("osea-")) {
-            const auto& digests=decisions.at("osea-v6").at("catalogue_sha256");
-            bool reviewed=false;
-            for (const auto& [region,source]:record.at("sources").items()) {
-                if (region=="shapes" || region=="maximum_zoom" || region=="refresh_week") continue;
-                check(digests.at(region)==source.at("sha256"),"Unreviewed OSEA catalogue");
-                reviewed=true;
+    check(registry.contains(pin),"Missing current generator review");
+    for (const auto& review:registry) {
+        const auto& required=review.at("source_requirements");
+        const auto& decisions=review.at("source_reviews");
+        const auto packs=catalogue();
+        check(required.size()==packs.size(),"Source requirements differ from catalogue");
+        for (const auto& [id,pack]:packs.items()) {
+            const auto& inputs=required.at(id);
+            check(inputs.is_array() && !inputs.empty(),"Missing source requirements");
+            const auto needs=[&](const char* name) {
+                return std::find(inputs.begin(),inputs.end(),name)!=inputs.end();
+            };
+            if (id.starts_with("noaa-"))
+                check(needs("noaa-enc") && needs("noaa-public-download"),"Missing recipient agreement review");
+            if (id.starts_with("osea-"))
+                check(needs("osea-v6") && needs("osmshp"),"Missing base geography review");
+            if (id.starts_with("osea-europe-") || id.starts_with("osea-africa-"))
+                check(needs("pangaea-972152") && needs("pangaea-972153"),"Missing depth supplement review");
+            for (const auto& key:inputs) {
+                const auto& record=decisions.at(key.get<std::string>());
+                check(record.at("terms_url").get<std::string>().starts_with("https://") &&
+                      !record.at("scope").empty() && !record.at("conditions").empty(),"Missing decision evidence");
             }
-            check(reviewed,"Missing OSEA source");
         }
-        if (id=="world-shapes") {
-            const auto& layers=record.at("basemap_sources");
-            check(layers.size()==4 && record.at("sources").at("shapes").at("sha256")==
-                  decisions.at("osmshp").at("catalogue_sha256"),"Unreviewed shoreline catalogue");
-            for (auto level:{"low","medium","high","full"})
-                check(layers.at(level).at("version")=="2024.4" &&
-                      layers.at(level).at("fingerprint").get<std::string>().size()==64,
-                      "Unreviewed basemap source");
+        for (const auto& [id,record]:review.at("packs").items()) {
+            check(record.at("source_ids")==required.at(id) && !record.at("sources").empty(),
+                  "Approval lacks exact source evidence");
+            if (record.at("sources").contains("noaa"))
+                check(decisions.at("noaa-public-download").at("decision")=="approved",
+                      "Overlapping ENC data requires recipient agreement review");
+            if (id.starts_with("osea-")) {
+                const auto& digests=decisions.at("osea-v6").at("catalogue_sha256");
+                bool reviewed=false;
+                for (const auto& [region,source]:record.at("sources").items()) {
+                    if (region=="shapes" || region=="maximum_zoom" || region=="refresh_week") continue;
+                    check(digests.at(region)==source.at("sha256"),"Unreviewed OSEA catalogue");
+                    reviewed=true;
+                }
+                check(reviewed,"Missing OSEA source");
+            }
+            if (id=="world-shapes") {
+                const auto& layers=record.at("basemap_sources");
+                check(layers.size()==4 && record.at("sources").at("shapes").at("sha256")==
+                      decisions.at("osmshp").at("catalogue_sha256"),"Unreviewed shoreline catalogue");
+                for (auto level:{"low","medium","high","full"})
+                    check(layers.at(level).at("version")=="2024.4" &&
+                          layers.at(level).at("fingerprint").get<std::string>().size()==64,
+                          "Unreviewed basemap source");
+            }
+            if (id.ends_with("-3d")) {
+                const auto& layers=record.at("terrain_sources");
+                check(layers.is_array() && !layers.empty(),"Missing terrain evidence");
+                for (const auto& layer:layers)
+                    check((layer.at(0)=="GEBCO" && layer.at(1)=="2026") ||
+                          (id!="world-3d" && (layer.at(0)=="NOAA Coastal Relief Models" ||
+                           ((layer.at(0)=="Copernicus GLO-30 Public" || layer.at(0)=="Copernicus GLO-90") &&
+                            decisions.at("copernicus-dem").at("decision")=="approved" && layer.at(1)=="2021 (AWS COG)"))),"Unreviewed relief input");
+            }
+            for (const auto& key:required.at(id))
+                check(decisions.at(key.get<std::string>()).at("decision")=="approved","Unresolved rights");
         }
-        if (id.ends_with("-3d")) {
-            const auto& layers=record.at("terrain_sources");
-            check(layers.is_array() && !layers.empty(),"Missing terrain evidence");
-            for (const auto& layer:layers)
-                check((layer.at(0)=="GEBCO" && layer.at(1)=="2026") ||
-                      (id!="world-3d" && layer.at(0)=="NOAA CRM"),"Unreviewed relief input");
-        }
-        for (const auto& key:required.at(id))
-            check(decisions.at(key.get<std::string>()).at("decision")=="approved","Unresolved rights");
     }
 }
 
