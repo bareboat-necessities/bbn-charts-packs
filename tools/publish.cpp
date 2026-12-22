@@ -259,7 +259,9 @@ void sourceApproval(const Json& item, const Json& review) {
         check(sources.contains("iwls"),"Missing IWLS inventory");
         const auto& ca=sources.at("iwls");
         const auto& terms=review.at("source_reviews").at("chs-iwls");
-        check(ca.at("terms_url")==terms.at("terms_url") && ca.at("licensee")==terms.at("licensee") &&
+        check(ca.at("sha256")==terms.at("catalogue_sha256") &&
+              ca.at("stations")==terms.at("eligible_stations") &&
+              ca.at("terms_url")==terms.at("terms_url") && ca.at("licensee")==terms.at("licensee") &&
               ca.at("notice_sha256")==terms.at("notice_sha256") &&
               item.at("iwls_quality")==Json{{"qcFlagCode","2"},{"reviewed",false},{"units","m"},{"clock","UTC"}} &&
               item.at("hydro_provider")=="NOAA CO-OPS + CHS IWLS" &&
@@ -860,7 +862,7 @@ void selftest() {
     }
     auto hydroReview=readJson(bbnpack::root()/"reviews.json").at(pin());
     auto hydro=definitions().at("tides-currents");
-    Json canadian={{"series","wlp"},{"owner","CHS-SHC"},{"licensee","Bareboat Necessities"},
+    Json canadian={{"sha256",hash},{"series","wlp"},{"owner","CHS-SHC"},{"licensee","Bareboat Necessities"},
                    {"terms_url",chs.at("terms_url")},{"notice_sha256",bbnpack::iwlsNoticeHash},
                    {"url",bbnpack::iwlsStations},{"stations",2}};
     hydro["sources"]={{"iwls",canadian},{"tidepredictions",{{"sha256",hash}}},
@@ -871,10 +873,19 @@ void selftest() {
     hydro["iwls_datum"]="station datum";
     hydro["iwls_quality"]={{"qcFlagCode","2"},{"reviewed",false},{"units","m"},{"clock","UTC"}};
     hydro["station_counts"]={{"0",2},{"1",2},{"2",2}};
-    hydroReview["source_reviews"]["chs-iwls"]["decision"]="approved";
+    auto& chsReview=hydroReview["source_reviews"]["chs-iwls"];
+    chsReview["decision"]="approved";
+    chsReview["catalogue_sha256"]=hash;
+    chsReview["eligible_stations"]=2;
     hydroReview["packs"]["tides-currents"]={{"input_sha256",hash},{"sources",hydro.at("sources")},
         {"source_ids",hydroReview.at("source_requirements").at("tides-currents")}};
     sourceApproval(hydro,hydroReview);
+    chsReview["catalogue_sha256"]=std::string(64,'f');
+    reject([&]{sourceApproval(hydro,hydroReview);});
+    chsReview["catalogue_sha256"]=hash;
+    chsReview["eligible_stations"]=3;
+    reject([&]{sourceApproval(hydro,hydroReview);});
+    chsReview["eligible_stations"]=2;
     auto alteredHydro=hydro;
     alteredHydro["station_counts"]["2"]=1;
     reject([&]{sourceApproval(alteredHydro,hydroReview);});
