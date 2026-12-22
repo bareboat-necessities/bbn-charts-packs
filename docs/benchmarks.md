@@ -66,3 +66,18 @@ All 1,633 selected charts were prepared and found again after installation, with
 | Separate full verification | 3.30 | 36,304 |
 
 The [ten PNG comparisons](results/japan-visual.json) matched, with no chart preprocessing logged. Installed day snapshots including process startup, software Vulkan rendering and PNG output took 0.67 seconds for Tokyo Bay and 0.35 seconds for Osaka.
+
+## Native universal fixture (hosted CI)
+
+[Linux amd64 generation, run 50929951628](https://github.com/bareboat-necessities/bbn-chartplotter/actions/runs/50929951628) used the C++ writer to generate four synthetic packs once. The SHA-256 of the ordered manifest checksum list is `909e647b735b6325200013fa04a6b5895801642e00dc99fea14685aebf706751`.
+
+| Fixture | Compressed bytes | Installed bytes | Files |
+| --- | ---: | ---: | ---: |
+| 127 vector charts | 54,502 | 1,344,631 | 641 |
+| Terrain | 3,677 | 24,584 | 2 |
+| Tides/currents | 925 | 40,992 | 2 |
+| Five basemap levels | 30,421 | 249,856 | 5 |
+
+The hosted Linux ARM64 reader verified all four manifest hashes, read all 127 vector meshes and queried four shards, decoded terrain and all five basemap levels, read indexed tide samples, and repeated the checks after Unicode-path relocation. The simulated HTTPS transport also passed range recovery, checksum retry, offline verification and removal. This is a synthetic fixture, not a regional pack or a physical Pi measurement. Other readers must pass independently.
+
+The [pilot run 50930068124](https://github.com/bareboat-necessities/bbn-charts-packs/actions/runs/50930068124) passed native installation, recovery and rollback using 32 volumes in each of four build jobs. All four then stopped before source acquisition because the transferred compiler bundle lacked the bundled GEBCO grid. The subsequent workflow includes that grid and its bootstrap database beside the executables, and retains the terrain smoke test.

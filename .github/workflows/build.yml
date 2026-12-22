@@ -221,11 +221,6 @@ jobs:
             report/metrics.json
             report/coverage.json
             report/visual.json
-            report/expected.json
-            report/prepared.json
-            report/*.log
-            report/screenshots/**/*.png
-            report/screenshots/**/*.log
             report/unchanged
           retention-days: 7
       - name: Check approvals and release digests
