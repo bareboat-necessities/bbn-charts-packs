@@ -6,6 +6,7 @@
 #include <algorithm>
 #include <cstdlib>
 #include <iostream>
+#include <set>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -41,7 +42,10 @@ std::vector<std::string> components(const std::string& label) {
 // Blended tiles list every contributor and its edition in the same order.
 // Each contribution needs its own review, never the combined label alone.
 bool reviewedRelief(const std::string& id,const Json& layer,bool copernicus) {
-    if (!layer.is_array() || layer.size()!=3 || layer.at(2).get<std::string>().empty()) return false;
+    // Add a datum only with the review of the first pack that contains it.
+    static const std::set<std::string> datums{"Approximate mean sea level","Approximate visual sea level","EGM2008",
+        "regional:GEBCO:2026_NOMINAL_MSL","regional:NOAA:CRM:HAWAII_MSL"};
+    if (!layer.is_array() || layer.size()!=3 || !datums.contains(layer.at(2).get<std::string>())) return false;
     const auto sources=components(layer.at(0).get<std::string>());
     const auto editions=components(layer.at(1).get<std::string>());
     if (sources.size()!=editions.size() || (id=="world-3d" && sources.size()!=1)) return false;
@@ -50,7 +54,7 @@ bool reviewedRelief(const std::string& id,const Json& layer,bool copernicus) {
         const auto& edition=editions[i];
         if (source=="GEBCO" && edition=="2026") continue;
         if (id=="world-3d") return false;
-        if (source=="NOAA Coastal Relief Models" && !edition.empty()) continue;
+        if (source=="NOAA Coastal Relief Models" && edition=="2023 and 2025") continue;
         if ((source=="Copernicus GLO-30 Public" || source=="Copernicus GLO-90") &&
             copernicus && edition=="2021 (AWS COG)") continue;
         return false;
@@ -77,6 +81,9 @@ void relief() {
     check(!accepted(id,"GEBCO / Copernicus GLO-90","2026 / 2021 (AWS COG)",false),"Accepted unapproved Copernicus input");
     check(!accepted("world-3d","GEBCO / Copernicus GLO-90","2026 / 2021 (AWS COG)"),"Accepted worldwide blend");
     check(!reviewedRelief(id,Json::array({"GEBCO","2026"}),true),"Accepted missing datum");
+    for (const char* label:{"","  ","Unknown datum"})
+        check(!reviewedRelief(id,Json::array({"GEBCO","2026",label}),true),"Accepted unreviewed datum");
+    check(!accepted(id,"NOAA Coastal Relief Models / GEBCO","2099 / 2026"),"Accepted unreviewed relief edition");
 }
 
 void rights() {
