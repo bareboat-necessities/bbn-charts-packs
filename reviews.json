@@ -8671,6 +8671,66 @@
             "Approximate mean sea level"
           ]
         ]
+      },
+      "osea-australia-east": {
+        "review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/b6f0a4340d529668c0cb4590b16440fc7329be5a/docs/results/australia-967.md",
+        "input_sha256": "fc3355fb9d2e96cdb2038f66248e27a2bdb4e693658d37223ce2058fd2b505a6",
+        "sources": {
+          "australia": {
+            "generation": "a95fff5312868342db056108335c318bfe24206f80b210244722b216e737aae0",
+            "sha256": "c1b3c97a06002deb8a5e81f62e25e2938ee0ae0a21b3b0747c86e9b846f83dd8",
+            "url": "https://github.com/bareboat-necessities/osm-chart-tiles/releases/download/tiles-australia-catalog-v6/catalog.json"
+          }
+        },
+        "source_ids": [
+          "osm-odbl",
+          "osea-v6",
+          "portrayal",
+          "osmshp",
+          "ga-australia-2026",
+          "ga-perth-2026",
+          "gebco-2026"
+        ]
+      },
+      "osea-australia-other": {
+        "review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/b6f0a4340d529668c0cb4590b16440fc7329be5a/docs/results/australia-967.md",
+        "input_sha256": "a03743a25ad7aa21d35485d755e5c838c7714652132d1d25e179fdd922d029dd",
+        "sources": {
+          "australia": {
+            "generation": "a95fff5312868342db056108335c318bfe24206f80b210244722b216e737aae0",
+            "sha256": "c1b3c97a06002deb8a5e81f62e25e2938ee0ae0a21b3b0747c86e9b846f83dd8",
+            "url": "https://github.com/bareboat-necessities/osm-chart-tiles/releases/download/tiles-australia-catalog-v6/catalog.json"
+          }
+        },
+        "source_ids": [
+          "osm-odbl",
+          "osea-v6",
+          "portrayal",
+          "osmshp",
+          "ga-australia-2026",
+          "ga-perth-2026",
+          "gebco-2026"
+        ]
+      },
+      "osea-australia-west": {
+        "review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/b6f0a4340d529668c0cb4590b16440fc7329be5a/docs/results/australia-967.md",
+        "input_sha256": "d3a5b1244da71d4d65f0f0e82cb6eb1a1f892a57e8070c2f19ea69eee2aafe07",
+        "sources": {
+          "australia": {
+            "generation": "a95fff5312868342db056108335c318bfe24206f80b210244722b216e737aae0",
+            "sha256": "c1b3c97a06002deb8a5e81f62e25e2938ee0ae0a21b3b0747c86e9b846f83dd8",
+            "url": "https://github.com/bareboat-necessities/osm-chart-tiles/releases/download/tiles-australia-catalog-v6/catalog.json"
+          }
+        },
+        "source_ids": [
+          "osm-odbl",
+          "osea-v6",
+          "portrayal",
+          "osmshp",
+          "ga-australia-2026",
+          "ga-perth-2026",
+          "gebco-2026"
+        ]
       }
     },
     "reference_sha256": "d45eded31abaefb85298b865f571781d61418e53fb1b39bed7eed4a5cdcebaaf",
