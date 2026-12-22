@@ -6,6 +6,9 @@
 #include <algorithm>
 #include <cstdlib>
 #include <iostream>
+#include <string>
+#include <string_view>
+#include <vector>
 
 namespace {
 using namespace bbnpack::generation;
@@ -21,6 +24,59 @@ void reject(auto&& action) {
         return;
     }
     throw std::runtime_error("Accepted invalid input");
+}
+
+std::vector<std::string> components(const std::string& label) {
+    static constexpr std::string_view separator=" / ";
+    std::vector<std::string> parts;
+    std::size_t start=0;
+    for (auto end=label.find(separator);end!=std::string::npos;end=label.find(separator,start)) {
+        parts.push_back(label.substr(start,end-start));
+        start=end+separator.size();
+    }
+    parts.push_back(label.substr(start));
+    return parts;
+}
+
+// Blended tiles list every contributor and its edition in the same order.
+// Each contribution needs its own review, never the combined label alone.
+bool reviewedRelief(const std::string& id,const Json& layer,bool copernicus) {
+    if (!layer.is_array() || layer.size()!=3 || layer.at(2).get<std::string>().empty()) return false;
+    const auto sources=components(layer.at(0).get<std::string>());
+    const auto editions=components(layer.at(1).get<std::string>());
+    if (sources.size()!=editions.size() || (id=="world-3d" && sources.size()!=1)) return false;
+    for (std::size_t i=0;i<sources.size();++i) {
+        const auto& source=sources[i];
+        const auto& edition=editions[i];
+        if (source=="GEBCO" && edition=="2026") continue;
+        if (id=="world-3d") return false;
+        if (source=="NOAA Coastal Relief Models" && !edition.empty()) continue;
+        if ((source=="Copernicus GLO-30 Public" || source=="Copernicus GLO-90") &&
+            copernicus && edition=="2021 (AWS COG)") continue;
+        return false;
+    }
+    return true;
+}
+
+void relief() {
+    const std::string id="noaa-pacific-3d", datum="Approximate visual sea level";
+    const auto accepted=[&](const std::string& pack,const char* source,const char* edition,bool copernicus=true) {
+        return reviewedRelief(pack,Json::array({source,edition,datum}),copernicus);
+    };
+    check(accepted(id,"GEBCO","2026"),"Rejected reviewed grid");
+    check(accepted("world-3d","GEBCO","2026"),"Rejected worldwide grid");
+    check(accepted(id,"Copernicus GLO-90 / NOAA Coastal Relief Models / GEBCO",
+                   "2021 (AWS COG) / 2023 and 2025 / 2026"),"Rejected reviewed blend");
+    check(!accepted(id,"GEBCO / Unknown grid","2026 / 2026"),"Accepted unreviewed blend input");
+    check(!accepted(id,"Unknown grid / GEBCO","2026 / 2026"),"Accepted unreviewed leading input");
+    check(!accepted(id,"GEBCO / Copernicus GLO-90","2021 (AWS COG) / 2026"),"Accepted misordered editions");
+    check(!accepted(id,"GEBCO / Copernicus GLO-90","2026"),"Accepted missing edition");
+    check(!accepted(id,"GEBCO","2026 / 2021 (AWS COG)"),"Accepted extra edition");
+    check(!accepted(id,"GEBCO / ","2026 / 2026"),"Accepted empty input");
+    check(!accepted(id,"GEBCO / GEBCO","2026 / 2025"),"Accepted unreviewed edition");
+    check(!accepted(id,"GEBCO / Copernicus GLO-90","2026 / 2021 (AWS COG)",false),"Accepted unapproved Copernicus input");
+    check(!accepted("world-3d","GEBCO / Copernicus GLO-90","2026 / 2021 (AWS COG)"),"Accepted worldwide blend");
+    check(!reviewedRelief(id,Json::array({"GEBCO","2026"}),true),"Accepted missing datum");
 }
 
 void rights() {
@@ -137,11 +193,9 @@ void rights() {
             if (id.ends_with("-3d")) {
                 const auto& layers=record.at("terrain_sources");
                 check(layers.is_array() && !layers.empty(),"Missing terrain evidence");
+                const bool copernicus=decisions.at("copernicus-dem").at("decision")=="approved";
                 for (const auto& layer:layers)
-                    check((layer.at(0)=="GEBCO" && layer.at(1)=="2026") ||
-                          (id!="world-3d" && (layer.at(0)=="NOAA Coastal Relief Models" ||
-                           ((layer.at(0)=="Copernicus GLO-30 Public" || layer.at(0)=="Copernicus GLO-90") &&
-                            decisions.at("copernicus-dem").at("decision")=="approved" && layer.at(1)=="2021 (AWS COG)"))),"Unreviewed relief input");
+                    check(reviewedRelief(id,layer,copernicus),"Unreviewed relief input");
             }
             for (const auto& key:required.at(id))
                 check(decisions.at(key.get<std::string>()).at("decision")=="approved","Unresolved rights");
@@ -256,6 +310,7 @@ int main(int argc,char** argv) {
         try { return bbnpack::measureChild(argc,argv); }
         catch(const std::exception&) { return 1; }
     }
+    relief();
     rights();
     schedule();
     check(bbnpack::retryHttp("https://www.charts.noaa.gov/ENCs/ENCProdCat_19115.xml", 404) &&
