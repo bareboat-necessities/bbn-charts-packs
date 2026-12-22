@@ -242,6 +242,22 @@ int main() {
     auto work = (fs::temp_directory_path() / "bbnpak-test-XXXXXX").string();
     if (!mkdtemp(work.data())) throw std::runtime_error("Cannot create test directory");
     try {
+        const auto log=fs::path(work)/"phase.log";
+        const auto metrics=fs::path(work)/"phase.time";
+        bbnpack::runTimed({"echo","two words"},log,metrics);
+        std::string line;
+        std::getline(std::ifstream(log),line);
+        check(line=="two words","Timed process lost output");
+        for (int pass=0;pass<2;++pass) {
+            if (pass) {
+                fs::remove(metrics);
+                reject([&]{bbnpack::runTimed({"false"},log,metrics);});
+            }
+            std::getline(std::ifstream(metrics),line);
+            check(line.starts_with("wall=") && line.find(" rss_kib=")!=line.npos &&
+                  line.find(" reads=")!=line.npos && line.find(" writes=")!=line.npos,
+                  "Missing child resource measurements");
+        }
         installedUnion(work);
         assets(work);
         inventory(work);

@@ -5,7 +5,9 @@
 #include <fstream>
 #include <thread>
 #include <spawn.h>
+#include <sys/resource.h>
 #include <sys/wait.h>
+#include <chrono>
 #include <fcntl.h>
 #include <unistd.h>
 
@@ -76,7 +78,7 @@ void fetch(const std::string& url,const fs::path& file,std::uint64_t limit) {
     }
 }
 
-static void invoke(const std::vector<std::string>& args,const fs::path& log,bool merge) {
+static void invoke(const std::vector<std::string>& args,const fs::path& log,bool merge,const fs::path& metrics={}) {
     if(args.empty()) throw std::invalid_argument("Empty command");
     std::vector<char*> argv;
     for(auto& s:args) argv.push_back(const_cast<char*>(s.c_str()));
@@ -88,13 +90,25 @@ static void invoke(const std::vector<std::string>& args,const fs::path& log,bool
         rc=posix_spawn_file_actions_addopen(&actions,1,log.c_str(),O_WRONLY|O_CREAT|O_TRUNC,0600);
         if(!rc && merge) rc=posix_spawn_file_actions_adddup2(&actions,1,2);
     }
+    const auto start=std::chrono::steady_clock::now();
     pid_t pid;
     if(!rc) rc=posix_spawnp(&pid,argv[0],&actions,nullptr,argv.data(),environ);
     posix_spawn_file_actions_destroy(&actions);
     if(rc) throw std::system_error(rc,std::generic_category(),args.front());
     int status;
-    while(waitpid(pid,&status,0)<0)
-        if(errno!=EINTR) throw std::system_error(errno,std::generic_category(),"waitpid");
+    // Measure this child alone, including when it fails. Other pack
+    // workers can finish concurrently, so cumulative child usage is unsafe.
+    rusage usage{};
+    while(wait4(pid,&status,0,&usage)<0)
+        if(errno!=EINTR) throw std::system_error(errno,std::generic_category(),"wait4");
+    if(!metrics.empty()) {
+        const std::chrono::duration<double> wall=std::chrono::steady_clock::now()-start;
+        std::ofstream output(metrics);
+        output << "wall=" << std::fixed << wall.count() << " rss_kib=" << usage.ru_maxrss
+               << " reads=" << usage.ru_inblock << " writes=" << usage.ru_oublock << '\n';
+        output.close();
+        if(!output) throw std::runtime_error("Cannot write "+metrics.string());
+    }
     if(!WIFEXITED(status) || WEXITSTATUS(status)!=0) {
         std::string tail;
         if(!log.empty() && merge) {
@@ -106,6 +120,9 @@ static void invoke(const std::vector<std::string>& args,const fs::path& log,bool
     }
 }
 void run(const std::vector<std::string>& args,const fs::path& log) { invoke(args,log,true); }
+void runTimed(const std::vector<std::string>& args,const fs::path& log,const fs::path& metrics) {
+    invoke(args,log,true,metrics);
+}
 std::string capture(const std::vector<std::string>& args) {
     auto tmp=(fs::temp_directory_path()/"bbn-capture-XXXXXX").string();
     int fd=mkstemp(tmp.data());

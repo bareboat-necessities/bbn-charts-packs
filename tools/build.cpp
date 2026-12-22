@@ -188,12 +188,7 @@ Snapshot snapshot(const Json& index, const Json& item, const fs::path& work) {
 }
 
 void timed(const fs::path& report, const std::string& phase, const std::vector<std::string>& args) {
-    std::vector<std::string> command;
-    if (fs::exists("/usr/bin/time"))
-        command = {"/usr/bin/time", "-f", "wall=%e rss_kib=%M reads=%I writes=%O", "-o", report / (phase + ".time")};
-    command.insert(command.end(), args.begin(), args.end());
-    const auto log = report / (phase + ".log");
-    run(command, log);
+    runTimed(args, report / (phase + ".log"), report / (phase + ".time"));
 }
 
 void assemble(const Options& opts, const fs::path& work, const Snapshot& data, Json& item) {
@@ -396,9 +391,11 @@ void build(const Options& opts) {
         if (compare) snapshots(opts.binary,opts.id,work/"cache",{},opts.report);
         payload = work / "payload";
         exportCache(work / "cache", payload, item.at("type").get<std::string>());
-        // The immutable payload now owns the output. Free large source grids
-        // and prove the installed terrain decoder cannot fall back to them.
-        if (item.at("type") == "terrain") fs::remove_all(work / "cache");
+        // Both exports have moved their prepared files into the payload.
+        // Release the source grids and polygons before compression, and
+        // prevent the offline installation test from using raw inputs.
+        if (item.at("type") == "terrain" || item.at("type") == "shapes")
+            fs::remove_all(work / "cache");
     }
     fs::create_directories(opts.output);
     rusage before{}, after{};
