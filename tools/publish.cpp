@@ -181,13 +181,25 @@ void checkTerrainCoverage(const Json& item) {
 
 std::string canadianNotice();
 
-void candidate(const Json& item) {
+// Apply these checks both before rotating the catalogue and on public readback.
+// A retained compatible release can have a different generator from a new build.
+void validateEntry(const Json& item) {
     validateFormat(item);
-    check(field(item,"generator")==pin(), "Mismatched compiler");
     check(!field(item,"attribution").empty() && field(item,"disclosure").find("Not for navigation")!=std::string::npos,
           "Missing attribution or navigation warning");
+    if (item.at("type")!="virtual") checkEncAgreement(item);
+    if (item.at("type")=="terrain") checkTerrainCoverage(item);
+    if (item.at("type")=="shapes")
+        check(item.at("basemap_levels")==Json::array({"low","medium","high","full"}), "Missing basemap levels");
+    if (item.at("type") == "hydro")
+        currentHydro(item, std::chrono::floor<std::chrono::seconds>(
+            std::chrono::system_clock::now()).time_since_epoch().count());
+}
+
+void candidate(const Json& item) {
+    validateEntry(item);
+    check(field(item,"generator")==pin(), "Mismatched compiler");
     if (item.at("type")!="virtual") {
-        checkEncAgreement(item);
         for (const auto& notice : fs::directory_iterator(bbnpack::root()/"LICENSES")) {
             if (!notice.is_regular_file()) continue;
             const auto name=notice.path().filename().string();
@@ -195,12 +207,6 @@ void candidate(const Json& item) {
                   "Outdated or missing source credit "+name);
         }
     }
-    if (item.at("type")=="terrain") checkTerrainCoverage(item);
-    if (item.at("type")=="shapes")
-        check(item.at("basemap_levels")==Json::array({"low","medium","high","full"}), "Missing basemap levels");
-    if (item.at("type") == "hydro")
-        currentHydro(item, std::chrono::floor<std::chrono::seconds>(
-            std::chrono::system_clock::now()).time_since_epoch().count());
 }
 
 // A rights decision only covers the documented use. The second gate binds
@@ -465,10 +471,16 @@ Files expectedFiles(const Json& item, const fs::path& manifest) {
     return files;
 }
 
+void publicRelease(const Json& info,const std::string& name) {
+    managed(info,name);
+    check(info.at("draft")==false && info.at("prerelease")==false &&
+          info.at("published_at").is_string() && !field(info,"published_at").empty(),
+          "Release is not public: "+name);
+}
+
 void checkRelease(const Json& item, const fs::path& manifest) {
     auto info = api("/tags/" + tag(item));
-    managed(info, tag(item));
-    check(info.at("draft") == false, "Release is still a draft");
+    publicRelease(info,tag(item));
     auto actual = assets(info);
     auto expected = expectedFiles(item, manifest);
     check(actual.size() == expected.size(), "Unexpected pack release assets");
@@ -528,18 +540,43 @@ Index getCatalogue(const Json& info, const Workspace& work, std::string filename
     return index;
 }
 
-void publicRelease(const Json& info,const std::string& name) {
-    managed(info,name);
-    check(info.at("draft")==false && info.at("prerelease")==false &&
-          info.at("published_at").is_string() && !field(info,"published_at").empty(),
-          "Release is not public: "+name);
-}
-
 // Read the same unauthenticated URLs as a new installation. The API digest
 // provides a separate check on the bytes GitHub accepted for each release.
 void verifySnapshot(const Index& actual, const Index* promoted) {
     check(!actual.empty(),"Empty public catalogue");
     if (promoted) check(actual==*promoted,"Public catalogue differs from promoted snapshot");
+}
+
+void verifyPublicPack(const Json& item, const Workspace& work, bool downloadVolumes, bool report) {
+    const auto id=field(item,"id");
+    const auto base="https://github.com/"+repo+"/releases/download/";
+    const auto release=tag(item);
+    const auto metadata=api("/tags/"+release);
+    publicRelease(metadata,release);
+    const auto files=assets(metadata);
+    const auto url=base+release+"/";
+    const auto manifest=work.path/manifestName(item);
+    bbnpack::fetch(url+manifestName(item),manifest,8u<<20);
+    check(readJson(manifest)==item,"Public manifest differs from catalogue for "+id);
+    const auto required=expectedFiles(item,manifest);
+    check(required.size()==files.size(),"Unexpected public release assets for "+id);
+    verifyAssets(files,required);
+    if (item.at("type")=="virtual")
+        check(item.at("redistribution")==false && files.size()==1,"Unexpected raster payload");
+    for (const auto& [name,d]:required) {
+        check(files.at(name).at("browser_download_url")==url+name,"Unexpected URL for "+name);
+        if (downloadVolumes && name!=manifestName(item)) {
+            const auto part=work.path/name;
+            bbnpack::fetch(url+name,part,d.size);
+            const auto bytes=digest(part);
+            check(bytes.size==d.size && bytes.hash==d.hash,"Public volume mismatch "+name);
+            fs::remove(part);
+        }
+    }
+    if (report) std::cout<<Json{{"id",id},{"tag",release},{"download_bytes",item.at("compressed_size")},
+        {"installed_bytes",item.at("installed_size")},{"assets",files.size()},
+        {"manifest_sha256",required.at(manifestName(item)).hash},
+        {"volume_check",downloadVolumes?"download":"github-digest"}}.dump()<<'\n';
 }
 
 void verifyPublic(bool downloadVolumes, const Index* promoted=nullptr) {
@@ -558,45 +595,10 @@ void verifyPublic(bool downloadVolumes, const Index* promoted=nullptr) {
     check(data.at("version")==1,"Unknown catalogue schema");
     const auto index=indexPacks(data);
     verifySnapshot(index,promoted);
-    for (const auto& [id,item]:index) {
-        validateFormat(item);
-        checkEncAgreement(item);
-        if (item.at("type")=="terrain") checkTerrainCoverage(item);
-        if (item.at("type")=="shapes")
-            check(item.at("basemap_levels")==Json::array({"low","medium","high","full"}),"Missing public basemap levels");
-    }
     consistent(index);
     for (const auto& [id,item]:index) {
-        const auto release=tag(item);
-        const auto metadata=api("/tags/"+release);
-        publicRelease(metadata,release);
-        const auto files=assets(metadata);
-        const auto url=base+release+"/";
-        const auto manifest=work.path/manifestName(item);
-        bbnpack::fetch(url+manifestName(item),manifest,8u<<20);
-        check(readJson(manifest)==item,"Public manifest differs from catalogue for "+id);
-        const auto required=expectedFiles(item,manifest);
-        check(required.size()==files.size(),"Unexpected public release assets for "+id);
-        verifyAssets(files,required);
-        if (item.at("type")=="virtual")
-            check(item.at("redistribution")==false && files.size()==1,"Unexpected raster payload");
-        if (item.at("type")=="hydro")
-            currentHydro(item,std::chrono::floor<std::chrono::seconds>(
-                std::chrono::system_clock::now()).time_since_epoch().count());
-        for (const auto& [name,d]:required) {
-            check(files.at(name).at("browser_download_url")==url+name,"Unexpected URL for "+name);
-            if (downloadVolumes && name!=manifestName(item)) {
-                const auto part=work.path/name;
-                bbnpack::fetch(url+name,part,d.size);
-                const auto bytes=digest(part);
-                check(bytes.size==d.size && bytes.hash==d.hash,"Public volume mismatch "+name);
-                fs::remove(part);
-            }
-        }
-        std::cout<<Json{{"id",id},{"tag",release},{"download_bytes",item.at("compressed_size")},
-            {"installed_bytes",item.at("installed_size")},{"assets",files.size()},
-            {"manifest_sha256",required.at(manifestName(item)).hash},
-            {"volume_check",downloadVolumes?"download":"github-digest"}}.dump()<<'\n';
+        validateEntry(item);
+        verifyPublicPack(item,work,downloadVolumes,true);
     }
     verifyAssets(assets(info),expectedCatalogue);
     for (const auto& [id,definition]:definitions())
@@ -637,6 +639,7 @@ void promote(const Index& changes, const std::map<std::string, fs::path>& files)
         check(actual.size()==expected.size(),"Unexpected staged assets for "+id);
         verifyAssets(actual,expected);
         if (staged.at("draft")==true) drafts.push_back(std::move(staged));
+        else publicRelease(staged,tag(item));
     }
     if (proposed == current) {
         check(drafts.empty(),"Current catalogue references a draft");
@@ -645,6 +648,12 @@ void promote(const Index& changes, const std::map<std::string, fs::path>& files)
         return;
     }
     consistent(proposed);
+    // A previous manifest may now reference expired forecasts, a withdrawn
+    // release or damaged assets. Detect this before publishing any draft.
+    for (const auto& [id,item]:proposed) {
+        validateEntry(item);
+        if (!changes.contains(id)) verifyPublicPack(item,work,false,false);
+    }
     Json entries = Json::array();
     for (const auto& [id, item] : proposed) entries.push_back(item);
     auto candidate = work.path / "pending.json";
@@ -743,6 +752,15 @@ void maintain() {
     }
 }
 
+void verifiedReport(const fs::path& dir, const std::string& id) {
+    const auto path=dir/"verified.txt";
+    check(!fs::is_symlink(path) && fs::is_regular_file(path) &&
+          fs::file_size(path)==id.size()+1, "Missing verification record for "+id);
+    std::ifstream record(path,std::ios::binary);
+    const std::string bytes{std::istreambuf_iterator<char>(record),{}};
+    check(bytes==id+"\n","Incorrect verification record for "+id);
+}
+
 // Report every requested pack even when some runners failed before creating a manifest.
 void inventory(const fs::path& folder) {
     Index built;
@@ -756,9 +774,8 @@ void inventory(const fs::path& folder) {
         const auto dir=folder/("report-"+id);
         try {
             const auto item=readJson(dir/manifestName(definition));
-            std::ifstream record(dir/"verified.txt");
-            std::string completed;
-            check((record>>completed) && completed==id && item.at("id")==id, "Verification did not finish");
+            verifiedReport(dir,id);
+            check(item.at("id")==id, "Incorrect report identity");
             candidate(item);
             revisions.report(item,dir);
             built.emplace(id,item);
@@ -849,6 +866,22 @@ void selftest() {
     reject([&]{revisions.add("noaa",Json{{"unverified","bad"}});});
     const auto credit=item.at("attribution");
     candidate(item);
+    {
+        Workspace report;
+        const auto path=report.path/"verified.txt";
+        reject([&]{verifiedReport(report.path,"brazil-raster");});
+        std::ofstream(path,std::ios::binary)<<"brazil-raster\n";
+        verifiedReport(report.path,"brazil-raster");
+        reject([&]{verifiedReport(report.path,"brazil-rastex");});
+        std::ofstream(path)<<"brazil-raster\nextra\n";
+        reject([&]{verifiedReport(report.path,"brazil-raster");});
+        auto retained=item;
+        retained["generator"]=std::string(40,'b');
+        validateEntry(retained);
+        reject([&]{candidate(retained);});
+        retained["disclosure"]="";
+        reject([&]{validateEntry(retained);});
+    }
     const Index proposed{{"brazil-raster",item}};
     verifySnapshot(proposed,&proposed);
     reject([&]{verifySnapshot({},nullptr);});
@@ -1124,6 +1157,7 @@ int publish(int argc, char** argv) {
         if (!entry.path().filename().string().ends_with(".manifest.json")) continue;
         const auto item = readJson(entry.path());
         if (op=="check" && awaitingReview(item,reviews)) return 3;
+        if (op=="promote") verifiedReport(entry.path().parent_path(),field(item,"id"));
         if (op=="promote" && fs::exists(entry.path().parent_path()/"held.txt")) {
             check(awaitingReview(item,reviews),"Reviewed pack marked held");
             continue;
