@@ -401,7 +401,7 @@ void build(const Options& opts) {
     rusage before{}, after{};
     getrusage(RUSAGE_SELF, &before);
     const auto start = Clock::now();
-    const auto manifest = package(payload, item, opts.output);
+    const auto manifest = packageForRelease(payload, item, opts.output);
     getrusage(RUSAGE_SELF, &after);
     writeText(opts.report / "compress.time",
         "wall=" + std::to_string(std::chrono::duration<double>(Clock::now() - start).count()) +

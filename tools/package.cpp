@@ -4,8 +4,11 @@
 #include <zstd.h>
 #include <array>
 #include <atomic>
+#include <cerrno>
 #include <cstdio>
+#include <cstdlib>
 #include <ctime>
+#include <fcntl.h>
 #include <fstream>
 #include <future>
 #include <set>
@@ -253,5 +256,58 @@ json package(const fs::path& root,json meta,const fs::path& output,int level,std
     writer.close();
     fs::rename(tmp,output/(id+".manifest.json"));
     return meta;
+}
+
+json packageForRelease(const fs::path& root, const json& meta, const fs::path& output,
+                       std::uint64_t retryAt) {
+    if (meta.at("type") != "vector") return package(root, meta, output);
+    const auto& collection = meta.at("collection").get_ref<const std::string&>();
+    if (collection.empty()) throw std::invalid_argument("Missing vector collection");
+    if (collection != "europe") return package(root, meta, output);
+
+    // Both attempts stay private until the last content comparison succeeds.
+    // Keep them on the output filesystem so finalization never copies volumes.
+    fs::create_directories(output);
+    auto pattern = (output / ".compress-XXXXXX").string();
+    if (!mkdtemp(pattern.data())) throw std::runtime_error("Cannot stage compression");
+    struct Stage {
+        fs::path path;
+        ~Stage() {
+            std::error_code ignored;
+            fs::remove_all(path, ignored);
+        }
+    } stage{pattern};
+    auto result = package(root, meta, stage.path);
+    const auto manifest = meta.at("id").get<std::string>() + ".manifest.json";
+    if (result.at("compressed_size").get<std::uint64_t>() >= retryAt) {
+        const auto expected = result.at("content_sha256");
+        fs::remove(stage.path / manifest);
+        for (const auto& volume : result.at("volumes"))
+            fs::remove(stage.path / volume.at("name").get<std::string>());
+        result = package(root, meta, stage.path, 19);
+        if (result.at("content_sha256") != expected)
+            throw std::runtime_error("Prepared payload changed during compression retry");
+    }
+
+    // Linux production writer. Move the manifest last, never clobber a
+    // sibling and roll back only names this invocation successfully moved.
+    std::vector<fs::path> paths;
+    for (const auto& volume : result.at("volumes"))
+        paths.push_back(output / volume.at("name").get<std::string>());
+    paths.push_back(output / manifest);
+    std::size_t moved = 0;
+    try {
+        for (const auto& path : paths) {
+            const auto from = stage.path / path.filename();
+            if (renameat2(AT_FDCWD, from.c_str(), AT_FDCWD, path.c_str(), RENAME_NOREPLACE))
+                throw std::system_error(errno, std::generic_category(), "Cannot publish compressed output");
+            ++moved;
+        }
+    } catch (...) {
+        std::error_code ignored;
+        while (moved) fs::remove(paths[--moved], ignored);
+        throw;
+    }
+    return result;
 }
 }

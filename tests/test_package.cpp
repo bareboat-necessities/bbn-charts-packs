@@ -108,6 +108,44 @@ void walRecovery(const fs::path& base) {
            "Lost committed pages during WAL checkpoint");
 }
 
+void testCompressionRetry(const fs::path& base) {
+    const auto cache = base / "vector";
+    fs::create_directory(cache);
+    for (auto name : {"chart-inventory.sqlite","features.sqlite","features.sqlite.part-0.sqlite",
+                      "features.sqlite.part-1.sqlite","features.sqlite.part-2.sqlite","features.sqlite.part-3.sqlite"})
+        station(cache / name);
+    json meta{{"id","test-north"},{"type","vector"},{"collection","europe"}};
+    const auto original = bbnpack::package(cache, meta, base/"standard", 9);
+    const auto dense = bbnpack::package(cache, meta, base/"dense", 19);
+    const auto size = original.at("compressed_size").get<std::uint64_t>();
+    const auto out = base / "retry";
+    fs::create_directory(out);
+    auto malformed = meta;
+    malformed.erase("collection");
+    rejected("missing vector collection", [&] { bbnpack::packageForRelease(cache, malformed, out); });
+    expect(fs::is_empty(out), "Malformed collection left output");
+    write(out/"other.bbnpak.001", "keep");
+    const auto collision = out/"test-north.manifest.json";
+    write(collision, "existing manifest");
+    const auto preserved = sha256(collision);
+    rejected("manifest collision", [&] { bbnpack::packageForRelease(cache, meta, out, size); });
+    expect(sha256(collision)==preserved && !fs::exists(out/"test-north.bbnpak.001") &&
+           std::distance(fs::directory_iterator(out),fs::directory_iterator())==2,
+           "Failed retry damaged existing output or left partial files");
+    fs::remove(collision);
+    auto retry = bbnpack::packageForRelease(cache, meta, out, size);
+    expect(original.at("volumes") != dense.at("volumes"), "Indistinguishable compression fixture");
+    expect(retry.at("volumes")==dense.at("volumes") &&
+           retry.at("content_sha256")==original.at("content_sha256") &&
+           json::parse(std::ifstream(out/"test-north.manifest.json"))==retry &&
+           fs::file_size(out/"other.bbnpak.001")==4, "Invalid compression retry");
+    expect(bbnpack::packageForRelease(cache, meta, base/"fits", size+1).at("volumes")==original.at("volumes"),
+           "Recompressed a pack below the threshold");
+    meta["collection"]="australia";
+    expect(bbnpack::packageForRelease(cache, meta, base/"other", 1).at("volumes")==original.at("volumes"),
+           "Applied European budget to another collection");
+}
+
 json metadata() {
     auto catalog = json::parse(std::ifstream(bbnpack::root() / "regions/catalog.json"));
     for (auto& entry : catalog.at("packs")) {
@@ -315,6 +353,7 @@ void testReader(const char* reader, const fs::path& base, const fs::path& cache,
 int main() try {
     Workspace workspace;
     walRecovery(workspace.path);
+    testCompressionRetry(workspace.path);
     const auto cache = workspace.path / "cache";
     const auto usb = workspace.path / "usb";
     fs::create_directories(cache / "hydro");

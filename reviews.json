@@ -10329,6 +10329,13 @@
       ]
     },
     "packs": {},
-    "platform_reports": {}
+    "platform_reports": {
+      "linux-amd64": "https://github.com/bareboat-necessities/bbn-chartplotter/actions/runs/51152616223/job/157983106365",
+      "windows-amd64": "https://github.com/bareboat-necessities/bbn-chartplotter/actions/runs/51152616223/job/157983106436",
+      "windows-arm64": "https://github.com/bareboat-necessities/bbn-chartplotter/actions/runs/51152616223/job/157983106462",
+      "linux-arm64": "https://github.com/bareboat-necessities/bbn-chartplotter/actions/runs/51152616223/job/157983106486"
+    },
+    "reference_sha256": "638187bb97485bb3debbdc0428c445f8ebe81614d90ec7fd3bdfbac00d768d61",
+    "reference_manifest_list_sha256": "1d68746e28c9a27d045e5d71b731bfc7b1bebc382f47d5b054467b8a89330558"
   }
 }
