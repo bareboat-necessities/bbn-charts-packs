@@ -35,7 +35,7 @@ concurrency:
   # Supersede the stale generation once on this synchronize event. Later
   # review-only pushes continue to preserve running validation.
   cancel-in-progress: >-
-    ${{ (github.event_name == 'pull_request' && github.event.before == 'c79e7a30eb5db4511d621e5828938e129649dac0') ||
+    ${{ (github.event_name == 'pull_request' && github.event.before == 'b8eef52a989e57c76a8896f8f37233103d0ef07a') ||
         (github.event_name != 'pull_request' && github.event_name != 'schedule' && !inputs.publish) }}
 
 jobs:
