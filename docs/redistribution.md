@@ -17,11 +17,17 @@ The inputs of a particular build determine its release eligibility. Neither an u
 
 ## Source decisions for the four-level generator
 
-The [review registry](../reviews.json) keeps historical evidence separate from the [current reader](https://github.com/bareboat-necessities/bbn-chartplotter/commit/42301a929d959cb0df28253b4a953cfe576d57b5). The reports below used the [previous reader](https://github.com/bareboat-necessities/bbn-chartplotter/commit/ec5f23de2857e877600168ad53d6bdf4fa49ef14). Source decisions describe permitted uses. A build record additionally binds the exact generator, pack, complete source object, source requirements, input fingerprint and, for relief, the observed terrain source list. A change in any of these needs another review. A pending source blocks distribution even with a matching fingerprint.
+Use [generator.sha](../generator.sha) to select the matching entry in the [review registry](../reviews.json). Each entry describes a particular generator revision. Source decisions describe permitted uses. A build record additionally binds the exact generator, pack, complete source object, source requirements, input fingerprint and, for relief, the observed terrain source list. A change in any of these needs another review. A pending source blocks distribution even with a matching fingerprint.
 
-See the [December source decisions](december-source-review.md) for the reviewed catalogue fingerprints and exclusions. The previous reader passed four hosted checks. The new pin requires its own four reports. Physical Pi 4 and Pi 5 measurements are optional for publication.
+See the [December source decisions](december-source-review.md) for the reviewed catalogue fingerprints and exclusions. Each pin needs four native reports from one hosted reference run. Physical Pi 4 and Pi 5 measurements are optional for publication.
 
-### Current generator
+### December 22 catalogue transition
+
+Build 956 passed [four hosted native readers](https://github.com/bareboat-necessities/bbn-chartplotter/actions/runs/51049592739). Its [Pacific and virtual trials](results/pacific-956.md), [NOAA results](results/us-final-956.md) and [shoreline checks](results/shoreline-956.md) apply only to those recorded inputs. The [enriched European catalogue](results/europe-74.md) changed after those trials. Its [verified source assets and size trials](results/europe-960.md) require an updated generator and fresh coverage, format and publication checks. Do not reuse the earlier European reviews for that catalogue.
+
+For Canada, check the [IWLS station results](results/iwls-90.md) and the complete [CHS notice](CHS-NOTICE.txt). This is a non-commercial evaluation derivative. It must not be used for navigation. Source acceptance alone does not verify the complete NOAA and Canadian forecast window.
+
+### Earlier generator reviews
 
 The [hydro change](https://github.com/bareboat-necessities/bbn-chartplotter/compare/ec5f23de2857e877600168ad53d6bdf4fa49ef14...350fd9057c5509c343099b71b08fa1f5bec5dd3e) changes forecast acquisition and availability. It leaves the vector exporter, artwork separation and terrain codecs intact. Source decisions retain the original scope. The [new terrain notices](../LICENSES/TERRAIN.md) cover the Copernicus credit and warning requirements for adapted public GLO-30 and GLO-90. Any unreviewed blended survey or additional input still blocks distribution. Historical manifests cannot satisfy the new pin.
 
@@ -75,7 +81,7 @@ The acquisition halo selects NOAA for Japan and Australia Other. NOAA West North
 
 Review NOAA distribution at the collection level. Match the national catalogue, active inventory, original agreement and display agreement digests against the reviewed source snapshot. Apply the same checks to relief that uses NOAA depths. Keep source notices and resolve any independently identified restrictions before publication. No individual chart ZIP review or ZIP member report is required. Coverage and installed inventory checks still apply to every chart.
 
-The current reader changes only the reference workflow. It uses [the production C++ writer](https://github.com/bareboat-necessities/bbn-charts-packs/tree/b8eef52a989e57c76a8896f8f37233103d0ef07a) for all four reference packs. The production pin update changes no writer sources. Local Linux verification covered 127 vector meshes, four feature shards, four basemap levels, terrain and 90 days of hydro data. Brazil instructions regenerated with input fingerprint `17f20b147a0a75aa1d1eb79d56070650f60733cd1be11d6d78c13efeb40af589` and no payload. Hosted reports remain separate.
+The following historical reference test changed the workflow only. It uses [the production C++ writer](https://github.com/bareboat-necessities/bbn-charts-packs/tree/b8eef52a989e57c76a8896f8f37233103d0ef07a) for all four reference packs. The production pin update changes no writer sources. Local Linux verification covered 127 vector meshes, four feature shards, four basemap levels, terrain and 90 days of hydro data. Brazil instructions regenerated with input fingerprint `17f20b147a0a75aa1d1eb79d56070650f60733cd1be11d6d78c13efeb40af589` and no payload. Hosted reports remain separate.
 
 ### Brazil metadata only
 
