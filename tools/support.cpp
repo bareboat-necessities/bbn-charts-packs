@@ -362,6 +362,7 @@ Json verifyHydro(const fs::path& directory,int days) {
         LEFT JOIN supplemental e ON e.station=s.id AND e.kind=3
         WHERE b.id IS NULL OR b.x0<>s.lon OR b.y0<>s.lat OR b.x1<>s.lon OR b.y1<>s.lat
         OR s.subordinate IS NULL OR s.subordinate NOT IN (0,1)
+        OR (s.product<>2 AND p.path IS NOT NULL AND p.path NOT LIKE 'noaa/%')
         OR (s.subordinate=0 AND f.path IS NULL AND u.station IS NULL)
         OR (s.subordinate=1 AND e.station IS NULL AND u.station IS NULL)
         OR (u.station IS NOT NULL AND (
@@ -384,15 +385,21 @@ Json verifyHydro(const fs::path& directory,int days) {
         LEFT JOIN unavailable u ON s.id=u.station WHERE u.station IS NULL
     )")!=static_cast<std::int64_t>(counts.size())) throw std::runtime_error("No usable tide or current products");
     Statement files(db,"SELECT path,bytes,start,end,checksum FROM files");
-    std::int64_t begin{},end=INT64_MAX;
+    std::int64_t begin{},end=INT64_MAX,quarterHourSeries{};
     while (files.next()) {
         const auto path=files.text(0);
         if (path!=std::format("{}/{:016x}.bin",canadian && path.starts_with("canada/")?"canada":"noaa",std::bit_cast<std::uint64_t>(files.integer(4))) ||
             files.integer(2)<=0 || files.integer(3)<=files.integer(2) ||
             files.integer(1)<32 || files.integer(1)>2*1024*1024 ||
-            files.integer(1)%16 || (files.integer(1)/16-1)*600!=files.integer(3)-files.integer(2) ||
+            files.integer(1)%16 ||
             fs::file_size(directory/path)!=static_cast<std::uint64_t>(files.integer(1)))
             throw std::runtime_error("Invalid forecast series " + path);
+        const auto duration=files.integer(3)-files.integer(2);
+        const auto intervals=files.integer(1)/16-1;
+        const bool quarterHour=path.starts_with("canada/") && duration==intervals*900;
+        if (!quarterHour && duration!=intervals*600)
+            throw std::runtime_error("Unsupported forecast cadence " + path);
+        if (quarterHour) ++quarterHourSeries;
         const auto bytes=checkProduct(directory/path,files.integer(4),2u<<20);
         // Each 16-byte sample stores UTC seconds and two IEEE binary32 values.
         for (std::size_t offset=0;offset<bytes.size();offset+=16) {
@@ -405,9 +412,9 @@ Json verifyHydro(const fs::path& directory,int days) {
             const auto component = [&](unsigned pos) {
                 return std::bit_cast<float>(static_cast<std::uint32_t>(little(pos,4)));
             };
-            if (little(0,8)!=std::uint64_t(files.integer(2))+(offset/16)*600 ||
+            if (little(0,8)!=std::uint64_t(files.integer(2))+(offset/16)*(quarterHour?900:600) ||
                 !std::isfinite(component(8)) || !std::isfinite(component(12)))
-                throw std::runtime_error("Invalid ten-minute forecast sample " + path);
+                throw std::runtime_error("Invalid forecast sample " + path);
         }
         begin=std::max(begin,files.integer(2));
         end=std::min(end,files.integer(3));
@@ -423,6 +430,7 @@ Json verifyHydro(const fs::path& directory,int days) {
             {"valid_from",begin},{"expires",end},{"hydro_provider","NOAA CO-OPS"},{"tide_datum","MLLW"}};
     if (canadian) {
         result["hydro_provider"]="NOAA CO-OPS + CHS IWLS";
+        result["iwls_15_minute_files"]=quarterHourSeries;
         result["iwls_unavailable"]=scalar(db,"SELECT count(*) FROM unavailable u JOIN stations s ON s.id=u.station WHERE s.product=2");
         result["iwls_datum"]="station datum";
         result["iwls_quality"]={{"qcFlagCode","2"},{"reviewed",false},{"units","m"},{"clock","UTC"}};

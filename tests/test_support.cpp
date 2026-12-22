@@ -190,6 +190,26 @@ void hydro() {
     std::ofstream(fixture.path/"CHS-NOTICE.txt") << "partial notice";
     rejects([&]{(void)verifyHydro(fixture.path,1);});
     fs::copy_file(iwlsNoticePath(),fixture.path/"CHS-NOTICE.txt",fs::copy_options::overwrite_existing);
+    // Some Canadian WLP sites return native 15-minute rows. Verify all
+    // timestamps and keep the NOAA ten-minute contract separate.
+    std::string quarter(97*16,0);
+    for (unsigned i=0;i<97;++i)
+        for (unsigned j=0;j<8;++j)
+            quarter[i*16+j]=static_cast<char>((std::uint64_t(100+i*900)>>(j*8))&255);
+    std::ofstream(fixture.path/"canada/b660df9b2dc23656.bin",std::ios::binary)<<quarter;
+    fixture.sql("hydro.sqlite",R"(
+        UPDATE files SET path='canada/b660df9b2dc23656.bin',bytes=1552,checksum=-5304994503461816746 WHERE path LIKE 'canada/%';
+        UPDATE products SET path='canada/b660df9b2dc23656.bin' WHERE station=5;
+    )");
+    check(verifyHydro(fixture.path,1).at("iwls_15_minute_files")==1);
+    fixture.sql("hydro.sqlite","UPDATE stations SET product=0 WHERE id=5");
+    rejects([&]{(void)verifyHydro(fixture.path,1);});
+    fixture.sql("hydro.sqlite",R"(
+        UPDATE stations SET product=2 WHERE id=5;
+        UPDATE files SET path='canada/4f00c3653735bf83.bin',bytes=2320,checksum=5692764768481689475 WHERE path LIKE 'canada/%';
+        UPDATE products SET path='canada/4f00c3653735bf83.bin' WHERE station=5;
+    )");
+    fs::remove(fixture.path/"canada/b660df9b2dc23656.bin");
     auto combined=verifyHydro(fixture.path,1);
     check(combined.at("station_counts").at("2")==1 && combined.at("iwls_datum")=="station datum");
     fixture.sql("hydro.sqlite",R"(
