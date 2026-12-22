@@ -1,0 +1,24 @@
+name: Retire superseded terrain trial
+on:
+  push:
+    branches: [ops/cancel-obsolete-terrain-51126240453]
+permissions:
+  actions: write
+  contents: read
+jobs:
+  retire:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Cancel only the superseded run after its catalogue succeeded
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          repo=bareboat-necessities/bbn-charts-packs
+          old=51126240453
+          gh api "repos/$repo/actions/runs/$old" | jq -e '.head_sha == "ba3dd25e01707998fd9724859b2a3d6fc1d01ff4" and .head_branch == "main" and .event == "push" and .path == ".github/workflows/build.yml"'
+          gh api "repos/$repo/actions/runs/$old/jobs?per_page=100" | jq -e '.jobs | any(.name == "catalogue" and .conclusion == "success")'
+          gh api "repos/$repo/actions/runs/51148521897" | jq -e '.head_sha == "a8bb218af7adcdaa8a75d156a6bd430f9dadde2c" and .path == ".github/workflows/terrain.yml"'
+          if [ "$(gh api "repos/$repo/actions/runs/$old" --jq .status)" != completed ]; then
+            gh api -X POST "repos/$repo/actions/runs/$old/cancel"
+          fi
