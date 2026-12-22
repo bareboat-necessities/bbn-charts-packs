@@ -283,7 +283,11 @@ void sourceApproval(const Json& item, const Json& review) {
         check(approval.at("terrain_sources")==item.at("terrain_sources"),"Changed terrain inventory");
 }
 
-void validate(const Json& item, const Json& reviews) {
+bool regionalTerrain(const Json& item) {
+    return item.at("type")=="terrain" && item.at("id")!="world-3d";
+}
+
+void validate(const Json& item, const Json& reviews, const fs::path& manifest = {}) {
     candidate(item);
     const auto generator = field(item, "generator");
     check(reviews.contains(generator), "Missing generator approval");
@@ -310,14 +314,26 @@ void validate(const Json& item, const Json& reviews) {
     auto id = field(item, "id");
     const auto& approval = review.at("packs").at(id);
     check(https(approval, "review_url"), "Missing redistribution and coverage review");
+    // A rebuild can reuse the same source fingerprints while producing
+    // different volumes. Bind all publication routes to the reviewed bytes,
+    // including fresh builds and the final promotion from CI artifacts.
+    if (regionalTerrain(item)) {
+        check(manifest.filename()==manifestName(item) && !fs::is_symlink(manifest) &&
+              fs::is_regular_file(manifest), "Missing regional manifest for "+id);
+        check(approval.contains("staged_manifest_sha256") &&
+              approval.at("staged_manifest_sha256")==bbnpack::sha256(manifest),
+              "Reviewed staged manifest digest differs for "+id);
+    } else {
+        check(!approval.contains("staged_manifest_sha256"),"Only regional terrain may be staged");
+    }
 }
 
 // Exit 3 is reserved for valid candidates awaiting an exact review.
 // Malformed or incompatible payloads must fail the job, even in automatic mode.
-bool awaitingReview(const Json& item,const Json& reviews) {
+bool awaitingReview(const Json& item,const Json& reviews,const fs::path& manifest = {}) {
     candidate(item);
     try {
-        validate(item,reviews);
+        validate(item,reviews,manifest);
         return false;
     } catch (const std::runtime_error& e) {
         std::cerr << field(item,"id") << " held for review: " << e.what() << '\n';
@@ -811,7 +827,7 @@ void stageTerrain(const fs::path& dir, const Json& reviews) {
         if (!entry.path().filename().string().ends_with(".manifest.json")) continue;
         const auto item=readJson(entry.path());
         candidate(item);
-        check(item.at("type")=="terrain" && item.at("id")!="world-3d","Only regional terrain may be staged");
+        check(regionalTerrain(item),"Only regional terrain may be staged");
         sourceTerms(item,reviews.at(pin()));
         verifiedReport(report,item);
         check(digest(report/manifestName(item)).hash==digest(entry.path()).hash,"Stage report differs from packed manifest");
@@ -822,12 +838,30 @@ void stageTerrain(const fs::path& dir, const Json& reviews) {
 }
 
 void stagedReview(const Json& item,const fs::path& manifest,const Json& reviews) {
-    validate(item,reviews);
-    check(item.at("type")=="terrain" && item.at("id")!="world-3d","Only regional terrain may be reused");
-    const auto& approval=reviews.at(pin()).at("packs").at(field(item,"id"));
-    check(approval.at("staged_manifest_sha256")==digest(manifest).hash,
-          "Reviewed staged manifest digest differs");
+    check(regionalTerrain(item),"Only regional terrain may be reused");
+    validate(item,reviews,manifest);
     verifiedReport(manifest.parent_path(),item);
+}
+
+// The PR planner skips regeneration of staged packs. Check the committed
+// evidence here without needing credentials to read private draft assets.
+Json reviewedPacks(const Json& ledger,const fs::path& staged) {
+    const auto& packs=ledger.at(pin()).at("packs");
+    Json selected=Json::array();
+    for (const auto& [id,record]:packs.items()) {
+        check(definitions().contains(id),"Unknown reviewed pack "+id);
+        const auto& spec=definitions().at(id);
+        if (regionalTerrain(spec)) {
+            const auto path=staged/id/manifestName(spec);
+            const auto item=readJson(path);
+            check(item.at("id")==id,"Incorrect staged report identity");
+            stagedReview(item,path,ledger);
+        } else {
+            check(!record.contains("staged_manifest_sha256"),"Only regional terrain may be staged");
+        }
+        selected.push_back(id);
+    }
+    return selected;
 }
 
 void verifyStaged(const fs::path& report,const Json& reviews) {
@@ -867,7 +901,7 @@ void inventory(const fs::path& folder) {
             revisions.report(item,dir);
             built.emplace(id,item);
             bool reviewed=false;
-            try { validate(item,reviews); reviewed=true; ++approved; }
+            try { validate(item,reviews,dir/manifestName(definition)); reviewed=true; ++approved; }
             catch (const std::exception& e) { std::cerr<<id<<": "<<e.what()<<'\n'; }
             std::cout << "| " << id << " | yes | " << item.at("compressed_size") << " | "
                       << item.at("installed_size") << " | " << (reviewed?"approved":"pending") << " |\n";
@@ -1029,6 +1063,51 @@ void selftest() {
     reject([&]{ validate(item, reviews); });
     item["input_sha256"] = hash;
     check(!awaitingReview(item,reviews),"Reviewed pack held");
+    {
+        Workspace staged;
+        const std::string id="noaa-gulf-3d";
+        const auto dir=staged.path/id;
+        fs::create_directory(dir);
+        auto pack=definitions().at(id);
+        auto installed=bbnpack::terrainCoverage(bbnpack::terrainRuns(pack.at("coverage"),12));
+        installed["terrain_sources"]=Json::array({Json::array({"fixture","1","test datum"})});
+        pack.update(installed);
+        const Json enc={{"terms_url",bbnpack::encTerms},{"terms_sha256",bbnpack::reviewedEncTerms()},
+                        {"original_terms_sha256",bbnpack::encOriginalTermsSha256},{"sha256",hash}};
+        pack.update({{"generator",pin()},{"revision","20261221000000-abcdefabcdef"},
+                     {"compatibility","bbn-cache-1"},{"terrain_schema",3},
+                     {"input_sha256",hash},{"content_sha256",hash},{"attribution","Fixture"},
+                     {"disclosure","Not for navigation"},{"sources",{{"maximum_zoom",12},{"noaa",enc}}},
+                     {"volumes",Json::array({{{"name",id+".bbnpak.001"},{"sha256",hash},{"size",1u}}})},
+                     {"compressed_size",1u},{"installed_size",1u},{"file_count",1u}});
+        for (const auto& file:fs::directory_iterator(bbnpack::root()/"LICENSES"))
+            if (file.is_regular_file())
+                pack["notice_sha256"][file.path().filename().string()]=bbnpack::sha256(file.path());
+        auto ledger=reviews;
+        auto& entry=ledger[pin()];
+        const auto ids=Json::array({"noaa-enc","noaa-public-download","regional-relief"});
+        entry["source_requirements"][id]=ids;
+        for (const auto& key:ids) entry["source_reviews"][key.get<std::string>()]=record;
+        const auto path=dir/manifestName(pack);
+        std::ofstream(path)<<pack;
+        std::ofstream(dir/"installed.json")<<installed;
+        std::ofstream(dir/"verified.txt")<<id<<'\n';
+        auto& approval=entry["packs"][id];
+        approval={{"review_url","https://example.org/fixture"},{"input_sha256",hash},
+                  {"sources",pack.at("sources")},{"source_ids",ids},{"terrain_sources",installed.at("terrain_sources")}};
+        reject([&]{reviewedPacks(ledger,staged.path);});
+        approval["staged_manifest_sha256"]=bbnpack::sha256(path);
+        check(reviewedPacks(ledger,staged.path).size()==2,"Missing staged selection");
+        check(!awaitingReview(pack,ledger,path),"Exact reviewed manifest held");
+        fs::remove(dir/"verified.txt");
+        reject([&]{reviewedPacks(ledger,staged.path);});
+        std::ofstream(dir/"verified.txt")<<id<<'\n';
+        pack["volumes"][0]["sha256"]=std::string(64,'e');
+        std::ofstream(path)<<pack;
+        check(awaitingReview(pack,ledger,path),"Different volume accepted for reviewed inputs");
+        reject([&]{validate(pack,ledger,path);});
+        reject([&]{reviewedPacks(ledger,staged.path);});
+    }
     auto unreviewed=reviews;
     unreviewed[pin()]["packs"].erase("brazil-raster");
     sourceTerms(item,unreviewed.at(pin())); // private staging may precede exact review
@@ -1225,13 +1304,7 @@ int publish(int argc, char** argv) {
     if (op == "compact-notes") { check(argc==3,"No folder for release note changes"); compactNotes(); return 0; }
     if (op=="reviewed") {
         auto ledger=readJson(bbnpack::root()/"reviews.json");
-        const auto& packs=ledger.at(pin()).at("packs");
-        Json selected=Json::array();
-        for (const auto& [id,record]:packs.items()) {
-            check(definitions().contains(id),"Unknown reviewed pack "+id);
-            selected.push_back(id);
-        }
-        std::cout<<selected.dump()<<'\n';
+        std::cout<<reviewedPacks(ledger,bbnpack::root()/"docs/results/staged").dump()<<'\n';
         return 0;
     }
     if (op=="stage-terrain" || op=="verify-staged") {
@@ -1250,13 +1323,13 @@ int publish(int argc, char** argv) {
         if (op != "promote" && entry.path().parent_path() != folder) continue;
         if (!entry.path().filename().string().ends_with(".manifest.json")) continue;
         const auto item = readJson(entry.path());
-        if (op=="check" && awaitingReview(item,reviews)) return 3;
+        if (op=="check" && awaitingReview(item,reviews,entry.path())) return 3;
         if (op=="promote") verifiedReport(entry.path().parent_path(),item);
         if (op=="promote" && fs::exists(entry.path().parent_path()/"held.txt")) {
-            check(awaitingReview(item,reviews),"Reviewed pack marked held");
+            check(awaitingReview(item,reviews,entry.path()),"Reviewed pack marked held");
             continue;
         }
-        validate(item, reviews);
+        validate(item, reviews,entry.path());
         auto id = field(item, "id");
         check(changes.emplace(id, item).second, "Duplicate candidate " + id);
         paths.emplace(id, entry.path());
