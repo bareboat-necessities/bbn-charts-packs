@@ -1,0 +1,1 @@
+{"acquire_and_prepare_s":19.576757922,"child_peak_kib":48464,"compressed_bytes":220807,"forecast_days":90,"install_s":0.103549841,"installed_bytes":900905,"offline_query_process_s":0.058149465,"pilot":"NOAA CO-OPS + CHS IWLS","relocate_cleanup_verify_s":0.091970008,"stations":{"0":2,"1":2,"2":2},"verify_and_package_s":0.050804866,"volumes":27}

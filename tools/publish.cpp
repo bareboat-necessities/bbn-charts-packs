@@ -247,7 +247,11 @@ void sourceApproval(const Json& item, const Json& review) {
         needs("chs-iwls");
         check(sources.contains("iwls"),"Missing IWLS inventory");
         const auto& ca=sources.at("iwls");
-        check(item.at("hydro_provider")=="NOAA CO-OPS + CHS IWLS" &&
+        const auto& terms=review.at("source_reviews").at("chs-iwls");
+        check(ca.at("terms_url")==terms.at("terms_url") && ca.at("licensee")==terms.at("licensee") &&
+              ca.at("notice_sha256")==terms.at("notice_sha256") &&
+              item.at("iwls_quality")==Json{{"qcFlagCode","2"},{"reviewed",false},{"units","m"},{"clock","UTC"}} &&
+              item.at("hydro_provider")=="NOAA CO-OPS + CHS IWLS" &&
               field(ca,"url")==bbnpack::iwlsStations && ca.at("series")=="wlp" && ca.at("owner")=="CHS-SHC" &&
               ca.at("licensee")=="Bareboat Necessities" && field(ca,"notice_sha256")==bbnpack::iwlsNoticeHash &&
               item.at("station_counts").at("2")==ca.at("stations") && ca.at("stations").get<int>()>0 &&
@@ -754,6 +758,31 @@ void selftest() {
         reports["pi4"] = reports["pi5"] = "https://example.org/hardware";
         reject([&]{ validate(item, partial); });
     }
+    auto hydroReview=readJson(bbnpack::root()/"reviews.json").at(pin());
+    auto hydro=definitions().at("tides-currents");
+    Json canadian={{"series","wlp"},{"owner","CHS-SHC"},{"licensee","Bareboat Necessities"},
+                   {"terms_url",chs.at("terms_url")},{"notice_sha256",bbnpack::iwlsNoticeHash},
+                   {"url",bbnpack::iwlsStations},{"stations",2}};
+    hydro["sources"]={{"iwls",canadian},{"tidepredictions",{{"sha256",hash}}},
+                      {"currentpredictions",{{"sha256",hash}}}};
+    hydro["input_sha256"]=hash;
+    hydro["disclosure"]=canadianNotice();
+    hydro["hydro_provider"]="NOAA CO-OPS + CHS IWLS";
+    hydro["iwls_datum"]="station datum";
+    hydro["iwls_quality"]={{"qcFlagCode","2"},{"reviewed",false},{"units","m"},{"clock","UTC"}};
+    hydro["station_counts"]={{"0",2},{"1",2},{"2",2}};
+    hydroReview["source_reviews"]["chs-iwls"]["decision"]="approved";
+    hydroReview["packs"]["tides-currents"]={{"input_sha256",hash},{"sources",hydro.at("sources")},
+        {"source_ids",hydroReview.at("source_requirements").at("tides-currents")}};
+    sourceApproval(hydro,hydroReview);
+    auto alteredHydro=hydro;
+    alteredHydro["station_counts"]["2"]=1;
+    reject([&]{sourceApproval(alteredHydro,hydroReview);});
+    alteredHydro=hydro;
+    alteredHydro["disclosure"]="Not for navigation";
+    reject([&]{sourceApproval(alteredHydro,hydroReview);});
+    hydroReview["source_reviews"]["chs-iwls"]["decision"]="conditional";
+    reject([&]{sourceApproval(hydro,hydroReview);});
     auto mixed=review;
     auto combined=item;
     combined["id"]="osea-japan-3d";
