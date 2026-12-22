@@ -247,6 +247,13 @@ void sourceApproval(const Json& item, const Json& review) {
         if (std::string_view(group)=="europe") {
             needs("pangaea-972152");
             needs("pangaea-972153");
+            needs("gebco-2026");
+            for (auto key:{"no-kartverket-50m","fi-syke-2016","pangaea-938628",
+                           "es-socib-2026","emodnet-dtm-2024"}) {
+                needs(key);
+                check(sources.at(group).at("sha256")==review.at("source_reviews").at(key).at("catalogue_sha256"),
+                      id+" has an unreviewed European depth catalogue for "+key);
+            }
         }
         check(sources.at(group).at("sha256")==review.at("source_reviews").at("osea-v6").at("catalogue_sha256").at(group),
               "Unreviewed OSEA catalogue");

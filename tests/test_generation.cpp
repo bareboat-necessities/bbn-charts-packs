@@ -59,6 +59,17 @@ void rights() {
             const auto needs=[&](const char* name) {
                 return std::find(inputs.begin(),inputs.end(),name)!=inputs.end();
             };
+            const auto checkEurope=[&] {
+                check(needs("pangaea-972152") && needs("pangaea-972153") && needs("gebco-2026"),
+                      "Missing European grid review");
+                const auto& catalogue=decisions.at("osea-v6").at("catalogue_sha256").at("europe");
+                for (auto key:{"no-kartverket-50m","fi-syke-2016","pangaea-938628",
+                               "es-socib-2026","emodnet-dtm-2024"})
+                    check(needs(key) && decisions.at(key).at("catalogue_sha256")==catalogue,
+                          "European depth review does not cover the active catalogue");
+            };
+            if (&review==&registry.at(pin) && pack.at("type")=="vector" && pack.at("collection")=="europe")
+                checkEurope();
             if (&review==&registry.at(pin) && pack.at("type")=="terrain" && id!="world-3d") {
                 // Mirror the exporter's quarter-degree acquisition halo, including
                 // cross-provider regions. No rights decision follows from the ID alone.
@@ -72,6 +83,7 @@ void rights() {
                     if (chart.at("collection")=="noaa")
                         check(needs("noaa-enc") && needs("noaa-public-download"),"Missing overlapped ENC review");
                     else check(needs("osea-v6"),"Missing overlapped OSEA review");
+                    if (chart.at("collection")=="europe") checkEurope();
                     if (chart.at("collection")=="australia")
                         check(needs("ga-australia-2026") && needs("ga-perth-2026") && needs("gebco-2026"),
                               "Missing Australian depth review in terrain halo");

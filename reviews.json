@@ -6437,7 +6437,7 @@
         "catalogue_sha256": {
           "australia": "52a0f409e95844ea380717a4c4bd3642c0a45d41807a46d61d2dd0ed85912d75",
           "japan": "b0dd2fc586bc79eaad0a1496c09bfe738f14bc2f25db9544f7757a1cc6d572fd",
-          "europe": "0c4ffdc7812034704408fb9fed7937c6720344aec3e0afa5d204c937b8b73e38"
+          "europe": "60d05144d4060356c7b2a3503bb94ccaae4b3fad2afa2fcd6d51ee696c54c0b8"
         }
       },
       "portrayal": {
@@ -6520,6 +6520,46 @@
         "scope": "OSEA modelled depth derivatives of the three GtTM regional grids for eastern Japan, Japan Sea and Nankai Trough in the reviewed Japanese catalogue.",
         "conditions": "CC BY 4.0. Credit N. Chikasada (2020), NIED, doi:10.17598/NIED.0021, Cabinet Office and GEBCO 2019. Retain licence, changes, mixed resolution, unspecified vertical datum and no-navigation warning. No surveyed sounding or endorsement claims.",
         "review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/9d2a470fe2830846f53283ad168681de23d2794d/docs/results/pacific-and-iwls.md"
+      },
+      "no-kartverket-50m": {
+        "decision": "approved",
+        "terms_url": "https://www.kartverket.no/en/api-and-data/terms-of-use",
+        "scope": "Nine Norwegian public 50 m model windows",
+        "conditions": "Credit Kartverket under CC BY 4.0. Preserve vertical uncertainty and exclude finer restricted data. Retain changes and warnings. Context only. Not for navigation or safety at sea.",
+        "review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/149f3ad9a2b9a2c90b711a79afb85699606e472e/docs/results/europe-74.md",
+        "catalogue_sha256": "60d05144d4060356c7b2a3503bb94ccaae4b3fad2afa2fcd6d51ee696c54c0b8"
+      },
+      "fi-syke-2016": {
+        "decision": "approved",
+        "terms_url": "https://www.syke.fi/en/environmental-data/use-license-and-responsibilities",
+        "scope": "Syke 2016 inland contours from Järvien ja jokien syvyysaineisto",
+        "conditions": "Credit Syke and dataset under CC BY 4.0 and preserve the unverified local lake reference. Retain changes and warnings. Context only. Not for navigation or safety at sea.",
+        "review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/149f3ad9a2b9a2c90b711a79afb85699606e472e/docs/results/europe-74.md",
+        "catalogue_sha256": "60d05144d4060356c7b2a3503bb94ccaae4b3fad2afa2fcd6d51ee696c54c0b8"
+      },
+      "pangaea-938628": {
+        "decision": "approved",
+        "terms_url": "https://doi.pangaea.de/10.1594/PANGAEA.938628",
+        "scope": "Fehmarn RV Littorina L13-20 gridded derivative only",
+        "conditions": "Credit Mohrmann and Kampmeier under CC BY 4.0 and preserve the unverified survey reference. Retain changes and warnings. Context only. Not for navigation or safety at sea.",
+        "review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/149f3ad9a2b9a2c90b711a79afb85699606e472e/docs/results/europe-74.md",
+        "catalogue_sha256": "60d05144d4060356c7b2a3503bb94ccaae4b3fad2afa2fcd6d51ee696c54c0b8"
+      },
+      "es-socib-2026": {
+        "decision": "approved",
+        "terms_url": "https://doi.org/10.5281/zenodo.20379067",
+        "scope": "Three reviewed SOCIB v1.0.0 coastal survey slices",
+        "conditions": "Retain CC BY 4.0 attribution, quality mask, local geoid reference and survey provenance. Retain changes and warnings. Context only. Not for navigation or safety at sea.",
+        "review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/149f3ad9a2b9a2c90b711a79afb85699606e472e/docs/results/europe-74.md",
+        "catalogue_sha256": "60d05144d4060356c7b2a3503bb94ccaae4b3fad2afa2fcd6d51ee696c54c0b8"
+      },
+      "emodnet-dtm-2024": {
+        "decision": "approved",
+        "terms_url": "https://erddap.emodnet.eu/erddap/info/bathymetry_dtm_2024/index.html",
+        "scope": "Thirteen interpolated LAT windows of the European DTM 2024 composite only",
+        "conditions": "Free redistribution with consortium credit and interpolation warnings. No legal use or separate surveys. Retain changes and warnings. Context only. Not for navigation or safety at sea.",
+        "review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/149f3ad9a2b9a2c90b711a79afb85699606e472e/docs/results/europe-74.md",
+        "catalogue_sha256": "60d05144d4060356c7b2a3503bb94ccaae4b3fad2afa2fcd6d51ee696c54c0b8"
       }
     },
     "source_requirements": {
@@ -6578,7 +6618,13 @@
         "portrayal",
         "osmshp",
         "pangaea-972152",
-        "pangaea-972153"
+        "pangaea-972153",
+        "no-kartverket-50m",
+        "fi-syke-2016",
+        "pangaea-938628",
+        "es-socib-2026",
+        "emodnet-dtm-2024",
+        "gebco-2026"
       ],
       "osea-europe-southwest-3d": [
         "osm-odbl",
@@ -6589,7 +6635,12 @@
         "osmshp",
         "pangaea-972152",
         "pangaea-972153",
-        "copernicus-dem"
+        "copernicus-dem",
+        "no-kartverket-50m",
+        "fi-syke-2016",
+        "pangaea-938628",
+        "es-socib-2026",
+        "emodnet-dtm-2024"
       ],
       "osea-europe-southeast": [
         "osm-odbl",
@@ -6597,7 +6648,13 @@
         "portrayal",
         "osmshp",
         "pangaea-972152",
-        "pangaea-972153"
+        "pangaea-972153",
+        "no-kartverket-50m",
+        "fi-syke-2016",
+        "pangaea-938628",
+        "es-socib-2026",
+        "emodnet-dtm-2024",
+        "gebco-2026"
       ],
       "osea-europe-southeast-3d": [
         "osm-odbl",
@@ -6608,7 +6665,12 @@
         "osmshp",
         "pangaea-972152",
         "pangaea-972153",
-        "copernicus-dem"
+        "copernicus-dem",
+        "no-kartverket-50m",
+        "fi-syke-2016",
+        "pangaea-938628",
+        "es-socib-2026",
+        "emodnet-dtm-2024"
       ],
       "osea-australia-east": [
         "osm-odbl",
@@ -6762,7 +6824,13 @@
         "portrayal",
         "osmshp",
         "pangaea-972152",
-        "pangaea-972153"
+        "pangaea-972153",
+        "no-kartverket-50m",
+        "fi-syke-2016",
+        "pangaea-938628",
+        "es-socib-2026",
+        "emodnet-dtm-2024",
+        "gebco-2026"
       ],
       "osea-europe-straits": [
         "osm-odbl",
@@ -6770,7 +6838,13 @@
         "portrayal",
         "osmshp",
         "pangaea-972152",
-        "pangaea-972153"
+        "pangaea-972153",
+        "no-kartverket-50m",
+        "fi-syke-2016",
+        "pangaea-938628",
+        "es-socib-2026",
+        "emodnet-dtm-2024",
+        "gebco-2026"
       ],
       "osea-europe-finland": [
         "osm-odbl",
@@ -6778,7 +6852,13 @@
         "portrayal",
         "osmshp",
         "pangaea-972152",
-        "pangaea-972153"
+        "pangaea-972153",
+        "no-kartverket-50m",
+        "fi-syke-2016",
+        "pangaea-938628",
+        "es-socib-2026",
+        "emodnet-dtm-2024",
+        "gebco-2026"
       ],
       "osea-europe-britain": [
         "osm-odbl",
@@ -6786,7 +6866,13 @@
         "portrayal",
         "osmshp",
         "pangaea-972152",
-        "pangaea-972153"
+        "pangaea-972153",
+        "no-kartverket-50m",
+        "fi-syke-2016",
+        "pangaea-938628",
+        "es-socib-2026",
+        "emodnet-dtm-2024",
+        "gebco-2026"
       ],
       "osea-europe-north-sea": [
         "osm-odbl",
@@ -6794,7 +6880,13 @@
         "portrayal",
         "osmshp",
         "pangaea-972152",
-        "pangaea-972153"
+        "pangaea-972153",
+        "no-kartverket-50m",
+        "fi-syke-2016",
+        "pangaea-938628",
+        "es-socib-2026",
+        "emodnet-dtm-2024",
+        "gebco-2026"
       ],
       "osea-europe-norway-3d": [
         "osm-odbl",
@@ -6805,7 +6897,12 @@
         "osmshp",
         "pangaea-972152",
         "pangaea-972153",
-        "copernicus-dem"
+        "copernicus-dem",
+        "no-kartverket-50m",
+        "fi-syke-2016",
+        "pangaea-938628",
+        "es-socib-2026",
+        "emodnet-dtm-2024"
       ],
       "osea-europe-straits-3d": [
         "osm-odbl",
@@ -6816,7 +6913,12 @@
         "osmshp",
         "pangaea-972152",
         "pangaea-972153",
-        "copernicus-dem"
+        "copernicus-dem",
+        "no-kartverket-50m",
+        "fi-syke-2016",
+        "pangaea-938628",
+        "es-socib-2026",
+        "emodnet-dtm-2024"
       ],
       "osea-europe-finland-3d": [
         "osm-odbl",
@@ -6827,7 +6929,12 @@
         "osmshp",
         "pangaea-972152",
         "pangaea-972153",
-        "copernicus-dem"
+        "copernicus-dem",
+        "no-kartverket-50m",
+        "fi-syke-2016",
+        "pangaea-938628",
+        "es-socib-2026",
+        "emodnet-dtm-2024"
       ],
       "osea-europe-britain-3d": [
         "osm-odbl",
@@ -6838,7 +6945,12 @@
         "osmshp",
         "pangaea-972152",
         "pangaea-972153",
-        "copernicus-dem"
+        "copernicus-dem",
+        "no-kartverket-50m",
+        "fi-syke-2016",
+        "pangaea-938628",
+        "es-socib-2026",
+        "emodnet-dtm-2024"
       ],
       "osea-europe-north-sea-3d": [
         "osm-odbl",
@@ -6849,7 +6961,12 @@
         "osmshp",
         "pangaea-972152",
         "pangaea-972153",
-        "copernicus-dem"
+        "copernicus-dem",
+        "no-kartverket-50m",
+        "fi-syke-2016",
+        "pangaea-938628",
+        "es-socib-2026",
+        "emodnet-dtm-2024"
       ]
     },
     "platform_reports": {
@@ -7014,139 +7131,6 @@
           "noaa-enc",
           "portrayal",
           "noaa-public-download"
-        ]
-      },
-      "osea-europe-southeast": {
-        "review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/10492c25c155b8082c7f2fc9d2fa6167d3bfc8a3/docs/results/coasts-956.md",
-        "input_sha256": "f5f82e81c412f359105a28274acc6a0528b70be5a043b0eefb743d024a53d230",
-        "sources": {
-          "europe": {
-            "generation": "23975d5d84031436b3c958920d097c8b0158247fa70768304a48482844778b2c",
-            "sha256": "0c4ffdc7812034704408fb9fed7937c6720344aec3e0afa5d204c937b8b73e38",
-            "url": "https://github.com/bareboat-necessities/osm-chart-tiles/releases/download/tiles-europe-catalog-v6/catalog.json"
-          }
-        },
-        "source_ids": [
-          "osm-odbl",
-          "osea-v6",
-          "portrayal",
-          "osmshp",
-          "pangaea-972152",
-          "pangaea-972153"
-        ]
-      },
-      "osea-europe-britain": {
-        "review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/a349688dedf6d1a544f2e34f9a0788bbfd88c546/docs/results/europe-956.md",
-        "input_sha256": "875ecc8bfa49418479d738e7c0b401e90d8015d8e1d51b4fd9a8e355e3ec6e19",
-        "sources": {
-          "europe": {
-            "generation": "23975d5d84031436b3c958920d097c8b0158247fa70768304a48482844778b2c",
-            "sha256": "0c4ffdc7812034704408fb9fed7937c6720344aec3e0afa5d204c937b8b73e38",
-            "url": "https://github.com/bareboat-necessities/osm-chart-tiles/releases/download/tiles-europe-catalog-v6/catalog.json"
-          }
-        },
-        "source_ids": [
-          "osm-odbl",
-          "osea-v6",
-          "portrayal",
-          "osmshp",
-          "pangaea-972152",
-          "pangaea-972153"
-        ]
-      },
-      "osea-europe-finland": {
-        "review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/a349688dedf6d1a544f2e34f9a0788bbfd88c546/docs/results/europe-956.md",
-        "input_sha256": "2153ce4b5bfe5133ddb904e39536e0a83fca7fbcb4113e34583314c418cd1223",
-        "sources": {
-          "europe": {
-            "generation": "23975d5d84031436b3c958920d097c8b0158247fa70768304a48482844778b2c",
-            "sha256": "0c4ffdc7812034704408fb9fed7937c6720344aec3e0afa5d204c937b8b73e38",
-            "url": "https://github.com/bareboat-necessities/osm-chart-tiles/releases/download/tiles-europe-catalog-v6/catalog.json"
-          }
-        },
-        "source_ids": [
-          "osm-odbl",
-          "osea-v6",
-          "portrayal",
-          "osmshp",
-          "pangaea-972152",
-          "pangaea-972153"
-        ]
-      },
-      "osea-europe-north-sea": {
-        "review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/a349688dedf6d1a544f2e34f9a0788bbfd88c546/docs/results/europe-956.md",
-        "input_sha256": "ee4ea08542d09364ff5066db64bd10fc13b1e4c1e114e3bce50e2de2dc42720c",
-        "sources": {
-          "europe": {
-            "generation": "23975d5d84031436b3c958920d097c8b0158247fa70768304a48482844778b2c",
-            "sha256": "0c4ffdc7812034704408fb9fed7937c6720344aec3e0afa5d204c937b8b73e38",
-            "url": "https://github.com/bareboat-necessities/osm-chart-tiles/releases/download/tiles-europe-catalog-v6/catalog.json"
-          }
-        },
-        "source_ids": [
-          "osm-odbl",
-          "osea-v6",
-          "portrayal",
-          "osmshp",
-          "pangaea-972152",
-          "pangaea-972153"
-        ]
-      },
-      "osea-europe-norway": {
-        "review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/a349688dedf6d1a544f2e34f9a0788bbfd88c546/docs/results/europe-956.md",
-        "input_sha256": "770668b738da6b71147e585bd9f5061b26a8bedfcef62bcf84ebe4a3bb8cf1d7",
-        "sources": {
-          "europe": {
-            "generation": "23975d5d84031436b3c958920d097c8b0158247fa70768304a48482844778b2c",
-            "sha256": "0c4ffdc7812034704408fb9fed7937c6720344aec3e0afa5d204c937b8b73e38",
-            "url": "https://github.com/bareboat-necessities/osm-chart-tiles/releases/download/tiles-europe-catalog-v6/catalog.json"
-          }
-        },
-        "source_ids": [
-          "osm-odbl",
-          "osea-v6",
-          "portrayal",
-          "osmshp",
-          "pangaea-972152",
-          "pangaea-972153"
-        ]
-      },
-      "osea-europe-southwest": {
-        "review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/a349688dedf6d1a544f2e34f9a0788bbfd88c546/docs/results/europe-956.md",
-        "input_sha256": "24fe80812a5bcf5aedf0652bba1a19be677041bda88cb9bc24c4fe1a3c8a2b7c",
-        "sources": {
-          "europe": {
-            "generation": "23975d5d84031436b3c958920d097c8b0158247fa70768304a48482844778b2c",
-            "sha256": "0c4ffdc7812034704408fb9fed7937c6720344aec3e0afa5d204c937b8b73e38",
-            "url": "https://github.com/bareboat-necessities/osm-chart-tiles/releases/download/tiles-europe-catalog-v6/catalog.json"
-          }
-        },
-        "source_ids": [
-          "osm-odbl",
-          "osea-v6",
-          "portrayal",
-          "osmshp",
-          "pangaea-972152",
-          "pangaea-972153"
-        ]
-      },
-      "osea-europe-straits": {
-        "review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/a349688dedf6d1a544f2e34f9a0788bbfd88c546/docs/results/europe-956.md",
-        "input_sha256": "3ef0638a50132cc703b68b5a38d35e65363bb6830af7f53266f240bbe75539ba",
-        "sources": {
-          "europe": {
-            "generation": "23975d5d84031436b3c958920d097c8b0158247fa70768304a48482844778b2c",
-            "sha256": "0c4ffdc7812034704408fb9fed7937c6720344aec3e0afa5d204c937b8b73e38",
-            "url": "https://github.com/bareboat-necessities/osm-chart-tiles/releases/download/tiles-europe-catalog-v6/catalog.json"
-          }
-        },
-        "source_ids": [
-          "osm-odbl",
-          "osea-v6",
-          "portrayal",
-          "osmshp",
-          "pangaea-972152",
-          "pangaea-972153"
         ]
       },
       "noaa-west": {
