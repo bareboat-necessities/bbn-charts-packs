@@ -1,0 +1,118 @@
+[
+  {
+    "id": "noaa-pacific",
+    "generator": "454b01e536aefbdb38d4b09fb070f709bac06c19",
+    "revision": "20261222122102-20ed0cca405e",
+    "sources": {
+      "noaa": {
+        "active_sha256": "b415f3a9b067e3df6b4790b105829b4b28aefaaeb731932401c8e0d98dd0fb22",
+        "original_terms_sha256": "27b503af0727216809c8cc9cd73a8895073f43535f4e1bdba8b0b14c599f848f",
+        "sha256": "9169c111a16bd0219dc2414a193280cec0bc4f10f6f01d459822ce9d9e3913b8",
+        "terms_sha256": "3b42f5da884a8b4bd4c93b2b22a9dd93a25c8eb1feadd3d0fcc1b9347ca677ca",
+        "terms_url": "https://charts.noaa.gov/ENCs/Agreement.shtml",
+        "url": "https://www.charts.noaa.gov/ENCs/ENCProdCat_19115.xml"
+      }
+    },
+    "input_sha256": "20ed0cca405ee8a47b5ee73d481a10ec1cd551637f6ccdea9d60b3258e3a5add",
+    "content_sha256": "f31ddca7bbc7ccb64cc58608ce28d70a2726ab1bea6933fe42609ab03719c94b",
+    "volumes": [
+      {
+        "name": "noaa-pacific.bbnpak.001",
+        "sha256": "4bb83121dfa3d5e64f7ccbd934e969ee694e8e1a69f2837ee21a81d7e4ac755e",
+        "size": 357990273
+      }
+    ],
+    "compressed_size": 357990273,
+    "installed_size": 532837872,
+    "coverage": {
+      "noaa": {
+        "assigned": 444,
+        "collection_bands": {
+          "1": 15,
+          "2": 87,
+          "3": 300,
+          "4": 2264,
+          "5": 4385,
+          "6": 63
+        },
+        "eligible": 7114,
+        "inventory_sha256": "7ec9b6edbbd764fc7b12d509ec169ecb33ef15b0597ecfb208b31a4676c8ff17",
+        "regional_counts": {
+          "noaa-east": 2601,
+          "noaa-gulf": 1110,
+          "noaa-lakes-rivers": 1662,
+          "noaa-north": 1193,
+          "noaa-pacific": 444,
+          "noaa-west": 925
+        },
+        "selected_bands": {
+          "1": 10,
+          "2": 25,
+          "3": 34,
+          "4": 151,
+          "5": 203,
+          "6": 21
+        },
+        "shared_references": 821,
+        "source_sha256": "9169c111a16bd0219dc2414a193280cec0bc4f10f6f01d459822ce9d9e3913b8",
+        "unassigned": 0
+      }
+    }
+  },
+  {
+    "id": "osea-europe-southeast",
+    "generator": "454b01e536aefbdb38d4b09fb070f709bac06c19",
+    "revision": "20261222122303-f5f82e81c412",
+    "sources": {
+      "europe": {
+        "generation": "23975d5d84031436b3c958920d097c8b0158247fa70768304a48482844778b2c",
+        "sha256": "0c4ffdc7812034704408fb9fed7937c6720344aec3e0afa5d204c937b8b73e38",
+        "url": "https://github.com/bareboat-necessities/osm-chart-tiles/releases/download/tiles-europe-catalog-v6/catalog.json"
+      }
+    },
+    "input_sha256": "f5f82e81c412f359105a28274acc6a0528b70be5a043b0eefb743d024a53d230",
+    "content_sha256": "26a984e8eca04c6b5d1fa026d2e726da98d53194d955986d6f7c1609f14548de",
+    "volumes": [
+      {
+        "name": "osea-europe-southeast.bbnpak.001",
+        "sha256": "c92f7f5869f79f0f5fd5243fade04e7e3976acb939f2d74fbe9dde0f47082caa",
+        "size": 1182970119
+      }
+    ],
+    "compressed_size": 1182970119,
+    "installed_size": 1588808421,
+    "coverage": {
+      "europe": {
+        "assigned": 2497,
+        "collection_bands": {
+          "1": 24,
+          "2": 216,
+          "3": 967,
+          "4": 9037,
+          "5": 9037
+        },
+        "eligible": 19281,
+        "inventory_sha256": "51084209c00407424b0cd39076a7dbd5146adc2b88dc1d2f69b16fe40a363b44",
+        "regional_counts": {
+          "osea-europe-britain": 3762,
+          "osea-europe-finland": 2984,
+          "osea-europe-north-sea": 444,
+          "osea-europe-norway": 3068,
+          "osea-europe-southeast": 2497,
+          "osea-europe-southwest": 5702,
+          "osea-europe-straits": 1637
+        },
+        "selected_bands": {
+          "1": 11,
+          "2": 71,
+          "3": 157,
+          "4": 1129,
+          "5": 1129
+        },
+        "shared_references": 813,
+        "source_sha256": "0c4ffdc7812034704408fb9fed7937c6720344aec3e0afa5d204c937b8b73e38",
+        "unassigned": 0
+      }
+    }
+  }
+]
