@@ -1,0 +1,35 @@
+name: Cancel superseded pack runs
+on:
+  push:
+    branches: [ci/cleanup-pack-runs-51000065406]
+permissions:
+  actions: write
+  pull-requests: read
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Check PR and replacement before cancelling each named run
+        run: |
+          set -eu
+          api="repos/$GITHUB_REPOSITORY"
+          cancel_old() {
+            local old="$1" current="$2" a b head
+            a=$(gh api "$api/actions/runs/$old")
+            b=$(gh api "$api/actions/runs/$current")
+            head=$(gh api "$api/pulls/1" --jq .head.sha)
+            jq -e --arg head "$head" --arg repo "$GITHUB_REPOSITORY" --argjson b "$b" '
+              .event=="pull_request" and $b.event==.event and
+              .head_repository.full_name==$repo and $b.head_repository.full_name==$repo and
+              .head_branch=="universal-packs-v1" and .head_branch==$b.head_branch and
+              .head_sha=="1c18d586beb384f456ee51a67125e9b2a4c68960" and .head_sha!=$head and
+              $b.head_sha==$head and .workflow_id==$b.workflow_id and
+              $b.conclusion!="cancelled" and $b.conclusion!="skipped"' <<<"$a"
+            if [[ $(jq -r .status <<<"$a") != completed ]]; then
+              gh api -X POST "$api/actions/runs/$old/cancel" || test "$(gh api "$api/actions/runs/$old" --jq .status)" = completed
+            fi
+          }
+          cancel_old 50983450114 51000065406
