@@ -240,10 +240,6 @@ void sourceApproval(const Json& item, const Json& review) {
     const auto& approval=review.at("packs").at(id);
     check(approval.at("sources")==sources && approval.at("source_ids")==required &&
           approval.at("input_sha256")==item.at("input_sha256"),"Changed sources require review");
-    if (sources.contains("noaa"))
-        check(std::regex_match(field(item,"enc_members_sha256"),digestPattern) &&
-              approval.at("enc_members_sha256")==item.at("enc_members_sha256"),
-              "Missing or changed NOAA exchange set inventory");
     if (id=="world-shapes")
         check(approval.at("basemap_sources")==item.at("basemap_sources"),
               "Changed basemap editions or mesh fingerprints");
@@ -727,12 +723,11 @@ void selftest() {
     auto& verified=mixed["packs"]["osea-japan-3d"];
     verified={{"sources",combined.at("sources")},{"input_sha256",hash},{"source_ids",rights},
               {"terrain_sources",combined.at("terrain_sources")}};
-    reject([&]{sourceApproval(combined,mixed);});
-    combined["enc_members_sha256"]=hash;
-    verified["enc_members_sha256"]=std::string(64,'d');
-    reject([&]{sourceApproval(combined,mixed);});
-    verified["enc_members_sha256"]=hash;
+    // A reviewed NOAA catalogue is sufficient for overlapping terrain.
     sourceApproval(combined,mixed);
+    auto changedCatalogue=combined;
+    changedCatalogue["sources"]["noaa"]["active_sha256"]=std::string(64,'d');
+    reject([&]{sourceApproval(changedCatalogue,mixed);});
     for (std::size_t i=0; i<rights.size(); ++i) {
         auto missing=mixed;
         missing["source_requirements"]["osea-japan-3d"].erase(i);

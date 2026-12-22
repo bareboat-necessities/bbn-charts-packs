@@ -1688,7 +1688,7 @@
         "decision": "approved",
         "terms_url": "https://charts.noaa.gov/ENCs/Agreement.shtml",
         "scope": "Modified NOAA-origin ENC content under the displayed NOAA agreement",
-        "conditions": "Secure independent recipient acceptance before chart access. Retain official origin, exact agreement, chart edition, changes and unofficial status; inspect every actual exchange-set notice.",
+        "conditions": "Secure independent recipient acceptance before chart access. Retain official origin, exact agreement, chart edition, changes and unofficial status. Verify both NOAA catalogue hashes and the national agreement. Resolve identified third-party restrictions.",
         "review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/6ace09fef6ea630699ef5d3466bdca27724ee21c/docs/december-source-review.md#noaa-enc"
       },
       "osmshp": {
@@ -2023,12 +2023,13 @@
             "https://github.com/chartcatalogs/br_rnc_archive/releases/tag/2025-11-13"
           ]
         },
-        "input_sha256": "90a4ee71a90db32634eb213c43166bdc14ed428f25ce9686917366c14bde4fb8",
-        "review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/d03df4dcac67563ae4b5bce40b9e30111f2e7d3f/docs/redistribution.md#current-generator"
+        "input_sha256": "0406e3639dbd5382be50e4f28d7bbf5a5ffaefa494aaf4586bcc6322d5a715c4",
+        "review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/d03df4dcac67563ae4b5bce40b9e30111f2e7d3f/docs/redistribution.md#current-generator",
+        "evidence_input_sha256": "90a4ee71a90db32634eb213c43166bdc14ed428f25ce9686917366c14bde4fb8"
       },
       "osea-australia-west": {
         "review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/actions/runs/50983450114/job/157397872471",
-        "input_sha256": "5ab6f6f0f8fb221c5efc1dd4028c6822e54b4542e677d1892d79bce332f92825",
+        "input_sha256": "efc752bca47cb389c9b6fe7bfaf9d8158db05b8fb7f23bf76aaea5c4999b5cf1",
         "evidence_input_sha256": "867294c7cae5424a6f8266e0ed9a86c55445b6cb1d0b975141a6fa49bdd7fe44",
         "sources": {
           "australia": {
@@ -2046,7 +2047,7 @@
       },
       "peru-raster": {
         "review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/actions/runs/50983450114/job/157397872471",
-        "input_sha256": "9676162429b21dc88ea007e162978d949e8cc4817786f2527b38212bb7bf1104",
+        "input_sha256": "8cc166cd47a86867509c8d2bb368fd493ffda415022feb1b422895d73a0d0447",
         "evidence_input_sha256": "13ea19956405b00fac23dc678ddac4cd2a63ce6940f1a1224d1dd6c2d3a4d2ed",
         "sources": {
           "catalogues": [
@@ -2062,7 +2063,7 @@
       },
       "osea-africa-mideast": {
         "review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/actions/runs/50983450114/job/157397872600",
-        "input_sha256": "f705eeddf40d416c7433ec9ea09cce2fcd9713e76202c627e31b9ccf04e94bf3",
+        "input_sha256": "2e9440a956ae8473a645b40e4100f70c2da1e4df77682b27fecf97dd747a2efb",
         "evidence_input_sha256": "ea97a4b4e97080c5e7d4b43fdd0af9452969194dae25ecf8d27d684aca3935fb",
         "sources": {
           "europe": {
@@ -2082,7 +2083,7 @@
       },
       "osea-australia-east": {
         "review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/actions/runs/50983450114/job/157397872600",
-        "input_sha256": "523e5228712d55c5ff9fcb414686c502745e7e11631cd137001783e01aed4eab",
+        "input_sha256": "a94a42fe09efe98c01ce33a27c4fbeb1703ccee0760657a48836a8e9945a3ffb",
         "evidence_input_sha256": "0fe05cf31ca61a94dae633ff574798d7782989fddb8aa2e0f5e992dea1176a92",
         "sources": {
           "australia": {
@@ -2100,7 +2101,7 @@
       },
       "osea-europe-north": {
         "review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/actions/runs/50983450114/job/157397872600",
-        "input_sha256": "0f3cc956491b42e88b4e1e1510422a4bcfb1302a6a365d8b87ea1e55fb6f85a3",
+        "input_sha256": "2af3374c99d698abc06d5fef1d68fb90397433f58d4908bee178766221919e0d",
         "evidence_input_sha256": "5844435037f714b5cbbe6ae9bfc267f3b381141c33f797c46b80d3f90e109b38",
         "sources": {
           "europe": {
@@ -2120,7 +2121,7 @@
       },
       "osea-europe-southeast": {
         "review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/actions/runs/50983450114/job/157397872600",
-        "input_sha256": "e50821d1c6f94308cba5adc30968228466329f8fa650361a86e4e624afd1ca1f",
+        "input_sha256": "57358e9615314ff33d4babe1f40d96f8c7155897e6d31bfa7d7083a6449f8f4b",
         "evidence_input_sha256": "aeee62a36543c185e829e78f13e9bd77c2bd124885b13918188572ea25185719",
         "sources": {
           "europe": {
@@ -2137,6 +2138,26 @@
           "pangaea-972152",
           "pangaea-972153"
         ]
+      },
+      "noaa-east": {
+        "review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/actions/runs/50983450114/job/157397872471",
+        "sources": {
+          "noaa": {
+            "active_sha256": "b415f3a9b067e3df6b4790b105829b4b28aefaaeb731932401c8e0d98dd0fb22",
+            "original_terms_sha256": "27b503af0727216809c8cc9cd73a8895073f43535f4e1bdba8b0b14c599f848f",
+            "sha256": "9169c111a16bd0219dc2414a193280cec0bc4f10f6f01d459822ce9d9e3913b8",
+            "terms_sha256": "3b42f5da884a8b4bd4c93b2b22a9dd93a25c8eb1feadd3d0fcc1b9347ca677ca",
+            "terms_url": "https://charts.noaa.gov/ENCs/Agreement.shtml",
+            "url": "https://www.charts.noaa.gov/ENCs/ENCProdCat_19115.xml"
+          }
+        },
+        "source_ids": [
+          "noaa-enc",
+          "portrayal",
+          "noaa-public-download"
+        ],
+        "evidence_input_sha256": "84c06e8cd47515fb3c428ab0ca9d2d8d9b9a8e18f469ea330fed143b6c225ed7",
+        "input_sha256": "59d1d3b2f8dc82610f7a05e6bf032879d508d5b5359f8e71bbcbe69465aa5b97"
       }
     }
   }

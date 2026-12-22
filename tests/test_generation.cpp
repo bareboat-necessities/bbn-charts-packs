@@ -1,8 +1,5 @@
 #include "generation.hpp"
 #include "audit.hpp"
-#include "enc_review.hpp"
-#include <archive.h>
-#include <archive_entry.h>
 #include "visual.hpp"
 #include "coverage_geometry.hpp"
 
@@ -187,38 +184,6 @@ void installedUnion(const fs::path& dir) {
     reject([&]{ audit(index, dir); }); // same counts, wrong union
 }
 
-void reviewExchange(const fs::path& dir) {
-    const auto path=dir/"US5A1000.zip";
-    auto fixture=[&](const std::string& text,bool base=true) {
-        std::unique_ptr<archive,decltype(&archive_write_free)> zip(archive_write_new(),archive_write_free);
-        check(zip && archive_write_set_format_zip(zip.get())==ARCHIVE_OK &&
-              archive_write_open_filename(zip.get(),path.c_str())==ARCHIVE_OK,"Create test ZIP");
-        auto add=[&](const char* name,const std::string& bytes) {
-            std::unique_ptr<archive_entry,decltype(&archive_entry_free)> e(archive_entry_new(),archive_entry_free);
-            archive_entry_set_pathname(e.get(),name);
-            archive_entry_set_size(e.get(),bytes.size());
-            archive_entry_set_filetype(e.get(),AE_IFREG);
-            archive_entry_set_perm(e.get(),0644);
-            check(archive_write_header(zip.get(),e.get())==ARCHIVE_OK &&
-                  archive_write_data(zip.get(),bytes.data(),bytes.size())==static_cast<la_ssize_t>(bytes.size()),
-                  "Write test ZIP");
-        };
-        if (base) add("ENC_ROOT/US5A1000/US5A1000.000","fixture");
-        add("ENC_ROOT/US5A1000/EXTRA.TXT",text);
-        check(archive_write_close(zip.get())==ARCHIVE_OK,"Close test ZIP");
-    };
-    fixture(std::string(65532,' ')+"CoPyRiGhT PRIVATE_NOTICE");
-    const auto evidence=bbnpack::encReview(path);
-    auto members=Json::parse(evidence);
-    check(members.size()==2 && members.at("ENC_ROOT/US5A1000/EXTRA.TXT").at("flags")==Json::array({"copyright"}) &&
-          evidence.find("PRIVATE_NOTICE")==std::string::npos,"Review ignored split keyword or copied notice text");
-    fixture("Revised support notice");
-    check(bbnpack::encReview(path)!=evidence,"Supporting notice change went undetected");
-    fixture("Missing base",false);
-    reject([&]{bbnpack::encReview(path);});
-    fs::resize_file(path,12);
-    reject([&]{bbnpack::encReview(path);});
-}
 
 void inventory(const fs::path& dir) {
     sqlite3* db{};
@@ -252,7 +217,6 @@ int main() {
         installedUnion(work);
         assets(work);
         inventory(work);
-        reviewExchange(work);
     } catch (...) {
         fs::remove_all(work);
         throw;

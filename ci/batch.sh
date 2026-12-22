@@ -27,7 +27,7 @@ for id in "$@"; do
             result=passed
         fi
     fi
-    for file in "$scratch"/report/{*.manifest.json,*.time,enc-members.jsonl,metrics.json,coverage.json,prepared.json,installed.json,visual.json,unchanged,verified.txt,held.txt}; do
+    for file in "$scratch"/report/{*.manifest.json,*.time,metrics.json,coverage.json,prepared.json,installed.json,visual.json,unchanged,verified.txt,held.txt}; do
         if [[ -f $file ]]; then mv "$file" "$report/"; fi
     done
     for file in "$report"/{*.time,metrics.json,coverage.json,visual.json}; do
