@@ -48,3 +48,21 @@ The move to Britain brought Norway to 1,963,352,975 bytes, with 36,647,025 bytes
 This trial used disk-backed Linux amd64 workspace storage, verified cached source archives and an independent measurement process. The production volume limit yielded parts of 1,887,436,800 and 75,916,175 bytes.
 
 Britain including the Faroes and Shetland also passed. The single verified volume measured 1,614,724,695 bytes for 2,205,269,693 installed bytes. The 3,942 chart IDs matched the native plan, prepared and installed lists, with 1,174,080 features. The two lists hashed to `80dc2e8e2d0c9e4b661993bb92169b34ca6b191461c16e486637f288eaa17c22`. All five PNG pairs matched. Warm decoding and mesh preparation stayed at zero. On the same disk-backed system, cold preparation took 74.59 s, warm preparation 2.59 s, compression 21.20 s, installation 27.81 s and verification 11.55 s. Installation peaked at 69,580 KiB and verification at 36,072 KiB. Other pilots were using this disk concurrently.
+
+## Seven-region size check
+
+The fourth mask passed the strict 2,000,000,000-byte limit in each region. The [20 volume records](europe-960-sizes.json) total 11,654,432,658 compressed bytes and 16,131,931,939 installed bytes. The largest region has 36,647,025 bytes of headroom. Keep checking every new upstream revision.
+
+| Region | Charts | Compressed bytes | Installed bytes | Cold s | Warm s | Install s | Verify s | Matched PNGs |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Norway | 2,873 | 1,963,352,975 | 2,723,105,306 | 257.37 | 3.55 | 19.37 | 11.94 | 10 |
+| Straits | 1,661 | 1,758,595,456 | 2,419,885,760 | 177.01 | 2.08 | 13.82 | 7.34 | 5 |
+| Britain | 3,942 | 1,614,724,695 | 2,205,269,693 | 74.59 | 2.59 | 27.81 | 11.55 | 5 |
+| Finland | 2,984 | 1,828,673,775 | 2,531,487,040 | 197.88 | 2.17 | 12.24 | 6.21 | 10 |
+| North Sea | 444 | 1,602,181,156 | 2,292,782,313 | 64.96 | 1.69 | 14.77 | 8.17 | 5 |
+| Southwest | 5,702 | 1,589,548,212 | 2,177,572,933 | 98.87 | 3.12 | 16.19 | 12.05 | 5 |
+| Southeast | 2,497 | 1,297,356,389 | 1,781,828,894 | 111.79 | 4.07 | 13.80 | 12.74 | 15 |
+
+The installed lists contained 20,103 references to 19,283 unique charts, with all 820 additional references agreeing on revisions. The union matched the entire current upstream inventory. The native planner rechecked the expected chart records, including source revisions, attachments, footprints and bands. Its output matched the fourth plan byte for byte (SHA-256 `383523d125f9f1d5d3b3a6b532db04bde912d2fc9ac6bbd23280f61a463aa75d`). All [55 image comparisons](europe-960-visual.json) matched. All warm profiles showed zero decode and mesh calls.
+
+Finland and Straits used RAM-backed storage and 256 MiB volumes before the final Norway and Britain change. Their regional masks and selected inputs matched the final plan. The other five trials used disk-backed storage and 1,800 MiB volumes. This combined diagnostic checks sizes and coverage. Release validation must repeat the full collection under one generator and the same complete regional plan.
