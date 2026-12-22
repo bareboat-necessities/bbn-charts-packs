@@ -598,6 +598,31 @@ void renameAsset(const Json& asset, const std::string& name) {
     check(response.at("name") == name && response.at("id") == asset.at("id"), "Failed to rename asset");
 }
 
+// A complete set of IDs alone does not show that adjacent regions installed
+// the same revision of a shared chart. Compare the native reader's fingerprints
+// within each upstream collection before allowing any drafts to become public.
+struct ChartRevisions {
+    std::map<std::pair<std::string,std::string>,std::string> seen;
+
+    void add(const std::string& collection, const Json& installed) {
+        check(installed.is_object() && !installed.empty(),"Missing chart revisions");
+        for (const auto& [id,value]:installed.items()) {
+            const auto digest=value.get<std::string>();
+            check(!id.empty() && std::regex_match(digest,digestPattern),"Invalid chart revision in "+collection);
+            const auto it=seen.try_emplace(std::make_pair(collection,id),digest).first;
+            check(it->second==digest,"Conflicting installed revisions for "+collection+" chart "+id);
+        }
+    }
+
+    void report(const Json& item, const fs::path& dir) {
+        if (item.at("type")!="vector") return;
+        const auto installed=readJson(dir/"installed.json");
+        check(installed.size()==item.at("chart_count") && installed==readJson(dir/"prepared.json"),
+              "Installed revisions differ from preparation for "+field(item,"id"));
+        add(field(item,"collection"),installed);
+    }
+};
+
 void promote(const Index& changes, const std::map<std::string, fs::path>& files) {
     Workspace work;
     auto info = findRelease(stable);
@@ -605,7 +630,9 @@ void promote(const Index& changes, const std::map<std::string, fs::path>& files)
     if (!info.is_null() && (info.at("draft") == false || assets(info).contains("catalog.json")))
         current = getCatalogue(info, work);
     auto proposed = current;
+    ChartRevisions revisions;
     for (const auto& [id, item] : changes) {
+        revisions.report(item,files.at(id).parent_path());
         if (current.contains(id) && current.at(id) != item)
             check(field(item,"revision") > field(current.at(id),"revision"), "Refusing catalogue regression " + id);
         proposed[id] = item;
@@ -728,6 +755,7 @@ void maintain() {
 // Report every requested pack even when some runners failed before creating a manifest.
 void inventory(const fs::path& folder) {
     Index built;
+    ChartRevisions revisions;
     const auto reviews=readJson(bbnpack::root()/"reviews.json");
     std::size_t approved{};
     std::cout << "## Universal pack candidates\n\n"
@@ -741,6 +769,7 @@ void inventory(const fs::path& folder) {
             std::string completed;
             check((record>>completed) && completed==id && item.at("id")==id, "Verification did not finish");
             candidate(item);
+            revisions.report(item,dir);
             built.emplace(id,item);
             bool reviewed=false;
             try { validate(item,reviews); reviewed=true; ++approved; }
@@ -821,6 +850,12 @@ void selftest() {
                  {"volumes",Json::array()}, {"compressed_size",0}, {"installed_size",0}, {"file_count",0}});
     Json reviews;
     item["disclosure"]="Not for navigation";
+    ChartRevisions revisions;
+    revisions.add("noaa",Json{{"shared",hash}});
+    revisions.add("noaa",Json{{"shared",hash},{"inland",hash}});
+    revisions.add("europe",Json{{"shared",std::string(64,'b')}});
+    reject([&]{revisions.add("noaa",Json{{"shared",std::string(64,'b')}});});
+    reject([&]{revisions.add("noaa",Json{{"unverified","bad"}});});
     const auto credit=item.at("attribution");
     candidate(item);
     const Index proposed{{"brazil-raster",item}};
