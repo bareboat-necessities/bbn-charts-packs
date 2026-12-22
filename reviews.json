@@ -9710,5 +9710,625 @@
     },
     "reference_sha256": "c797e81fb8a2572b3939ec8827df76580d1c2a575cf7ec681b3d60dfc686c66f",
     "reference_manifest_list_sha256": "ed735a77da674d26079b8ec2648df42bc302335deda187fbb45f18e2e2a8b1f2"
+  },
+  "cd7e3113dbd2cb2f38f3d80a28fe9dece2c10bd1": {
+    "reviewed_on": "2026-12-22",
+    "source_reviews": {
+      "brazil-instructions": {
+        "decision": "approved",
+        "terms_url": "https://www.marinha.mil.br/chm/dados-do-segnav/cartas-raster",
+        "scope": "BBN metadata for the 2025-11-13 Brazil provider snapshot",
+        "conditions": "Preserve DHN/CHM credit and commercial restrictions. No archive, imagery or prepared charts."
+      },
+      "peru-instructions": {
+        "decision": "approved",
+        "terms_url": "https://www.dhn.mil.pe/sehinav/index.php?seccion=carta_raster",
+        "scope": "BBN metadata linking to DHN and SEHINAV",
+        "conditions": "Retain both provider notices. No sheets or provider files. Review both catalogue fingerprints."
+      },
+      "gebco-2026": {
+        "decision": "approved",
+        "terms_url": "https://www.gebco.net/data-products/gridded-bathymetry/terms-of-use",
+        "scope": "Resampling of the published GEBCO 2026 grid",
+        "conditions": "Include original citation, changes, datum, disclaimer and no endorsement. Exclude individual surveys and other grids."
+      },
+      "noaa-coops": {
+        "decision": "approved",
+        "terms_url": "https://tidesandcurrents.noaa.gov/disclaimers.html",
+        "scope": "Unannotated NOAA government station, tide and current prediction products",
+        "conditions": "Check restrictions per product. Credit CO-OPS, identify conversion, dates and validity. Exclude observations and third-party inputs."
+      },
+      "osm-odbl": {
+        "decision": "approved",
+        "terms_url": "https://www.openstreetmap.org/copyright",
+        "scope": "OpenStreetMap database content under ODbL 1.0",
+        "conditions": "Keep attribution visible. Offer the adapted database under ODbL with license notice. Review third-party layers separately."
+      },
+      "noaa-enc": {
+        "decision": "approved",
+        "terms_url": "https://charts.noaa.gov/ENCs/Agreement.shtml",
+        "scope": "Modified NOAA-origin ENC content under the displayed NOAA agreement",
+        "conditions": "Secure independent recipient acceptance before chart access. Retain official origin, exact agreement, chart edition, changes and unofficial status. Verify both NOAA catalogue hashes and the national agreement. Resolve identified third-party restrictions.",
+        "review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/6ace09fef6ea630699ef5d3466bdca27724ee21c/docs/december-source-review.md#noaa-enc"
+      },
+      "osmshp": {
+        "decision": "approved",
+        "terms_url": "https://osmdata.openstreetmap.de/data/land-polygons.html",
+        "scope": "OSMSHP 2024.4 Low, Medium, High and Full land polygons",
+        "conditions": "Verify selected archive identities. Preserve OSM credit, ODbL link and reusable adapted database.",
+        "review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/d09c2b603667519b6d4b0e0a254ff36d36889581/docs/december-source-review.md#shoreline",
+        "catalogue_sha256": "0119302102ff115f239371dd155f2dd7103e2d62c01cede74ca3d024a9311266"
+      },
+      "osea-v6": {
+        "decision": "approved",
+        "terms_url": "https://www.openstreetmap.org/copyright",
+        "scope": "Reviewed OSM and OpenSeaMap database features and Natural Earth context only",
+        "conditions": "Ship catalogue, ODbL notices, visible attribution and reusable database. Separate decisions required for supplements. Exclude rendered tiles and restricted exchanges.",
+        "review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/d09c2b603667519b6d4b0e0a254ff36d36889581/docs/december-source-review.md#osea",
+        "catalogue_sha256": {
+          "australia": "c1b3c97a06002deb8a5e81f62e25e2938ee0ae0a21b3b0747c86e9b846f83dd8",
+          "japan": "536bea488fff1e567b1a96abb7399fd660b36c742338b01e89d865fd47255e4f",
+          "europe": "6904a7b805b6f00f3820a2458589da063dff44c87d88f242290a98558cb7fdc2"
+        },
+        "pacific_review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/1bf3873f26f759e530b648132df560a2e2994c1a/docs/results/pacific-inputs-967.md"
+      },
+      "portrayal": {
+        "decision": "approved",
+        "terms_url": "https://github.com/iho-ohi/S-101_Portrayal-Catalogue/tree/05063500e898544c90078ab78a61efc72b7e62f3",
+        "scope": "BBN geometry and atlas references only",
+        "conditions": "External artwork only. Exclude catalogue assets, rule files, fonts, textures and reconstructed symbols. Recheck changes to mesh writer or exporter.",
+        "review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/d09c2b603667519b6d4b0e0a254ff36d36889581/docs/december-source-review.md#portrayal",
+        "catalogue_sha256": "33cd0ac8bb883eb4484ab8c7e538f6701247e28ce02abd45326d50412bbbce6c"
+      },
+      "regional-relief": {
+        "decision": "approved",
+        "terms_url": "https://www.ncei.noaa.gov/products/coastal-relief-model",
+        "scope": "GEBCO 2026 and unannotated US government NOAA CRM only",
+        "conditions": "Check versions, surveys, datum, attribution and overlapping charts independently. Exclude any additional inputs until separately reviewed.",
+        "review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/d09c2b603667519b6d4b0e0a254ff36d36889581/docs/december-source-review.md#regional-relief"
+      },
+      "chs-iwls": {
+        "decision": "approved",
+        "terms_url": "https://www.tides.gc.ca/en/licence-agreement",
+        "scope": "CHS-SHC wlp predictions only. Free non-commercial evaluation derivative under the CHS licence. No observations, raw API feed, safety or navigational use.",
+        "conditions": "No sale or profit. Display the full CHS clause 10 notice prominently naming Bareboat Necessities as licensee, Crown copyright and non-endorsement. Preserve metadata, monitor CHS terms and comply with termination and destruction obligations. Review the actual derivative before inclusion.",
+        "licensee": "Bareboat Necessities",
+        "notice_template_sha256": "3fc9ef6804e3bbdce20ce111fa816eab642fff27d2d489ffcf9e00e43b21eca5",
+        "notice_sha256": "909a9631b21f7f83c4472acdedb84a415815daa47d57b3bf33357df656e684a2",
+        "review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/84b90b57c02e16bbe9f9ea83ed0e6acc563fe241/docs/results/iwls-03075.md",
+        "catalogue_sha256": "a4cf0f09fd1a84253816015869714a4855e2e36f298f04575c1dcd6cae4dc063",
+        "eligible_stations": 1089
+      },
+      "xtide": {
+        "decision": "approved",
+        "terms_url": "https://flaterco.com/xtide/files.html",
+        "scope": "20251228 free edition only. All 8064 records marked NOS public domain.",
+        "conditions": "Preserve COPYING, NOAA and David Flater credit, BBN modifications and navigation disclaimer.",
+        "archive_sha256": "7639d4bb8311a66d75e1de45c69c908c46b26b24c6a305c0050b6cc16933f980"
+      },
+      "noaa-public-download": {
+        "decision": "approved",
+        "terms_url": "https://charts.noaa.gov/ENCs/Agreement.shtml",
+        "scope": "Public BBN transport containers with conditional access to their NOAA contents",
+        "conditions": "Display the complete reviewed agreement and origin on each release. Require matching terms and affirmative consent in Chartplotter before volume transfer or extraction, including USB and NOAA-derived terrain. External extractors remain bound to the same access conditions. No authorization for ungated use of decoded chart data or unrelated third-party material.",
+        "review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/6ace09fef6ea630699ef5d3466bdca27724ee21c/docs/december-source-review.md#noaa-enc"
+      },
+      "pangaea-972152": {
+        "decision": "approved",
+        "terms_url": "https://doi.pangaea.de/10.1594/PANGAEA.972152",
+        "scope": "Keller et al. historical grid 972152 in the reviewed Europe catalogue",
+        "conditions": "CC BY 4.0. Retain DOI, authors, licence, dates, MSL and historical survey warnings. Document projection and elevation conversion and contour generation.",
+        "review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/d09c2b603667519b6d4b0e0a254ff36d36889581/docs/december-source-review.md#osea"
+      },
+      "pangaea-972153": {
+        "decision": "approved",
+        "terms_url": "https://doi.pangaea.de/10.1594/PANGAEA.972153",
+        "scope": "Keller et al. historical grid 972153 in the reviewed Europe catalogue",
+        "conditions": "CC BY 4.0. Retain DOI, authors, licence, dates, MSL and historical survey warnings. Document projection and elevation conversion and contour generation.",
+        "review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/d09c2b603667519b6d4b0e0a254ff36d36889581/docs/december-source-review.md#osea"
+      },
+      "copernicus-dem": {
+        "decision": "approved",
+        "scope": "Adapted public GLO-30 and GLO-90 only, with the revised notice",
+        "conditions": "Retain both adapted-product credits and downstream warnings. Check the product editions and blended sources before approving a manifest.",
+        "terms_url": "https://dataspace.copernicus.eu/sites/default/files/media/files/2025-06/copernicus_contributing_mission_data_access_v2_cop_dem_licenses.pdf",
+        "review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/4a96ce9b3796f455990fd667896966138746d022/docs/redistribution.md#current-generator",
+        "notice_sha256": "eaab94e9e8cc600ef87c26b37f669e922447a629047287f056abd744e66f0ff3"
+      },
+      "ga-australia-2026": {
+        "decision": "approved",
+        "terms_url": "https://ecat.ga.gov.au/geonetwork/srv/api/records/7ff1f558-8ef4-427b-9696-007b76aab2c6",
+        "scope": "Derived MSL contours and depth areas from AusBathyTopo Australia 250 m 2026, DOI 10.26186/151280, as identified by the reviewed Australian OSEA catalogue.",
+        "conditions": "CC BY 4.0. Retain Geoscience Australia, Australian Hydrographic Office and CSIRO credits, source and licence links, changes, disclaimer and no-navigation warning. No redistribution of individual survey material."
+      },
+      "ga-perth-2026": {
+        "decision": "approved",
+        "terms_url": "https://ecat.ga.gov.au/geonetwork/srv/api/records/61a348f7-077f-476a-b8a2-b8e3feb2a304",
+        "scope": "Derived MSL contours and depth areas from AusBathyTopo Perth 30 m 2026, DOI 10.26186/151514, as identified by the reviewed Australian OSEA catalogue.",
+        "conditions": "CC BY 4.0. Retain Geoscience Australia, Australian Hydrographic Office and CSIRO credits, source and licence links, changes, disclaimer and no-navigation warning. No redistribution of individual survey material."
+      },
+      "nied-gttm-2020": {
+        "decision": "approved",
+        "terms_url": "https://kiyuu.bosai.go.jp/GtTM/",
+        "scope": "OSEA modelled depth derivatives of the three GtTM regional grids for eastern Japan, Japan Sea and Nankai Trough in the reviewed Japanese catalogue.",
+        "conditions": "CC BY 4.0. Credit N. Chikasada (2020), NIED, doi:10.17598/NIED.0021, Cabinet Office and GEBCO 2019. Retain licence, changes, mixed resolution, unspecified vertical datum and no-navigation warning. No surveyed sounding or endorsement claims.",
+        "review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/9d2a470fe2830846f53283ad168681de23d2794d/docs/results/pacific-and-iwls.md"
+      },
+      "no-kartverket-50m": {
+        "decision": "approved",
+        "terms_url": "https://www.kartverket.no/en/api-and-data/terms-of-use",
+        "scope": "Nine Norwegian public 50 m model windows",
+        "conditions": "Credit Kartverket under CC BY 4.0. Preserve vertical uncertainty and exclude finer restricted data. Retain changes and warnings. Context only. Not for navigation or safety at sea.",
+        "review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/149f3ad9a2b9a2c90b711a79afb85699606e472e/docs/results/europe-74.md",
+        "catalogue_sha256": "6904a7b805b6f00f3820a2458589da063dff44c87d88f242290a98558cb7fdc2",
+        "catalogue_review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/4f718f8c8ad82e86d3e757dec3ae013792710fcc/docs/results/europe-72.md"
+      },
+      "fi-syke-2016": {
+        "decision": "approved",
+        "terms_url": "https://www.syke.fi/en/environmental-data/use-license-and-responsibilities",
+        "scope": "Syke 2016 inland contours from Järvien ja jokien syvyysaineisto",
+        "conditions": "Credit Syke and dataset under CC BY 4.0 and preserve the unverified local lake reference. Retain changes and warnings. Context only. Not for navigation or safety at sea.",
+        "review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/149f3ad9a2b9a2c90b711a79afb85699606e472e/docs/results/europe-74.md",
+        "catalogue_sha256": "6904a7b805b6f00f3820a2458589da063dff44c87d88f242290a98558cb7fdc2",
+        "catalogue_review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/4f718f8c8ad82e86d3e757dec3ae013792710fcc/docs/results/europe-72.md"
+      },
+      "pangaea-938628": {
+        "decision": "approved",
+        "terms_url": "https://doi.pangaea.de/10.1594/PANGAEA.938628",
+        "scope": "Fehmarn RV Littorina L13-20 gridded derivative only",
+        "conditions": "Credit Mohrmann and Kampmeier under CC BY 4.0 and preserve the unverified survey reference. Retain changes and warnings. Context only. Not for navigation or safety at sea.",
+        "review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/149f3ad9a2b9a2c90b711a79afb85699606e472e/docs/results/europe-74.md",
+        "catalogue_sha256": "6904a7b805b6f00f3820a2458589da063dff44c87d88f242290a98558cb7fdc2",
+        "catalogue_review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/4f718f8c8ad82e86d3e757dec3ae013792710fcc/docs/results/europe-72.md"
+      },
+      "es-socib-2026": {
+        "decision": "approved",
+        "terms_url": "https://doi.org/10.5281/zenodo.20379067",
+        "scope": "Three reviewed SOCIB v1.0.0 coastal survey slices",
+        "conditions": "Retain CC BY 4.0 attribution, quality mask, local geoid reference and survey provenance. Retain changes and warnings. Context only. Not for navigation or safety at sea.",
+        "review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/149f3ad9a2b9a2c90b711a79afb85699606e472e/docs/results/europe-74.md",
+        "catalogue_sha256": "6904a7b805b6f00f3820a2458589da063dff44c87d88f242290a98558cb7fdc2",
+        "catalogue_review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/4f718f8c8ad82e86d3e757dec3ae013792710fcc/docs/results/europe-72.md"
+      },
+      "emodnet-dtm-2024": {
+        "decision": "approved",
+        "terms_url": "https://erddap.emodnet.eu/erddap/info/bathymetry_dtm_2024/index.html",
+        "scope": "Thirteen interpolated LAT windows of the European DTM 2024 composite only",
+        "conditions": "Free redistribution with consortium credit and interpolation warnings. No legal use or separate surveys. Retain changes and warnings. Context only. Not for navigation or safety at sea.",
+        "review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/149f3ad9a2b9a2c90b711a79afb85699606e472e/docs/results/europe-74.md",
+        "catalogue_sha256": "6904a7b805b6f00f3820a2458589da063dff44c87d88f242290a98558cb7fdc2",
+        "catalogue_review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/4f718f8c8ad82e86d3e757dec3ae013792710fcc/docs/results/europe-72.md"
+      },
+      "nl-rws-grids": {
+        "decision": "approved",
+        "terms_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "scope": "Only the five reviewed Rijkswaterstaat channel grids in the bound European OSEA catalogue, including the three specified one-metre windows.",
+        "conditions": "Credit Rijkswaterstaat and describe the resampling and clipping. Preserve NAP and LAT separately and retain partial survey warnings. Not for navigation or safety at sea. No Inland ENC exchanges.",
+        "review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/4f718f8c8ad82e86d3e757dec3ae013792710fcc/docs/results/europe-72.md",
+        "catalogue_sha256": "6904a7b805b6f00f3820a2458589da063dff44c87d88f242290a98558cb7fdc2"
+      }
+    },
+    "source_requirements": {
+      "noaa-east": [
+        "noaa-enc",
+        "portrayal",
+        "noaa-public-download"
+      ],
+      "noaa-east-3d": [
+        "noaa-enc",
+        "portrayal",
+        "gebco-2026",
+        "regional-relief",
+        "noaa-public-download",
+        "copernicus-dem",
+        "osm-odbl",
+        "osmshp"
+      ],
+      "noaa-lakes-rivers": [
+        "noaa-enc",
+        "portrayal",
+        "noaa-public-download"
+      ],
+      "noaa-lakes-rivers-3d": [
+        "noaa-enc",
+        "portrayal",
+        "gebco-2026",
+        "regional-relief",
+        "noaa-public-download",
+        "copernicus-dem",
+        "osm-odbl",
+        "osmshp"
+      ],
+      "noaa-pacific": [
+        "noaa-enc",
+        "portrayal",
+        "noaa-public-download"
+      ],
+      "noaa-pacific-3d": [
+        "noaa-enc",
+        "portrayal",
+        "gebco-2026",
+        "regional-relief",
+        "noaa-public-download",
+        "copernicus-dem",
+        "osm-odbl",
+        "osmshp",
+        "osea-v6",
+        "ga-australia-2026",
+        "ga-perth-2026",
+        "nied-gttm-2020"
+      ],
+      "osea-europe-southwest": [
+        "osm-odbl",
+        "osea-v6",
+        "portrayal",
+        "osmshp",
+        "pangaea-972152",
+        "pangaea-972153",
+        "no-kartverket-50m",
+        "fi-syke-2016",
+        "pangaea-938628",
+        "es-socib-2026",
+        "emodnet-dtm-2024",
+        "gebco-2026",
+        "nl-rws-grids"
+      ],
+      "osea-europe-southwest-3d": [
+        "osm-odbl",
+        "osea-v6",
+        "portrayal",
+        "gebco-2026",
+        "regional-relief",
+        "osmshp",
+        "pangaea-972152",
+        "pangaea-972153",
+        "copernicus-dem",
+        "no-kartverket-50m",
+        "fi-syke-2016",
+        "pangaea-938628",
+        "es-socib-2026",
+        "emodnet-dtm-2024",
+        "nl-rws-grids"
+      ],
+      "osea-europe-southeast": [
+        "osm-odbl",
+        "osea-v6",
+        "portrayal",
+        "osmshp",
+        "pangaea-972152",
+        "pangaea-972153",
+        "no-kartverket-50m",
+        "fi-syke-2016",
+        "pangaea-938628",
+        "es-socib-2026",
+        "emodnet-dtm-2024",
+        "gebco-2026",
+        "nl-rws-grids"
+      ],
+      "osea-europe-southeast-3d": [
+        "osm-odbl",
+        "osea-v6",
+        "portrayal",
+        "gebco-2026",
+        "regional-relief",
+        "osmshp",
+        "pangaea-972152",
+        "pangaea-972153",
+        "copernicus-dem",
+        "no-kartverket-50m",
+        "fi-syke-2016",
+        "pangaea-938628",
+        "es-socib-2026",
+        "emodnet-dtm-2024",
+        "nl-rws-grids"
+      ],
+      "osea-australia-east": [
+        "osm-odbl",
+        "osea-v6",
+        "portrayal",
+        "osmshp",
+        "ga-australia-2026",
+        "ga-perth-2026",
+        "gebco-2026"
+      ],
+      "osea-australia-east-3d": [
+        "osm-odbl",
+        "osea-v6",
+        "portrayal",
+        "gebco-2026",
+        "regional-relief",
+        "osmshp",
+        "copernicus-dem",
+        "ga-australia-2026",
+        "ga-perth-2026"
+      ],
+      "osea-australia-west": [
+        "osm-odbl",
+        "osea-v6",
+        "portrayal",
+        "osmshp",
+        "ga-australia-2026",
+        "ga-perth-2026",
+        "gebco-2026"
+      ],
+      "osea-australia-west-3d": [
+        "osm-odbl",
+        "osea-v6",
+        "portrayal",
+        "gebco-2026",
+        "regional-relief",
+        "osmshp",
+        "copernicus-dem",
+        "ga-australia-2026",
+        "ga-perth-2026"
+      ],
+      "osea-australia-other": [
+        "osm-odbl",
+        "osea-v6",
+        "portrayal",
+        "osmshp",
+        "ga-australia-2026",
+        "ga-perth-2026",
+        "gebco-2026"
+      ],
+      "osea-australia-other-3d": [
+        "osm-odbl",
+        "osea-v6",
+        "portrayal",
+        "gebco-2026",
+        "regional-relief",
+        "osmshp",
+        "copernicus-dem",
+        "noaa-enc",
+        "noaa-public-download",
+        "ga-australia-2026",
+        "ga-perth-2026"
+      ],
+      "osea-japan": [
+        "osm-odbl",
+        "osea-v6",
+        "portrayal",
+        "osmshp",
+        "nied-gttm-2020",
+        "gebco-2026"
+      ],
+      "osea-japan-3d": [
+        "osm-odbl",
+        "osea-v6",
+        "portrayal",
+        "gebco-2026",
+        "regional-relief",
+        "osmshp",
+        "copernicus-dem",
+        "noaa-enc",
+        "noaa-public-download",
+        "nied-gttm-2020"
+      ],
+      "brazil-raster": [
+        "brazil-instructions"
+      ],
+      "peru-raster": [
+        "peru-instructions"
+      ],
+      "world-shapes": [
+        "osm-odbl",
+        "osmshp"
+      ],
+      "world-3d": [
+        "gebco-2026"
+      ],
+      "tides-currents": [
+        "xtide"
+      ],
+      "noaa-gulf": [
+        "noaa-enc",
+        "portrayal",
+        "noaa-public-download"
+      ],
+      "noaa-gulf-3d": [
+        "noaa-enc",
+        "portrayal",
+        "gebco-2026",
+        "regional-relief",
+        "noaa-public-download",
+        "copernicus-dem",
+        "osm-odbl",
+        "osmshp"
+      ],
+      "noaa-west": [
+        "noaa-enc",
+        "portrayal",
+        "noaa-public-download"
+      ],
+      "noaa-north": [
+        "noaa-enc",
+        "portrayal",
+        "noaa-public-download"
+      ],
+      "noaa-west-3d": [
+        "noaa-enc",
+        "portrayal",
+        "gebco-2026",
+        "regional-relief",
+        "noaa-public-download",
+        "copernicus-dem",
+        "osm-odbl",
+        "osmshp"
+      ],
+      "noaa-north-3d": [
+        "noaa-enc",
+        "portrayal",
+        "gebco-2026",
+        "regional-relief",
+        "noaa-public-download",
+        "copernicus-dem",
+        "osm-odbl",
+        "osmshp",
+        "osea-v6",
+        "nied-gttm-2020"
+      ],
+      "osea-europe-norway": [
+        "osm-odbl",
+        "osea-v6",
+        "portrayal",
+        "osmshp",
+        "pangaea-972152",
+        "pangaea-972153",
+        "no-kartverket-50m",
+        "fi-syke-2016",
+        "pangaea-938628",
+        "es-socib-2026",
+        "emodnet-dtm-2024",
+        "gebco-2026",
+        "nl-rws-grids"
+      ],
+      "osea-europe-straits": [
+        "osm-odbl",
+        "osea-v6",
+        "portrayal",
+        "osmshp",
+        "pangaea-972152",
+        "pangaea-972153",
+        "no-kartverket-50m",
+        "fi-syke-2016",
+        "pangaea-938628",
+        "es-socib-2026",
+        "emodnet-dtm-2024",
+        "gebco-2026",
+        "nl-rws-grids"
+      ],
+      "osea-europe-finland": [
+        "osm-odbl",
+        "osea-v6",
+        "portrayal",
+        "osmshp",
+        "pangaea-972152",
+        "pangaea-972153",
+        "no-kartverket-50m",
+        "fi-syke-2016",
+        "pangaea-938628",
+        "es-socib-2026",
+        "emodnet-dtm-2024",
+        "gebco-2026",
+        "nl-rws-grids"
+      ],
+      "osea-europe-britain": [
+        "osm-odbl",
+        "osea-v6",
+        "portrayal",
+        "osmshp",
+        "pangaea-972152",
+        "pangaea-972153",
+        "no-kartverket-50m",
+        "fi-syke-2016",
+        "pangaea-938628",
+        "es-socib-2026",
+        "emodnet-dtm-2024",
+        "gebco-2026",
+        "nl-rws-grids"
+      ],
+      "osea-europe-north-sea": [
+        "osm-odbl",
+        "osea-v6",
+        "portrayal",
+        "osmshp",
+        "pangaea-972152",
+        "pangaea-972153",
+        "no-kartverket-50m",
+        "fi-syke-2016",
+        "pangaea-938628",
+        "es-socib-2026",
+        "emodnet-dtm-2024",
+        "gebco-2026",
+        "nl-rws-grids"
+      ],
+      "osea-europe-norway-3d": [
+        "osm-odbl",
+        "osea-v6",
+        "portrayal",
+        "gebco-2026",
+        "regional-relief",
+        "osmshp",
+        "pangaea-972152",
+        "pangaea-972153",
+        "copernicus-dem",
+        "no-kartverket-50m",
+        "fi-syke-2016",
+        "pangaea-938628",
+        "es-socib-2026",
+        "emodnet-dtm-2024",
+        "nl-rws-grids"
+      ],
+      "osea-europe-straits-3d": [
+        "osm-odbl",
+        "osea-v6",
+        "portrayal",
+        "gebco-2026",
+        "regional-relief",
+        "osmshp",
+        "pangaea-972152",
+        "pangaea-972153",
+        "copernicus-dem",
+        "no-kartverket-50m",
+        "fi-syke-2016",
+        "pangaea-938628",
+        "es-socib-2026",
+        "emodnet-dtm-2024",
+        "nl-rws-grids"
+      ],
+      "osea-europe-finland-3d": [
+        "osm-odbl",
+        "osea-v6",
+        "portrayal",
+        "gebco-2026",
+        "regional-relief",
+        "osmshp",
+        "pangaea-972152",
+        "pangaea-972153",
+        "copernicus-dem",
+        "no-kartverket-50m",
+        "fi-syke-2016",
+        "pangaea-938628",
+        "es-socib-2026",
+        "emodnet-dtm-2024",
+        "nl-rws-grids"
+      ],
+      "osea-europe-britain-3d": [
+        "osm-odbl",
+        "osea-v6",
+        "portrayal",
+        "gebco-2026",
+        "regional-relief",
+        "osmshp",
+        "pangaea-972152",
+        "pangaea-972153",
+        "copernicus-dem",
+        "no-kartverket-50m",
+        "fi-syke-2016",
+        "pangaea-938628",
+        "es-socib-2026",
+        "emodnet-dtm-2024",
+        "nl-rws-grids"
+      ],
+      "osea-europe-north-sea-3d": [
+        "osm-odbl",
+        "osea-v6",
+        "portrayal",
+        "gebco-2026",
+        "regional-relief",
+        "osmshp",
+        "pangaea-972152",
+        "pangaea-972153",
+        "copernicus-dem",
+        "no-kartverket-50m",
+        "fi-syke-2016",
+        "pangaea-938628",
+        "es-socib-2026",
+        "emodnet-dtm-2024",
+        "nl-rws-grids"
+      ]
+    },
+    "packs": {},
+    "platform_reports": {}
   }
 }
