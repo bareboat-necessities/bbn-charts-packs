@@ -1,0 +1,115 @@
+[
+  {
+    "id": "osea-australia-east",
+    "generator": "e178f51c0ef6cecf151d4d6e37a302008a7511cc",
+    "revision": "20261222114404-87ad003261fa",
+    "sources": {
+      "australia": {
+        "generation": "3a1893f74dc64e19d1a443210ab7a0b5fefdae157a04ae330ecddace742d7d26",
+        "sha256": "52a0f409e95844ea380717a4c4bd3642c0a45d41807a46d61d2dd0ed85912d75",
+        "url": "https://github.com/bareboat-necessities/osm-chart-tiles/releases/download/tiles-australia-catalog-v6/catalog.json"
+      }
+    },
+    "input_sha256": "87ad003261fa6a8e7220cc9b3c44a83c4c1850e02008606fc1cca05b5865c004",
+    "content_sha256": "9f80fd90545b9d396f1339e0a5ad0f101b389283bafb4626ea0f3ca6cec32725",
+    "volumes": [
+      {
+        "name": "osea-australia-east.bbnpak.001",
+        "sha256": "409fae8336016caf2ea7023b7aa9a91f66c1363af154da7432d250ac84ed15bb",
+        "size": 504730776
+      }
+    ]
+  },
+  {
+    "id": "osea-australia-other",
+    "generator": "e178f51c0ef6cecf151d4d6e37a302008a7511cc",
+    "revision": "20261222114656-88868949aef3",
+    "sources": {
+      "australia": {
+        "generation": "3a1893f74dc64e19d1a443210ab7a0b5fefdae157a04ae330ecddace742d7d26",
+        "sha256": "52a0f409e95844ea380717a4c4bd3642c0a45d41807a46d61d2dd0ed85912d75",
+        "url": "https://github.com/bareboat-necessities/osm-chart-tiles/releases/download/tiles-australia-catalog-v6/catalog.json"
+      }
+    },
+    "input_sha256": "88868949aef31cce17c80e09640bf13216f74773dddd54da66a0bcdbf3576489",
+    "content_sha256": "b59b3254ce784562dfec5421a739025389e0e79f4ebd5b911d975b08a4babeb5",
+    "volumes": [
+      {
+        "name": "osea-australia-other.bbnpak.001",
+        "sha256": "c6f0d490b3104408f3bb5e2c724a3bbd2ec2c9811fc2ae9103fa51b6e3ee3783",
+        "size": 80252409
+      }
+    ]
+  },
+  {
+    "id": "osea-australia-west",
+    "generator": "e178f51c0ef6cecf151d4d6e37a302008a7511cc",
+    "revision": "20261222114530-5beba93acdbc",
+    "sources": {
+      "australia": {
+        "generation": "3a1893f74dc64e19d1a443210ab7a0b5fefdae157a04ae330ecddace742d7d26",
+        "sha256": "52a0f409e95844ea380717a4c4bd3642c0a45d41807a46d61d2dd0ed85912d75",
+        "url": "https://github.com/bareboat-necessities/osm-chart-tiles/releases/download/tiles-australia-catalog-v6/catalog.json"
+      }
+    },
+    "input_sha256": "5beba93acdbc2e71e3b069d832b06c9d1eff3ad29138b729db57f05f685fde9b",
+    "content_sha256": "ae9872bdea51fc7034d94f61d05b94d9d931da437e7837bf86511edf3d2db48d",
+    "volumes": [
+      {
+        "name": "osea-australia-west.bbnpak.001",
+        "sha256": "46cbe0eff20ff2d7f0f1b5b2e71bbbc86837d7e5f69598ea9fedc5e87e36209b",
+        "size": 374369690
+      }
+    ]
+  },
+  {
+    "id": "osea-japan",
+    "generator": "e178f51c0ef6cecf151d4d6e37a302008a7511cc",
+    "revision": "20261222114755-112d4a616726",
+    "sources": {
+      "japan": {
+        "generation": "68e5c35a10da83f3f912796e6b8fec1a81e0dfb16ebead7e73ffaabe19885b48",
+        "sha256": "b0dd2fc586bc79eaad0a1496c09bfe738f14bc2f25db9544f7757a1cc6d572fd",
+        "url": "https://github.com/bareboat-necessities/osm-chart-tiles/releases/download/tiles-japan-catalog-v6/catalog.json"
+      }
+    },
+    "input_sha256": "112d4a616726205bffe0eccaa8b9c5757a2570d96e68a09100e9d637443e45a3",
+    "content_sha256": "4bf2193bace12de35ffd906effaf525bfd9adeb49f15c53a913844f761b553cc",
+    "volumes": [
+      {
+        "name": "osea-japan.bbnpak.001",
+        "sha256": "844238f850fa54827cda502391333ac3bc043077841f1bd6f90c9f1cbfc54520",
+        "size": 875168458
+      }
+    ]
+  },
+  {
+    "id": "brazil-raster",
+    "generator": "e178f51c0ef6cecf151d4d6e37a302008a7511cc",
+    "revision": "20261222114314-e2cd7f3ab59f",
+    "sources": {
+      "catalogues": [
+        "https://github.com/chartcatalogs/br_rnc_archive/releases/tag/2025-11-13"
+      ]
+    },
+    "input_sha256": "e2cd7f3ab59ffd7b67d6eb7157f51e52c4e3b55474fb0e5b680fbb519d5857ce",
+    "content_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "volumes": []
+  },
+  {
+    "id": "peru-raster",
+    "generator": "e178f51c0ef6cecf151d4d6e37a302008a7511cc",
+    "revision": "20261222114320-22a578e158df",
+    "sources": {
+      "catalogues": [
+        "https://www.dhn.mil.pe/portal/cartas-raster",
+        "https://www.dhn.mil.pe/sehinav/index.php?seccion=carta_bsb"
+      ],
+      "page_0": "b4c7c29e14185e912ba2c43355b857c9439cc81f1a46c9e448178d2c33725138",
+      "page_1": "4137e232b2b92bffb91fa707a8947bfc0362f7e4abf46f3c6e7d44e4bde69c43"
+    },
+    "input_sha256": "22a578e158dfee18d9c707f10e2c2df882aeaa8ae55c92bf96a51a2fe55cbbfa",
+    "content_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "volumes": []
+  }
+]
