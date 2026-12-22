@@ -7959,6 +7959,25 @@
             "version": "2024.4"
           }
         }
+      },
+      "world-3d": {
+        "review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/1f7bb5371649559ce86a1f44bf74d5a62af2a29d/docs/results/world-3d-963.md",
+        "input_sha256": "2407e2f30ed42feb62f835217a66887beb5d9baba44b669885581acf9d260b4f",
+        "sources": {
+          "maximum_zoom": 9,
+          "refresh_week": "2026-W52",
+          "world_grid": "GEBCO_2026"
+        },
+        "terrain_sources": [
+          [
+            "GEBCO",
+            "2026",
+            "Approximate mean sea level"
+          ]
+        ],
+        "source_ids": [
+          "gebco-2026"
+        ]
       }
     },
     "reference_sha256": "647ee458760949cf8c4343583fde26af69556af507f15138853164ec7b0a73dd",
