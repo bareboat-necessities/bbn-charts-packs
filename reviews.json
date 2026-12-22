@@ -8606,7 +8606,35 @@
         "catalogue_sha256": "6904a7b805b6f00f3820a2458589da063dff44c87d88f242290a98558cb7fdc2"
       }
     },
-    "packs": {},
+    "packs": {
+      "brazil-raster": {
+        "review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/50aec4babf2f3673cf30133a8050c30010e67fcf/docs/results/virtual-967.md",
+        "input_sha256": "404005b919a9d66e36cb93d77d4d08b50f29c58a6ecf64574a0060566cb38460",
+        "sources": {
+          "catalogues": [
+            "https://github.com/chartcatalogs/br_rnc_archive/releases/tag/2025-11-13"
+          ]
+        },
+        "source_ids": [
+          "brazil-instructions"
+        ]
+      },
+      "peru-raster": {
+        "review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/50aec4babf2f3673cf30133a8050c30010e67fcf/docs/results/virtual-967.md",
+        "input_sha256": "0ed9eeb9befa733875f77e59ee5fc26e0f5040b5e3540d67da65f9f155e0c47b",
+        "sources": {
+          "catalogues": [
+            "https://www.dhn.mil.pe/portal/cartas-raster",
+            "https://www.dhn.mil.pe/sehinav/index.php?seccion=carta_bsb"
+          ],
+          "page_0": "b4c7c29e14185e912ba2c43355b857c9439cc81f1a46c9e448178d2c33725138",
+          "page_1": "4137e232b2b92bffb91fa707a8947bfc0362f7e4abf46f3c6e7d44e4bde69c43"
+        },
+        "source_ids": [
+          "peru-instructions"
+        ]
+      }
+    },
     "reference_sha256": "d45eded31abaefb85298b865f571781d61418e53fb1b39bed7eed4a5cdcebaaf",
     "reference_manifest_list_sha256": "d106aec1bc80bff31d97213d56ca8c7b73cc7e15ae2034fb4f32b0b844580826",
     "platform_reports": {
