@@ -36,3 +36,13 @@ The third mask retained the Stavanger approaches. All 3,033 prepared and install
 A separate small launcher isolated the two reader processes. They peaked at 69,568 and 35,208 KiB respectively. Linux reported 175,264 KiB for both when measured directly from the generator. A control experiment spawning `/bin/true` from a process with 180 MiB of resident test data reproduced this artifact. The direct measurement was 185,728 KiB. Starting the same command through a clean native measurement process reported 9,044 KiB. Keep earlier combined peaks separate from measurements of reader working memory. All these observations used Linux amd64 and RAM-backed storage.
 
 The next footprint trial groups the Faroes and Shetland with Britain. Native planning retains all 19,283 IDs, their revisions, attachments, footprints and bands across 20,103 regional references. Norway selects 2,873 and Britain selects 3,942. The other five selections are unchanged from the third mask. Planning alone cannot establish that these selections pass the size or rendering checks.
+
+## Fourth Norway boundary
+
+The move to Britain brought Norway to 1,963,352,975 bytes, with 36,647,025 bytes to spare. Both volumes passed SHA-256 verification. The 2,873 installed IDs matched the expected and prepared inventories with 1,341,532 features and 2,723,105,306 installed bytes. The prepared and installed ID files both hashed to `9f25d0546dc9b15c06ecb3332dd0626bb5bd0cb2b2b76045252a219ee2d0df2f`. Both locations passed all ten PNG comparisons. Warm profiles reported no decoding or mesh preparation.
+
+| Cold s | Warm s | Compress s | Install s | Verify s | Install peak KiB | Verify peak KiB |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 257.37 | 3.55 | 29.67 | 19.37 | 11.94 | 69,544 | 34,936 |
+
+This trial used disk-backed Linux amd64 workspace storage, verified cached source archives and an independent measurement process. The production volume limit yielded parts of 1,887,436,800 and 75,916,175 bytes.
