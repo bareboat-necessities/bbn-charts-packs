@@ -8633,6 +8633,25 @@
         "source_ids": [
           "peru-instructions"
         ]
+      },
+      "osea-japan": {
+        "review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/6e7c5748585e78dd37d7e8bfe774460f58d22661/docs/results/japan-967.md",
+        "input_sha256": "3462b55b2e72cd246c0f9343fbad988dc38c1832fc31ed8b5123ae72b225105a",
+        "sources": {
+          "japan": {
+            "generation": "73db961621d6bf28263d94cfec0686b58b82f99744ddd4cd6371dcde954c3643",
+            "sha256": "536bea488fff1e567b1a96abb7399fd660b36c742338b01e89d865fd47255e4f",
+            "url": "https://github.com/bareboat-necessities/osm-chart-tiles/releases/download/tiles-japan-catalog-v6/catalog.json"
+          }
+        },
+        "source_ids": [
+          "osm-odbl",
+          "osea-v6",
+          "portrayal",
+          "osmshp",
+          "nied-gttm-2020",
+          "gebco-2026"
+        ]
       }
     },
     "reference_sha256": "d45eded31abaefb85298b865f571781d61418e53fb1b39bed7eed4a5cdcebaaf",
