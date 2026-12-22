@@ -11,6 +11,15 @@ status=0
 budget=${BBN_BATCH_SECONDS:-19800}
 [[ $budget =~ ^[1-9][0-9]*$ ]] || exit 2
 deadline=$((SECONDS+budget))
+# A killed child can surface as a generic nonzero generator exit. The
+# cgroup counter is optional and covers the whole container, including
+# siblings, so report its delta without assigning a cause to a process.
+oom_count() {
+    local file=${BBN_MEMORY_EVENTS:-/sys/fs/cgroup/memory.events}
+    if [[ -f $file && -r $file ]]; then
+        awk '/^oom_kill [0-9]+$/ { print $2; exit }' "$file" 2>/dev/null || :
+    fi
+}
 generate() {
     local left=$((deadline-SECONDS))
     if (( left <= 0 )); then
@@ -35,6 +44,7 @@ for id in "$@"; do
     mkdir "$report"
     started=$SECONDS
     result=failed
+    oom_before=$(oom_count)
     if generate; then
         if [[ $PUBLISH == true && ! -s $scratch/report/unchanged ]]; then
             if native/bbn-pack publish check --folder "$scratch/dist"; then
@@ -49,8 +59,17 @@ for id in "$@"; do
         fi
     else
         code=$?
-        if [[ $code == 124 || $code == 137 ]]; then
-            printf 'Generation stopped after %d seconds (exit %d)\n' "$((SECONDS-started))" "$code" > "$report/timeout.txt"
+        stopped=$SECONDS
+        oom_after=$(oom_count)
+        kills=unknown
+        if [[ -n $oom_before && -n $oom_after ]] && (( oom_after >= oom_before )); then
+            kills=$((oom_after-oom_before))
+        fi
+        printf 'exit=%d elapsed_seconds=%d cgroup_oom_kills=%s\n' \
+            "$code" "$((stopped-started))" "$kills" | tee "$report/failure.txt"
+        # SIGKILL (137) alone does not imply the deadline was reached.
+        if (( stopped >= deadline && (code == 124 || code == 137) )); then
+            printf 'Generation stopped after %d seconds (exit %d)\n' "$((stopped-started))" "$code" > "$report/timeout.txt"
         fi
     fi
     for file in "$scratch"/report/{*.manifest.json,*.time,metrics.json,coverage.json,prepared.json,installed.json,visual.json,unchanged,verified.txt,held.txt}; do

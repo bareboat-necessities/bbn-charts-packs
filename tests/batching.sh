@@ -53,6 +53,7 @@ test "$6" = --incremental
 touch report/private.log dist/volume
 case $3 in
   test-timeout) echo "Regional inputs 256/777 private provider name" >&2; sleep 10 ;;
+  test-early-kill) printf 'oom_kill 6\n' > "$BBN_MEMORY_EVENTS"; exit 137 ;;
   noaa-pacific) exit 1 ;;
   test-images)
     mkdir -p report/screenshots/{local,installed}
@@ -90,7 +91,14 @@ mv reports first
 if bash ci/batch.sh osea-australia-west; then exit 1; fi
 test ! -e reports/report-osea-australia-west/held.txt
 
-if BBN_BATCH_SECONDS=1 PUBLISH=false bash ci/batch.sh test-timeout test-expired; then exit 1; fi
+printf 'oom 8\noom_kill 5\n' > "$PWD/events"
+if BBN_MEMORY_EVENTS="$PWD/events" PUBLISH=false bash ci/batch.sh test-early-kill; then exit 1; fi
+grep -Eq '^exit=137 elapsed_seconds=[0-9]+ cgroup_oom_kills=1$' reports/report-test-early-kill/failure.txt
+test ! -e reports/report-test-early-kill/timeout.txt
+test ! -e reports/report-test-early-kill/verified.txt
+
+if BBN_MEMORY_EVENTS="$PWD/missing" BBN_BATCH_SECONDS=1 PUBLISH=false bash ci/batch.sh test-timeout test-expired; then exit 1; fi
+grep -Eq '^exit=124 elapsed_seconds=[0-9]+ cgroup_oom_kills=unknown$' reports/report-test-timeout/failure.txt
 test -s reports/report-test-timeout/timeout.txt
 test -s reports/report-test-expired/timeout.txt
 test ! -e reports/report-test-timeout/verified.txt
