@@ -6,7 +6,7 @@ This repository builds portable caches for [BBN Chartplotter](https://github.com
 
 **This product is not to be used for navigation.** Use official charts and publications for navigation. Check chart dates, survey quality, datum, prediction validity and each source's restrictions. OSEA is a community product. The EMODnet layer is for visual context and should never be used for navigation or safety at sea.
 
-**Tides and currents are for evaluation only.** BBN distributes these packs free of charge. Do not use predictions to determine safe passage or under-keel clearance. The exporter combines NOAA CO-OPS with [Canadian IWLS water-level predictions](docs/support.md#canadian-iwls-predictions). Select `chartplotter --offline --hydro-provider canada` after installing `tides-currents`. The [Canadian IWLS conditions](docs/redistribution.md#canadian-water-levels) apply separately to Canadian derivatives. **Bareboat Necessities** is the organization licensee for those derivatives. No commercial use, sale, profit or navigation is permitted for IWLS derivatives. Read the [CHS notice](docs/CHS-NOTICE.txt).
+**Tides and currents** use the [free 20251228 XTide data](docs/results/harmonics-967.md) derived from NOAA stations. Use a Chartplotter build containing [the harmonic reader](https://github.com/bareboat-necessities/bbn-chartplotter/pull/240). It calculates nearby tides and currents offline. Subordinate stations supply corrected events only. The pack does not include Canadian IWLS predictions. For evaluation only. Do not use for navigation.
 
 | Collection | Chart selections | Terrain selections | Global |
 | --- | ---: | ---: | ---: |
@@ -37,14 +37,15 @@ For a USB installation keep the manifest and every volume together. A fresh prof
 
 - [Generator, weekly schedule, validation and rollback](docs/generation.md)
 - [Portable format and installation](docs/format.md)
-- [Terrain, shapes and predictions](docs/support.md)
+- [Terrain, shapes and harmonics](docs/support.md)
 - [Source rights and restrictions](docs/redistribution.md) and [credits](LICENSES/credits.md)
 - [Benchmark measurements and limitations](docs/benchmarks.md)
 
 Build the C++20 tools on Debian Trixie amd64 with the following commands.
 
 ```sh
-sudo apt install build-essential cmake ninja-build pkg-config libcurl4-openssl-dev libssl-dev libgeos-dev libxml2-dev libsqlite3-dev nlohmann-json3-dev libxxhash0 libzstd-dev
+sudo apt install build-essential cmake ninja-build pkg-config libcurl4-openssl-dev libssl-dev libgeos-dev libxml2-dev libsqlite3-dev nlohmann-json3-dev libxxhash0 libzstd-dev curl xz-utils
+sudo bash ci/tcd.sh
 cmake -S . -B native -G Ninja -DCMAKE_BUILD_TYPE=Release
 cmake --build native --parallel 4
 ctest --test-dir native --output-on-failure

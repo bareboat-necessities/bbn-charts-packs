@@ -39,3 +39,11 @@ if(BUILD_TESTING)
     "$<TARGET_FILE:region_map>" "${CMAKE_CURRENT_SOURCE_DIR}/regions")
   add_test(NAME publication COMMAND bbn-pack publish selftest)
 endif()
+
+# libtcd is only needed on the Linux generator. The reader consumes SQLite.
+find_library(TCD_LIBRARY NAMES tcd REQUIRED)
+add_executable(import-tcd harmonic/import.cpp)
+target_link_libraries(import-tcd PRIVATE SQLite::SQLite3 "${TCD_LIBRARY}")
+add_executable(harmonic-pack harmonic/pack.cpp)
+target_link_libraries(harmonic-pack PRIVATE pack_core)
+add_dependencies(harmonic-pack import-tcd)
