@@ -34,7 +34,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: native-pack-cohort-${{ github.ref }}-${{ (inputs.publish || github.event_name == 'schedule' || github.event_name == 'push') && 'release' || inputs.selection }}
+  group: native-pack-release-v2-${{ github.ref }}-${{ (inputs.publish || github.event_name == 'schedule' || github.event_name == 'push') && 'release' || inputs.selection }}
   # Replace stale PR trials. Never interrupt scheduled builds or release promotion.
   cancel-in-progress: ${{ github.event_name != 'schedule' && github.event_name != 'push' && !inputs.publish }}
 
@@ -56,10 +56,11 @@ jobs:
           apt-get -o Acquire::Retries=3 install -y --no-install-recommends \
             ca-certificates git jq build-essential cmake ninja-build pkg-config \
             libcurl4-openssl-dev libssl-dev libgeos-dev libxml2-dev \
-            libsqlite3-dev nlohmann-json3-dev libxxhash0 libzstd-dev
+            libsqlite3-dev nlohmann-json3-dev libxxhash0 libzstd-dev libtcd-dev
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0
         with:
           persist-credentials: false
+          fetch-depth: 2
       - id: compile
         name: Compile and test generation tools once
         run: |
@@ -86,14 +87,17 @@ jobs:
             reviewed=$(native/bbn-pack publish reviewed)
             all=$(native/bbn-pack jobs all)
             # Test every chart, both global bases and any reviewed long builds.
-            # Run outstanding model downloads separately after main promotion.
-            charts=$(echo "$all" | jq -ce '[.[] | select(. != "tides-currents" and (. == "world-3d" or (endswith("-3d") | not)))]')
+            # Run outstanding terrain downloads separately after main promotion.
+            charts=$(echo "$all" | jq -ce '[.[] | select(. == "world-3d" or (endswith("-3d") | not))]')
             if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
               selected=$(echo "$charts" | jq -c --argjson r "$reviewed" '. + $r | unique')
             else
               selected=$reviewed
               pending=$(echo "$all" | jq -c --argjson c "$charts" --argjson r "$reviewed" '. - $c - $r')
-              trials=$(echo "$pending" | native/pack-batches)
+              # A ledger-only promotion must not restart every long terrain build.
+              if ! git -c safe.directory="$PWD" diff --quiet HEAD^ HEAD -- generator.sha; then
+                trials=$(echo "$pending" | native/pack-batches)
+              fi
             fi
           else
             selected=$(native/bbn-pack jobs "$SELECTION")
@@ -222,7 +226,7 @@ jobs:
           df -h .
           apt-get -o Acquire::Retries=3 update -qq
           apt-get -o Acquire::Retries=3 install -y --no-install-recommends \
-            ca-certificates fonts-dejavu-core fonts-noto-cjk git gh time xvfb xauth mesa-vulkan-drivers \
+            ca-certificates fonts-dejavu-core fonts-noto-cjk git gh time libtcd0 xz-utils xvfb xauth mesa-vulkan-drivers \
             libarchive13t64 liblzma5 libcairo2 libcurl4t64 libgdal36 libgeos-c1t64 libhdf5-310 liblua5.4-0 \
             libnetcdf22 libpng16-16t64 libpango-1.0-0 libpangocairo-1.0-0 libfribidi0 librsvg2-2 \
             libsdl2-2.0-0 libsqlite3-0 libssl3t64 libvulkan1 libxml2 libxxhash0 libzstd1 libproj25 proj-data zlib1g

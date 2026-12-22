@@ -151,10 +151,13 @@ void validateFormat(const Json& item) {
     }
 }
 
-void currentHydro(const Json& item, std::int64_t now) {
-    check(item.at("sources").is_object() && !item.at("sources").contains("pilot"),
-          "Cannot distribute sample predictions");
-    check(bbnpack::forecastCurrent(item,now), "Expired, incomplete or future prediction window");
+void harmonicData(const Json& item) {
+    check(item.at("harmonic_schema")==1 && item.at("sources").size()==1 &&
+          item.at("sources").contains("xtide") && !item.contains("expires") &&
+          !item.contains("forecast_days") && !item.contains("valid_from") &&
+          item.at("station_counts")==Json{{"tides",3349},{"currents",4715},{"subordinate",3979}} &&
+          item.at("notice_sha256").at("XTide.txt")=="25bc11c5e5415b75e169e0d7edfbf6353911a40b27ab3ec0898ca17361e5b6a2",
+          "Expected the reviewed free harmonic database and notice");
 }
 
 void checkEncAgreement(const Json& item) {
@@ -179,7 +182,7 @@ void checkTerrainCoverage(const Json& item) {
         check(item.at(key)==value, "Terrain coverage mismatch for "+key);
 }
 
-std::string canadianNotice();
+
 
 // Apply these checks both before rotating the catalogue and on public readback.
 // A retained compatible release can have a different generator from a new build.
@@ -192,8 +195,7 @@ void validateEntry(const Json& item) {
     if (item.at("type")=="shapes")
         check(item.at("basemap_levels")==Json::array({"low","medium","high","full"}), "Missing basemap levels");
     if (item.at("type") == "hydro")
-        currentHydro(item, std::chrono::floor<std::chrono::seconds>(
-            std::chrono::system_clock::now()).time_since_epoch().count());
+        harmonicData(item);
 }
 
 void candidate(const Json& item) {
@@ -273,33 +275,15 @@ void sourceApproval(const Json& item, const Json& review) {
               item.at("terrain_sources")==Json::array({Json::array({"GEBCO","2026","Approximate mean sea level"})}),
               "Worldwide relief contains unreviewed inputs");
     if (id=="tides-currents") {
-        needs("noaa-coops");
-        needs("chs-iwls");
-        check(sources.contains("iwls"),"Missing IWLS inventory");
-        const auto& ca=sources.at("iwls");
-        const auto& terms=review.at("source_reviews").at("chs-iwls");
-        check(ca.at("sha256")==terms.at("catalogue_sha256") &&
-              ca.at("stations")==terms.at("eligible_stations") &&
-              ca.at("terms_url")==terms.at("terms_url") && ca.at("licensee")==terms.at("licensee") &&
-              ca.at("notice_sha256")==terms.at("notice_sha256") &&
-              item.at("iwls_quality")==Json{{"qcFlagCode","2"},{"reviewed",false},{"units","m"},{"clock","UTC"}} &&
-              item.at("hydro_provider")=="NOAA CO-OPS + CHS IWLS" &&
-              field(ca,"url")==bbnpack::iwlsStations && ca.at("series")=="wlp" && ca.at("owner")=="CHS-SHC" &&
-              ca.at("licensee")=="Bareboat Necessities" && field(ca,"notice_sha256")==bbnpack::iwlsNoticeHash &&
-              item.at("station_counts").at("2")==ca.at("stations") && ca.at("stations").get<int>()>0 &&
-              item.at("iwls_datum")=="station datum" && field(item,"disclosure").starts_with(canadianNotice()),
-              "Missing Canadian coverage, source identity or licence notice");
+        needs("xtide");
+        harmonicData(item);
+        check(sources.at("xtide").at("sha256")==review.at("source_reviews").at("xtide").at("archive_sha256"),
+              "Unreviewed TCD edition");
     }
     check(review.at("packs").contains(id), "No reviewed build for "+id);
     const auto& approval=review.at("packs").at(id);
     check(approval.at("sources")==sources && approval.at("source_ids")==required &&
           approval.at("input_sha256")==item.at("input_sha256"),"Changed sources require review");
-    if (id=="tides-currents") {
-        check(item.contains("reference_event_denials") && item.at("reference_event_denials").is_number_integer() &&
-              item.at("reference_event_denials")>=0 && approval.contains("reference_event_denials") &&
-              approval.at("reference_event_denials")==item.at("reference_event_denials"),
-              "Missing or changed reference event denial count");
-    }
     if (id=="world-shapes")
         check(approval.at("basemap_sources")==item.at("basemap_sources"),
               "Changed basemap editions or mesh fingerprints");
@@ -387,13 +371,11 @@ std::string resource(const Json& object) {
     return "/" + std::to_string(id);
 }
 
-std::string canadianNotice() {
-    std::ifstream f(bbnpack::iwlsNoticePath(),std::ios::binary);
-    return std::string(std::istreambuf_iterator<char>(f),{});
-}
 std::string releaseBody(const std::string& tag) {
     if (tag.starts_with("tides-currents-v1-"))
-        return "## Canadian IWLS predictions\n\n"+canadianNotice()+"\n"+marker;
+        return "## NOAA CO-OPS harmonics adapted by David Flater for XTide (free 20251228 edition)\n\n"
+               "BBN converts these records to SI and SQLite. Requires a harmonic pack reader. "
+               "No precomputed predictions or Canadian IWLS data. See LICENSES/XTide.txt.\n\n"+marker;
     return marker;
 }
 
@@ -823,17 +805,8 @@ void selftest() {
           marker.find(licensee)!=marker.npos && iwlsNotice("[insert User's name or corporate name]",licensee)==licensee,
           "Missing warning or Canadian licensee");
     reject([&]{iwlsNotice("missing name",licensee);});
-    check(releaseBody("tides-currents-v1-test").find(canadianNotice())!=std::string::npos &&
+    check(releaseBody("tides-currents-v1-test").find("XTide")!=std::string::npos &&
           releaseBody("world-shapes-v1-test")==marker,"Incorrect notice scope");
-    Json forecast{{"sources",{{"provider","NOAA"}}},{"forecast_days",1u},{"valid_from",100u},{"expires",86500u}};
-    currentHydro(forecast,100);
-    reject([&]{ currentHydro(forecast,99); });
-    reject([&]{ currentHydro(forecast,86500); });
-    forecast["expires"]=86499u;
-    reject([&]{ currentHydro(forecast,100); });
-    forecast["expires"]=86500u;
-    forecast["sources"]["pilot"]=true;
-    reject([&]{ currentHydro(forecast,100); });
     Json encItem{{"id","noaa-east"},{"sources",{{"noaa",{{"terms_url",bbnpack::encTerms},{"terms_sha256",bbnpack::reviewedEncTerms()},{"original_terms_sha256",bbnpack::encOriginalTermsSha256}}}}}};
     checkEncAgreement(encItem);
     encItem["sources"]["noaa"]["original_terms_sha256"]="changed";
@@ -976,42 +949,26 @@ void selftest() {
     }
     auto hydroReview=readJson(bbnpack::root()/"reviews.json").at(pin());
     auto hydro=definitions().at("tides-currents");
-    Json canadian={{"sha256",hash},{"series","wlp"},{"owner","CHS-SHC"},{"licensee","Bareboat Necessities"},
-                   {"terms_url",chs.at("terms_url")},{"notice_sha256",bbnpack::iwlsNoticeHash},
-                   {"url",bbnpack::iwlsStations},{"stations",2}};
-    hydro["sources"]={{"iwls",canadian},{"tidepredictions",{{"sha256",hash}}},
-                      {"currentpredictions",{{"sha256",hash}}}};
+    auto& source=hydroReview["source_reviews"]["xtide"];
+    source["decision"]="approved";
+    source["archive_sha256"]=hash;
+    hydro["sources"]={{"xtide",{{"sha256",hash}}}};
+    hydro["harmonic_schema"]=1;
+    hydro["station_counts"]={{"tides",3349},{"currents",4715},{"subordinate",3979}};
+    hydro["notice_sha256"]["XTide.txt"]="25bc11c5e5415b75e169e0d7edfbf6353911a40b27ab3ec0898ca17361e5b6a2";
     hydro["input_sha256"]=hash;
-    hydro["disclosure"]=canadianNotice();
-    hydro["hydro_provider"]="NOAA CO-OPS + CHS IWLS";
-    hydro["iwls_datum"]="station datum";
-    hydro["iwls_quality"]={{"qcFlagCode","2"},{"reviewed",false},{"units","m"},{"clock","UTC"}};
-    hydro["station_counts"]={{"0",2},{"1",2},{"2",2}};
-    auto& chsReview=hydroReview["source_reviews"]["chs-iwls"];
-    chsReview["decision"]="approved";
-    chsReview["catalogue_sha256"]=hash;
-    chsReview["eligible_stations"]=2;
     hydroReview["packs"]["tides-currents"]={{"input_sha256",hash},{"sources",hydro.at("sources")},
         {"source_ids",hydroReview.at("source_requirements").at("tides-currents")}};
-    reject([&]{sourceApproval(hydro,hydroReview);});
-    hydro["reference_event_denials"]=0;
-    hydroReview["packs"]["tides-currents"]["reference_event_denials"]=1;
-    reject([&]{sourceApproval(hydro,hydroReview);});
-    hydroReview["packs"]["tides-currents"]["reference_event_denials"]=0;
     sourceApproval(hydro,hydroReview);
-    chsReview["catalogue_sha256"]=std::string(64,'f');
+    for (auto key:{"forecast_days","expires","valid_from"}) {
+        hydro[key]=90;
+        reject([&]{sourceApproval(hydro,hydroReview);});
+        hydro.erase(key);
+    }
+    source["archive_sha256"]=std::string(64,'f');
     reject([&]{sourceApproval(hydro,hydroReview);});
-    chsReview["catalogue_sha256"]=hash;
-    chsReview["eligible_stations"]=3;
-    reject([&]{sourceApproval(hydro,hydroReview);});
-    chsReview["eligible_stations"]=2;
-    auto alteredHydro=hydro;
-    alteredHydro["station_counts"]["2"]=1;
-    reject([&]{sourceApproval(alteredHydro,hydroReview);});
-    alteredHydro=hydro;
-    alteredHydro["disclosure"]="Not for navigation";
-    reject([&]{sourceApproval(alteredHydro,hydroReview);});
-    hydroReview["source_reviews"]["chs-iwls"]["decision"]="conditional";
+    source["archive_sha256"]=hash;
+    hydro["station_counts"]["currents"]=0;
     reject([&]{sourceApproval(hydro,hydroReview);});
     auto mixed=review;
     auto combined=item;

@@ -62,7 +62,7 @@ Json plan(const Names& ids) {
     for (const auto& id:ids) {
         if (id.empty() || id.find_first_not_of("abcdefghijklmnopqrstuvwxyz0123456789-")!=id.npos ||
             !seen.insert(id).second) throw std::runtime_error("Invalid or duplicate pack ID");
-        if (id=="tides-currents") add("forecasts",{id});
+        if (id=="tides-currents") add("harmonics",{id});
         else if (id.ends_with("-3d") && id!="world-3d") terrain.push_back(id);
         else charts.push_back(id);
     }

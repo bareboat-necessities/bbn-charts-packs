@@ -1,5 +1,7 @@
 # Redistribution review, 22 December 2026
 
+The current tides-currents scope is the [reviewed free harmonic archive](results/harmonics-967.md) only. Earlier IWLS and CO-OPS prediction notes below apply to historical diagnostic builds.
+
 The inputs of a particular build determine its release eligibility. Neither an upstream release nor a successful compile grants redistribution rights. Record evidence in a reviewed change to [reviews.json](../reviews.json) before uploading. Code licences and data licences are independent.
 
 | Input | Scope and conditions | Release decision |

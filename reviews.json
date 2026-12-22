@@ -8201,8 +8201,7 @@
         "gebco-2026"
       ],
       "tides-currents": [
-        "noaa-coops",
-        "chs-iwls"
+        "xtide"
       ],
       "noaa-gulf": [
         "noaa-enc",
@@ -8499,10 +8498,11 @@
         "eligible_stations": 1089
       },
       "xtide": {
-        "decision": "excluded",
+        "decision": "approved",
         "terms_url": "https://flaterco.com/xtide/files.html",
-        "scope": "Third-party harmonics",
-        "conditions": "Require a separate dataset-specific redistribution review."
+        "scope": "20251228 free edition only. All 8064 records marked NOS public domain.",
+        "conditions": "Preserve COPYING, NOAA and David Flater credit, BBN modifications and navigation disclaimer.",
+        "archive_sha256": "7639d4bb8311a66d75e1de45c69c908c46b26b24c6a305c0050b6cc16933f980"
       },
       "noaa-public-download": {
         "decision": "approved",
@@ -8763,6 +8763,20 @@
             "version": "2024.4"
           }
         }
+      },
+      "tides-currents": {
+        "review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/main/docs/results/harmonics-967.md",
+        "input_sha256": "dfcf4437e1bb52106e345515c5a3855ba2aeb0651db3111887fd6c902e1d6733",
+        "sources": {
+          "xtide": {
+            "sha256": "7639d4bb8311a66d75e1de45c69c908c46b26b24c6a305c0050b6cc16933f980",
+            "tcd_sha256": "33f97cb73ac25a0fec273950c0b85ff55ddbe7edf4448e80ea8d5b3d59b0aeb1",
+            "url": "https://flaterco.com/files/xtide/harmonics-dwf-20251228-free.tar.xz"
+          }
+        },
+        "source_ids": [
+          "xtide"
+        ]
       }
     },
     "reference_sha256": "d45eded31abaefb85298b865f571781d61418e53fb1b39bed7eed4a5cdcebaaf",

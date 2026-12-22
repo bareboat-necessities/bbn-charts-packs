@@ -21,7 +21,15 @@ The default regional zoom-12 and global zoom-9 masks contain 30,107 merged range
 
 The regional export defaults to zoom 12. `BBN_TERRAIN_ZOOM` controls the level used for generation experiments. BBN still applies mutable chart surface information at display time and can sample other terrain for finer levels. The current exporter does not bake vector-derived depth adjustments into the heightfields. Full-scale coverage, seam comparisons, resource use, and higher-detail acceptance remain unverified.
 
-## Canadian IWLS predictions
+## Tides and currents
+
+The [harmonic pack](results/harmonics-967.md) contains annual nodal factors, equilibrium angles, constituent speeds, phase and amplitude, datum offsets, reference links, flood and ebb bearings and separate subordinate level, time and slack offsets. The client selects nearby records with SQLite R-tree queries. Distances and displayed civil times are computed in the client. No libtcd installation is needed on the reader. The data have no rolling forecast expiry.
+
+## Earlier prediction experiments
+
+The following measurements and provider notes apply to the retired prediction pipeline. They describe the inputs used in experiments and do not describe the published harmonic database.
+
+### Canadian IWLS predictions
 
 **This product is not to be used for navigation.** Bareboat Necessities provides this derivative for free, non-commercial evaluation. Read the [full CHS notice](CHS-NOTICE.txt) and [distribution conditions](redistribution.md#canadian-water-levels).
 
@@ -31,7 +39,7 @@ The compiler snapshots the [IWLS station catalogue](https://api-iwls.dfo-mpo.gc.
 
 The December 22 Linux amd64 pilot found 1,088 eligible stations in 1,149 records. Six live 30-day segments for Halifax and Tasiujaq yielded 12,961 ten-minute samples per station. A Canadian-only fixture occupied 115,885 bytes compressed and 456,353 bytes installed. It passed offline installation and verification after relocation. These figures exclude NOAA and other Canadian stations. The initial test used curl with the workspace trust bundle. With the same trusted CA selected for libcurl at link time, the native exporter fetched both 90-day series in 6.83 seconds. Its Canadian sample files matched the initial run byte for byte. Certificate verification remained enabled.
 
-## Tides and currents
+### Earlier forecast builds
 
 `tides-currents` uses the [NOAA CO-OPS metadata API](https://api.tidesandcurrents.noaa.gov/mdapi/prod/) and [prediction API](https://api.tidesandcurrents.noaa.gov/api/prod/). The exporter requests 90 days by default. Set `BBN_HYDRO_DAYS` from 1 to 90 to evaluate shorter windows. Predictions are stored in the native hydro SQLite catalogue with relative, checksum-addressed sample files. Timestamps are Unix seconds in UTC, tide heights are metres above MLLW, and current vector components are metres per second.
 
