@@ -15,6 +15,17 @@ The matching release manifest identifies the exact sources, transformations, rev
 
 Where applicable, © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), including OpenSeaMap. The adapted OSM databases are available under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Preserve visible map credit and the accompanying adapted databases. Terrain may include the [GEBCO_2026 Grid](https://doi.org/10.5285/4f68d5c7-45eb-f999-e063-7086abc036fa), GEBCO Bathymetric Compilation Group 2026. Interpolated grid values are not surveyed soundings. Virtual Brazil and Peru raster manifests contain no chart images and confer no rights to those images.
 
+## Regional terrain
+
+BBN clips, reprojects and blends elevation grids to generate terrain tiles. The manifest identifies the sources used in each region. When a region includes the corresponding [Copernicus DEM products](https://dataspace.copernicus.eu/sites/default/files/media/files/2025-06/copernicus_contributing_mission_data_access_v2_cop_dem_licenses.pdf), retain the following credits and warnings with the adapted data.
+
+- GLO-30 — produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.
+- GLO-90 — produced using Copernicus WorldDEM™-90 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.
+
+> The organisations in charge of the Copernicus programme by law or by delegation do not incur any liability for any use of the Copernicus WorldDEM-30.
+
+> The organisations in charge of the Copernicus programme by law or by delegation do not incur any liability for any use of the Copernicus WorldDEM™-90.
+
 ## NOAA ENC access conditions
 
 BBN's prepared volumes are transport containers. Before extracting or accessing any modified [NOAA ENC](https://charts.noaa.gov/ENCs/ENCs.shtml) content, including outside BBN, read and accept the full [NOAA User Agreement](https://charts.noaa.gov/ENCs/Agreement.shtml). The [reviewed agreement text](../LICENSES/NOAA-ENC.txt) is available here in the repository.
