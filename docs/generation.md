@@ -103,3 +103,9 @@ limit apply independently of how many regions are currently published.
 ### Forecast coverage
 
 Native generation compares the NOAA station inventory with the prepared database after the NOAA export and again after installation. The identity includes the product, NOAA station ID and current depth bin, including bin zero. The reference or subordinate classification must match. An explicit provider denial retains its station and reason in the database. An absent row, an unexpected bin, a partial forecast or a transient error cannot substitute for that record. The Canadian inventory uses the separate CHS station and series identity checks.
+
+## Verify public distribution
+
+Run `native/bbn-pack publish verify-public` with GitHub CLI read access. It fetches the public catalogue and manifests over unauthenticated HTTPS, compares every item to the local definitions and checks GitHub's uploaded asset states, canonical URLs, byte sizes and SHA-256 digests. It requires one instruction manifest and no volumes for each virtual raster operation. It checks that the catalogue digest still matches at the end. A partial rollout prints the verified entries as JSON lines and exits unsuccessfully with missing IDs. Drafts and prereleases fail.
+
+Use `native/bbn-pack publish verify-bytes` to independently download and hash every public volume too. Budget for the entire collection's network traffic and one volume of temporary space. Neither command writes to GitHub.

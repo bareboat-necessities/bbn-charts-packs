@@ -507,6 +507,67 @@ Index getCatalogue(const Json& info, const Workspace& work, std::string filename
     return index;
 }
 
+void publicRelease(const Json& info,const std::string& name) {
+    managed(info,name);
+    check(info.at("draft")==false && info.at("prerelease")==false &&
+          info.at("published_at").is_string() && !field(info,"published_at").empty(),
+          "Release is not public: "+name);
+}
+
+// Read the same unauthenticated URLs as a new installation. The API digest
+// provides a separate check on the bytes GitHub accepted for each release.
+void verifyPublic(bool downloadVolumes) {
+    Workspace work;
+    const auto base="https://github.com/"+repo+"/releases/download/";
+    const auto path=work.path/"catalog.json";
+    const auto info=api("/tags/"+stable);
+    publicRelease(info,stable);
+    bbnpack::fetch(base+stable+"/catalog.json",path,8u<<20);
+    const Files expectedCatalogue{{"catalog.json",digest(path)}};
+    verifyAssets(assets(info),expectedCatalogue);
+    const auto data=readJson(path);
+    check(data.at("version")==1,"Unknown catalogue schema");
+    const auto index=indexPacks(data);
+    for (const auto& [id,item]:index) validateFormat(item);
+    consistent(index);
+    for (const auto& [id,item]:index) {
+        const auto release=tag(item);
+        const auto metadata=api("/tags/"+release);
+        publicRelease(metadata,release);
+        const auto files=assets(metadata);
+        const auto url=base+release+"/";
+        const auto manifest=work.path/manifestName(item);
+        bbnpack::fetch(url+manifestName(item),manifest,8u<<20);
+        check(readJson(manifest)==item,"Public manifest differs from catalogue for "+id);
+        const auto required=expectedFiles(item,manifest);
+        check(required.size()==files.size(),"Unexpected public release assets for "+id);
+        verifyAssets(files,required);
+        if (item.at("type")=="virtual")
+            check(item.at("redistribution")==false && files.size()==1,"Unexpected raster payload");
+        if (item.at("type")=="hydro")
+            currentHydro(item,std::chrono::floor<std::chrono::seconds>(
+                std::chrono::system_clock::now()).time_since_epoch().count());
+        for (const auto& [name,d]:required) {
+            check(files.at(name).at("browser_download_url")==url+name,"Unexpected URL for "+name);
+            if (downloadVolumes && name!=manifestName(item)) {
+                const auto part=work.path/name;
+                bbnpack::fetch(url+name,part,d.size);
+                const auto bytes=digest(part);
+                check(bytes.size==d.size && bytes.hash==d.hash,"Public volume mismatch "+name);
+                fs::remove(part);
+            }
+        }
+        std::cout<<Json{{"id",id},{"tag",release},{"download_bytes",item.at("compressed_size")},
+            {"installed_bytes",item.at("installed_size")},{"assets",files.size()},
+            {"manifest_sha256",required.at(manifestName(item)).hash},
+            {"volume_check",downloadVolumes?"download":"github-digest"}}.dump()<<'\n';
+    }
+    verifyAssets(assets(info),expectedCatalogue);
+    for (const auto& [id,definition]:definitions())
+        if (!index.contains(id)) std::cerr<<"Missing public pack "<<id<<'\n';
+    check(index.size()==definitions().size(),"Incomplete public catalogue");
+}
+
 void renameAsset(const Json& asset, const std::string& name) {
     auto response = api("/assets" + resource(asset), {"-X", "PATCH", "-f", "name=" + name});
     check(response.at("name") == name && response.at("id") == asset.at("id"), "Failed to rename asset");
@@ -866,6 +927,16 @@ void selftest() {
     }
     mixed["source_reviews"]["osea-v6"]["catalogue_sha256"]["japan"]="changed";
     reject([&]{sourceApproval(combined,mixed);});
+    Json published{{"tag_name",stable},{"body",releaseBody(stable)},{"draft",false},
+                   {"prerelease",false},{"published_at","2026-12-22T00:00:00Z"}};
+    publicRelease(published,stable);
+    for (const auto key:{"draft","prerelease"}) {
+        auto invalid=published;
+        invalid[key]=true;
+        reject([&]{publicRelease(invalid,stable);});
+    }
+    published["published_at"]=nullptr;
+    reject([&]{publicRelease(published,stable);});
     Index actual{{"x", {{"size",1},{"state","uploaded"},{"digest","sha256:"+hash}}}};
     verifyAssets(actual, {{"x",{1,hash}}});
     reject([&]{ verifyAssets(actual, {{"x",{1,"bad"}}}); });
@@ -920,8 +991,13 @@ int publish(int argc, char** argv) {
         return 0;
     }
     check(argc == 3 || (argc == 5 && std::string(argv[3]) == "--folder"),
-          "Usage: publish inventory|reviewed|check|upload|promote|maintain|selftest [--folder DIR]");
+          "Usage: publish inventory|reviewed|check|upload|promote|maintain|verify-public|verify-bytes|selftest [--folder DIR]");
     const std::string op = argv[2];
+    if (op=="verify-public" || op=="verify-bytes") {
+        check(argc==3,"Public checks only use published data");
+        verifyPublic(op=="verify-bytes");
+        return 0;
+    }
     if (op == "inventory") { inventory(argc==5 ? argv[4] : "reports"); return 0; }
     if (op == "selftest") { selftest(); return 0; }
     if (op == "maintain") { maintain(); return 0; }
