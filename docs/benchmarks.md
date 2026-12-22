@@ -386,14 +386,15 @@ Southwest Europe's first failure was the GLO-30 crop 11/927/845. A local GDAL re
 
 ### NOAA terrain job limits in run 51000870383
 
-Two earlier generator jobs hit the 350-minute job limit. The final progress counter includes failed requests and is printed only every 256 attempts. The fractions below are the last observed counters. Neither pack produced a verified volume or a final report artifact.
+Three earlier generator jobs hit the 350-minute job limit. The final progress counter includes failed requests and is printed only every 256 attempts. The fractions below are the last observed counters. None of the three jobs produced a verified volume or a final report artifact.
 
 | Region and log | Planned GEBCO / CRM / GLO-90 / GLO-30 requests | Last recorded counter | Time from plan to last counter | Next pack in batch |
 | --- | --- | ---: | ---: | --- |
 | [East](https://github.com/bareboat-necessities/bbn-charts-packs/actions/runs/51000870383/job/157459283253) | 23,257 / 5,284 / 86,549 / 70,097 | 181,248 / 185,187 | 5 h 30 m 35 s | Australia Other did not start |
 | [North](https://github.com/bareboat-necessities/bbn-charts-packs/actions/runs/51000870383/job/157459283262) | 150,651 / 100 / 527,277 / 457,135 | 1,061,888 / 1,135,163 | 5 h 38 m 21 s | Australia West did not start |
+| [Lakes and Rivers](https://github.com/bareboat-necessities/bbn-charts-packs/actions/runs/51000870383/job/157459283407) | 20,600 / 7,125 / 75,874 / 61,298 | 159,488 / 164,897 | 5 h 04 m 32 s | Finland did not start |
 
-East logged a NOAA CRM HTTP 500 at 9/162/230, an unexpected DAP2 schema or crop size at 10/311/388 and a slow transfer at 10/320/378. North logged a GEBCO HTTP 429 at 10/55/331. Failed transfers cannot establish absence of coverage. Preserve the requested windows and validate each source before composing terrain.
+East logged a NOAA CRM HTTP 500 at 9/162/230, an unexpected DAP2 schema or crop size at 10/311/388 and a slow transfer at 10/320/378. North logged a GEBCO HTTP 429 at 10/55/331. Lakes and Rivers reduced 406,557 requests in 17,728 windows to 164,897 unique inputs. Its final counter logged a slow NOAA CRM transfer at 10/318/390. The job timed out 29 min 54 s later. Failed transfers cannot establish absence of coverage. Preserve the requested windows and validate each source before composing terrain.
 
 [Terrain batch 9](https://github.com/bareboat-necessities/bbn-charts-packs/actions/runs/51000870383/job/157459283431) started after Europe changed. Its report ZIP matched SHA-256 `9d80f5201b88198e789feec29f09e5866a9b0229e387f8b591dd6388f87ca23b`. Britain and its neighboring coverage selected 14,034 of 19,283 European IDs across all five bands. The old reader reported missing cached cell `b1_-150000000_150000000` after 0.85 s of cold preparation. See the [catalogue compatibility check](results/europe-74.md) and [new reader trials](results/europe-960.md). No terrain was verified.
 
@@ -403,3 +404,5 @@ East logged a NOAA CRM HTTP 500 at 9/162/230, an unexpected DAP2 schema or crop 
 
 * Norway prepared 8,622 input charts including neighbors, 4,599,605 features and 595,295,101 source bytes. Cold preparation took 300.82 s and warm reopening took 2.55 s. The planner reduced 809,146 requests in 36,392 windows to 326,941 unique inputs (42,437 GEBCO, 156,007 GLO-90 and 128,497 GLO-30). After 4 h 27 m 57 s from planning, 366 remained incomplete. GEBCO failures included HTTP 429 at 8/140/58, TLS EOF at 10/574/261 and HTTP 503 at 10/577/202. The final counter counted attempts including failures.
 * Southeast started on a different European catalogue during the same job. It selected 12,910 of 19,283 charts, including neighbors, across five bands. The old reader stopped on missing cached cell `b1_-150000000_150000000` after 0.60 s. This attempt used [the Dutch update](results/europe-72.md) while Norway had used the prior 19,281-chart inventory. The two inputs cannot form one release snapshot.
+
+[Build 967 replayed six failed GEBCO windows](results/gebco-967.md) from Norway, North Sea, Gulf and North. Individual requests and grouped crops matched across 86,217 elevations and 86,217 source identifiers. All four regions still need complete terrain verification.
