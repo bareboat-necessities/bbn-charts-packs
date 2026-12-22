@@ -56,7 +56,7 @@ jobs:
           apt-get -o Acquire::Retries=3 install -y --no-install-recommends \
             ca-certificates git jq build-essential cmake ninja-build pkg-config \
             libcurl4-openssl-dev libssl-dev libgeos-dev libxml2-dev \
-            libsqlite3-dev nlohmann-json3-dev libxxhash0 libzstd-dev libtcd-dev
+            libsqlite3-dev nlohmann-json3-dev libxxhash0 libzstd-dev curl xz-utils
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0
         with:
           persist-credentials: false
@@ -64,6 +64,7 @@ jobs:
       - id: compile
         name: Compile and test generation tools once
         run: |
+          bash ci/tcd.sh
           cmake -S . -B native -G Ninja -DCMAKE_BUILD_TYPE=Release
           cmake --build native -j "$(nproc)"
           ctest --test-dir native -j "$(nproc)" --output-on-failure
@@ -226,7 +227,7 @@ jobs:
           df -h .
           apt-get -o Acquire::Retries=3 update -qq
           apt-get -o Acquire::Retries=3 install -y --no-install-recommends \
-            ca-certificates fonts-dejavu-core fonts-noto-cjk git gh time libtcd0 xz-utils xvfb xauth mesa-vulkan-drivers \
+            ca-certificates fonts-dejavu-core fonts-noto-cjk git gh time xz-utils xvfb xauth mesa-vulkan-drivers \
             libarchive13t64 liblzma5 libcairo2 libcurl4t64 libgdal36 libgeos-c1t64 libhdf5-310 liblua5.4-0 \
             libnetcdf22 libpng16-16t64 libpango-1.0-0 libpangocairo-1.0-0 libfribidi0 librsvg2-2 \
             libsdl2-2.0-0 libsqlite3-0 libssl3t64 libvulkan1 libxml2 libxxhash0 libzstd1 libproj25 proj-data zlib1g
