@@ -7148,6 +7148,63 @@
           "pangaea-972152",
           "pangaea-972153"
         ]
+      },
+      "noaa-west": {
+        "review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/8805f06e2e66d37cecbab40406a18bd93b708456/docs/results/us-956.md",
+        "input_sha256": "7503390127d69d78622bb362ca2be207d0d252e487996a3429fb734bea012bd4",
+        "sources": {
+          "noaa": {
+            "active_sha256": "b415f3a9b067e3df6b4790b105829b4b28aefaaeb731932401c8e0d98dd0fb22",
+            "original_terms_sha256": "27b503af0727216809c8cc9cd73a8895073f43535f4e1bdba8b0b14c599f848f",
+            "sha256": "9169c111a16bd0219dc2414a193280cec0bc4f10f6f01d459822ce9d9e3913b8",
+            "terms_sha256": "3b42f5da884a8b4bd4c93b2b22a9dd93a25c8eb1feadd3d0fcc1b9347ca677ca",
+            "terms_url": "https://charts.noaa.gov/ENCs/Agreement.shtml",
+            "url": "https://www.charts.noaa.gov/ENCs/ENCProdCat_19115.xml"
+          }
+        },
+        "source_ids": [
+          "noaa-enc",
+          "portrayal",
+          "noaa-public-download"
+        ]
+      },
+      "noaa-gulf": {
+        "review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/8805f06e2e66d37cecbab40406a18bd93b708456/docs/results/us-956.md",
+        "input_sha256": "9230eb24899d0935f308a3156598f8632ea94014969745525a61122af8ed5dfd",
+        "sources": {
+          "noaa": {
+            "active_sha256": "b415f3a9b067e3df6b4790b105829b4b28aefaaeb731932401c8e0d98dd0fb22",
+            "original_terms_sha256": "27b503af0727216809c8cc9cd73a8895073f43535f4e1bdba8b0b14c599f848f",
+            "sha256": "9169c111a16bd0219dc2414a193280cec0bc4f10f6f01d459822ce9d9e3913b8",
+            "terms_sha256": "3b42f5da884a8b4bd4c93b2b22a9dd93a25c8eb1feadd3d0fcc1b9347ca677ca",
+            "terms_url": "https://charts.noaa.gov/ENCs/Agreement.shtml",
+            "url": "https://www.charts.noaa.gov/ENCs/ENCProdCat_19115.xml"
+          }
+        },
+        "source_ids": [
+          "noaa-enc",
+          "portrayal",
+          "noaa-public-download"
+        ]
+      },
+      "noaa-lakes-rivers": {
+        "review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/8805f06e2e66d37cecbab40406a18bd93b708456/docs/results/us-956.md",
+        "input_sha256": "73f9bcea1e40b7ef907890c9ed09ebef55f67f56c0bc8f440d5b78defdb293cb",
+        "sources": {
+          "noaa": {
+            "active_sha256": "b415f3a9b067e3df6b4790b105829b4b28aefaaeb731932401c8e0d98dd0fb22",
+            "original_terms_sha256": "27b503af0727216809c8cc9cd73a8895073f43535f4e1bdba8b0b14c599f848f",
+            "sha256": "9169c111a16bd0219dc2414a193280cec0bc4f10f6f01d459822ce9d9e3913b8",
+            "terms_sha256": "3b42f5da884a8b4bd4c93b2b22a9dd93a25c8eb1feadd3d0fcc1b9347ca677ca",
+            "terms_url": "https://charts.noaa.gov/ENCs/Agreement.shtml",
+            "url": "https://www.charts.noaa.gov/ENCs/ENCProdCat_19115.xml"
+          }
+        },
+        "source_ids": [
+          "noaa-enc",
+          "portrayal",
+          "noaa-public-download"
+        ]
       }
     },
     "reference_sha256": "dc44848735edefea5b6dfa5cb828fd5ea1132342009fa5288b3d40e113be8daa",
