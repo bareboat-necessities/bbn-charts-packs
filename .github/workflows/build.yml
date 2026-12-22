@@ -60,7 +60,7 @@ jobs:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0
         with:
           persist-credentials: false
-          fetch-depth: 2
+          fetch-depth: 0
       - id: compile
         name: Compile and test generation tools once
         run: |
@@ -78,6 +78,7 @@ jobs:
           overwrite: true
       - id: select
         env:
+          BEFORE: ${{ github.event.before }}
           SELECTION: ${{ inputs.selection || 'weekly' }}
           PUBLISH: ${{ (inputs.publish || github.event_name == 'schedule' || github.event_name == 'push') && github.ref == 'refs/heads/main' && github.repository == 'bareboat-necessities/bbn-charts-packs' }}
         run: |
@@ -96,7 +97,8 @@ jobs:
               selected=$reviewed
               pending=$(echo "$all" | jq -c --argjson c "$charts" --argjson r "$reviewed" '. - $c - $r')
               # A ledger-only promotion must not restart every long terrain build.
-              if ! git -c safe.directory="$PWD" diff --quiet HEAD^ HEAD -- generator.sha; then
+              if ! git -c safe.directory="$PWD" cat-file -e "${BEFORE}^{commit}" 2>/dev/null ||
+                 ! git -c safe.directory="$PWD" diff --quiet "$BEFORE" "$GITHUB_SHA" -- generator.sha; then
                 trials=$(echo "$pending" | native/pack-batches)
               fi
             fi

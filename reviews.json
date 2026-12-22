@@ -8766,7 +8766,7 @@
       },
       "tides-currents": {
         "review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/main/docs/results/harmonics-967.md",
-        "input_sha256": "dfcf4437e1bb52106e345515c5a3855ba2aeb0651db3111887fd6c902e1d6733",
+        "input_sha256": "fa695af79eb19b624af436ce6a4172816a533673613ab62bbc8cc549563e7caf",
         "sources": {
           "xtide": {
             "sha256": "7639d4bb8311a66d75e1de45c69c908c46b26b24c6a305c0050b6cc16933f980",

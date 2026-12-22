@@ -4,6 +4,7 @@
 #include <cmath>
 #include <filesystem>
 #include <iostream>
+#include <optional>
 #include <string>
 #include <stdexcept>
 #include <vector>
@@ -17,6 +18,10 @@ struct Insert {
     }
     ~Insert(){ sqlite3_finalize(s); }
     void bind(int i,int n){ require(sqlite3_bind_int(s,i,n)==SQLITE_OK,"integer"); }
+    void bind(int i,std::optional<int> n) {
+        if (n) bind(i,*n);
+        else require(sqlite3_bind_null(s,i)==SQLITE_OK,"missing correction");
+    }
     void bind(int i,double n){ require(std::isfinite(n) && sqlite3_bind_double(s,i,n)==SQLITE_OK,"real"); }
     void bind(int i,const std::string& v){ require(sqlite3_bind_text(s,i,v.c_str(),-1,SQLITE_TRANSIENT)==SQLITE_OK,"text"); }
     void operator()(auto... values) {
@@ -27,6 +32,10 @@ struct Insert {
     }
 };
 int minutes(int t) { return 60*(t/100)+t%100; }
+std::optional<int> slack(int t) {
+    if (t==NULLSLACKOFFSET) return std::nullopt;
+    return minutes(t);
+}
 void convert(sqlite3* db) {
     const auto h=get_tide_db_header();
     require(h.number_of_records==8064 && h.constituents==176 && h.start_year==1700 &&
@@ -73,7 +82,7 @@ void convert(sqlite3* db) {
         site(i,parent,get_datum(base.datum),scale*base.datum_offset,r.min_direction,r.max_direction,
              minutes(r.min_time_add),minutes(r.max_time_add),scale*r.min_level_add,scale*r.max_level_add,
              r.min_level_multiply?r.min_level_multiply:1.,r.max_level_multiply?r.max_level_multiply:1.,
-             minutes(r.flood_begins),minutes(r.ebb_begins));
+             slack(r.flood_begins),slack(r.ebb_begins));
         if (!sub) for (int c=0;c<176;++c) if (r.amplitude[c]>0)
             term(i,c,r.amplitude[c]*scale,r.epoch[c]);
     }

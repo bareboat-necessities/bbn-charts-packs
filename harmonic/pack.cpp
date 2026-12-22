@@ -21,6 +21,9 @@ void verify(const fs::path& path) {
         AND (SELECT count(*) FROM stations WHERE product=4)=3349
         AND (SELECT count(*) FROM stations WHERE product=5)=4715
         AND (SELECT count(*) FROM stations WHERE subordinate)=3979
+        AND (SELECT count(*) FROM harmonic_sites WHERE rise IS NULL AND fall IS NULL)=6141
+        AND (SELECT count(*) FROM harmonic_sites JOIN stations USING(id)
+             WHERE product=5 AND subordinate AND rise IS NOT NULL AND fall IS NOT NULL)=1923
         AND (SELECT count(*) FROM terms)=101539
         AND (SELECT count(*) FROM annual)=70576
         AND NOT EXISTS(SELECT 1 FROM harmonic_sites h WHERE NOT EXISTS(SELECT 1 FROM terms t WHERE t.base=h.base))
