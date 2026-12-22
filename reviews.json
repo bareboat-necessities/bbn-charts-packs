@@ -4808,7 +4808,42 @@
         "copernicus-dem"
       ]
     },
-    "platform_reports": {},
-    "packs": {}
+    "platform_reports": {
+      "linux-amd64": "https://github.com/bareboat-necessities/bbn-chartplotter/actions/runs/51005144631/job/157474798613",
+      "linux-arm64": "https://github.com/bareboat-necessities/bbn-chartplotter/actions/runs/51005144631/job/157474798672",
+      "windows-amd64": "https://github.com/bareboat-necessities/bbn-chartplotter/actions/runs/51005144631/job/157474798601",
+      "windows-arm64": "https://github.com/bareboat-necessities/bbn-chartplotter/actions/runs/51005144631/job/157474798520"
+    },
+    "packs": {
+      "peru-raster": {
+        "review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/b34ea81ec72c1459303f3c965cfa0eed125cbc1e/docs/results/reader-66ebf8f.md",
+        "input_sha256": "b051a9e53f0a3017a1dc96903b02d8a5a2f3278a59481233a26245ae0ebdb6b6",
+        "sources": {
+          "catalogues": [
+            "https://www.dhn.mil.pe/portal/cartas-raster",
+            "https://www.dhn.mil.pe/sehinav/index.php?seccion=carta_bsb"
+          ],
+          "page_0": "b4c7c29e14185e912ba2c43355b857c9439cc81f1a46c9e448178d2c33725138",
+          "page_1": "4137e232b2b92bffb91fa707a8947bfc0362f7e4abf46f3c6e7d44e4bde69c43"
+        },
+        "source_ids": [
+          "peru-instructions"
+        ]
+      },
+      "brazil-raster": {
+        "review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/b34ea81ec72c1459303f3c965cfa0eed125cbc1e/docs/results/reader-66ebf8f.md",
+        "input_sha256": "7ca8f27d242940961f526cc9388a82c659fc3bf17dd70bb573104c118c922dce",
+        "sources": {
+          "catalogues": [
+            "https://github.com/chartcatalogs/br_rnc_archive/releases/tag/2025-11-13"
+          ]
+        },
+        "source_ids": [
+          "brazil-instructions"
+        ]
+      }
+    },
+    "reference_sha256": "6959cb1c03328ef7298abef45917575071a1e973a6ff0655598be15845765bf2",
+    "reference_manifest_list_sha256": "5803755f1e4362af2d470a034d03d96e4550b573fdfd2794e5e25f64dcad4980"
   }
 }
