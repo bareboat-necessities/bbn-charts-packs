@@ -1,0 +1,86 @@
+[
+  {
+    "id": "osea-australia-east",
+    "generator": "07e99c68a67a63a5719e44c3d126195007f52336",
+    "revision": "20261222142849-2691f4b62e1b",
+    "sources": {
+      "australia": {
+        "generation": "3a1893f74dc64e19d1a443210ab7a0b5fefdae157a04ae330ecddace742d7d26",
+        "sha256": "52a0f409e95844ea380717a4c4bd3642c0a45d41807a46d61d2dd0ed85912d75",
+        "url": "https://github.com/bareboat-necessities/osm-chart-tiles/releases/download/tiles-australia-catalog-v6/catalog.json"
+      }
+    },
+    "input_sha256": "2691f4b62e1b0e14c7225a5558d341b380f9226efe996816c8e166a8126c327d",
+    "content_sha256": "828e6ba63e2a1b0fa4f1c8efcf8d60daf7e68fb742d8fa1c768833a885982aca",
+    "volumes": [
+      {
+        "name": "osea-australia-east.bbnpak.001",
+        "sha256": "d635d64667ff661176c03ba744ea5d02a551ddc1ebd2025adf65a243c59fede4",
+        "size": 504963764
+      }
+    ]
+  },
+  {
+    "id": "osea-australia-other",
+    "generator": "07e99c68a67a63a5719e44c3d126195007f52336",
+    "revision": "20261222143220-27eee1a9cea8",
+    "sources": {
+      "australia": {
+        "generation": "3a1893f74dc64e19d1a443210ab7a0b5fefdae157a04ae330ecddace742d7d26",
+        "sha256": "52a0f409e95844ea380717a4c4bd3642c0a45d41807a46d61d2dd0ed85912d75",
+        "url": "https://github.com/bareboat-necessities/osm-chart-tiles/releases/download/tiles-australia-catalog-v6/catalog.json"
+      }
+    },
+    "input_sha256": "27eee1a9cea85e066108cf1ddd3e81d932176625d37bb13d3391fd7f608ddb98",
+    "content_sha256": "ca7629f217613434ec3b94836ef705423032ad0955452e0acb99dd6e7136fe81",
+    "volumes": [
+      {
+        "name": "osea-australia-other.bbnpak.001",
+        "sha256": "8d222d8245eb1c852b97899ac39bca20edb61fd9e7359774c3aa6bd5dd1b9d66",
+        "size": 80268103
+      }
+    ]
+  },
+  {
+    "id": "osea-australia-west",
+    "generator": "07e99c68a67a63a5719e44c3d126195007f52336",
+    "revision": "20261222143034-ea78985f5842",
+    "sources": {
+      "australia": {
+        "generation": "3a1893f74dc64e19d1a443210ab7a0b5fefdae157a04ae330ecddace742d7d26",
+        "sha256": "52a0f409e95844ea380717a4c4bd3642c0a45d41807a46d61d2dd0ed85912d75",
+        "url": "https://github.com/bareboat-necessities/osm-chart-tiles/releases/download/tiles-australia-catalog-v6/catalog.json"
+      }
+    },
+    "input_sha256": "ea78985f584294999f4276c3a7446d87b3b13cbc046a918992a1e8457ce6844d",
+    "content_sha256": "bf02df0e942213211e384360874c87f1097fd60b37f371625cb21017281c4841",
+    "volumes": [
+      {
+        "name": "osea-australia-west.bbnpak.001",
+        "sha256": "36cbfee4ea8f79c5835f701c38c319c5cd0eddc1f8c5a5f22620390c24111ee3",
+        "size": 374306333
+      }
+    ]
+  },
+  {
+    "id": "osea-japan",
+    "generator": "07e99c68a67a63a5719e44c3d126195007f52336",
+    "revision": "20261222142626-46e62c4f54d2",
+    "sources": {
+      "japan": {
+        "generation": "68e5c35a10da83f3f912796e6b8fec1a81e0dfb16ebead7e73ffaabe19885b48",
+        "sha256": "b0dd2fc586bc79eaad0a1496c09bfe738f14bc2f25db9544f7757a1cc6d572fd",
+        "url": "https://github.com/bareboat-necessities/osm-chart-tiles/releases/download/tiles-japan-catalog-v6/catalog.json"
+      }
+    },
+    "input_sha256": "46e62c4f54d28af2d3dc1b3cec1a4f6b9b3e90287ccc4e46d298a26b1771d4b2",
+    "content_sha256": "cce6100bf321036f84105d47a451b4cdfaf3e1a8b78d7dc9bb911654b6a2bd62",
+    "volumes": [
+      {
+        "name": "osea-japan.bbnpak.001",
+        "sha256": "cb5f43dbc8f52065c8c439fc38bd4fdb36da8a7603a955dc858ab9e9354a99da",
+        "size": 876289845
+      }
+    ]
+  }
+]
