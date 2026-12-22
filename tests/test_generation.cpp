@@ -72,8 +72,14 @@ void rights() {
                     if (chart.at("collection")=="noaa")
                         check(needs("noaa-enc") && needs("noaa-public-download"),"Missing overlapped ENC review");
                     else check(needs("osea-v6"),"Missing overlapped OSEA review");
+                    if (chart.at("collection")=="australia")
+                        check(needs("ga-australia-2026") && needs("ga-perth-2026") && needs("gebco-2026"),
+                              "Missing Australian depth review in terrain halo");
                 }
             }
+            if (&review==&registry.at(pin) && pack.at("type")=="vector" && pack.at("collection")=="australia")
+                check(needs("ga-australia-2026") && needs("ga-perth-2026") && needs("gebco-2026"),
+                      "Missing Australian depth review");
             if (id.starts_with("noaa-"))
                 check(needs("noaa-enc") && needs("noaa-public-download"),"Missing recipient agreement review");
             if (id.starts_with("osea-"))

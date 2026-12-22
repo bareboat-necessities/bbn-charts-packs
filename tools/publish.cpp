@@ -230,6 +230,11 @@ void sourceApproval(const Json& item, const Json& review) {
         if (!sources.contains(group)) continue;
         needs("osea-v6");
         needs("osm-odbl");
+        if (std::string_view(group)=="australia") {
+            needs("ga-australia-2026");
+            needs("ga-perth-2026");
+            needs("gebco-2026");
+        }
         if (std::string_view(group)=="europe") {
             needs("pangaea-972152");
             needs("pangaea-972153");
@@ -800,6 +805,24 @@ void selftest() {
               {"terrain_sources",combined.at("terrain_sources")}};
     // A reviewed NOAA catalogue is sufficient for overlapping terrain.
     sourceApproval(combined,mixed);
+    // Same terrain ID, different overlap. A matching OSEA digest alone is
+    // insufficient when the acquisition halo includes Australian bathymetry.
+    {
+        auto au=mixed;
+        auto coastal=combined;
+        coastal["sources"]["australia"]={{"sha256",hash}};
+        au["source_reviews"]["osea-v6"]["catalogue_sha256"]["australia"]=hash;
+        auto& sources=au["source_requirements"]["osea-japan-3d"];
+        auto& build=au["packs"]["osea-japan-3d"];
+        build["sources"]=coastal.at("sources");
+        for (const char* key:{"ga-australia-2026","ga-perth-2026","gebco-2026"}) {
+            reject([&]{sourceApproval(coastal,au);});
+            au["source_reviews"][key]=record;
+            sources.push_back(key);
+            build["source_ids"]=sources;
+        }
+        sourceApproval(coastal,au);
+    }
     auto changedCatalogue=combined;
     changedCatalogue["sources"]["noaa"]["active_sha256"]=std::string(64,'d');
     reject([&]{sourceApproval(changedCatalogue,mixed);});

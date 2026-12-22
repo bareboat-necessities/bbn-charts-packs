@@ -39,3 +39,17 @@ Approve derivatives sourced exclusively from the [GEBCO 2026 public grid](https:
 ## Australia Other
 
 [Native build and verification](https://github.com/bareboat-necessities/bbn-charts-packs/actions/runs/50972692471/job/157363015463) used the Australia snapshot above. All 3,582 eligible charts were assigned across the collection. This region selected 261 charts spanning five usage bands and 5,702 features. The prepared and relocated inventory JSON files matched byte for byte. All five visual comparisons matched. The report recorded 36,059,299 compressed bytes, 43,988,184 installed bytes, 0.45 s installation and 0.16 s verification on hosted Linux amd64. No physical Pi performance is implied.
+
+## Australian OSEA v6 inputs on 22 December
+
+The [Australian catalogue](https://github.com/bareboat-necessities/osm-chart-tiles/releases/download/tiles-australia-catalog-v6/catalog.json) with SHA-256 `1d0f29bdbe3798154d07c6ccd656db2c4d34375bf7805e247baf46ee4c9903fc` has 3,582 tiles. Its 414 depth references include 346 Australia-only, 53 Perth-only, 3 combining both grids and 12 GEBCO. All three layers are modeled and use mean sea level. They must stay out of navigation and safety calculations. The reader in [Chartplotter #233](https://github.com/bareboat-necessities/bbn-chartplotter/pull/233) accepted this catalogue and checked the source identifiers, bands, data hashes and datum against its modeled depth rules. The older reader at 187a0f4 rejected the depth references.
+
+[Geoscience Australia 250 m](https://ecat.ga.gov.au/geonetwork/srv/api/records/7ff1f558-8ef4-427b-9696-007b76aab2c6) and [Perth 30 m](https://ecat.ga.gov.au/geonetwork/srv/api/records/61a348f7-077f-476a-b8a2-b8e3feb2a304) list CC BY 4.0 for the compilations. The [GEBCO terms](https://www.gebco.net/data-products/gridded-bathymetry/terms-of-use) apply to the fallback grid. Keep the [credits, transformation description, warnings and disclaimers](../LICENSES/OSEA-NOTICES.md). This scope covers derived depth areas and contours in that catalogue. It excludes redistribution of individual survey inputs.
+
+| Layer | Upstream input SHA-256 recorded in the catalogue |
+| --- | --- |
+| AusBathyTopo Australia | `4f1409ce9edcd451a850611791c300eeb383d905ce48fa1823a9b8ca5e6ddec6` |
+| AusBathyTopo Perth | `a8d2b62d9d530042c00d7520e09e57defe6109d00300fa34cf6dbcc40843aeb9` |
+| GEBCO 2026 | `145618156590f79021fb179084c5f03a958cf09ee3e5843dc30977ea87b8e7d2` |
+
+The input hashes above are catalogue declarations checked against Chartplotter. BBN downloads and verifies OSEA packages and depth companions. No independent download of the raw gridded surveys was used for this review. Publication still requires successful preparation and verification, exact build approval and native reader evidence. The same source decisions apply to terrain that uses an Australian overlap, including NOAA Pacific.

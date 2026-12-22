@@ -283,3 +283,22 @@ All four hosted native readers (Linux amd64 and arm64, Windows amd64 and arm64) 
 On a Linux amd64 development host, the C++ generator produced 29,515 ranges for all 15 masks at zoom 12. A local microbenchmark loaded four copies of the earlier per-worker ordered maps and one copy of the shared range vectors. Each process performed one million deterministic probes (MT19937 seed 1234, zoom 6–12, cycling through regions). Both returned 34,097 hits. Two alternating runs per implementation measured mean setup of 24.85 ms versus 3.88 ms, query time of 104.93 ms versus 55.03 ms, and peak process RSS of 14,646 KiB versus 7,864 KiB. This measures in-memory index operations only. Terrain source acquisition, SQLite tile decoding, rendering, contention and physical Raspberry Pi performance require separate measurements.
 
 The [pilot run 50930068124](https://github.com/bareboat-necessities/bbn-charts-packs/actions/runs/50930068124) passed native installation, recovery and rollback using 32 volumes in each of four build jobs. All four then stopped before source acquisition because the transferred compiler bundle lacked the bundled GEBCO grid. The subsequent workflow includes that grid and its bootstrap database beside the executables, and retains the terrain smoke test.
+
+## First two chart batches on 22 December
+
+[Hosted Linux amd64 run 51000870383](https://github.com/bareboat-necessities/bbn-charts-packs/actions/runs/51000870383) used generator `187a0f41`. These are CI measurements. No physical Raspberry Pi or public release was involved. Installation excludes network transfers. The table includes the verified candidates from [batch 1](https://github.com/bareboat-necessities/bbn-charts-packs/actions/runs/51000870383/job/157459283282) and [batch 2](https://github.com/bareboat-necessities/bbn-charts-packs/actions/runs/51000870383/job/157459283303).
+
+| Pack | Compressed bytes | Installed bytes | Install s | Verify s |
+|---|---:|---:|---:|---:|
+| noaa-east | 2370531199 | 3585476140 | 19.57 | 8.58 |
+| noaa-north | 1743184184 | 2467642115 | 13.35 | 8.25 |
+| osea-europe-finland | 1715465904 | 2333005802 | 10.23 | 5.13 |
+| osea-europe-norway | 1959622198 | 2641730970 | 11.99 | 6.26 |
+| osea-europe-southeast | 1181118955 | 1590069989 | 5.99 | 2.90 |
+| osea-europe-straits | 1634226942 | 2230560179 | 9.69 | 5.40 |
+| world-3d | 609305259 | 956655779 | 1.89 | 1.19 |
+| world-shapes | 1213267522 | 1293986611 | 2.66 | 1.13 |
+
+The six successful vector cases had identical prepared and installed inventory reports and 60 matching visual comparison hashes. The regional counts include shared charts. The world relief index held 349,525 tiles through zoom 9. Both world packs used Low, Medium, High and Full.
+
+Australia East failed during cache discovery after its upstream catalogue gained modeled depth companions. The forecast batch failed on Malakal Harbor (1841275). The six-station NOAA and CHS pilot in batch 1 passed separately. The full forecast export remains necessary.
