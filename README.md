@@ -6,7 +6,7 @@ This repository builds portable caches for [BBN Chartplotter](https://github.com
 
 **This product is not to be used for navigation.** Use official charts and publications for navigation. Check chart dates, survey quality, datum, prediction validity and each source's restrictions. OSEA is a community product. The EMODnet layer is for visual context and should never be used for navigation or safety at sea.
 
-**Tides and currents are for evaluation only.** BBN distributes these packs free of charge. Do not use predictions to determine safe passage or under-keel clearance. The current exporter uses NOAA CO-OPS. The [Canadian IWLS conditions](docs/redistribution.md#canadian-water-levels) apply separately to Canadian derivatives.
+**Tides and currents are for evaluation only.** BBN distributes these packs free of charge. Do not use predictions to determine safe passage or under-keel clearance. The current exporter uses NOAA CO-OPS. The [Canadian IWLS conditions](docs/redistribution.md#canadian-water-levels) apply separately to Canadian derivatives. **Bareboat Necessities** is the organization licensee for those derivatives. No commercial use, sale, profit or navigation is permitted for IWLS derivatives.
 
 | Collection | Chart selections | Terrain selections | Global |
 | --- | ---: | ---: | ---: |

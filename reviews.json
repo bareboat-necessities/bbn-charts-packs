@@ -1730,7 +1730,9 @@
         "decision": "conditional",
         "terms_url": "https://www.tides.gc.ca/en/licence-agreement",
         "scope": "Non-commercial, non-navigational IWLS derivatives only. No raw feed redistribution. No IWLS values in the current NOAA-only export.",
-        "conditions": "No sale or profit. Display the full CHS clause 10 notice prominently with the licensee name, Crown copyright and non-endorsement. Preserve metadata, monitor CHS terms and comply with termination and destruction obligations. Review the actual derivative before inclusion."
+        "conditions": "No sale or profit. Display the full CHS clause 10 notice prominently naming Bareboat Necessities as licensee, Crown copyright and non-endorsement. Preserve metadata, monitor CHS terms and comply with termination and destruction obligations. Review the actual derivative before inclusion.",
+        "licensee": "Bareboat Necessities",
+        "notice_template_sha256": "3fc9ef6804e3bbdce20ce111fa816eab642fff27d2d489ffcf9e00e43b21eca5"
       },
       "xtide": {
         "decision": "excluded",

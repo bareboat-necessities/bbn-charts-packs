@@ -34,6 +34,8 @@ const std::string marker = [] {
 
 BBN distributes these unofficial packs free of charge for evaluation. Do not use tides, currents or water levels to determine safe passage or under-keel clearance. Consult official publications for safety at sea.
 
+**Canadian IWLS derivatives only.** The organization licensee is **Bareboat Necessities**. No commercial use, sale, profit or navigation. Canadian Hydrographic Service data remain subject to Crown copyright. No government endorsement is implied. See the [Canadian water level conditions](https://github.com/bareboat-necessities/bbn-charts-packs/blob/main/docs/redistribution.md#canadian-water-levels).
+
 Charts, terrain and predictions may be incomplete or outdated. Consult current official charts, corrections and local warnings. No source agency endorses BBN. This distribution does not satisfy federal chart carriage requirements.
 
 Read the matching manifest for the exact data sources, transformations, revision, attribution and validity. Preserve the notices under LICENSES when sharing. [Source credits and terms](https://github.com/bareboat-necessities/bbn-charts-packs/tree/main/LICENSES).
@@ -618,11 +620,25 @@ void inventory(const fs::path& folder) {
     consistent(built);
 }
 
+std::string iwlsNotice(std::string text, const std::string& licensee) {
+    constexpr std::string_view slot="[insert User's name or corporate name]";
+    auto pos=text.find(slot);
+    check(licensee=="Bareboat Necessities" && pos!=text.npos && text.rfind(slot)==pos,
+          "Invalid CHS licensee or notice template");
+    return text.replace(pos,slot.size(),licensee);
+}
+
 void selftest() {
     auto reject = [](auto test) {
         try { test(); } catch (const std::exception&) { return; }
         throw std::runtime_error("Publication safety check accepted an invalid candidate");
     };
+    const auto chs=readJson(bbnpack::root()/"reviews.json").at(pin()).at("source_reviews").at("chs-iwls");
+    const auto licensee=field(chs,"licensee");
+    check(marker.find("This product is not to be used for navigation.")!=marker.npos &&
+          marker.find(licensee)!=marker.npos && iwlsNotice("[insert User's name or corporate name]",licensee)==licensee,
+          "Missing warning or Canadian licensee");
+    reject([&]{iwlsNotice("missing name",licensee);});
     Json forecast{{"sources",{{"provider","NOAA"}}},{"forecast_days",1u},{"valid_from",100u},{"expires",86500u}};
     currentHydro(forecast,100);
     reject([&]{ currentHydro(forecast,99); });
@@ -785,6 +801,14 @@ void selftest() {
 } // namespace
 
 int publish(int argc, char** argv) {
+    if (argc==4 && std::string_view(argv[2])=="iwls-notice") {
+        const auto chs=readJson(bbnpack::root()/"reviews.json").at(pin()).at("source_reviews").at("chs-iwls");
+        check(bbnpack::sha256(argv[3])==field(chs,"notice_template_sha256"),
+              "Changed CHS clause 10 notice. Review the current agreement.");
+        std::ifstream file(argv[3],std::ios::binary);
+        std::cout<<iwlsNotice(std::string(std::istreambuf_iterator<char>(file),{}),field(chs,"licensee"));
+        return 0;
+    }
     check(argc == 3 || (argc == 5 && std::string(argv[3]) == "--folder"),
           "Usage: publish inventory|reviewed|check|upload|promote|maintain|selftest [--folder DIR]");
     const std::string op = argv[2];

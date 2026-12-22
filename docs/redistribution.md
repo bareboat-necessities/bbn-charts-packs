@@ -100,11 +100,17 @@ Each report below matched the reviewed catalogue, assigned every eligible chart 
 
 **This product is not to be used for navigation.**
 
+**Organization licensee for IWLS derivatives — Bareboat Necessities**
+
+Bareboat Necessities distributes BBN packs free of charge on GitHub. Canadian Hydrographic Service (CHS) data belong to the Crown in right of Canada. Their incorporation conveys no copyright to recipients and implies no endorsement by CHS, Fisheries and Oceans Canada or the Crown. Canadian derivatives are solely for non-commercial evaluation and must never be sold, used for profit or used to navigate.
+
 The [CHS web services](https://www.tides.gc.ca/en/web-services-offered-canadian-hydrographic-service) and the open station inventory are distinct. The inventory supplies station names and positions. It grants no rights over IWLS time series. The current NOAA forecast pack contains no IWLS values.
 
 BBN offers the packs on GitHub at no charge. The [CHS licence](https://www.tides.gc.ca/en/licence-agreement) addresses non-profit derivatives in clause 10. A qualifying IWLS derivative must have no commercial purpose, sale, profit or navigational use. Free hosting alone does not establish those conditions. Keep Canadian values out of navigation calculations and safety guidance. Do not redistribute raw feeds or grant third parties rights to Crown data under the software licence.
 
-For an IWLS derivative, use the complete prescribed clause 10 notice with the actual licensee's name. Show it prominently on the product and its release page. Preserve the Crown copyright, CHS credit and non-endorsement text. Preserve source metadata, datums, quality, collection dates and validity. Monitor CHS notices. If CHS terminates the licence, stop distribution and destroy the licensee's data copies within 15 days, including stored builds and releases. Restrictions survive termination.
+For an IWLS derivative, use the complete prescribed clause 10 notice naming Bareboat Necessities. Show it prominently on the product and its release page. Preserve the Crown copyright, CHS credit and non-endorsement text. Preserve source metadata, datums, quality, collection dates and validity. Monitor CHS notices. If CHS terminates the licence, stop distribution and destroy the licensee's data copies within 15 days, including stored builds and releases. Restrictions survive termination.
+
+The release warning is a summary. To prepare the mandatory product notice, save the four paragraphs of the [official clause 10 template](https://www.tides.gc.ca/en/licence-agreement) with its name placeholder intact. Use UTF-8, LF, a blank line between paragraphs, a final newline and no enclosing quotation marks. Run `native/bbn-pack publish iwls-notice clause10.txt > CHS-NOTICE.txt`. The tool verifies the reviewed template SHA-256 and inserts the organization from the source record. A change to the template requires review. Generating the notice neither accepts terms nor enables publication.
 
 ### Other sources
 
