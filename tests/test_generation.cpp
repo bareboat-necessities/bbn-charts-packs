@@ -2,6 +2,7 @@
 #include "audit.hpp"
 #include "visual.hpp"
 
+#include <algorithm>
 #include <cstdlib>
 #include <iostream>
 
@@ -33,6 +34,15 @@ void rights() {
     for (const auto& [id,pack]:packs.items()) {
         const auto& inputs=required.at(id);
         check(inputs.is_array() && !inputs.empty(),"Missing source requirements");
+        const auto needs=[&](const char* name) {
+            return std::find(inputs.begin(),inputs.end(),name)!=inputs.end();
+        };
+        if (id.starts_with("noaa-"))
+            check(needs("noaa-enc") && needs("noaa-public-download"),"Missing recipient agreement review");
+        if (id.starts_with("osea-"))
+            check(needs("osea-v6") && needs("osmshp"),"Missing base geography review");
+        if (id.starts_with("osea-europe-") || id.starts_with("osea-africa-"))
+            check(needs("pangaea-972152") && needs("pangaea-972153"),"Missing depth supplement review");
         for (const auto& key:inputs) {
             const auto& record=decisions.at(key.get<std::string>());
             check(record.at("terms_url").get<std::string>().starts_with("https://") &&
@@ -42,6 +52,21 @@ void rights() {
     for (const auto& [id,record]:review.at("packs").items()) {
         check(record.at("source_ids")==required.at(id) && !record.at("sources").empty(),
               "Approval lacks exact source evidence");
+        if (record.at("sources").contains("noaa"))
+            check(decisions.at("noaa-public-download").at("decision")=="approved",
+                  "Overlapping ENC data requires recipient agreement review");
+        if (id.starts_with("osea-")) {
+            const auto& digests=decisions.at("osea-v6").at("catalogue_sha256");
+            for (const auto& [region,source]:record.at("sources").items())
+                check(digests.at(region)==source.at("sha256"),"Unreviewed OSEA catalogue");
+        }
+        if (id.ends_with("-3d")) {
+            const auto& layers=record.at("terrain_sources");
+            check(layers.is_array() && !layers.empty(),"Missing terrain evidence");
+            for (const auto& layer:layers)
+                check((layer.at(0)=="GEBCO" && layer.at(1)=="2026") ||
+                      (id!="world-3d" && layer.at(0)=="NOAA CRM"),"Unreviewed relief input");
+        }
         for (const auto& key:required.at(id))
             check(decisions.at(key.get<std::string>()).at("decision")=="approved","Unresolved rights");
     }

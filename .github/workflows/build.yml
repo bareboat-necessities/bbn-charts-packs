@@ -32,7 +32,9 @@ permissions:
   contents: read
 concurrency:
   group: native-pack-cohort-${{ github.ref }}-${{ (inputs.publish || github.event_name == 'schedule') && 'release' || inputs.selection }}
-  cancel-in-progress: ${{ github.event_name != 'schedule' && !inputs.publish }}
+  # Preserve the active evidence run when reviews arrive. Only the newest PR
+  # revision waits in this group. Fast validation still cancels stale runs.
+  cancel-in-progress: ${{ github.event_name != 'pull_request' && github.event_name != 'schedule' && !inputs.publish }}
 
 jobs:
   plan:
