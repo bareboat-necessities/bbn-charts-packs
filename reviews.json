@@ -8652,6 +8652,25 @@
           "nied-gttm-2020",
           "gebco-2026"
         ]
+      },
+      "world-3d": {
+        "review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/f344b2ac3464fd9e6507eaf637832fff5e298718/docs/results/world-3d-967.md",
+        "input_sha256": "2894e227f6f8906bcaca5954ce47bab1e2e11bcf8ebf6fde0453fd5c01398510",
+        "sources": {
+          "maximum_zoom": 9,
+          "refresh_week": "2026-W52",
+          "world_grid": "GEBCO_2026"
+        },
+        "source_ids": [
+          "gebco-2026"
+        ],
+        "terrain_sources": [
+          [
+            "GEBCO",
+            "2026",
+            "Approximate mean sea level"
+          ]
+        ]
       }
     },
     "reference_sha256": "d45eded31abaefb85298b865f571781d61418e53fb1b39bed7eed4a5cdcebaaf",
