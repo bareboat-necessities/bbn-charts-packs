@@ -10,6 +10,11 @@ xvfb-run -a -s "-screen 0 1280x800x24 -noreset" "$root/native/bbn-pack" build --
 if [[ -s report/unchanged && ${#mode[@]} == 1 ]]; then exit 0; fi
 test -s "report/$id.manifest.json"
 cmp "report/$id.manifest.json" "dist/$id.manifest.json"
+# The native round trip exercises acceptance. Test the two denial paths
+# against this same manifest before a release can be staged.
+if [[ -s report/noaa.time ]]; then
+    bash "$root/ci/noaa-consent.sh" "$root/bin/chartplotter" "$root/LICENSES/NOAA-ENC.txt" "$PWD/dist/$id.manifest.json"
+fi
 if [[ $GITHUB_EVENT_NAME == pull_request ]]; then
     if [[ $id == *-raster ]]; then
         /usr/bin/time -f 'wall=%e rss_kib=%M reads=%I writes=%O' -o report/install.time \
