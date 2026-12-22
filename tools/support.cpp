@@ -276,8 +276,13 @@ Json verifyHydro(const fs::path& directory,int days) {
     Json counts = Json::object();
     Statement groups(db,"SELECT product,count(*) FROM stations GROUP BY product");
     while (groups.next()) counts[std::to_string(groups.integer(0))] = groups.integer(1);
-    if (counts.size()!=2 || !counts.contains("0") || !counts.contains("1"))
+    const bool canadian=counts.contains("2");
+    if (counts.size()!=(canadian?3:2) || !counts.contains("0") || !counts.contains("1"))
         throw std::runtime_error("Incomplete hydrographic catalogue");
+    if (canadian && (sha256(directory/"CHS-NOTICE.txt")!=iwlsNoticeHash ||
+        scalar(db,"SELECT count(*) FROM stations s LEFT JOIN products p ON p.station=s.id AND p.kind=0 "
+                  "WHERE s.product=2 AND (s.subordinate<>0 OR p.path IS NULL OR p.path NOT LIKE 'canada/%')")))
+        throw std::runtime_error("Incomplete IWLS database or notice");
     const auto unavailable = scalar(db,"SELECT count(*) FROM unavailable");
     if (scalar(db,R"(
         SELECT count(*) FROM stations s
@@ -305,12 +310,12 @@ Json verifyHydro(const fs::path& directory,int days) {
     if (scalar(db,R"(
         SELECT count(DISTINCT s.product) FROM stations s
         LEFT JOIN unavailable u ON s.id=u.station WHERE u.station IS NULL
-    )")!=2) throw std::runtime_error("No usable tide or current products");
+    )")!=static_cast<std::int64_t>(counts.size())) throw std::runtime_error("No usable tide or current products");
     Statement files(db,"SELECT path,bytes,start,end,checksum FROM files");
     std::int64_t begin{},end=INT64_MAX;
     while (files.next()) {
         const auto path=files.text(0);
-        if (path!=std::format("noaa/{:016x}.bin",std::bit_cast<std::uint64_t>(files.integer(4))) ||
+        if (path!=std::format("{}/{:016x}.bin",canadian && path.starts_with("canada/")?"canada":"noaa",std::bit_cast<std::uint64_t>(files.integer(4))) ||
             files.integer(2)<=0 || files.integer(3)<=files.integer(2) ||
             files.integer(1)<32 || files.integer(1)>2*1024*1024 ||
             files.integer(1)%16 || (files.integer(1)/16-1)*600!=files.integer(3)-files.integer(2) ||
@@ -342,8 +347,14 @@ Json verifyHydro(const fs::path& directory,int days) {
         if (events.integer(1)!=3) throw std::runtime_error("Invalid event product");
         checkProduct(path,events.integer(2),1u<<18);
     }
-    return {{"station_counts",counts},{"unavailable",unavailable},{"forecast_days",days},
+    Json result={{"station_counts",counts},{"unavailable",unavailable},{"forecast_days",days},
             {"valid_from",begin},{"expires",end},{"hydro_provider","NOAA CO-OPS"},{"tide_datum","MLLW"}};
+    if (canadian) {
+        result["hydro_provider"]="NOAA CO-OPS + CHS IWLS";
+        result["iwls_datum"]="station datum";
+        result["iwls_quality"]={{"qcFlagCode","2"},{"reviewed",false},{"units","m"},{"clock","UTC"}};
+    }
+    return result;
 }
 
 Json prepareSupport(const fs::path& binary,const fs::path& cache,const Json& item) {
@@ -358,7 +369,32 @@ Json prepareSupport(const fs::path& binary,const fs::path& cache,const Json& ite
             if (sha256(snapshot/(product+".json"))!=sources.at(product).at("sha256").get<std::string>())
                 throw std::runtime_error("Changed station inventory "+product);
         run({exporter,cache.string(),"hydro-snapshot",std::to_string(days),snapshot.string()});
-        return verifyHydro(cache/"hydro",days);
+        const auto& iwls=sources.at("iwls");
+        if (sha256(snapshot/"iwls.json")!=iwls.at("sha256").get<std::string>())
+            throw std::runtime_error("Changed IWLS station inventory");
+        fs::copy_file(iwlsNoticePath(),cache/"hydro/CHS-NOTICE.txt");
+        run({exporter,cache.string(),"iwls-snapshot",std::to_string(days),snapshot.string()});
+        auto result=verifyHydro(cache/"hydro",days);
+        auto db=openReadOnly(cache/"hydro/hydro.sqlite");
+        std::map<std::string,std::string> expected;
+        std::ifstream input(snapshot/"iwls.json");
+        const auto stations=Json::parse(input);
+        for (const auto& row:stations)
+            for (const auto& ts:row.at("timeSeries"))
+                if (ts.at("code")=="wlp" && ts.at("owner")=="CHS-SHC")
+                    expected.emplace(row.at("code").get<std::string>(),
+                        row.at("id").get<std::string>()+"/"+ts.at("id").get<std::string>());
+        Statement canadian(db,"SELECT external,reference FROM stations WHERE product=2");
+        while (canadian.next()) {
+            const auto entry=expected.find(canadian.text(0));
+            if (entry==expected.end() || entry->second!=canadian.text(1))
+                throw std::runtime_error("Unexpected Canadian station or prediction series");
+            expected.erase(entry);
+        }
+        if (!expected.empty()) throw std::runtime_error("Missing Canadian stations");
+        if (result.at("station_counts").at("2")!=iwls.at("stations"))
+            throw std::runtime_error("Incomplete Canadian coverage");
+        return result;
     }
     if (id!="world-shapes" && !id.ends_with("-3d")) throw std::runtime_error("Unsupported support pack");
     const auto cli = [&](std::vector<std::string> args) {

@@ -171,6 +171,8 @@ void checkTerrainCoverage(const Json& item) {
         check(item.at(key)==value, "Terrain coverage mismatch for "+key);
 }
 
+std::string canadianNotice();
+
 void candidate(const Json& item) {
     validateFormat(item);
     check(field(item,"generator")==pin(), "Mismatched compiler");
@@ -240,8 +242,18 @@ void sourceApproval(const Json& item, const Json& review) {
         check(sources.at("world_grid")=="GEBCO_2026" &&
               item.at("terrain_sources")==Json::array({Json::array({"GEBCO","2026","Approximate mean sea level"})}),
               "Worldwide relief contains unreviewed inputs");
-    if (id=="tides-currents")
-        check(item.at("hydro_provider")=="NOAA CO-OPS", "Unreviewed hydro provider");
+    if (id=="tides-currents") {
+        needs("noaa-coops");
+        needs("chs-iwls");
+        check(sources.contains("iwls"),"Missing IWLS inventory");
+        const auto& ca=sources.at("iwls");
+        check(item.at("hydro_provider")=="NOAA CO-OPS + CHS IWLS" &&
+              field(ca,"url")==bbnpack::iwlsStations && ca.at("series")=="wlp" && ca.at("owner")=="CHS-SHC" &&
+              ca.at("licensee")=="Bareboat Necessities" && field(ca,"notice_sha256")==bbnpack::iwlsNoticeHash &&
+              item.at("station_counts").at("2")==ca.at("stations") && ca.at("stations").get<int>()>0 &&
+              item.at("iwls_datum")=="station datum" && field(item,"disclosure").starts_with(canadianNotice()),
+              "Missing Canadian coverage, source identity or licence notice");
+    }
     check(review.at("packs").contains(id), "No reviewed build for "+id);
     const auto& approval=review.at("packs").at(id);
     check(approval.at("sources")==sources && approval.at("source_ids")==required &&
@@ -320,8 +332,18 @@ std::string resource(const Json& object) {
     return "/" + std::to_string(id);
 }
 
+std::string canadianNotice() {
+    std::ifstream f(bbnpack::iwlsNoticePath(),std::ios::binary);
+    return std::string(std::istreambuf_iterator<char>(f),{});
+}
+std::string releaseBody(const std::string& tag) {
+    if (tag.starts_with("tides-currents-v1-"))
+        return "## Canadian IWLS predictions\n\n"+canadianNotice()+"\n"+marker;
+    return marker;
+}
+
 void managed(const Json& info, const std::string& expected) {
-    check(info.at("tag_name") == expected && info.at("body") == marker,
+    check(info.at("tag_name") == expected && info.at("body") == releaseBody(expected),
           "Refusing to modify an unmanaged release " + expected);
 }
 
@@ -344,7 +366,7 @@ Json findRelease(const std::string& name) {
 }
 
 Json draft(const std::string& name) {
-    auto info = api("", {"-f", "tag_name=" + name, "-f", "body=" + marker,
+    auto info = api("", {"-f", "tag_name=" + name, "-f", "body=" + releaseBody(name),
                          "-F", "draft=true", "-f", "make_latest=false"});
     managed(info, name);
     check(info.at("draft") == true, "New release is not a draft");
@@ -528,7 +550,7 @@ void promote(const Index& changes, const std::map<std::string, fs::path>& files)
 
 bool obsolete(const Json& release, const Index& current, const Index& previous,
               const std::set<std::string>& retained) {
-    if (!release.contains("body") || release.at("body") != marker) return false;
+    if (!release.contains("body") || release.at("body") != releaseBody(field(release,"tag_name"))) return false;
     const auto name = field(release, "tag_name");
     static const std::regex pattern("([a-z0-9-]+)-v1-([0-9]{14}-[a-f0-9]{12})");
     std::smatch parsed;
@@ -639,6 +661,8 @@ void selftest() {
           marker.find(licensee)!=marker.npos && iwlsNotice("[insert User's name or corporate name]",licensee)==licensee,
           "Missing warning or Canadian licensee");
     reject([&]{iwlsNotice("missing name",licensee);});
+    check(releaseBody("tides-currents-v1-test").find(canadianNotice())!=std::string::npos &&
+          releaseBody("world-shapes-v1-test")==marker,"Incorrect notice scope");
     Json forecast{{"sources",{{"provider","NOAA"}}},{"forecast_days",1u},{"valid_from",100u},{"expires",86500u}};
     currentHydro(forecast,100);
     reject([&]{ currentHydro(forecast,99); });

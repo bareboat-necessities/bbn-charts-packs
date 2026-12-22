@@ -9,6 +9,13 @@
 namespace bbnpack {
 const std::filesystem::path& root();
 std::string sha256(const std::filesystem::path& file);
+inline constexpr std::string_view iwlsStations="https://api-iwls.dfo-mpo.gc.ca/api/v1/stations?time-series-code=wlp";
+inline constexpr std::string_view iwlsNoticeHash="909a9631b21f7f83c4472acdedb84a415815daa47d57b3bf33357df656e684a2";
+inline const std::filesystem::path& iwlsNoticePath() {
+    static const auto path=root()/"docs/CHS-NOTICE.txt";
+    if (sha256(path)!=iwlsNoticeHash) throw std::runtime_error("Changed CHS attribution");
+    return path;
+}
 // BBN publisher assent covers this exact display text. Changes require review.
 inline constexpr std::string_view encOriginalTermsSha256 = "27b503af0727216809c8cc9cd73a8895073f43535f4e1bdba8b0b14c599f848f";
 inline constexpr std::string_view encTerms = "https://charts.noaa.gov/ENCs/Agreement.shtml";

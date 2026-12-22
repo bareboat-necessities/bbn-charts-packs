@@ -149,6 +149,20 @@ Snapshot snapshot(const Json& index, const Json& item, const fs::path& work) {
     } else if (type == "terrain") data.sources["maximum_zoom"] = terrainZoom();
     if (type == "hydro") {
         data.sources["forecast_days"] = forecastDays();
+        const auto iwls=work/"iwls.json";
+        fetch(std::string(iwlsStations),iwls,16u<<20);
+        const auto rows=readJson(iwls);
+        if (!rows.is_array()) throw std::runtime_error("Invalid IWLS catalogue");
+        Ids stations;
+        for (const auto& row:rows)
+            for (const auto& ts:row.at("timeSeries"))
+                if (ts.at("code")=="wlp" && ts.at("owner")=="CHS-SHC" &&
+                    !stations.insert(row.at("code").get<std::string>()).second)
+                    throw std::runtime_error("Duplicate IWLS prediction station");
+        if (stations.empty()) throw std::runtime_error("No CHS predictions");
+        data.sources["iwls"]={{"url",iwlsStations},{"sha256",sha256(iwls)},{"stations",stations.size()},
+            {"series","wlp"},{"owner","CHS-SHC"},{"licensee","Bareboat Necessities"},
+            {"terms_url","https://www.tides.gc.ca/en/licence-agreement"},{"notice_sha256",iwlsNoticeHash}};
         for (const std::string product : {"tidepredictions", "currentpredictions"}) {
             const auto url = "https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations.json?type=" + product;
             const auto path = work / (product + ".json");
@@ -324,6 +338,9 @@ void build(const Options& opts) {
     if (opts.id == "peru-raster")
         item["disclosure"] = "Marina de Guerra del Peru, DHN and SEHINAV. No commercial reproduction, compilation or transaction in whole or in part. "
             "Check https://www.dhn.mil.pe/portal/cartas-raster and https://www.dhn.mil.pe/sehinav/index.php?seccion=carta_raster. Not for navigation.";
+    if (data.sources.contains("iwls"))
+        item["disclosure"]=contents(iwlsNoticePath())+"\nNot for navigation. Non-commercial evaluation only. No sale or profit. "
+            "Canadian levels use the station datum. Do not combine with NOAA MLLW or use for safety decisions.";
     item["notice_sha256"] = Json::object();
     if (item.at("type") != "virtual")
         for (const auto& notice : fs::directory_iterator(root()/"LICENSES"))

@@ -1,4 +1,4 @@
-// Non-publishing NOAA pilot. Only aggregate measurements may leave this job.
+// Non-publishing NOAA and CHS pilot. Only aggregate measurements may leave this job.
 #include "generation.hpp"
 #include "package.hpp"
 #include "support.hpp"
@@ -31,16 +31,28 @@ int main(int argc, char** argv) try {
     const auto initial = work.path/"installed", moved = work.path/"海 relocated";
     const auto start = Clock::now();
     bbnpack::run({argv[2],cache,"hydro-pilot","90"});
+    const auto inventory=work.path/"iwls.json";
+    bbnpack::fetch(std::string(bbnpack::iwlsStations),inventory,16u<<20);
+    Json sites=Json::array();
+    const auto stations=readJson(inventory);
+    for (const auto& row:stations)
+        if (row.at("code")=="00490" || row.at("code")=="04315") sites.push_back(row);
+    if (sites.size()!=2) throw std::runtime_error("Canadian pilot inventory changed");
+    writeText(inventory,sites.dump());
+    fs::copy_file(bbnpack::iwlsNoticePath(),cache/"hydro/CHS-NOTICE.txt");
+    bbnpack::run({argv[2],cache,"iwls-snapshot","90",work.path});
     const auto exported = Clock::now();
     auto details = bbnpack::verifyHydro(cache/"hydro",90);
-    if (details.at("station_counts")!=Json{{"0",2},{"1",2}} || details.at("unavailable")!=0)
-        throw std::runtime_error("Incomplete NOAA pilot");
+    if (details.at("station_counts")!=Json{{"0",2},{"1",2},{"2",2}} || details.at("unavailable")!=0)
+        throw std::runtime_error("Incomplete NOAA and IWLS pilot");
     auto meta = catalogue().at("tides-currents");
     std::string generator;
     std::ifstream(bbnpack::root()/"generator.sha") >> generator;
     meta.update(details);
     meta.update({{"revision","pilot-only"},{"generator",generator},{"compatibility","bbn-cache-1"},
-                 {"sources",{{"pilot","NOAA CO-OPS"}}},{"attribution","NOAA CO-OPS. Test only. Unsafe for navigation."}});
+                 {"sources",{{"pilot","NOAA CO-OPS + CHS IWLS"}}},{"attribution","NOAA CO-OPS and CHS IWLS. Bareboat Necessities. Not for navigation."}});
+    std::ifstream notice(bbnpack::iwlsNoticePath());
+    meta["disclosure"]=std::string(std::istreambuf_iterator<char>(notice),{});
     const auto manifest = bbnpack::package(cache,meta,output,9,8192);
     const auto packed = Clock::now();
     if (manifest.at("volumes").size()<2) throw std::runtime_error("Expected split forecast volumes");
@@ -59,7 +71,7 @@ int main(int argc, char** argv) try {
     rusage usage{};
     if (getrusage(RUSAGE_CHILDREN,&usage)) throw std::runtime_error("Missing hydro resource usage");
     auto seconds=[](auto d){return std::chrono::duration<double>(d).count();};
-    std::cout << Json{{"pilot","NOAA CO-OPS"},{"forecast_days",90},{"stations",details.at("station_counts")},
+    std::cout << Json{{"pilot","NOAA CO-OPS + CHS IWLS"},{"forecast_days",90},{"stations",details.at("station_counts")},
         {"compressed_bytes",manifest.at("compressed_size")},{"installed_bytes",manifest.at("installed_size")},
         {"volumes",manifest.at("volumes").size()},{"acquire_and_prepare_s",seconds(exported-start)},
         {"verify_and_package_s",seconds(packed-exported)},{"install_s",seconds(installed-beforeInstall)},

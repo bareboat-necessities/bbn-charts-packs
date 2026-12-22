@@ -21,6 +21,16 @@ The default regional zoom-12 and global zoom-9 masks contain 27,107 merged range
 
 The regional export defaults to zoom 12. `BBN_TERRAIN_ZOOM` controls the level used for generation experiments. BBN still applies mutable chart surface information at display time and can sample other terrain for finer levels. The current exporter does not bake vector-derived depth adjustments into the heightfields. Full-scale coverage, seam comparisons, resource use, and higher-detail acceptance remain unverified.
 
+## Canadian IWLS predictions
+
+**This product is not to be used for navigation.** Bareboat Necessities provides this derivative for free, non-commercial evaluation. Read the [full CHS notice](CHS-NOTICE.txt) and [distribution conditions](redistribution.md#canadian-water-levels).
+
+Install `tides-currents` once. Start `chartplotter --offline --hydro-provider canada` and enable the tides layer to inspect Canadian values. The viewer identifies CHS and uses UTC. Canadian values are in metres relative to the station datum. Never add them to soundings or assume equivalence with NOAA MLLW. The viewer excludes this layer from own-boat station requests and navigation contexts.
+
+The compiler snapshots the [IWLS station catalogue](https://api-iwls.dfo-mpo.gc.ca/api/v1/stations?time-series-code=wlp) and selects only CHS-SHC wlp series. A station can publish predictions even without an operating gauge. The generator requests up to 30 days per segment at five-minute resolution. It checks timestamps, station and series identities, flags, overlap values and continuity before retaining every second sample. The accepted prediction metadata is quality code 2 and reviewed false. Unknown quality, missing samples or missing stations stop the build. The pack contains neither raw IWLS feeds nor live observations. Canadian stations use product 2 in the existing spatial database and the canada directory for checksummed series.
+
+The December 22 Linux amd64 pilot found 1,088 eligible stations in 1,149 records. Six live 30-day segments for Halifax and Tasiujaq yielded 12,961 ten-minute samples per station. A Canadian-only fixture occupied 115,885 bytes compressed and 456,353 bytes installed. It passed offline installation and verification after relocation. These figures exclude NOAA and other Canadian stations. The source files were fetched with curl using the workspace trust bundle because the local exporter did not trust the workspace proxy.
+
 ## Tides and currents
 
 `tides-currents` uses the [NOAA CO-OPS metadata API](https://api.tidesandcurrents.noaa.gov/mdapi/prod/) and [prediction API](https://api.tidesandcurrents.noaa.gov/api/prod/). The exporter requests 90 days by default. Set `BBN_HYDRO_DAYS` from 1 to 90 to evaluate shorter windows. Predictions are stored in the native hydro SQLite catalogue with relative, checksum-addressed sample files. Timestamps are Unix seconds in UTC, tide heights are metres above MLLW, and current vector components are metres per second.
@@ -50,12 +60,12 @@ The network-free `terrain_e2e` test takes the paths to `chartplotter` and `bbn-s
 
 An earlier Peru fixture also reopened every installed tile through BBN’s read-only terrain path. It decoded all 2,454 tiles with nonempty provenance in 0.109 s, using no local normalization. Generation applies the same `check-terrain` command after installation. The hydro tests also verify that offline lookups against an installed station pack leave the ordinary hydro cache directory absent on a fresh machine.
 
-### Live NOAA forecast pilot
+### Live NOAA and IWLS forecast pilot
 
-Run `native/hydro_e2e "$PWD/bin/chartplotter" "$PWD/bin/bbn-support-export"` from the repository root with the pinned Linux tools. Pull requests run it once in the world shapes job. This is a separate temporary installation. The test selects tide stations 1612340 and 1610367 and current stations ACT1616 and ACT0091 at bin 1 from the live catalogues. It requires both reference and subordinate products for 90 days. It verifies samples, splits the archive, removes the source, installs offline, relocates to a Unicode path and queries the four stations through Chartplotter with an empty writable cache.
+Run `native/hydro_e2e "$PWD/bin/chartplotter" "$PWD/bin/bbn-support-export"` from the repository root with the pinned Linux tools. Pull requests run it once in the world shapes job. This is a separate temporary installation. The test selects tide stations 1612340 and 1610367 and current stations ACT1616 and ACT0091 at bin 1 from the live catalogues. It also selects CHS water-level stations 00490 and 04315. It requires both NOAA reference and subordinate products for 90 days. It verifies samples, splits the archive, removes the source, installs offline, relocates to a Unicode path and checks the Canadian series and notice and queries the four NOAA stations through Chartplotter with an empty writable cache.
 
-The job saves measurements in `report/hydro.time`. The child memory figure is the largest child peak across phases. The job discards the forecast files and volumes. The four-station result cannot establish worldwide coverage, redistribution permission or physical Raspberry Pi performance. The cross-platform reader fixture uses synthetic forecasts for reproducibility.
+The job saves measurements in `report/hydro.time`. The child memory figure is the largest child peak across phases. The job discards the forecast files and volumes. The six-station result cannot establish worldwide coverage, redistribution permission or physical Raspberry Pi performance. The cross-platform reader fixture uses synthetic forecasts for reproducibility.
 
-Before deciding whether to rebuild, the generator hashes both NOAA station catalogues and records the configured forecast length and UTC refresh week. The exporter reads those exact downloaded catalogues. A changed inventory or prediction window invalidates the previous build, and an expired revision cannot be skipped as unchanged.
+Before deciding whether to rebuild, the generator hashes both NOAA station catalogues and the IWLS inventory and records the configured forecast length and UTC refresh week. The exporter reads those exact downloaded catalogues. A changed inventory or prediction window invalidates the previous build, and an expired revision cannot be skipped as unchanged.
 
 Production manifests record the common regular sample interval as `valid_from` and `expires` in UTC Unix seconds. Publication rejects sample data, incomplete windows, future start times and expired forecasts at upload and promotion. The availability of subordinate events is checked separately because their times vary by station.

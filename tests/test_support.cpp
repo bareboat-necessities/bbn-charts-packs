@@ -127,6 +127,22 @@ void hydro() {
     std::ofstream(fixture.path/"noaa/2-3.bin",std::ios::binary) << "fixture";
     check(verifyHydro(fixture.path,1).at("unavailable")==1);
     fixture.sql("hydro.sqlite",R"(
+        INSERT INTO stations VALUES(5,2,0,6,6);
+        INSERT INTO bounds VALUES(5,6,6,6,6);
+        INSERT INTO products VALUES(5,0,'canada/4f00c3653735bf83.bin');
+        INSERT INTO files VALUES('canada/4f00c3653735bf83.bin',2320,100,86500,5692764768481689475);
+    )");
+    fs::create_directory(fixture.path/"canada");
+    fs::copy_file(series,fixture.path/"canada"/series.filename());
+    std::ofstream(fixture.path/"CHS-NOTICE.txt") << "partial notice";
+    rejects([&]{(void)verifyHydro(fixture.path,1);});
+    fs::copy_file(iwlsNoticePath(),fixture.path/"CHS-NOTICE.txt",fs::copy_options::overwrite_existing);
+    auto combined=verifyHydro(fixture.path,1);
+    check(combined.at("station_counts").at("2")==1 && combined.at("iwls_datum")=="station datum");
+    fixture.sql("hydro.sqlite","UPDATE products SET path='noaa/4f00c3653735bf83.bin' WHERE station=5");
+    rejects([&]{(void)verifyHydro(fixture.path,1);});
+    fixture.sql("hydro.sqlite","UPDATE products SET path='canada/4f00c3653735bf83.bin' WHERE station=5");
+    fixture.sql("hydro.sqlite",R"(
         INSERT INTO stations VALUES(4,0,1,5,5);
         INSERT INTO bounds VALUES(4,5,5,5,5);
         INSERT INTO unavailable VALUES(4,'NOAA returned no MLLW high/low events for this window');
