@@ -246,6 +246,10 @@ jobs:
           bin/chartplotter --packs-dir "$PWD/relocated-海" --offline --verify-pack "$ID"
           du -sb "relocated-海" | tee report/raster.time
           bin/chartplotter --packs-dir "$PWD/relocated-海" --offline --remove-pack "$ID"
+      - name: Test live 90-day NOAA reference and subordinate forecasts
+        if: github.event_name == 'pull_request' && matrix.pack == 'world-shapes'
+        run: |
+          native/hydro_e2e "$PWD/bin/chartplotter" "$PWD/bin/bbn-support-export" > report/hydro.time
       - name: Print pilot measurements
         if: always()
         run: |

@@ -1,5 +1,30 @@
 # Measurements
 
+## Parallel pilot at 2a7da4c
+
+[Hosted Linux amd64 run 50953152223](https://github.com/bareboat-necessities/bbn-charts-packs/actions/runs/50953152223) used Chartplotter 2215743. All 16 jobs passed. The compiler started at 02:21:31 UTC and the installed coverage audit finished at 02:35:45 UTC on 22 December 2026, a span of 14 min 14 s. The [audit](https://github.com/bareboat-necessities/bbn-charts-packs/actions/runs/50953152223/job/157304518327) matched all 31,610 eligible charts after deduplication. These measurements describe temporary CI packs. The publication job was skipped.
+
+| Pack | Compressed bytes | Installed bytes | Cold prepare s | Compress s | Install s | Verify s | Warm prepare s |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| noaa-east | 3331301268 | 5067288765 | 296.94 | 41.76 | 32.27 | 15.5 | 1.14 |
+| noaa-lakes-rivers | 1219503009 | 1879187452 | 139.5 | 19.55 | 11.55 | 7.29 | 0.78 |
+| noaa-pacific | 357806076 | 532777258 | 29.99 | 4.13 | 2.89 | 1.73 | 0.28 |
+| noaa-west-north | 2601482054 | 3731020803 | 178.5 | 23.48 | 18.2 | 7.97 | 0.53 |
+| osea-africa-mideast | 140275473 | 164049070 | 6.72 | 0.98 | 0.81 | 0.35 | 1.04 |
+| osea-australia-east | 481401647 | 649837696 | 26.38 | 4.10 | 2.91 | 1.51 | 0.45 |
+| osea-australia-other | 36047103 | 43970099 | 6.17 | 0.24 | 0.34 | 0.12 | 0.17 |
+| osea-australia-west | 332954805 | 441254108 | 15.79 | 3.12 | 2.14 | 1.03 | 0.54 |
+| osea-europe-north | 4589020532 | 6284371926 | 188.72 | 30.67 | 31.76 | 11.11 | 1.66 |
+| osea-europe-northwest | 2864906983 | 4080113487 | 143.59 | 27.24 | 21.41 | 9.04 | 1.6 |
+| osea-europe-southeast | 1132030431 | 1534173849 | 47.84 | 7.28 | 5.53 | 2.76 | 0.85 |
+| osea-europe-southwest | 1524446809 | 2088078577 | 91.5 | 17.19 | 11.74 | 6.39 | 2.36 |
+| osea-japan | 850486704 | 1217559623 | 36.71 | 6.92 | 4.27 | 2.61 | 0.36 |
+| world-shapes | 1214408021 | 1295020667 | — | 3.54 | 2.45 | 1.25 | — |
+
+The 13 vector packs and world shapes total 20,676,070,915 compressed bytes and 29,008,703,380 installed bytes. Regional totals include duplicated boundary charts. Timed phases exclude network transfer. Blank preparation times indicate that the job did not time that phase separately. The raster jobs fetched from the original providers. Brazil took 24.37 s for acquisition and installation and used 537,230,110 bytes after relocation. Peru took 12.33 s and used 319,527,753 bytes. Neither raster manifest carried chart volumes.
+
+A [separate reader run](https://github.com/bareboat-necessities/bbn-chartplotter/actions/runs/50956496165) at ddba2cf passed on hosted Linux amd64, Linux arm64, Windows amd64 and Windows arm64 using the same synthetic reference artifact. Physical Raspberry Pi 4 and 5 results remain outstanding.
+
 ## Parallel regional pilot at 917fb10
 
 [Hosted Linux amd64 run 50950280497](https://github.com/bareboat-necessities/bbn-charts-packs/actions/runs/50950280497) passed 16 of 16 pilots and 115 screenshot comparisons. The final installed identity audit found 7,114 NOAA, 19,281 European, 3,582 Australian and 1,633 Japanese charts. Fourteen regional jobs overlapped. The measured interval from compiler start through audit completion was 14 min 46 s (02:03:22–02:18:08 UTC on 22 December 2026). The preceding three-job run took 28 min 46 s through the last regional job, with one early NOAA failure and no final audit. Runner availability and different test outcomes limit this comparison.

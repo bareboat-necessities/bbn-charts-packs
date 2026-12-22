@@ -78,6 +78,21 @@
       "then": {"required": ["chart_count", "feature_schema", "inventory_schema", "mesh_format", "portrayal_catalogue", "safety_profile"],
         "properties": {"chart_count": {"type": "integer", "minimum": 1}}}
     },
+    {
+      "if": {"properties": {"type": {"const": "hydro"}}},
+      "then": {
+        "required": ["forecast_days", "valid_from", "expires", "station_counts", "unavailable", "hydro_provider", "tide_datum"],
+        "properties": {
+          "forecast_days": {"type": "integer", "minimum": 1, "maximum": 90},
+          "valid_from": {"type": "integer", "minimum": 1, "maximum": 253402300799},
+          "expires": {"type": "integer", "minimum": 1, "maximum": 253402300799},
+          "station_counts": {"type": "object", "required": ["0", "1"],
+            "additionalProperties": {"type": "integer", "minimum": 1}},
+          "unavailable": {"type": "integer", "minimum": 0},
+          "hydro_provider": {"const": "NOAA CO-OPS"}, "tide_datum": {"const": "MLLW"}
+        }
+      }
+    },
     {"if": {"properties": {"type": {"const": "terrain"}}}, "then": {"required": ["terrain_schema"]}}
   ]
 }

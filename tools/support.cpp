@@ -254,6 +254,20 @@ std::vector<char> checkProduct(const fs::path& path, std::int64_t checksum, std:
 }
 }
 
+int forecastDays() {
+    return setting("BBN_HYDRO_DAYS",90,1,90);
+}
+
+bool forecastCurrent(const Json& manifest, std::int64_t now) {
+    for (auto key : {"forecast_days", "valid_from", "expires"})
+        if (!manifest.contains(key) || !manifest.at(key).is_number_integer() ||
+            manifest.at(key) < 1 || manifest.at(key) > 253402300799ULL) return false;
+    const auto days = manifest.at("forecast_days").get<std::int64_t>();
+    const auto start = manifest.at("valid_from").get<std::int64_t>();
+    const auto end = manifest.at("expires").get<std::int64_t>();
+    return days <= 90 && start <= now && end > now && end-start >= days*86400;
+}
+
 Json verifyHydro(const fs::path& directory,int days) {
     if (days<1 || days>90) throw std::runtime_error("Invalid prediction window");
     auto db = openReadOnly(directory/"hydro.sqlite");
@@ -327,8 +341,13 @@ Json prepareSupport(const fs::path& binary,const fs::path& cache,const Json& ite
     fs::create_directories(cache);
     const auto exporter=(binary.parent_path()/"bbn-support-export").string();
     if (id=="tides-currents") {
-        const int days=setting("BBN_HYDRO_DAYS",90,1,90);
-        run({exporter,cache.string(),"hydro",std::to_string(days)});
+        const auto& sources=item.at("sources");
+        const int days=sources.at("forecast_days").get<int>();
+        const auto snapshot=cache.parent_path();
+        for (const std::string product : {"tidepredictions","currentpredictions"})
+            if (sha256(snapshot/(product+".json"))!=sources.at(product).at("sha256").get<std::string>())
+                throw std::runtime_error("Changed station inventory "+product);
+        run({exporter,cache.string(),"hydro-snapshot",std::to_string(days),snapshot.string()});
         return verifyHydro(cache/"hydro",days);
     }
     if (id!="world-shapes" && !id.ends_with("-3d")) throw std::runtime_error("Unsupported support pack");

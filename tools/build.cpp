@@ -138,6 +138,15 @@ Snapshot snapshot(const Json& index, const Json& item, const fs::path& work) {
         data.sources["shapes"] = {{"url", shapesUrl}, {"sha256", sha256(path)}};
     }
     if (type == "terrain" || type == "hydro") data.sources["refresh_week"] = timestamp("%G-W%V");
+    if (type == "hydro") {
+        data.sources["forecast_days"] = forecastDays();
+        for (const std::string product : {"tidepredictions", "currentpredictions"}) {
+            const auto url = "https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations.json?type=" + product;
+            const auto path = work / (product + ".json");
+            fetch(url, path);
+            data.sources[product] = {{"url", url}, {"sha256", sha256(path)}};
+        }
+    }
     if (type == "virtual") {
         if (item.at("id") == "peru-raster") {
             const std::vector<std::string> urls = {"https://www.dhn.mil.pe/portal/cartas-raster",
@@ -313,7 +322,8 @@ void build(const Options& opts) {
         if (fs::exists(current)) {
             const auto catalog = readJson(current);
             for (auto& old : catalog.at("packs")) {
-                if (old.at("id") == opts.id && old.value("input_sha256", "") == digest) {
+                if (old.at("id") == opts.id && old.value("input_sha256", "") == digest &&
+                    (item.at("type") != "hydro" || forecastCurrent(old, std::time(nullptr)))) {
                     writeText(opts.report / "unchanged", old.at("revision").get<std::string>());
                     std::cout << "Unchanged " << opts.id << '\n';
                     return;

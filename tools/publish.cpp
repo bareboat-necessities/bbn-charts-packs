@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Mikhail Grushinskiy
 #include "common.hpp"
+#include "support.hpp"
 
 #include <nlohmann/json.hpp>
 #include <algorithm>
@@ -118,8 +119,17 @@ void validateFormat(const Json& item) {
     }
 }
 
+void currentHydro(const Json& item, std::int64_t now) {
+    check(item.at("sources").is_object() && !item.at("sources").contains("pilot"),
+          "Cannot distribute sample predictions");
+    check(bbnpack::forecastCurrent(item,now), "Expired, incomplete or future prediction window");
+}
+
 void validate(const Json& item, const Json& reviews) {
     validateFormat(item);
+    if (item.at("type") == "hydro")
+        currentHydro(item, std::chrono::floor<std::chrono::seconds>(
+            std::chrono::system_clock::now()).time_since_epoch().count());
     const auto generator = field(item, "generator");
     check(generator == pin(), "Unreviewed generator");
     check(reviews.contains(generator), "Missing generator approval");
@@ -423,6 +433,15 @@ void selftest() {
         try { test(); } catch (const std::exception&) { return; }
         throw std::runtime_error("Publication safety check accepted an invalid candidate");
     };
+    Json forecast{{"sources",{{"provider","NOAA"}}},{"forecast_days",1u},{"valid_from",100u},{"expires",86500u}};
+    currentHydro(forecast,100);
+    reject([&]{ currentHydro(forecast,99); });
+    reject([&]{ currentHydro(forecast,86500); });
+    forecast["expires"]=86499u;
+    reject([&]{ currentHydro(forecast,100); });
+    forecast["expires"]=86500u;
+    forecast["sources"]["pilot"]=true;
+    reject([&]{ currentHydro(forecast,100); });
     auto item = definitions().at("brazil-raster");
     const std::string hash(64,'a');
     item.update({{"generator",pin()}, {"revision","20261221000000-abcdefabcdef"},
