@@ -111,7 +111,13 @@ Snapshot snapshot(const Json& index, const Json& item, const fs::path& work) {
             }
         }
         if (selected.empty()) throw std::runtime_error("Empty regional source selection");
-        data.coverage[group] = {{"eligible", upstream.size()}, {"assigned", selected.size()}, {"unassigned", 0}};
+        std::map<std::string, std::size_t> selectedBands;
+        for (const auto& record : selected)
+            for (const auto& band : record.at("bands")) ++selectedBands[band.dump()];
+        data.coverage[group] = {{"eligible", upstream.size()}, {"assigned", selected.size()},
+            {"unassigned", upstream.size() - seen.size()}, {"source_sha256", partition.at("source_sha256")},
+            {"collection_bands", partition.at("bands")}, {"selected_bands", selectedBands},
+            {"regional_counts", partition.at("counts")}, {"shared_references", partition.at("shared_references")}};
         data.sources[group] = {{"url", url}, {"sha256", sha256(source)}};
         if (noaa) data.sources[group]["active_sha256"] = sha256(active);
         else data.sources[group]["generation"] = readJson(source).at("generation");
@@ -165,6 +171,9 @@ void assemble(const Options& opts, const fs::path& work, const Snapshot& data, J
                 fetch(noaaBase + "ENCProdCat_19115.xml", work / "recheck.xml");
                 if (sha256(work / "recheck.xml") != data.sources.at(group).at("sha256").get<std::string>())
                     throw std::runtime_error("NOAA release changed during preparation");
+                fetch(noaaBase + "ENCProdCat.xml", work / "recheck-active.xml");
+                if (sha256(work / "recheck-active.xml") != data.sources.at(group).at("active_sha256").get<std::string>())
+                    throw std::runtime_error("NOAA active catalogue changed during preparation");
                 for (auto& file : fs::directory_iterator(directory)) {
                     if (file.path().extension() == ".zip" && !records.contains(file.path().stem().string()))
                         fs::remove(file.path());

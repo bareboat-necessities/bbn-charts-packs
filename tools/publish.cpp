@@ -84,6 +84,16 @@ void validateFormat(const Json& item) {
           std::regex_match(field(item, "revision"), revisionPattern), "Invalid revision or compatibility");
     for (auto key : {"input_sha256", "content_sha256"})
         check(std::regex_match(field(item, key), digestPattern), "Invalid digest");
+    if (item.at("type") == "vector") {
+        check(item.at("feature_schema") == 11 && item.at("inventory_schema") == 5 &&
+              item.at("mesh_format") == "enc-pages-16" &&
+              item.at("portrayal_catalogue") == "33cd0ac8bb883eb4484ab8c7e538f6701247e28ce02abd45326d50412bbbce6c" &&
+              item.at("safety_profile") == Json{{"shallow_contour",5},{"safety_contour",30},
+                                               {"safety_depth",30},{"deep_contour",30}},
+              "Incompatible vector reader contract");
+    }
+    if (item.at("type") == "terrain")
+        check(item.at("terrain_schema") == 3, "Incompatible terrain reader contract");
     const auto& volumes = item.at("volumes");
     const bool raster = item.at("type") == "virtual";
     check(volumes.is_array() && volumes.size() <= 999 && raster == volumes.empty(), "Invalid volume count");
@@ -132,11 +142,17 @@ void consistent(const Index& packs) {
         for (const auto& dep : item.at("dependencies"))
             check(packs.contains(dep.get<std::string>()), "Missing dependency for " + id);
         const auto group = field(item, "collection");
-        if ((item.at("type") == "terrain" || item.at("type") == "vector") &&
-            (group == "japan" || group == "australia" || group == "noaa" || group == "europe")) {
-            const auto& source = item.at("sources").at(group);
-            check(!source.empty() && references.emplace(group, source).first->second == source,
-                  "Inconsistent " + group + " snapshot, rebuild the cohort");
+        const auto& inputs = item.at("sources");
+        // Terrain can use adjoining charts from other collections, including
+        // for virtual raster regions. Compare every shared source independently.
+        for (const std::string key : {"japan", "australia", "noaa", "europe", "shapes"}) {
+            const bool own = group == key && (item.at("type") == "terrain" || item.at("type") == "vector");
+            const bool basemap = key == "shapes" && (item.at("type") == "terrain" || item.at("type") == "shapes");
+            if (!own && !basemap && !inputs.contains(key)) continue;
+            const auto& source = inputs.at(key);
+            check(source.is_object() && std::regex_match(field(source, "sha256"), digestPattern) &&
+                  references.emplace(key, source).first->second == source,
+                  "Inconsistent " + key + " snapshot in " + id + ", rebuild the cohort");
         }
     }
 }
@@ -434,11 +450,21 @@ void selftest() {
     reject([&]{ verifyAssets(actual, {{"x",{1,"bad"}}}); });
     reject([&]{ verifyAssets(actual, {{"x",{2,hash}}}); });
     auto chart = definitions().at("osea-japan"), terrain = definitions().at("osea-japan-3d");
-    chart["sources"]["japan"] = "a";
-    terrain["sources"]["japan"] = "b";
+    chart["sources"]["japan"] = {{"sha256",hash}};
+    terrain["sources"]["shapes"] = {{"sha256",hash}};
+    terrain["sources"]["japan"] = {{"sha256",std::string(64,'b')}};
     reject([&]{ consistent({{"osea-japan",chart},{"osea-japan-3d",terrain}}); });
-    terrain["sources"]["japan"] = "a";
+    terrain["sources"]["japan"] = chart["sources"]["japan"];
     consistent({{"osea-japan",chart},{"osea-japan-3d",terrain}});
+    auto other = definitions().at("brazil-3d");
+    other["sources"]["shapes"] = terrain["sources"]["shapes"];
+    other["sources"]["noaa"] = {{"sha256",hash}};
+    terrain["sources"]["noaa"] = {{"sha256",std::string(64,'b')}};
+    reject([&]{ consistent({{"brazil-3d",other},{"osea-japan-3d",terrain}}); });
+    other["sources"]["noaa"] = terrain["sources"]["noaa"];
+    consistent({{"brazil-3d",other},{"osea-japan-3d",terrain}});
+    other["sources"]["shapes"]["sha256"] = std::string(64,'b');
+    reject([&]{ consistent({{"brazil-3d",other},{"osea-japan-3d",terrain}}); });
     Json retired{{"body",marker},{"tag_name",tag(item)},{"draft",true},{"created_at","2000-01-01T00:00:00Z"}};
     check(obsolete(retired,{},{},{}), "Old managed draft retained");
     check(!obsolete(retired,{},{},{tag(item)}), "Rollback asset unprotected");

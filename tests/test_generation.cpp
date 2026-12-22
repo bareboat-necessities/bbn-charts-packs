@@ -1,4 +1,5 @@
 #include "generation.hpp"
+#include "visual.hpp"
 
 #include <cstdlib>
 #include <iostream>
@@ -21,6 +22,8 @@ void reject(auto&& action) {
 
 void schedule() {
     const auto packs = catalogue();
+    for (const auto& [id, item] : packs.items())
+        check(bbnpack::hasSnapshots(id) == (item.at("type") == "vector"), "Unexpected visual test coverage");
     Ids ids;
     for (int day = 0; day < 7; ++day) {
         const auto selection = select(packs, "weekly", day);

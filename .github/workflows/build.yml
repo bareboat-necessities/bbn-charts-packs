@@ -213,7 +213,7 @@ jobs:
       - name: Print pilot measurements
         if: always()
         run: |
-          for result in report/*.time report/metrics.json; do
+          for result in report/*.time report/metrics.json report/coverage.json report/visual.json; do
             if test -f "$result"; then echo "$result"; cat "$result"; echo; fi
           done
       - name: Save generation report
@@ -226,6 +226,8 @@ jobs:
             report/*.time
             report/metrics.json
             report/coverage.json
+            report/prepared.json
+            report/installed.json
             report/visual.json
             report/unchanged
           retention-days: 7

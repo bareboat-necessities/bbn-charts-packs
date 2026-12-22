@@ -1,5 +1,30 @@
 # Measurements
 
+## Expanded pilot at 26d65d3
+
+[Run 50938392607](https://github.com/bareboat-necessities/bbn-charts-packs/actions/runs/50938392607) used hosted Linux amd64 with Chartplotter 2a2b353. Times are wall seconds. The vector install excludes downloading and uses an existing symbol catalogue. RSS is the installer process peak. These are CI measurements, with no physical Pi results.
+
+| Region | Charts | Features | Compressed bytes | Installed bytes | Cold prep | Install | Verify | RSS KiB |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| [Japan](https://github.com/bareboat-necessities/bbn-charts-packs/actions/runs/50938392607/job/157256433098) | 1,633 | 815,892 | 850,884,421 | 1,217,444,935 | 43.53 | 5.11 | 2.95 | 93,692 |
+| [NOAA East](https://github.com/bareboat-necessities/bbn-charts-packs/actions/runs/50938392607/job/157256433189) | 3,675 | 2,058,057 | 3,331,695,737 | 5,066,875,069 | 236.01 | 28.42 | 12.04 | 94,120 |
+| [NOAA Lakes and Rivers](https://github.com/bareboat-necessities/bbn-charts-packs/actions/runs/50938392607/job/157256433036) | 1,662 | 772,198 | 1,219,487,617 | 1,879,244,796 | 88.16 | 7.95 | 4.70 | 93,680 |
+| [NOAA West and North](https://github.com/bareboat-necessities/bbn-charts-packs/actions/runs/50938392607/job/157256433045) | 2,116 | 1,407,336 | 2,600,847,844 | 3,731,037,187 | 185.21 | 19.09 | 9.35 | 93,944 |
+| [NOAA Pacific](https://github.com/bareboat-necessities/bbn-charts-packs/actions/runs/50938392607/job/157256433000) | 444 | 204,540 | 357,835,939 | 532,769,066 | 32.84 | 2.60 | 1.59 | 93,972 |
+| [osea-europe-northwest](https://github.com/bareboat-necessities/bbn-charts-packs/actions/runs/50938392607/job/157256433173) | 4184 | 2425229 | 2871219732 | 4081346383 | 107.43 | 18.36 | 6.70 | 93504 |
+| [osea-europe-southwest](https://github.com/bareboat-necessities/bbn-charts-packs/actions/runs/50938392607/job/157256433266) | 5702 | 1211639 | 1524533270 | 2087464177 | 90.10 | 11.63 | 6.43 | 93468 |
+| [osea-australia-east](https://github.com/bareboat-necessities/bbn-charts-packs/actions/runs/50938392607/job/157256433251) | 1490 | 325652 | 481162093 | 649489536 | 22.04 | 2.83 | 1.45 | 94008 |
+
+The four NOAA jobs verified 7,897 regional references. A separate native coverage run on catalogue SHA-256 `9169c111a16bd0219dc2414a193280cec0bc4f10f6f01d459822ce9d9e3913b8` gave matching region counts, 7,114 unique cells in bands 1 through 6, and 783 additional references across boundaries.
+
+[World shapes](https://github.com/bareboat-necessities/bbn-charts-packs/actions/runs/50938392607/job/157256435918) passed all five basemap level checks. The compressed payload measured 1,214,408,014 bytes and expanded to 1,295,020,667 bytes. Installation took 2.47 s with 59,176 KiB peak RSS. Separate verification took 1.24 s.
+
+Northern Europe and Southeast Europe installed but failed PNG comparisons at Helsinki and in the Adriatic respectively. Africa and the Middle East, Western Australia and Australia's surrounding islands lacked comparison locations. The revised suite includes Melilla, Fremantle and the Cocos Islands. Every vector ID now requires at least one location. The fixes need a new hosted pilot.
+
+[Peru](https://github.com/bareboat-necessities/bbn-charts-packs/actions/runs/50938392607/job/157256433067) acquired 104 sheets in 13.65 s, using 94,288 KiB peak RSS and 319,527,753 bytes after relocation. [Brazil](https://github.com/bareboat-necessities/bbn-charts-packs/actions/runs/50938392607/job/157256433064) acquired 550 indexed charts in 25.49 s, using 204,840 KiB peak RSS and 784,967,160 bytes including the snapshot. Both times include provider download and one-time preparation. Both passed offline verification and removal. Brazil exceeded the 128 MiB memory target.
+
+[Four-worker comparison](https://github.com/bareboat-necessities/bbn-chartplotter/actions/runs/50938055804) verified 815,892 records in each pass over Japan. Two alternating runs per configuration averaged 13.96 s with four shards versus 13.79 s with eight on hosted amd64. On hosted arm64, four averaged 18.64 s versus 20.92 s with two. The small amd64 difference needs more trials before drawing conclusions.
+
 ## Hosted pilot at 6934e50
 
 [Generation run 50933772699](https://github.com/bareboat-necessities/bbn-charts-packs/actions/runs/50933772699) used Linux amd64 and Chartplotter 6577415. The following timings are seconds. Installation reused the prepared portrayal catalogue. The comparison checks identical PNG hashes on this runner. No Raspberry Pi storage or GPU performance is inferred.
