@@ -35,8 +35,8 @@ permissions:
   contents: read
 concurrency:
   group: native-pack-cohort-${{ github.ref }}-${{ (inputs.publish || github.event_name == 'schedule' || github.event_name == 'push') && 'release' || inputs.selection }}
-  # Preserve active evidence collection across PR updates.
-  cancel-in-progress: ${{ github.event_name != 'pull_request' && github.event_name != 'schedule' && github.event_name != 'push' && !inputs.publish }}
+  # Replace stale PR trials. Never interrupt scheduled builds or release promotion.
+  cancel-in-progress: ${{ github.event_name != 'schedule' && github.event_name != 'push' && !inputs.publish }}
 
 jobs:
   plan:
