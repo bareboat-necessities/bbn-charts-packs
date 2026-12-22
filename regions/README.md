@@ -24,7 +24,7 @@ of a cell to a neighbouring region.
 | Source | Unique cells | Additional shared references | Unassigned | Catalogue SHA-256 |
 |---|---:|---:|---:|---|
 | [NOAA ENC](https://www.charts.noaa.gov/ENCs/ENCProdCat_19115.xml) | 7,114 | 821 | 0 | `9169c111a16bd0219dc2414a193280cec0bc4f10f6f01d459822ce9d9e3913b8` |
-| [OSEA Europe](https://github.com/bareboat-necessities/osm-chart-tiles/releases/download/tiles-europe-catalog-v6/catalog.json) | 19,281 | 649 | 0 | `0c4ffdc7812034704408fb9fed7937c6720344aec3e0afa5d204c937b8b73e38` |
+| [OSEA Europe](https://github.com/bareboat-necessities/osm-chart-tiles/releases/download/tiles-europe-catalog-v6/catalog.json) | 19,281 | 813 | 0 | `0c4ffdc7812034704408fb9fed7937c6720344aec3e0afa5d204c937b8b73e38` |
 | [OSEA Japan](https://github.com/bareboat-necessities/osm-chart-tiles/releases/download/tiles-japan-catalog-v6/catalog.json) | 1,633 | 0 | 0 | `681a8166fc2f90afb86598ad5609ac525e529a246a821a032056c3a08572c427` |
 | [OSEA Australia](https://github.com/bareboat-necessities/osm-chart-tiles/releases/download/tiles-australia-catalog-v6/catalog.json) | 3,582 | 77 | 0 | `ce19bc5c28a8793a65a276570da7e95719910d1abcf8707cd246292dce32f765` |
 
@@ -36,11 +36,13 @@ of a cell to a neighbouring region.
 | noaa-west | 925 | noaa-west-3d |
 | noaa-north | 1,193 | noaa-north-3d |
 | noaa-pacific | 444 | noaa-pacific-3d |
-| osea-europe-north | 7,527 | osea-europe-north-3d |
-| osea-europe-northwest | 4,184 | osea-europe-northwest-3d |
+| osea-europe-norway | 3,068 | osea-europe-norway-3d |
+| osea-europe-straits | 1,637 | osea-europe-straits-3d |
+| osea-europe-finland | 2,984 | osea-europe-finland-3d |
+| osea-europe-britain | 3,762 | osea-europe-britain-3d |
+| osea-europe-north-sea | 444 | osea-europe-north-sea-3d |
 | osea-europe-southwest | 5,702 | osea-europe-southwest-3d |
-| osea-europe-southeast | 2,222 | osea-europe-southeast-3d |
-| osea-africa-mideast | 295 | osea-africa-mideast-3d |
+| osea-europe-southeast | 2,497 | osea-europe-southeast-3d |
 | osea-australia-east | 1,490 | osea-australia-east-3d |
 | osea-australia-west | 1,908 | osea-australia-west-3d |
 | osea-australia-other | 261 | osea-australia-other-3d |
@@ -131,3 +133,25 @@ exported records. The file must map each regional pack ID to its cells, each
 keyed by logical ID with `revision`, `bands`, `depth` (asset name or null)
 and `footprint_sha256` (normalized little-endian WKB). A revision, band,
 footprint, depth reference, missing cell or extra cell mismatch fails the check.
+
+## European chart selections
+
+The December 22 repartition uses the existing v6 grid, logical band pairs,
+source archive sizes and feature counts to distribute the work. A densely
+charted Dutch tile can contain far more features than an offshore tile.
+The 19,281 source IDs and their inventory records are unchanged. The seven
+regional inventories contain 20,094 entries including 813 shared references.
+
+* Norway includes Iceland, the Faroes and the Norwegian Atlantic coast.
+* Straits includes Denmark, Sweden, Oslofjord and the western Baltic.
+* Finland covers the eastern Baltic, Finnish lakes, Ladoga, Onega and Arctic Russia.
+* Britain includes Ireland, the Channel, northern France and Paris.
+* North Sea covers the Netherlands, Germany and central European waterways.
+* Southwest includes Iberia, the Atlantic islands and the western Mediterranean.
+* Southeast includes the Adriatic, Black Sea, Africa and the Middle East.
+
+The former North, Northwest and Africa/Middle East pilots predate the first
+public catalogue. Their sizes cannot be used as download sizes for these
+selections. Each new European vector pack must total less than 2,000,000,000
+compressed bytes, including every volume. A failed size check blocks release
+and retains the complete coverage report for repartitioning.

@@ -12,13 +12,15 @@ using Names = std::vector<std::string>;
 
 namespace {
 // Rounded phase totals in seconds from Actions run 50972692471.
+// European split weights are estimates until the first per-region timings arrive.
 // Split NOAA regions divide their former combined weights by cell count. These are weights, not timeouts. Unknown regions get a neutral weight.
 int weight(const std::string& id) {
     static const std::map<std::string,int> seconds{
         {"noaa-east",299},{"noaa-gulf",127},{"noaa-west",111},{"noaa-north",143},{"noaa-lakes-rivers",125},{"noaa-pacific",59},
-        {"osea-europe-north",316},{"osea-europe-northwest",233},{"osea-europe-southwest",132},
-        {"osea-europe-southeast",86},{"osea-japan",56},{"osea-australia-east",40},
-        {"osea-australia-west",25},{"osea-australia-other",10},{"osea-africa-mideast",15},
+        {"osea-europe-norway",116},{"osea-europe-straits",108},{"osea-europe-finland",100},
+        {"osea-europe-britain",110},{"osea-europe-north-sea",130},{"osea-europe-southwest",132},
+        {"osea-europe-southeast",101},{"osea-japan",56},{"osea-australia-east",40},
+        {"osea-australia-west",25},{"osea-australia-other",10},
         {"brazil-raster",28},{"peru-raster",12},{"world-3d",17},{"world-shapes",7}
     };
     auto it=seconds.find(id);

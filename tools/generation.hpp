@@ -44,8 +44,8 @@ inline Json catalogue() {
     for (const auto& item : catalog.at("packs")) {
         result[item.at("id").get<std::string>()] = item;
     }
-    if (result.size() != 35 || catalog.at("packs").size() != 35)
-        throw std::runtime_error("Expected exactly 35 unique pack IDs");
+    if (result.empty() || result.size() > 1024 || result.size() != catalog.at("packs").size())
+        throw std::runtime_error("Invalid catalogue size or duplicate pack ID");
     return result;
 }
 

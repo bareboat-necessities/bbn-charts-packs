@@ -77,7 +77,7 @@ void sync(Json& rows, const Path& bbn) {
 }
 
 void render(const Json& rows, std::ostream& out) {
-    constexpr std::array colors{"#14788b","#b65324","#585bac","#8b3582","#59811c","#235fab"};
+    constexpr std::array colors{"#14788b","#b65324","#585bac","#8b3582","#59811c","#235fab","#af3c71"};
     out << R"(<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 1248">
 <rect width="960" height="1248" fill="#fff"/>
 <g font-family="sans-serif" font-size="16" fill="#162e40">
@@ -125,7 +125,7 @@ void render(const Json& rows, std::ostream& out) {
                     out << 'Z';
                 }
             }
-            auto line = top + 46 + i++*38;
+            auto line = top + 40 + i++ * (items.size()>6 ? 34 : 38);
             out << "' stroke='" << color << "' fill='" << color << "' fill-rule='evenodd' fill-opacity='0.49'/>\n"
                 << "<rect x='628' y='" << line-14 << "' width='16' height='16' fill='" << color << "'/>\n"
                 << "<text x='656' y='" << line << "'>" << name << "</text>\n";

@@ -33,7 +33,7 @@ void catalog() {
     auto rows = Json::parse(std::ifstream(root()/"regions/catalog.json"));
     std::map<std::string, Json> index;
     for (auto& item : rows.at("packs")) index.emplace(item.at("id").get<std::string>(), item);
-    require(index.size() == 35 && rows.at("packs").size() == 35, "Unexpected catalogue size");
+    require(index.size() == 39 && rows.at("packs").size() == 39, "Unexpected catalogue size");
     // Check the full area, including offshore waters without a chart fixture.
     auto original = read(Json::parse(R"({"type":"Polygon","coordinates":[[
         [-102,35],[-102,18],[-85,9],[-55,9],[-50,42],[-64,48],
@@ -76,7 +76,7 @@ void catalog() {
             ++relief;
         }
     }
-    require(relief == 16, "Expected 16 terrain selections");
+    require(relief == 18, "Expected 18 terrain selections");
     const std::map<std::string, std::vector<std::pair<double,double>>> points = {
         {"world-3d", {{-179.9,-70},{179.9,75},{-77,-12},{140,35},{0,0}}},
         {"noaa-east", {{-76.4,38.1},{-66.1,18.4},{-80.14,25.77}}},
@@ -85,11 +85,14 @@ void catalog() {
         {"noaa-west", {{-122,37},{-124,46},{-122.35,47.6}}},
         {"noaa-north", {{179.9,52},{-179.9,52},{-134.4,58.3},{-156.8,71.3}}},
         {"noaa-pacific", {{-157.84,21.3},{144.75,13.4}}},
-        {"osea-europe-north", {{5.73,58.97},{27.8,58},{31.6,61},{35.5,62}}},
-        {"osea-europe-northwest", {{2.33,48.85},{14.4,50.08},{-2.2,53.48},{4.9,52.4}}},
+        {"osea-europe-norway", {{5.73,58.97},{-21.94,64.15}}},
+        {"osea-europe-straits", {{12.57,55.68},{18.07,59.33},{10.75,59.91}}},
+        {"osea-europe-finland", {{27.8,58},{31.6,61},{35.5,62},{24.93,60.17}}},
+        {"osea-europe-britain", {{2.33,48.85},{-2.2,53.48},{-6.26,53.35}}},
+        {"osea-europe-north-sea", {{14.4,50.08},{4.9,52.4},{9.99,53.55}}},
         {"osea-europe-southwest", {{6.1,46.2},{8.5,47.4},{-27,38.6},{-17,28}}},
-        {"osea-europe-southeast", {{12.34,45.43},{23.7,37.9},{36.5,46}}},
-        {"osea-africa-mideast", {{34.7,32.1},{52,26}}},
+        {"osea-europe-southeast", {{12.34,45.43},{23.7,37.9},{36.5,46},{34.7,32.1},{52,26}}},
+
         {"osea-australia-east", {{145,-37.8},{147.3,-42.9}}},
         {"osea-australia-west", {{138,-35},{115.85,-31.95}}},
         {"osea-australia-other", {{96.8,-12.1}}},

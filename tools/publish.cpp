@@ -88,7 +88,7 @@ Index indexPacks(const Json& source) {
 
 const Index& definitions() {
     static const Index index = indexPacks(readJson(bbnpack::root() / "regions/catalog.json"));
-    check(index.size() == 35, "Expected 35 logical packs");
+    check(!index.empty() && index.size() <= 1024, "Invalid catalogue size");
     return index;
 }
 
@@ -133,6 +133,8 @@ void validateFormat(const Json& item) {
         total += volume.at("size").get<std::uint64_t>();
     }
     check(item.at("compressed_size") == total, "Incorrect compressed size");
+    if (item.at("collection")=="europe" && item.at("type")=="vector")
+        check(total < 2000000000ULL, "European chart pack exceeds aggregate download budget: "+id);
     if (raster) {
         check(item.at("installed_size") == 0 && item.at("file_count") == 0 && item.at("operation") == id,
               "Virtual packs cannot contain raster data or custom operations");
@@ -640,8 +642,8 @@ void inventory(const fs::path& folder) {
             std::cout << "| " << id << " | missing or failed | — | — | blocked |\n";
         }
     }
-    std::cout << "\nVerified " << built.size() << "/35. Release evidence accepted for " << approved
-              << "/35. Virtual manifests exclude provider downloads. This check publishes nothing.\n";
+    std::cout << "\nVerified " << built.size() << "/" << definitions().size() << ". Release evidence accepted for " << approved
+              << "/" << definitions().size() << ". Virtual manifests exclude provider downloads. This check publishes nothing.\n";
     check(built.size()==definitions().size(), "Incomplete full pack build");
     consistent(built);
 }

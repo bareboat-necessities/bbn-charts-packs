@@ -449,6 +449,9 @@ void build(const Options& opts) {
     fs::copy_file(path, opts.report / path.filename(), fs::copy_options::overwrite_existing);
     std::cout << opts.id << " " << revision << " download=" << manifest.at("compressed_size")
               << " installed=" << manifest.at("installed_size") << '\n';
+    if (item.at("collection")=="europe" && item.at("type")=="vector" &&
+        manifest.at("compressed_size").get<std::uint64_t>() >= 2000000000ULL)
+        throw std::runtime_error(opts.id+" must be below 2 GB across all volumes");
 }
 } // namespace
 } // namespace bbnpack::generation
