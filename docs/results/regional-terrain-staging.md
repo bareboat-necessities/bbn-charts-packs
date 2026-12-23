@@ -34,6 +34,29 @@ checks, including shared catalogue snapshots, dependencies, public release
 identity and public readback, still apply. A staging or review failure must
 not make a release public.
 
+## Native validation on December 23, 2026
+
+This evidence is for the next generator pin, Chartplotter merge commit
+`b61619e504fb97855c3194d2660e943723435e66`
+([#247](https://github.com/bareboat-necessities/bbn-chartplotter/pull/247)). Its OSEA
+reader is identical to the one in osm-chart-tiles `05b6af4`. The
+[reference producer](https://github.com/bareboat-necessities/bbn-chartplotter/actions/runs/51256045020/job/158326599044) built one archive from that exact commit.
+
+| File | SHA-256 |
+| --- | --- |
+| Reference ZIP | `171655f7eca9b1009e7de12a99151cac6e1decc9e9a3ba744cecce3f133622c2` |
+| manifests.sha256 | `29bd7ee19aaa326a44b0ee6286bc5b921806f76b142c50a08081531eb5ffd844` |
+
+- [linux-amd64](https://github.com/bareboat-necessities/bbn-chartplotter/actions/runs/51256045020/job/158331656825)
+- [windows-amd64](https://github.com/bareboat-necessities/bbn-chartplotter/actions/runs/51256045020/job/158331656726)
+- [windows-arm64](https://github.com/bareboat-necessities/bbn-chartplotter/actions/runs/51256045020/job/158331656741)
+- [linux-arm64](https://github.com/bareboat-necessities/bbn-chartplotter/actions/runs/51256045020/job/158331656729)
+
+All four hosted readers passed and logged both digests. They read 127 vector
+meshes, queried four feature shards, decoded terrain and four basemap levels,
+and ran the harmonic calculations. These tests establish reader compatibility
+only. Production regions still require their own installed reports.
+
 ## Native validation on December 22, 2026
 
 The [reference producer](https://github.com/bareboat-necessities/bbn-chartplotter/actions/runs/51152616223/job/157976831698) built one archive. The
