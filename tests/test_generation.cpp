@@ -123,13 +123,25 @@ void rights() {
                 return std::find(inputs.begin(),inputs.end(),name)!=inputs.end();
             };
             const auto checkEurope=[&] {
-                check(needs("pangaea-972152") && needs("pangaea-972153") && needs("gebco-2026"),
+                check(needs("pangaea-972152") && needs("pangaea-972153") && needs("gebco-2026") && needs("gmrt-2026"),
                       "Missing European grid review");
                 const auto& catalogue=decisions.at("osea-v6").at("catalogue_sha256").at("europe");
                 for (auto key:{"no-kartverket-50m","fi-syke-2016","pangaea-938628",
-                               "es-socib-2026","emodnet-dtm-2024"})
+                               "es-socib-2026","emodnet-dtm-2024","nl-rws-grids","bsh-terrain-2026",
+                               "baw-trave-2023","trilawatt-2021","emodnet-hr-2026","shom-coastal-2026",
+                               "infomar-2026","jncc-bassurelle-2013"})
                     check(needs(key) && decisions.at(key).at("catalogue_sha256")==catalogue,
                           "European depth review does not cover the active catalogue");
+            };
+            const auto checkAustralia=[&] {
+                for (auto key:{"ga-australia-2026","ga-perth-2026","gebco-2026","ausseabed-grids-2026",
+                               "ga-darwin-2012","csiro-estuaries-2025","imas-eez-2026","nsw-oeh-2015",
+                               "victoria-nearshore-2009","gmrt-2026"})
+                    check(needs(key),"Missing Australian depth review");
+            };
+            const auto checkJapan=[&] {
+                for (auto key:{"nied-gttm-2020","gebco-2026","gmrt-2026"})
+                    check(needs(key),"Missing Japanese depth review");
             };
             if (&review==&registry.at(pin) && pack.at("type")=="vector" && pack.at("collection")=="europe")
                 checkEurope();
@@ -147,14 +159,14 @@ void rights() {
                         check(needs("noaa-enc") && needs("noaa-public-download"),"Missing overlapped ENC review");
                     else check(needs("osea-v6"),"Missing overlapped OSEA review");
                     if (chart.at("collection")=="europe") checkEurope();
-                    if (chart.at("collection")=="australia")
-                        check(needs("ga-australia-2026") && needs("ga-perth-2026") && needs("gebco-2026"),
-                              "Missing Australian depth review in terrain halo");
+                    if (chart.at("collection")=="australia") checkAustralia();
+                    if (chart.at("collection")=="japan") checkJapan();
                 }
             }
             if (&review==&registry.at(pin) && pack.at("type")=="vector" && pack.at("collection")=="australia")
-                check(needs("ga-australia-2026") && needs("ga-perth-2026") && needs("gebco-2026"),
-                      "Missing Australian depth review");
+                checkAustralia();
+            if (&review==&registry.at(pin) && pack.at("type")=="vector" && pack.at("collection")=="japan")
+                checkJapan();
             if (id.starts_with("noaa-"))
                 check(needs("noaa-enc") && needs("noaa-public-download"),"Missing recipient agreement review");
             if (id.starts_with("osea-"))

@@ -230,20 +230,22 @@ void sourceTerms(const Json& item, const Json& review) {
         needs("osea-v6");
         needs("osm-odbl");
         if (std::string_view(group)=="japan") {
-            needs("nied-gttm-2020");
-            needs("gebco-2026");
+            for (auto key:{"nied-gttm-2020","gebco-2026","gmrt-2026"}) needs(key);
         }
         if (std::string_view(group)=="australia") {
-            needs("ga-australia-2026");
-            needs("ga-perth-2026");
-            needs("gebco-2026");
+            for (auto key:{"ga-australia-2026","ga-perth-2026","gebco-2026","ausseabed-grids-2026",
+                           "ga-darwin-2012","csiro-estuaries-2025","imas-eez-2026","nsw-oeh-2015",
+                           "victoria-nearshore-2009","gmrt-2026"}) needs(key);
         }
         if (std::string_view(group)=="europe") {
             needs("pangaea-972152");
             needs("pangaea-972153");
             needs("gebco-2026");
+            needs("gmrt-2026");
             for (auto key:{"no-kartverket-50m","fi-syke-2016","pangaea-938628",
-                           "es-socib-2026","emodnet-dtm-2024","nl-rws-grids"}) {
+                           "es-socib-2026","emodnet-dtm-2024","nl-rws-grids","bsh-terrain-2026",
+                           "baw-trave-2023","trilawatt-2021","emodnet-hr-2026","shom-coastal-2026",
+                           "infomar-2026","jncc-bassurelle-2013"}) {
                 needs(key);
                 check(sources.at(group).at("sha256")==review.at("source_reviews").at(key).at("catalogue_sha256"),
                       id+" has an unreviewed European depth catalogue for "+key);
@@ -1166,7 +1168,7 @@ void selftest() {
     combined["type"]="terrain";
     combined["sources"]={{"noaa",Json::object()},{"japan",{{"sha256",hash}}}};
     combined["terrain_sources"]=Json::array({"fixture"});
-    Json rights=Json::array({"noaa-enc","noaa-public-download","osm-odbl","osea-v6","nied-gttm-2020","gebco-2026"});
+    Json rights=Json::array({"noaa-enc","noaa-public-download","osm-odbl","osea-v6","nied-gttm-2020","gebco-2026","gmrt-2026"});
     for (const auto& key:rights) mixed["source_reviews"][key.get<std::string>()]=record;
     mixed["source_reviews"]["osea-v6"]["catalogue_sha256"]["japan"]=hash;
     mixed["source_requirements"]["osea-japan-3d"]=rights;
@@ -1185,7 +1187,8 @@ void selftest() {
         auto& sources=au["source_requirements"]["osea-japan-3d"];
         auto& build=au["packs"]["osea-japan-3d"];
         build["sources"]=coastal.at("sources");
-        for (const char* key:{"ga-australia-2026","ga-perth-2026"}) {
+        for (const char* key:{"ga-australia-2026","ga-perth-2026","ausseabed-grids-2026","ga-darwin-2012",
+                              "csiro-estuaries-2025","imas-eez-2026","nsw-oeh-2015","victoria-nearshore-2009"}) {
             reject([&]{sourceApproval(coastal,au);});
             au["source_reviews"][key]=record;
             sources.push_back(key);
@@ -1194,7 +1197,7 @@ void selftest() {
         sourceApproval(coastal,au);
     }
     // European chart inputs in any acquisition halo require the exact
-    // catalogue reviewed for the five Dutch model grids.
+    // catalogue bound to every European depth review.
     {
         auto eu=mixed;
         auto crossing=combined;
@@ -1204,7 +1207,9 @@ void selftest() {
         auto& build=eu["packs"]["osea-japan-3d"];
         build["sources"]=crossing.at("sources");
         for (const char* key:{"pangaea-972152","pangaea-972153","no-kartverket-50m","fi-syke-2016",
-                              "pangaea-938628","es-socib-2026","emodnet-dtm-2024","nl-rws-grids"}) {
+                              "pangaea-938628","es-socib-2026","emodnet-dtm-2024","nl-rws-grids",
+                              "bsh-terrain-2026","baw-trave-2023","trilawatt-2021","emodnet-hr-2026",
+                              "shom-coastal-2026","infomar-2026","jncc-bassurelle-2013"}) {
             reject([&]{sourceApproval(crossing,eu);});
             eu["source_reviews"][key]=record;
             eu["source_reviews"][key]["catalogue_sha256"]=hash;
