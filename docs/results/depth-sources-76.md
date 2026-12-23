@@ -4,7 +4,7 @@
 
 [Upstream PR 76](https://github.com/bareboat-necessities/osm-chart-tiles/pull/76) adds 155 bathymetry registry entries: 86 for Australia, 50 for Europe and 19 for Japan. The 40 earlier entries keep their source and licence fields. All three regional catalogues are rebuilt from that revision, `05b6af4`.
 
-We read the licence on the provider's own page, API or DOI record on 23 December 2026, except where a row says otherwise. The [bundled notices](../../LICENSES/OSEA-NOTICES.md) match the upstream file at the same revision.
+We read the licence on the provider's own page, API or DOI record on 23 December 2026, except where a row says otherwise. The [bundled notices](../../LICENSES/OSEA-NOTICES.md) include the upstream text at the same revision, plus the Darwin Harbour notice.
 
 | Review ID | Source | Registry entries | Licence |
 | --- | --- | ---: | --- |
@@ -29,7 +29,7 @@ We read the licence on the provider's own page, API or DOI record on 23 December
 * BSH's feed gives Datenlizenz Deutschland 2.0 for the 50 m models, while GovData lists CC BY 4.0. We follow the feed, including its change notice.
 * The data.gouv.fr pages for the Shom models were not reachable. We used Shom's own product catalogue, which gives the licence and citation for each model.
 * The Bodø and Harstad windows use the same Kartverket metadata record and coverage as the nine reviewed windows.
-* Upstream reports that the Darwin Harbour archive carries a 2012 notice against sublicensing and misleading use. We have not read that notice. The decision for this source is open.
+* The [Darwin Harbour archive](https://d28rz98at9flks.cloudfront.net/83182/83182_esri_ascii.zip) carries a 2012 notice in `metadata/disclaimer.txt`. It permits reproduction, distribution and adaptation when the notice and acknowledgement are kept, and bars sublicensing and misleading use. The current official record gives CC BY 4.0. We ship the notice in full and grant no sublicence of the source material.
 
 These are contextual depth derivatives, not soundings. Vertical references differ between sources and some are unspecified. **Not for navigation.**
 
