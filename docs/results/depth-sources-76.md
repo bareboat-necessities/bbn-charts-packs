@@ -1,8 +1,6 @@
 # OSEA depth sources added on 23 December 2026
 
-**Work in progress.** Japan is complete. The Australian and European catalogues are still being rebuilt upstream, so their digests and source lists are not recorded here yet and no pack is approved from this page.
-
-[Upstream PR 76](https://github.com/bareboat-necessities/osm-chart-tiles/pull/76) adds 155 bathymetry registry entries: 86 for Australia, 50 for Europe and 19 for Japan. The 40 earlier entries keep their source and licence fields. All three regional catalogues are rebuilt from that revision, `05b6af4`.
+[Upstream PR 76](https://github.com/bareboat-necessities/osm-chart-tiles/pull/76) adds 155 bathymetry registry entries: 86 for Australia, 50 for Europe and 19 for Japan. The 40 earlier entries keep their source and licence fields. All three regional catalogues were then rebuilt with the extra chart objects from [upstream PR 78](https://github.com/bareboat-necessities/osm-chart-tiles/pull/78). This page binds the catalogues that were public on 23 December 2026. Pack approvals stay in `reviews.json`.
 
 We read the licence on the provider's own page, API or DOI record on 23 December 2026, except where a row says otherwise. The [bundled notices](../../LICENSES/OSEA-NOTICES.md) include the upstream text at the same revision, plus the Darwin Harbour notice.
 
@@ -35,12 +33,24 @@ These are contextual depth derivatives, not soundings. Vertical references diffe
 
 ## Japan
 
-The new catalogue has 908 tiles, 31 geography archives (85,588,216 bytes) and 719 depth archives (12,810,856 bytes). We downloaded all 750 archives and matched each length and SHA-256.
+The new catalogue has 908 tiles, 31 geography archives (89,062,292 bytes) and 719 depth archives (12,810,856 bytes). We downloaded all 750 archives and matched each length and SHA-256.
 
 * Tile IDs are unchanged. Depth references rose from 129 to 719 tiles.
+* Charted features rose from 617,324 to 652,144 with upstream PR 78. That rebuild changed no source, licence, datum or depth reference.
 * The catalogue lists 22 depth sources, 18 of them new, and every listed source is used by at least one tile: GEBCO 2026, 17 NIED grids and four GMRT windows. One of the 19 new registry entries for Japan, `gttm-hokkaido-north-2020`, is not used.
 * Attribution, basemap and broad surface records are identical to the previous reviewed snapshot.
-* Japan v6 SHA-256 `3b02a61bf8b4b7873731b4801821fa662406cc082fecb9afcf600f8f9a4e83f4`
+* Japan v6 SHA-256 `a1b51d4816ddd6c36b0ec4ea4adef273071ca7021c9e42f514c9fb064c6b5baa`
+
+## Australia
+
+The public catalogue has 2,017 tiles, 76 geography archives (83,916,391 bytes) and 1,320 depth archives (27,697,922 bytes). We downloaded all 1,396 archives and matched each length and SHA-256.
+
+* Tile IDs are unchanged. Depth references rose from 414 to 1,320 tiles, and none was lost.
+* The catalogue lists 80 depth sources, and every one is used by at least one tile. The 78 new ones match the reviewed registry entries in source, licence, edition, datum, checksum and URL. The other two are the Geoscience Australia 2026 and Perth models reviewed earlier.
+* GEBCO 2026 no longer supplies any depth tile here. The 3D packs still use it for relief.
+* Eight of the 86 new registry entries are not used: three AHO reference sites, three IMAS windows and two GMRT windows.
+* Attribution, basemap and broad surface records are identical to the previous reviewed snapshot.
+* Australia v6 SHA-256 `37f41a1b52fbecfe53750e908d4997ca5ff19ef22fff47a8fb52c21bd669ba1c`
 
 ## Europe
 
