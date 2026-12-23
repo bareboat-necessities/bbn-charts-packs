@@ -41,3 +41,14 @@ The new catalogue has 908 tiles, 31 geography archives (85,588,216 bytes) and 71
 * The catalogue lists 22 depth sources, 18 of them new, and every listed source is used by at least one tile: GEBCO 2026, 17 NIED grids and four GMRT windows. One of the 19 new registry entries for Japan, `gttm-hokkaido-north-2020`, is not used.
 * Attribution, basemap and broad surface records are identical to the previous reviewed snapshot.
 * Japan v6 SHA-256 `3b02a61bf8b4b7873731b4801821fa662406cc082fecb9afcf600f8f9a4e83f4`
+
+## Europe
+
+The public catalogue has 10,245 tiles, 108 geography archives (884,758,426 bytes) and 1,973 depth archives (64,510,108 bytes). We downloaded all 2,081 archives and matched each length and SHA-256.
+
+* Tile IDs are unchanged. Depth references rose from 1,085 to 1,973 tiles, and none was lost.
+* The catalogue lists 81 depth sources, and every one is used by at least one tile. The 46 new ones match the reviewed registry entries in source, licence, edition, datum, checksum and URL. The 35 earlier ones keep their source and licence fields.
+* The four BAW grids (`de-baw-trave-2023` and the three TrilaWatt grids) are not in this catalogue. Their server was unreachable, so [upstream PR 81](https://github.com/bareboat-necessities/osm-chart-tiles/pull/81) leaves them out for now. Their licences are reviewed above, but a catalogue that includes them needs a new binding.
+* Territorial seas, other maritime limits, military areas and more coastal objects come from the same OpenStreetMap inputs under the ODbL ([upstream PR 78](https://github.com/bareboat-necessities/osm-chart-tiles/pull/78)).
+* Attribution, basemap and broad surface records are identical to the previous reviewed snapshot.
+* Europe v6 SHA-256 `226c3ddf3f0a015b3aee6d0ce0f6c5bc5640827874a57e3ae090e69e8fc04bba`
