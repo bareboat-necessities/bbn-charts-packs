@@ -115,10 +115,14 @@ inline Json verifyInventory(const fs::path& cache, const Ids& expected) {
         SELECT h.identity, r.generation_manifest, r.fingerprint FROM head h
         JOIN revision r ON r.id=h.active WHERE h.collection='installed')");
     Json result = Json::object();
+    // The reader rejects a pack whose meshes differ from its mesh_format.
+    const auto order = "/p/" + std::string(meshFormat.substr(meshFormat.rfind('-') + 1)) + "-";
     while (query.next()) {
         auto id = query.text(0);
         fs::path relative = query.text(1);
         auto digest = query.text(2);
+        if (!query.text(1).starts_with("dataset-generations/" + digest + order))
+            throw std::runtime_error("Unexpected prepared mesh format for " + id);
         if (!expected.contains(id) || result.contains(id) || relative.empty() ||
             relative.has_root_path() || std::find(relative.begin(), relative.end(), "..") != relative.end() ||
             !fs::is_regular_file(cache / relative) || digest.empty())

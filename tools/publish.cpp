@@ -87,6 +87,12 @@ std::string manifestName(const Json& item) { return field(item, "id") + ".manife
 constexpr std::string_view emptyContent =
     "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855";
 
+// The reader still opens these versions, so a public pack may keep one until it
+// is rebuilt. candidate() requires the current version from the pinned compiler.
+bool retainedMesh(std::string_view version) {
+    return version == bbnpack::meshFormat || version == "enc-pages-17" || version == "enc-pages-16";
+}
+
 void validateFormat(const Json& item) {
     const auto id = field(item, "id");
     const auto& expected = definitions().at(id);
@@ -100,7 +106,7 @@ void validateFormat(const Json& item) {
         check(std::regex_match(field(item, key), digestPattern), "Invalid digest");
     if (item.at("type") == "vector") {
         check(item.at("feature_schema") == 11 && item.at("inventory_schema") == 5 &&
-              item.at("mesh_format") == "enc-pages-16" &&
+              retainedMesh(field(item, "mesh_format")) &&
               item.at("portrayal_catalogue") == "33cd0ac8bb883eb4484ab8c7e538f6701247e28ce02abd45326d50412bbbce6c" &&
               item.at("safety_profile") == Json{{"shallow_contour",5},{"safety_contour",30},
                                                {"safety_depth",30},{"deep_contour",30}},
@@ -186,6 +192,8 @@ void validateEntry(const Json& item) {
 void candidate(const Json& item) {
     validateEntry(item);
     check(field(item,"generator")==pin(), "Mismatched compiler");
+    if (item.at("type")=="vector")
+        check(field(item,"mesh_format")==bbnpack::meshFormat, "Outdated prepared mesh format");
     if (item.at("type")!="virtual") {
         for (const auto& notice : fs::directory_iterator(bbnpack::root()/"LICENSES")) {
             if (!notice.is_regular_file()) continue;
@@ -1017,6 +1025,29 @@ void selftest() {
         reject([&]{candidate(retained);});
         retained["disclosure"]="";
         reject([&]{validateEntry(retained);});
+    }
+    {
+        // Public packs keep an older mesh format until they are rebuilt.
+        auto chart=definitions().at("osea-japan");
+        chart.update({{"generator",pin()},{"revision","20261221000000-abcdefabcdef"},{"input_sha256",hash},
+                      {"content_sha256",hash},{"compatibility","bbn-cache-1"},{"feature_schema",11},
+                      {"inventory_schema",5},{"mesh_format",bbnpack::meshFormat},
+                      {"portrayal_catalogue","33cd0ac8bb883eb4484ab8c7e538f6701247e28ce02abd45326d50412bbbce6c"},
+                      {"safety_profile",{{"shallow_contour",5},{"safety_contour",30},{"safety_depth",30},{"deep_contour",30}}},
+                      {"attribution","Fixture"},{"disclosure","Not for navigation"},{"sources",Json::object()},
+                      {"volumes",Json::array({{{"name","osea-japan.bbnpak.001"},{"sha256",hash},{"size",1u}}})},
+                      {"compressed_size",1u},{"installed_size",1u},{"file_count",1u}});
+        for (const auto& file:fs::directory_iterator(bbnpack::root()/"LICENSES"))
+            if (file.is_regular_file())
+                chart["notice_sha256"][file.path().filename().string()]=bbnpack::sha256(file.path());
+        candidate(chart);
+        for (const auto* old:{"enc-pages-17","enc-pages-16"}) {
+            chart["mesh_format"]=old;
+            validateEntry(chart);
+            reject([&]{candidate(chart);});
+        }
+        chart["mesh_format"]="enc-pages-15";
+        reject([&]{validateEntry(chart);});
     }
     const Index proposed{{"brazil-raster",item}};
     verifySnapshot(proposed,&proposed);

@@ -313,14 +313,20 @@ void inventory(const fs::path& dir) {
         CREATE TABLE head(collection, identity, active);
         CREATE TABLE revision(id, generation_manifest, fingerprint);
         INSERT INTO head VALUES('installed', 'chart', 1);
-        INSERT INTO revision VALUES(1,'manifest','digest');
+        INSERT INTO revision VALUES(1,'dataset-generations/digest/p/18-0f','digest');
     )", nullptr, nullptr, nullptr) == SQLITE_OK, "Create fixture");
-    sqlite3_close(db);
     reject([&]{ verifyInventory(dir, {"chart"}); });
-    writeText(dir / "manifest", "manifest");
+    const auto meshes = dir / "dataset-generations/digest/p";
+    fs::create_directories(meshes);
+    writeText(meshes / "18-0f", "manifest");
+    writeText(meshes / "16-0f", "manifest");
     check(verifyInventory(dir, {"chart"}) == Json{{"chart", "digest"}}, "Inventory mismatch");
     reject([&]{ verifyInventory(dir, {"chart", "missing"}); });
     reject([&]{ verifyInventory(dir, {"other"}); });
+    check(sqlite3_exec(db, "UPDATE revision SET generation_manifest='dataset-generations/digest/p/16-0f'",
+          nullptr, nullptr, nullptr) == SQLITE_OK, "Update fixture");
+    reject([&]{ verifyInventory(dir, {"chart"}); });
+    sqlite3_close(db);
 }
 } // namespace
 
