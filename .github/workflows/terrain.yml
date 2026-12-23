@@ -12,6 +12,7 @@ jobs:
     # Public promotion remains gated by exact review records.
     permissions:
       contents: write
+      actions: read
     uses: ./.github/workflows/build.yml
     with:
       selection: terrain

@@ -11,20 +11,33 @@ using Json = nlohmann::json;
 using Names = std::vector<std::string>;
 
 namespace {
-// Sum of measured phase seconds from run 51000870383 where available.
-// Other values use prior pilot estimates. Unknown IDs remain schedulable.
-int weight(const std::string& id) {
-    static const std::map<std::string,int> seconds{
-        {"noaa-east",243},{"noaa-gulf",153},{"noaa-west",111},{"noaa-north",267},{"noaa-lakes-rivers",165},{"noaa-pacific",59},
-        {"osea-europe-norway",155},{"osea-europe-straits",131},{"osea-europe-finland",144},
-        {"osea-europe-britain",124},{"osea-europe-north-sea",120},{"osea-europe-southwest",129},
-        {"osea-europe-southeast",65},{"osea-japan",65},{"osea-australia-east",40},
-        {"osea-australia-west",25},{"osea-australia-other",10},
-        {"brazil-raster",33},{"peru-raster",7},{"world-3d",17},{"world-shapes",7}
+// Median wall seconds of a pack running alone, from eight December 22 and 23
+// workflow runs, and its estimated CPU seconds. OSEA preparation admits one
+// chart at a time under the pinned generator's memory budget, so those packs
+// use about one of a runner's four cores. NOAA preparation uses nearly all.
+// Unknown IDs remain schedulable.
+struct Cost { int wall, cpu; };
+Cost cost(const std::string& id) {
+    static const std::map<std::string,Cost> measured{
+        {"noaa-east",{282,710}},{"noaa-north",{233,630}},{"noaa-lakes-rivers",{200,530}},
+        {"noaa-gulf",{171,470}},{"noaa-west",{103,260}},{"noaa-pacific",{70,145}},
+        {"osea-europe-norway",{759,1300}},{"osea-europe-finland",{327,370}},
+        {"osea-europe-north-sea",{232,270}},{"osea-europe-straits",{227,250}},
+        {"osea-europe-southwest",{191,220}},{"osea-europe-southeast",{186,210}},
+        {"osea-europe-britain",{169,200}},{"osea-japan",{162,185}},
+        {"osea-australia-east",{74,120}},{"osea-australia-west",{72,115}},
+        {"osea-australia-other",{26,45}},{"world-3d",{310,300}},{"world-shapes",{104,250}},
+        {"brazil-raster",{24,25}},{"peru-raster",{10,10}},{"tides-currents",{2,5}}
     };
-    auto it=seconds.find(id);
-    return it==seconds.end() ? 60 : it->second;
+    auto it=measured.find(id);
+    return it==measured.end() ? Cost{200,300} : it->second;
 }
+
+// A batch runs up to four packs at once, so CPU time decides how much fits.
+// Starting another runner costs a queue slot and a minute of setup. Ask for
+// one only when it takes over about five minutes of work, and never hold more
+// than three of the organization's shared runners for charts.
+constexpr int packsPerRunner=4, maximumRunners=3, runnerCpu=1200;
 
 // Unique provider tile requests from terrain-plan on the zoom-7 windows.
 // This is a scheduling hint only. The catalogue controls membership.
@@ -56,38 +69,42 @@ Json plan(const Names& ids) {
     Names charts,terrain;
     std::set<std::string> seen;
     Json result=Json::array();
-    auto add=[&](std::string name, const Names& packs) {
-        result.push_back({{"name",name},{"packs",packs}});
-    };
     for (const auto& id:ids) {
         if (id.empty() || id.find_first_not_of("abcdefghijklmnopqrstuvwxyz0123456789-")!=id.npos ||
             !seen.insert(id).second) throw std::runtime_error("Invalid or duplicate pack ID");
-        if (id=="tides-currents") add("harmonics",{id});
-        else if (id.ends_with("-3d") && id!="world-3d") terrain.push_back(id);
+        if (id.ends_with("-3d") && id!="world-3d") terrain.push_back(id);
         else charts.push_back(id);
     }
+    // Longest pack first. One slow pack sets the finish time of its batch, so
+    // it has to start immediately and share the runner with the least work.
     std::stable_sort(charts.begin(),charts.end(),[](const auto& a,const auto& b){
-        return weight(a)>weight(b);
+        return cost(a).wall>cost(b).wall;
     });
-    // Longest processing time first, bounded by the matrix concurrency cap.
-    std::vector<Names> groups(std::min<std::size_t>(4,charts.size()));
-    std::vector<int> load(groups.size());
+    int total=0;
+    for (const auto& id:charts) total+=cost(id).cpu;
+    const auto runners=std::min<std::size_t>({maximumRunners,charts.size(),
+        static_cast<std::size_t>((total+runnerCpu-1)/runnerCpu)});
+    std::vector<Names> groups(runners);
+    std::vector<int> load(runners);
     for (const auto& id:charts) {
         const auto slot=std::min_element(load.begin(),load.end())-load.begin();
         groups[slot].push_back(id);
-        load[slot]+=weight(id);
+        load[slot]+=cost(id).cpu;
     }
-    // Queue all chart batches before terrain. Otherwise four slow relief
-    // downloads can leave the final chart and raster reports waiting for hours.
+    // Queue all chart batches before terrain. Otherwise slow relief downloads
+    // can leave the final chart and raster reports waiting for hours.
     for (std::size_t i=0; i<groups.size(); ++i)
-        add("charts-"+std::to_string(i+1),groups[i]);
+        result.push_back({{"name","charts-"+std::to_string(i+1)},{"packs",groups[i]},{"lanes",packsPerRunner}});
+    // The offline fixtures run once per matrix. Keep them off the batch that
+    // holds the slowest pack, which already decides when the workflow ends.
+    if (runners) result[std::min_element(load.begin()+(runners>1),load.end())-load.begin()]["fixtures"]=true;
 
     std::stable_sort(terrain.begin(),terrain.end(),[](const auto& a,const auto& b){
         return terrainWeight(a)>terrainWeight(b);
     });
     // Reserve the whole job clock for the largest masks. Pair only
-    // smaller regions, within a combined raw-input budget. Keep the
-    // matrix capped at four concurrent workers in both workflows.
+    // smaller regions, within a combined raw-input budget. Each one still
+    // runs alone. Their disk and memory needs side by side are unmeasured.
     constexpr int budget=300000;
     std::size_t first=0,last=terrain.size(),batch=0;
     while (first<last) {
@@ -96,8 +113,9 @@ Json plan(const Names& ids) {
             pair.push_back(terrain[--last]);
             if (terrainWeight(pair.back())<terrainWeight(pair.front())) std::swap(pair[0],pair[1]);
         }
-        add("terrain-"+std::to_string(++batch),pair);
+        result.push_back({{"name","terrain-"+std::to_string(++batch)},{"packs",pair},{"lanes",1}});
     }
+    if (!runners && !result.empty()) result[0]["fixtures"]=true;
     return result;
 }
 }

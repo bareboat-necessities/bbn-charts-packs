@@ -1,11 +1,16 @@
 #!/bin/bash
-# Run one native build at a time. Isolate failures and reclaim volume space
-# before starting the next pack. Pass the write token only to the publisher.
+# Run up to BBN_PACK_LANES native builds at once, each in its own scratch
+# directory. Isolate failures and reclaim volume space as each pack finishes.
+# Pass the write token only to the publisher.
 set -euo pipefail
 token=${GH_TOKEN:-}
 unset GH_TOKEN
 mkdir -p reports
-status=0
+lanes=${BBN_PACK_LANES:-1}
+[[ $lanes =~ ^[1-8]$ ]] || exit 2
+# Finish a running pack before starting another when disk space is short.
+free_gib=${BBN_PACK_FREE_GIB:-25}
+[[ $free_gib =~ ^[0-9]+$ ]] || exit 2
 # Leave room inside the 350 minute job for setup, cleanup and artifact upload.
 # One shared clock, including previous packs. Never interrupt a release upload.
 budget=${BBN_BATCH_SECONDS:-19800}
@@ -27,7 +32,7 @@ generate() {
         return 124
     fi
     # Record counts only. Provider responses and raw diagnostic logs stay private.
-    timeout -k 30s "${left}s" bash ci/one-pack.sh "$id" "$scratch" 2>&1 |
+    timeout -k 30s "${left}s" bash ci/one-pack.sh "$id" "$scratch" "$display" 2>&1 |
         awk -v file="$report/progress.tsv" '
             /^Regional inputs [0-9]+\/[0-9]+ / {
                 split($3, counts, "/")
@@ -36,8 +41,9 @@ generate() {
             }
             {print; fflush()}'
 }
-for id in "$@"; do
-    [[ $id =~ ^[a-z0-9][a-z0-9-]*$ ]] || exit 2
+# Runs in a background subshell. A nonzero exit marks this pack as failed.
+build_pack() {
+    local id=$1 display=$2
     echo "::group::$id"
     scratch=$(mktemp -d "$PWD/.batch-XXXXXX")
     report="$PWD/reports/report-$id"
@@ -106,7 +112,44 @@ for id in "$@"; do
     printf '%s — %s (%d s)\n\n' "$id" "$result" "$((SECONDS-started))" >> "$GITHUB_STEP_SUMMARY"
     if [[ $result == failed ]]; then
         echo "::error::Failed to build, verify or upload $id"
-        status=1
+        exit 1
     fi
+}
+for id in "$@"; do [[ $id =~ ^[a-z0-9][a-z0-9-]*$ ]] || exit 2; done
+logs=$(mktemp -d "$PWD/.batch-logs-XXXXXX")
+trap 'rm -rf -- "$logs"' EXIT
+declare -A running=()
+status=0
+# Packs sharing a runner would interleave. Print each log when its pack ends.
+finish_one() {
+    local pid='' code=0 id
+    wait -n -p pid "${!running[@]}" || code=$?
+    id=${running[$pid]}
+    unset "running[$pid]"
+    if [[ -f $logs/$id ]]; then
+        cat "$logs/$id"
+        rm -- "$logs/$id"
+    fi
+    if (( code )); then status=1; fi
+}
+has_room() {
+    local free
+    free=$(df --output=avail -BG . | tail -n 1)
+    (( ${free//[!0-9]/} >= free_gib ))
+}
+# xvfb-run probes for a free display without reserving it. Give every pack
+# its own range so that simultaneous starts cannot choose the same number.
+display=99
+for id in "$@"; do
+    while (( ${#running[@]} >= lanes )) || { (( ${#running[@]} )) && ! has_room; }; do finish_one; done
+    display=$((display+10))
+    if (( lanes == 1 )); then
+        build_pack "$id" "$display" &
+    else
+        echo "Starting $id"
+        build_pack "$id" "$display" > "$logs/$id" 2>&1 &
+    fi
+    running[$!]=$id
 done
+while (( ${#running[@]} )); do finish_one; done
 exit "$status"

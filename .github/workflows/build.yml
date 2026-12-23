@@ -44,11 +44,16 @@ concurrency:
 
 jobs:
   plan:
+    permissions:
+      contents: read
+      actions: read
     runs-on: ubuntu-24.04
     container: ${{ github.run_attempt == '1' && 'docker.io/library/debian:trixie' || 'public.ecr.aws/docker/library/debian:trixie' }}
     outputs:
       matrix: ${{ steps.select.outputs.matrix }}
       checksum: ${{ steps.compile.outputs.checksum }}
+      compiler: ${{ steps.bundle.outputs.checksum }}
+      receipts: ${{ steps.receipts.outputs.key }}
       pin: ${{ steps.select.outputs.pin }}
       publish: ${{ steps.select.outputs.publish }}
       trials: ${{ steps.select.outputs.trials }}
@@ -61,7 +66,7 @@ jobs:
           apt-get -o Acquire::Retries=3 install -y --no-install-recommends \
             ca-certificates git jq build-essential cmake ninja-build pkg-config \
             libcurl4-openssl-dev libssl-dev libgeos-dev libxml2-dev \
-            libsqlite3-dev nlohmann-json3-dev libxxhash0 libzstd-dev curl xz-utils
+            libsqlite3-dev nlohmann-json3-dev libxxhash0 libzstd-dev curl xz-utils zstd
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0
         with:
           persist-credentials: false
@@ -81,6 +86,32 @@ jobs:
           path: tools.tar.gz
           retention-days: 2
           overwrite: true
+      - id: receipts
+        name: Look for packs already verified with identical inputs
+        # "Re-run all jobs" ignores earlier results and rebuilds everything.
+        if: github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          key=$(bash ci/receipts.sh key)
+          echo "key=$key" >> "$GITHUB_OUTPUT"
+          if [ "$GITHUB_RUN_ATTEMPT" != 1 ]; then exit 0; fi
+          # A fork can upload any artifact. Trust runs of this repository only.
+          run=$(curl --silent --show-error --fail --retry 3 --max-time 60 \
+            -H "Authorization: Bearer $GH_TOKEN" -H 'Accept: application/vnd.github+json' \
+            "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/actions/artifacts?name=verified-packs-$key&per_page=100" |
+            jq -r '[.artifacts[] | select((.expired | not) and
+              .workflow_run.repository_id==.workflow_run.head_repository_id)] | first | .workflow_run.id // empty') || run=
+          echo "run=$run" >> "$GITHUB_OUTPUT"
+      - uses: actions/download-artifact@v5
+        if: steps.receipts.outputs.run != ''
+        # Missing receipts only cost time. Every pack is then built again.
+        continue-on-error: true
+        with:
+          name: verified-packs-${{ steps.receipts.outputs.key }}
+          run-id: ${{ steps.receipts.outputs.run }}
+          github-token: ${{ github.token }}
+          path: receipts
       - id: select
         env:
           TRIAL: ${{ inputs.pending_terrain || false }}
@@ -103,6 +134,9 @@ jobs:
               # Previously staged terrain has already passed the full
               # native round-trip. Its review commit must not repeat it.
               selected=$(echo "$charts" | jq -c --argjson r "$reviewed" --argjson s "$staged" '. + ($r - $s) | unique')
+              selected=$(echo "$selected" | bash ci/receipts.sh select receipts reused 2> reuse.txt) || { cat reuse.txt; exit 1; }
+              cat reuse.txt
+              sed 's/^/- /' reuse.txt >> "$GITHUB_STEP_SUMMARY"
             else
               selected=$reviewed
             fi
@@ -116,23 +150,15 @@ jobs:
           echo "matrix=$matrix" >> "$GITHUB_OUTPUT"
           echo "pin=$(cat generator.sha)" >> "$GITHUB_OUTPUT"
           echo "publish=$PUBLISH" >> "$GITHUB_OUTPUT"
-
-  compiler:
-    needs: plan
-    if: needs.plan.outputs.matrix != '[]' || needs.plan.outputs.trials != '[]'
-    runs-on: ubuntu-24.04
-    container: ${{ github.run_attempt == '1' && 'docker.io/library/debian:trixie' || 'public.ecr.aws/docker/library/debian:trixie' }}
-    outputs:
-      checksum: ${{ steps.bundle.outputs.checksum }}
-    steps:
-      - name: Install checkout and cache utilities
-        run: |
-          test "$(uname -m)" = x86_64
-          apt-get -o Acquire::Retries=3 update -qq
-          apt-get -o Acquire::Retries=3 install -y --no-install-recommends ca-certificates git zstd
-      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: hashFiles('reused/**/verified.txt') != ''
         with:
-          persist-credentials: false
+          name: build-report-reused
+          overwrite: true
+          path: reused/
+          retention-days: 30
+      # The compiler belongs to this job. A separate one would wait for another
+      # shared runner only to copy the cached bundle.
       - id: pin
         run: |
           grep -Ex '[a-f0-9]{40}' generator.sha
@@ -147,6 +173,7 @@ jobs:
           fi
           echo "key=bbn-trixie-amd64-v1-$(cat generator.sha)-$digest" >> "$GITHUB_OUTPUT"
       - id: restore
+        if: steps.select.outputs.matrix != '[]' || steps.select.outputs.trials != '[]'
         uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25
         with:
           path: |
@@ -155,8 +182,13 @@ jobs:
           key: ${{ steps.pin.outputs.key }}
       - id: verify
         name: Check cached compiler digest and embedded pin
+        env:
+          IDLE: ${{ steps.select.outputs.matrix == '[]' && steps.select.outputs.trials == '[]' }}
         run: |
-          if [ "${{ steps.restore.outputs.cache-hit }}" = true ] &&
+          if [ "$IDLE" = true ]; then
+            echo "Nothing to generate"
+            echo "reuse=true" >> "$GITHUB_OUTPUT"
+          elif [ "${{ steps.restore.outputs.cache-hit }}" = true ] &&
              [ "$(sha256sum compiler.tar.gz)" = "$(cat compiler.sha256)" ] &&
              tar xOf compiler.tar.gz generator.sha | cmp - generator.sha; then
             echo "reuse=true" >> "$GITHUB_OUTPUT"
@@ -194,17 +226,19 @@ jobs:
           tar czf compiler.tar.gz bin/chartplotter bin/bbn-support-export share/bbn-chartplotter generator.sha
           sha256sum compiler.tar.gz > compiler.sha256
       - uses: actions/cache/save@caa296126883cff596d87d8935842f9db880ef25
-        if: steps.restore.outputs.cache-hit != 'true'
+        if: steps.verify.outputs.reuse != 'true' && steps.restore.outputs.cache-hit != 'true'
         with:
           path: |
             compiler.tar.gz
             compiler.sha256
           key: ${{ steps.pin.outputs.key }}
       - id: bundle
+        if: steps.select.outputs.matrix != '[]' || steps.select.outputs.trials != '[]'
         run: |
           sha256sum -c compiler.sha256
           echo "checksum=$(sha256sum compiler.tar.gz | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: steps.bundle.outputs.checksum != ''
         with:
           name: bbn-compiler
           path: compiler.tar.gz
@@ -213,7 +247,7 @@ jobs:
 
   build:
     name: Build ${{ matrix.name }}
-    needs: [plan, compiler]
+    needs: plan
     if: needs.plan.outputs.matrix != '[]'
     # Configure BBN_LARGE_X64_RUNNER with a Linux amd64 label for large cohorts.
     runs-on: ${{ vars.BBN_LARGE_X64_RUNNER || 'ubuntu-24.04' }}
@@ -221,13 +255,16 @@ jobs:
     timeout-minutes: 350
     strategy:
       fail-fast: false
-      max-parallel: 4
+      # Other repositories share these runners. Chart batches fill their own
+      # cores instead of asking for more machines, so keep this small.
+      max-parallel: 3
       matrix:
         include: ${{ fromJSON(needs.plan.outputs.matrix) }}
     permissions:
       contents: write
     env:
       PACKS: ${{ join(matrix.packs, ' ') }}
+      BBN_PACK_LANES: ${{ matrix.lanes }}
       DEBIAN_FRONTEND: noninteractive
     steps: &pack_steps
       - name: Install pack runtime dependencies
@@ -257,7 +294,7 @@ jobs:
           name: bbn-compiler
       - name: Check compiler integrity and test installation
         env:
-          CHECKSUM: ${{ needs.compiler.outputs.checksum }}
+          CHECKSUM: ${{ needs.plan.outputs.compiler }}
           PIN: ${{ needs.plan.outputs.pin }}
         run: |
           echo "$CHECKSUM  compiler.tar.gz" | sha256sum -c -
@@ -266,7 +303,7 @@ jobs:
           test -s share/bbn-chartplotter/gebco-2026-medium.nc
           test -s share/bbn-chartplotter/gebco-2026-bootstrap.sqlite3
       - name: Verify native installation and all eighteen terrain fixtures once per matrix
-        if: strategy.job-index == 0
+        if: matrix.fixtures
         run: |
           BBN_READER="$PWD/bin/chartplotter" native/test_package
           native/terrain_e2e "$PWD/bin/chartplotter" "$PWD/bin/bbn-support-export"
@@ -307,7 +344,7 @@ jobs:
         run: |
           apt-get -o Acquire::Retries=3 update -qq
           apt-get -o Acquire::Retries=3 install -y --no-install-recommends \
-            ca-certificates git libcurl4t64 libssl3t64 libgeos-c1t64 libxml2 libsqlite3-0 libxxhash0 libzstd1
+            ca-certificates git jq libcurl4t64 libssl3t64 libgeos-c1t64 libxml2 libsqlite3-0 libxxhash0 libzstd1
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0
         with:
           persist-credentials: false
@@ -338,6 +375,16 @@ jobs:
         with:
           name: coverage-union
           path: coverage-union.json
+          retention-days: 7
+      - name: Keep verified results for the next pull request run
+        if: "!cancelled() && github.event_name == 'pull_request'"
+        run: bash ci/receipts.sh save reports verified
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: "!cancelled() && github.event_name == 'pull_request' && hashFiles('verified/**/verified.txt') != ''"
+        with:
+          name: verified-packs-${{ needs.plan.outputs.receipts }}
+          overwrite: true
+          path: verified/
           retention-days: 7
 
   catalogue:
@@ -384,7 +431,7 @@ jobs:
 
   trials:
     name: Validate pending ${{ matrix.name }}
-    needs: [plan, compiler]
+    needs: plan
     if: inputs.pending_terrain && needs.plan.outputs.trials != '[]'
     permissions:
       contents: write
@@ -398,5 +445,6 @@ jobs:
         include: ${{ fromJSON(needs.plan.outputs.trials) }}
     env:
       PACKS: ${{ join(matrix.packs, ' ') }}
+      BBN_PACK_LANES: ${{ matrix.lanes }}
       DEBIAN_FRONTEND: noninteractive
     steps: *pack_steps
