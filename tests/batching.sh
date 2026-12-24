@@ -133,12 +133,16 @@ grep -Eq '^exit=137 elapsed_seconds=[0-9]+ cgroup_oom_kills=1$' reports/report-t
 test ! -e reports/report-test-early-kill/timeout.txt
 test ! -e reports/report-test-early-kill/verified.txt
 
-if BBN_MEMORY_EVENTS="$PWD/missing" BBN_BATCH_SECONDS=1 PUBLISH=false bash ci/batch.sh test-timeout test-expired; then exit 1; fi
+# Bash SECONDS can tick between setting the batch deadline and launching
+# the first process. Reserve two whole seconds for startup even at a tick
+# boundary so the mock gets to emit progress before the real timeout.
+if BBN_MEMORY_EVENTS="$PWD/missing" BBN_BATCH_SECONDS=3 PUBLISH=false bash ci/batch.sh test-timeout test-expired; then exit 1; fi
 grep -Eq '^exit=124 elapsed_seconds=[0-9]+ cgroup_oom_kills=unknown$' reports/report-test-timeout/failure.txt
 test -s reports/report-test-timeout/timeout.txt
 test -s reports/report-test-expired/timeout.txt
 test ! -e reports/report-test-timeout/verified.txt
 test ! -e reports/report-test-expired/verified.txt
+grep -Eq '^exit=124 elapsed_seconds=[0-9]+ cgroup_oom_kills=unknown$' reports/report-test-expired/failure.txt
 grep -Eq $'^[0-9]+\t256\t777$' reports/report-test-timeout/progress.tsv
 PUBLISH=false bash ci/batch.sh test-images
 test -f reports/report-test-images/screenshots/local/frame.png
