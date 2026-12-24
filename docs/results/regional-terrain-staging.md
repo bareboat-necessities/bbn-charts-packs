@@ -1,8 +1,8 @@
 # Regional terrain validation and publication
 
 The production generator pins the merged Chartplotter commit
-`fbc45b583e8a5fce8bbf890df699e5e221896cbe`
-([#267](https://github.com/bareboat-necessities/bbn-chartplotter/pull/267)).
+`4f25c2a6dad70595e37d846d037cd4ad142c41d1`
+([#271](https://github.com/bareboat-necessities/bbn-chartplotter/pull/271)).
 It prepares `enc-pages-18` meshes. Drafts staged under an earlier pin
 cannot be published and are built again.
 The regional jobs independently generate and install the exact production
@@ -34,7 +34,10 @@ not make a release public.
 
 ## Native validation on December 24, 2026
 
-This evidence is for the generator pin. Its jobs ran on the pull request's test
+This evidence is for Chartplotter merge commit
+`fbc45b583e8a5fce8bbf890df699e5e221896cbe`, the first parent of the generator
+pin. Results for the pin itself are pending, and nothing can be published before
+they are recorded. The jobs ran on the pull request's test
 merge `ba4ab1c`, which has the same tree
 (`c1e61ca7971779bf9626fa98844ac3c2b41a997a`) as the merge commit. The
 [reference producer](https://github.com/bareboat-necessities/bbn-chartplotter/actions/runs/51604479170/job/159501079195) built one archive from it.
