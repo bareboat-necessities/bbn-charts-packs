@@ -31,6 +31,12 @@ chartplotter --verify-packs
 chartplotter --offline
 ```
 
+**Upgrading Norway.** On December 24, 2026 the former Norway and Iceland selection was divided at 65 degrees north. An existing `osea-europe-norway` installation keeps its full area until you update it. After the update that pack ends at 65 degrees north. Download the northern pack before updating to keep northern Norway, Iceland and East Greenland.
+
+```sh
+chartplotter --download-pack osea-europe-norway-north --with-3d
+```
+
 For a USB installation keep the manifest and every volume together. A fresh profile also needs the verified IHO portrayal catalogue for vector packs. See the [reader guide](https://github.com/bareboat-necessities/bbn-chartplotter/blob/universal-packs-v1/docs/packs.md).
 
 ## Building and reviewing
