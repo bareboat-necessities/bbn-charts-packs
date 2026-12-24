@@ -65,4 +65,7 @@ The public catalogue has 10,245 tiles, 108 geography archives (884,758,426 bytes
 * The four BAW grids (`de-baw-trave-2023` and the three TrilaWatt grids) are not in this catalogue. Their server was unreachable, so [upstream PR 81](https://github.com/bareboat-necessities/osm-chart-tiles/pull/81) leaves them out for now. Their licences are reviewed above, but a catalogue that includes them needs a new binding.
 * Territorial seas, other maritime limits, military areas and more coastal objects come from the same OpenStreetMap inputs under the ODbL ([upstream PR 78](https://github.com/bareboat-necessities/osm-chart-tiles/pull/78)).
 * Attribution, basemap and broad surface records are identical to the previous reviewed snapshot.
-* Europe v6 SHA-256 `226c3ddf3f0a015b3aee6d0ce0f6c5bc5640827874a57e3ae090e69e8fc04bba`
+* Europe v6 SHA-256 on 23 December: `226c3ddf3f0a015b3aee6d0ce0f6c5bc5640827874a57e3ae090e69e8fc04bba`
+* Upstream rebuilt the depth archives on 24 December to keep contour levels when a finer chart takes over ([upstream PR 84](https://github.com/bareboat-necessities/osm-chart-tiles/pull/84)). The chart archives, tile IDs, attribution, basemap, broad surface and coverage records are identical. All 81 depth sources keep their source, licence, edition, datum and credit fields. Only their contour level lists and processing digests differ. No tile lost its depths, and 173 more tiles have some, 2,146 in total.
+* We downloaded all 2,254 archives of this version (884,758,426 bytes of geography and 68,313,571 bytes of depths) and matched each length and SHA-256.
+* Europe v6 SHA-256 on 24 December, now bound: `a421ebebc58fc131f384411bd735ff7ec3cfa39fdffd23ad49316b5313e0f20d`
