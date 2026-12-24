@@ -1,0 +1,120 @@
+{
+  "australia": {
+    "references": 3659,
+    "snapshot": {
+      "bands": {
+        "1": 24,
+        "2": 216,
+        "3": 212,
+        "4": 1565,
+        "5": 1565
+      },
+      "eligible": 3582,
+      "generator": "e8c72eae61a95e8edb953f84273fe13e74d1a10b",
+      "inventory_sha256": "9af65b2ebcc1717ca087fae92803e20884664d1234a9bc0bcd21fb5d15ca3d82",
+      "regions": {
+        "osea-australia-east": 1490,
+        "osea-australia-other": 261,
+        "osea-australia-west": 1908
+      },
+      "shared_references": 77,
+      "source": {
+        "generation": "4a463f8f15124ca7d4f0a0ef211a2bcdf5e4404e3ce876f41652a941ee743210",
+        "sha256": "37f41a1b52fbecfe53750e908d4997ca5ff19ef22fff47a8fb52c21bd669ba1c",
+        "url": "https://github.com/bareboat-necessities/osm-chart-tiles/releases/download/tiles-australia-catalog-v6/catalog.json"
+      }
+    },
+    "unique_installed": 3582
+  },
+  "europe": {
+    "references": 20105,
+    "snapshot": {
+      "bands": {
+        "1": 24,
+        "2": 216,
+        "3": 967,
+        "4": 9038,
+        "5": 9038
+      },
+      "eligible": 19283,
+      "generator": "e8c72eae61a95e8edb953f84273fe13e74d1a10b",
+      "inventory_sha256": "aa4adbd20d23a843fcb6b0e06a95b2e9b526d89f2981ab87ff0c72e9a5328a9d",
+      "regions": {
+        "osea-europe-britain": 3942,
+        "osea-europe-finland": 2984,
+        "osea-europe-north-sea": 444,
+        "osea-europe-norway": 809,
+        "osea-europe-norway-north": 2066,
+        "osea-europe-southeast": 2497,
+        "osea-europe-southwest": 5702,
+        "osea-europe-straits": 1661
+      },
+      "shared_references": 822,
+      "source": {
+        "generation": "d9b0dde7cd52a8018adee89498fc8a3796d46811cc73179e8be4dba5b9f546de",
+        "sha256": "226c3ddf3f0a015b3aee6d0ce0f6c5bc5640827874a57e3ae090e69e8fc04bba",
+        "url": "https://github.com/bareboat-necessities/osm-chart-tiles/releases/download/tiles-europe-catalog-v6/catalog.json"
+      }
+    },
+    "unique_installed": 19283
+  },
+  "japan": {
+    "references": 1633,
+    "snapshot": {
+      "bands": {
+        "1": 9,
+        "2": 81,
+        "3": 93,
+        "4": 725,
+        "5": 725
+      },
+      "eligible": 1633,
+      "generator": "e8c72eae61a95e8edb953f84273fe13e74d1a10b",
+      "inventory_sha256": "ca9001c3e924c74f54423939b70ebeebed852d21ee96e95b619981aa9b9625fb",
+      "regions": {
+        "osea-japan": 1633
+      },
+      "shared_references": 0,
+      "source": {
+        "generation": "a26061b25165285d4bf7c81aae3ac02794bb10abaa77260e0ad595d21768f3e1",
+        "sha256": "a1b51d4816ddd6c36b0ec4ea4adef273071ca7021c9e42f514c9fb064c6b5baa",
+        "url": "https://github.com/bareboat-necessities/osm-chart-tiles/releases/download/tiles-japan-catalog-v6/catalog.json"
+      }
+    },
+    "unique_installed": 1633
+  },
+  "noaa": {
+    "references": 7935,
+    "snapshot": {
+      "bands": {
+        "1": 15,
+        "2": 87,
+        "3": 300,
+        "4": 2264,
+        "5": 4385,
+        "6": 63
+      },
+      "eligible": 7114,
+      "generator": "e8c72eae61a95e8edb953f84273fe13e74d1a10b",
+      "inventory_sha256": "7ec9b6edbbd764fc7b12d509ec169ecb33ef15b0597ecfb208b31a4676c8ff17",
+      "regions": {
+        "noaa-east": 2601,
+        "noaa-gulf": 1110,
+        "noaa-lakes-rivers": 1662,
+        "noaa-north": 1193,
+        "noaa-pacific": 444,
+        "noaa-west": 925
+      },
+      "shared_references": 821,
+      "source": {
+        "active_sha256": "09d0a4b1de67b72cac41ad195b02e59d3587c3e3bda43542c22de43f88673b26",
+        "original_terms_sha256": "27b503af0727216809c8cc9cd73a8895073f43535f4e1bdba8b0b14c599f848f",
+        "sha256": "f382bae0e9e6c21555d39cbd8580837a5e06b1ff94f781d880bd98e31672f67f",
+        "terms_sha256": "3b42f5da884a8b4bd4c93b2b22a9dd93a25c8eb1feadd3d0fcc1b9347ca677ca",
+        "terms_url": "https://charts.noaa.gov/ENCs/Agreement.shtml",
+        "url": "https://www.charts.noaa.gov/ENCs/ENCProdCat_19115.xml"
+      }
+    },
+    "unique_installed": 7114
+  }
+}
