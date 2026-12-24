@@ -41,7 +41,9 @@ The new catalogue has 908 tiles, 31 geography archives (89,062,292 bytes) and 71
 * Attribution, basemap and broad surface records are identical to the previous reviewed snapshot.
 * Japan v6 SHA-256 on 23 December: `a1b51d4816ddd6c36b0ec4ea4adef273071ca7021c9e42f514c9fb064c6b5baa`
 * Upstream rebuilt this catalogue on 24 December from OpenStreetMap extracts dated 22 December. 57 of 908 tiles have new content. Tile IDs, the depth source list, every tile's depth record, attribution, basemap and broad surface records are identical. The geography archives matched their lengths and SHA-256.
-* Japan v6 SHA-256 on 24 December, now bound: `66986e65d07e60a18d5a75bb80d4f226f9951765aef1f64bba2cc1ad227fe773`
+* Japan v6 SHA-256 on 24 December until 22:50 UTC: `66986e65d07e60a18d5a75bb80d4f226f9951765aef1f64bba2cc1ad227fe773`
+* Upstream rebuilt the tiles later that day to keep contour levels when a finer chart takes over ([upstream PR 84](https://github.com/bareboat-necessities/osm-chart-tiles/pull/84)) and to draw doubled lighthouses once ([upstream PR 85](https://github.com/bareboat-necessities/osm-chart-tiles/pull/85), [PR 86](https://github.com/bareboat-necessities/osm-chart-tiles/pull/86)). Tile IDs, attribution, basemap and broad surface records are identical. All 22 depth sources keep their source, licence, edition, datum and credit fields. The same 719 tiles have depths. Two tiles now also draw on the listed `gttm-daito-2020` grid. We downloaded all 750 archives (89,068,462 bytes of geography and 13,247,656 bytes of depths) and matched each length and SHA-256.
+* Japan v6 SHA-256 since 24 December 22:50 UTC, now bound: `cca34205382fddef80ba24c7930f18d4bb5a66c50e67fcce270bda51614afbce`
 
 ## Australia
 
@@ -54,7 +56,9 @@ The public catalogue has 2,017 tiles, 76 geography archives (83,916,391 bytes) a
 * Attribution, basemap and broad surface records are identical to the previous reviewed snapshot.
 * Australia v6 SHA-256 on 23 December: `37f41a1b52fbecfe53750e908d4997ca5ff19ef22fff47a8fb52c21bd669ba1c`
 * Upstream rebuilt this catalogue on 24 December from OpenStreetMap extracts dated 22 December. 64 of 2,017 tiles have new content. Tile IDs, the depth source list, every tile's depth record, attribution, basemap and broad surface records are identical. The geography archives matched their lengths and SHA-256.
-* Australia v6 SHA-256 on 24 December, now bound: `ff365ff22e72204b8b360dd40c0c1f78005e76dd9136a85a54f759c5e187549a`
+* Australia v6 SHA-256 on 24 December until 22:50 UTC: `ff365ff22e72204b8b360dd40c0c1f78005e76dd9136a85a54f759c5e187549a`
+* Upstream rebuilt the tiles later that day to keep contour levels when a finer chart takes over ([upstream PR 84](https://github.com/bareboat-necessities/osm-chart-tiles/pull/84)) and to draw doubled lighthouses once ([upstream PR 85](https://github.com/bareboat-necessities/osm-chart-tiles/pull/85), [PR 86](https://github.com/bareboat-necessities/osm-chart-tiles/pull/86)). Tile IDs, attribution, basemap and broad surface records are identical. All 80 depth sources keep their source, licence, edition, datum and credit fields. No tile lost its depths, and 162 more tiles have some, 1,482 in total. All use listed sources. We downloaded all 1,558 archives (83,923,656 bytes of geography and 30,011,557 bytes of depths) and matched each length and SHA-256.
+* Australia v6 SHA-256 since 24 December 22:50 UTC, now bound: `5eaa218caa1bfeaaa2d797cb3f9903fb6d67561ccff73803ae5755051366c89a`
 
 ## Europe
 
