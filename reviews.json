@@ -12670,6 +12670,336 @@
         ],
         "review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/main/docs/results/staged/osea-europe-southwest-3d/review.md",
         "staged_manifest_sha256": "890089359227f6403092f23d334818f10a6bcf2c22e6890efe6dff471ba9ec4c"
+      },
+      "osea-europe-north-sea-3d": {
+        "input_sha256": "6b7551bd662874efd249f75ffbbcf740b37503a2844a23bb156f2384e13eae70",
+        "sources": {
+          "europe": {
+            "generation": "d9b0dde7cd52a8018adee89498fc8a3796d46811cc73179e8be4dba5b9f546de",
+            "sha256": "226c3ddf3f0a015b3aee6d0ce0f6c5bc5640827874a57e3ae090e69e8fc04bba",
+            "url": "https://github.com/bareboat-necessities/osm-chart-tiles/releases/download/tiles-europe-catalog-v6/catalog.json"
+          },
+          "maximum_zoom": 12,
+          "refresh_week": "2026-W52",
+          "shapes": {
+            "sha256": "0119302102ff115f239371dd155f2dd7103e2d62c01cede74ca3d024a9311266",
+            "url": "https://raw.githubusercontent.com/chartcatalogs/catalogs/master/OSMSHP_Catalog.xml"
+          }
+        },
+        "terrain_sources": [
+          [
+            "Copernicus GLO-30 Public",
+            "2021 (AWS COG)",
+            "Approximate visual sea level"
+          ],
+          [
+            "Copernicus GLO-30 Public",
+            "2021 (AWS COG)",
+            "EGM2008"
+          ],
+          [
+            "Copernicus GLO-30 Public / Copernicus GLO-90",
+            "2021 (AWS COG) / 2021 (AWS COG)",
+            "Approximate visual sea level"
+          ],
+          [
+            "Copernicus GLO-30 Public / Copernicus GLO-90",
+            "2021 (AWS COG) / 2021 (AWS COG)",
+            "EGM2008"
+          ],
+          [
+            "Copernicus GLO-30 Public / Copernicus GLO-90 / GEBCO",
+            "2021 (AWS COG) / 2021 (AWS COG) / 2026",
+            "Approximate visual sea level"
+          ],
+          [
+            "Copernicus GLO-30 Public / GEBCO",
+            "2021 (AWS COG) / 2026",
+            "Approximate visual sea level"
+          ],
+          [
+            "Copernicus GLO-90",
+            "2021 (AWS COG)",
+            "EGM2008"
+          ],
+          [
+            "Copernicus GLO-90 / GEBCO",
+            "2021 (AWS COG) / 2026",
+            "Approximate visual sea level"
+          ],
+          [
+            "GEBCO",
+            "2026",
+            "Approximate mean sea level"
+          ],
+          [
+            "GEBCO",
+            "2026",
+            "Approximate visual sea level"
+          ],
+          [
+            "GEBCO",
+            "2026",
+            "regional:GEBCO:2026_NOMINAL_MSL"
+          ],
+          [
+            "GEBCO / Copernicus GLO-90 / GEBCO",
+            "2026 / 2021 (AWS COG) / 2026",
+            "Approximate visual sea level"
+          ],
+          [
+            "GEBCO / GEBCO",
+            "2026 / 2026",
+            "Approximate visual sea level"
+          ]
+        ],
+        "source_ids": [
+          "osm-odbl",
+          "osea-v6",
+          "portrayal",
+          "gebco-2026",
+          "regional-relief",
+          "osmshp",
+          "pangaea-972152",
+          "pangaea-972153",
+          "copernicus-dem",
+          "no-kartverket-50m",
+          "fi-syke-2016",
+          "pangaea-938628",
+          "es-socib-2026",
+          "emodnet-dtm-2024",
+          "nl-rws-grids",
+          "bsh-terrain-2026",
+          "baw-trave-2023",
+          "trilawatt-2021",
+          "emodnet-hr-2026",
+          "shom-coastal-2026",
+          "infomar-2026",
+          "jncc-bassurelle-2013",
+          "gmrt-2026"
+        ],
+        "review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/main/docs/results/staged/osea-europe-north-sea-3d/review.md",
+        "staged_manifest_sha256": "96def9e739f2aa06ef1c9cb89e2bd34ef165a5350c9af47406be43d251a39cd0"
+      },
+      "osea-europe-britain-3d": {
+        "input_sha256": "b322d3415b0696d5a885b69c53347b2fdfd3ee66189ef837da32e59940701772",
+        "sources": {
+          "europe": {
+            "generation": "d9b0dde7cd52a8018adee89498fc8a3796d46811cc73179e8be4dba5b9f546de",
+            "sha256": "226c3ddf3f0a015b3aee6d0ce0f6c5bc5640827874a57e3ae090e69e8fc04bba",
+            "url": "https://github.com/bareboat-necessities/osm-chart-tiles/releases/download/tiles-europe-catalog-v6/catalog.json"
+          },
+          "maximum_zoom": 12,
+          "refresh_week": "2026-W52",
+          "shapes": {
+            "sha256": "0119302102ff115f239371dd155f2dd7103e2d62c01cede74ca3d024a9311266",
+            "url": "https://raw.githubusercontent.com/chartcatalogs/catalogs/master/OSMSHP_Catalog.xml"
+          }
+        },
+        "terrain_sources": [
+          [
+            "Copernicus GLO-30 Public",
+            "2021 (AWS COG)",
+            "Approximate visual sea level"
+          ],
+          [
+            "Copernicus GLO-30 Public",
+            "2021 (AWS COG)",
+            "EGM2008"
+          ],
+          [
+            "Copernicus GLO-30 Public / Copernicus GLO-90",
+            "2021 (AWS COG) / 2021 (AWS COG)",
+            "Approximate visual sea level"
+          ],
+          [
+            "Copernicus GLO-30 Public / Copernicus GLO-90",
+            "2021 (AWS COG) / 2021 (AWS COG)",
+            "EGM2008"
+          ],
+          [
+            "Copernicus GLO-30 Public / Copernicus GLO-90 / GEBCO",
+            "2021 (AWS COG) / 2021 (AWS COG) / 2026",
+            "Approximate visual sea level"
+          ],
+          [
+            "Copernicus GLO-30 Public / GEBCO",
+            "2021 (AWS COG) / 2026",
+            "Approximate visual sea level"
+          ],
+          [
+            "Copernicus GLO-90",
+            "2021 (AWS COG)",
+            "EGM2008"
+          ],
+          [
+            "Copernicus GLO-90 / GEBCO",
+            "2021 (AWS COG) / 2026",
+            "Approximate visual sea level"
+          ],
+          [
+            "GEBCO",
+            "2026",
+            "Approximate mean sea level"
+          ],
+          [
+            "GEBCO",
+            "2026",
+            "Approximate visual sea level"
+          ],
+          [
+            "GEBCO",
+            "2026",
+            "regional:GEBCO:2026_NOMINAL_MSL"
+          ],
+          [
+            "GEBCO / Copernicus GLO-90 / GEBCO",
+            "2026 / 2021 (AWS COG) / 2026",
+            "Approximate visual sea level"
+          ],
+          [
+            "GEBCO / GEBCO",
+            "2026 / 2026",
+            "Approximate visual sea level"
+          ]
+        ],
+        "source_ids": [
+          "osm-odbl",
+          "osea-v6",
+          "portrayal",
+          "gebco-2026",
+          "regional-relief",
+          "osmshp",
+          "pangaea-972152",
+          "pangaea-972153",
+          "copernicus-dem",
+          "no-kartverket-50m",
+          "fi-syke-2016",
+          "pangaea-938628",
+          "es-socib-2026",
+          "emodnet-dtm-2024",
+          "nl-rws-grids",
+          "bsh-terrain-2026",
+          "baw-trave-2023",
+          "trilawatt-2021",
+          "emodnet-hr-2026",
+          "shom-coastal-2026",
+          "infomar-2026",
+          "jncc-bassurelle-2013",
+          "gmrt-2026"
+        ],
+        "review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/main/docs/results/staged/osea-europe-britain-3d/review.md",
+        "staged_manifest_sha256": "93c0aa975c6ca4dd47273980161401782c872a6b1bbc76d0ca87ae16883f0e1b"
+      },
+      "osea-europe-straits-3d": {
+        "input_sha256": "fe4b466397b6135f382ba7b68ca1635de8dbc82617fda24c17b0316a6c1d6834",
+        "sources": {
+          "europe": {
+            "generation": "d9b0dde7cd52a8018adee89498fc8a3796d46811cc73179e8be4dba5b9f546de",
+            "sha256": "226c3ddf3f0a015b3aee6d0ce0f6c5bc5640827874a57e3ae090e69e8fc04bba",
+            "url": "https://github.com/bareboat-necessities/osm-chart-tiles/releases/download/tiles-europe-catalog-v6/catalog.json"
+          },
+          "maximum_zoom": 12,
+          "refresh_week": "2026-W52",
+          "shapes": {
+            "sha256": "0119302102ff115f239371dd155f2dd7103e2d62c01cede74ca3d024a9311266",
+            "url": "https://raw.githubusercontent.com/chartcatalogs/catalogs/master/OSMSHP_Catalog.xml"
+          }
+        },
+        "terrain_sources": [
+          [
+            "Copernicus GLO-30 Public",
+            "2021 (AWS COG)",
+            "Approximate visual sea level"
+          ],
+          [
+            "Copernicus GLO-30 Public",
+            "2021 (AWS COG)",
+            "EGM2008"
+          ],
+          [
+            "Copernicus GLO-30 Public / Copernicus GLO-90",
+            "2021 (AWS COG) / 2021 (AWS COG)",
+            "Approximate visual sea level"
+          ],
+          [
+            "Copernicus GLO-30 Public / Copernicus GLO-90",
+            "2021 (AWS COG) / 2021 (AWS COG)",
+            "EGM2008"
+          ],
+          [
+            "Copernicus GLO-30 Public / Copernicus GLO-90 / GEBCO",
+            "2021 (AWS COG) / 2021 (AWS COG) / 2026",
+            "Approximate visual sea level"
+          ],
+          [
+            "Copernicus GLO-30 Public / GEBCO",
+            "2021 (AWS COG) / 2026",
+            "Approximate visual sea level"
+          ],
+          [
+            "Copernicus GLO-90",
+            "2021 (AWS COG)",
+            "EGM2008"
+          ],
+          [
+            "Copernicus GLO-90 / GEBCO",
+            "2021 (AWS COG) / 2026",
+            "Approximate visual sea level"
+          ],
+          [
+            "GEBCO",
+            "2026",
+            "Approximate mean sea level"
+          ],
+          [
+            "GEBCO",
+            "2026",
+            "Approximate visual sea level"
+          ],
+          [
+            "GEBCO",
+            "2026",
+            "regional:GEBCO:2026_NOMINAL_MSL"
+          ],
+          [
+            "GEBCO / Copernicus GLO-90 / GEBCO",
+            "2026 / 2021 (AWS COG) / 2026",
+            "Approximate visual sea level"
+          ],
+          [
+            "GEBCO / GEBCO",
+            "2026 / 2026",
+            "Approximate visual sea level"
+          ]
+        ],
+        "source_ids": [
+          "osm-odbl",
+          "osea-v6",
+          "portrayal",
+          "gebco-2026",
+          "regional-relief",
+          "osmshp",
+          "pangaea-972152",
+          "pangaea-972153",
+          "copernicus-dem",
+          "no-kartverket-50m",
+          "fi-syke-2016",
+          "pangaea-938628",
+          "es-socib-2026",
+          "emodnet-dtm-2024",
+          "nl-rws-grids",
+          "bsh-terrain-2026",
+          "baw-trave-2023",
+          "trilawatt-2021",
+          "emodnet-hr-2026",
+          "shom-coastal-2026",
+          "infomar-2026",
+          "jncc-bassurelle-2013",
+          "gmrt-2026"
+        ],
+        "review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/main/docs/results/staged/osea-europe-straits-3d/review.md",
+        "staged_manifest_sha256": "c580c8bc9bec1126ef9f4bd1d6d452833eb7f92159df4cb111a61acea7f6fe8c"
       }
     },
     "platform_reports": {
