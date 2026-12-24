@@ -7,7 +7,8 @@ token=${GH_TOKEN:-}
 unset GH_TOKEN
 # Regional terrain jobs on main may read and extend the private relief cache.
 relief_token=${RELIEF_CACHE_TOKEN:-}
-unset RELIEF_CACHE_TOKEN
+noaa_token=${NOAA_CACHE_TOKEN:-}
+unset RELIEF_CACHE_TOKEN NOAA_CACHE_TOKEN
 relief_format=$(cat relief.tree 2> /dev/null || :)
 mkdir -p reports
 lanes=${BBN_PACK_LANES:-1}
@@ -81,6 +82,20 @@ restore_relief() {
     ) 9> "$logs/relief.lock" || :
     wait "$!" || :
 }
+# Packs of one run use the lists of one NOAA release. Chart packs need its
+# charts too. Without them, a build downloads lists and charts from NOAA.
+restore_noaa() {
+    if [[ ! -s noaa-lists/stored || $id != *-3d && $id != noaa-* ]]; then return 0; fi
+    if [[ $id != *-3d ]]; then
+        export BBN_NOAA_CHARTS="$PWD/.noaa-charts"
+        (
+            flock 9
+            if [[ -e $BBN_NOAA_CHARTS ]]; then exit 0; fi
+            RELIEF_CACHE_TOKEN=$noaa_token timeout -k 30s 600s bash ci/noaa-files.sh charts noaa-lists "$BBN_NOAA_CHARTS"
+        ) 9> "$logs/noaa.lock" || { unset BBN_NOAA_CHARTS; return 0; }
+    fi
+    export BBN_NOAA_LISTS="$PWD/noaa-lists"
+}
 # Runs in a background subshell. A nonzero exit marks this pack as failed.
 build_pack() {
     local id=$1 display=$2 niceness=$3
@@ -92,6 +107,7 @@ build_pack() {
     result=failed
     oom_before=$(oom_count)
     if uses_relief; then restore_relief; fi
+    restore_noaa
     if [[ $PUBLISH == true && $GITHUB_EVENT_NAME == push && " ${STAGED_PACKS:-} " == *" $id "* ]]; then
         # The reviewed report is committed by the maintainer. Recheck its
         # exact manifest and remote volume digests; don't rebuild the relief.

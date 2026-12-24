@@ -1,6 +1,7 @@
 #pragma once
 
 #include <filesystem>
+#include <map>
 #include <stdexcept>
 #include <string>
 #include <nlohmann/json.hpp>
@@ -11,7 +12,9 @@ namespace bbnpack {
 struct CatalogueMismatch : std::runtime_error {
     using std::runtime_error::runtime_error;
 };
-void verifyNoaaCatalogues(const std::filesystem::path& polygons, const std::filesystem::path& active);
+// Returns the edition and update of each active chart.
+std::map<std::string, std::string> verifyNoaaCatalogues(const std::filesystem::path& polygons,
+                                                        const std::filesystem::path& active);
 nlohmann::json plan(const std::string& collection, const std::filesystem::path& source,
                     const std::filesystem::path& active = {});
 void verifyCoverage(const nlohmann::json& expected, const nlohmann::json& actual);

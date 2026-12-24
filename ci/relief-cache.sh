@@ -1,6 +1,7 @@
 #!/bin/bash
 # Keep relief inputs of fixed editions in a private registry, so that a build
 # neither waits for the providers' servers nor cuts the same rasters again.
+# noaa-files.sh keeps NOAA's charts in a second package the same way.
 #
 #   relief-cache.sh restore NAME DIRECTORY   Fill an absent directory.
 #   relief-cache.sh save NAME DIRECTORY      Store every file below it.
@@ -15,7 +16,8 @@ operation=${1:-} name=${2:-} directory=${3:-}
 token=${RELIEF_CACHE_TOKEN:-}
 unset RELIEF_CACHE_TOKEN
 if [[ -z $token ]]; then echo "Private relief cache not used"; exit 1; fi
-owner=bareboat-necessities package=bbn-relief-sources
+owner=bareboat-necessities package=${BBN_CACHE_PACKAGE:-bbn-relief-sources}
+[[ $package =~ ^bbn-[a-z-]+$ ]] || exit 2
 registry=${BBN_RELIEF_REGISTRY:-https://ghcr.io}
 # A registry upload may take ten minutes at most. Smaller layers also transfer
 # side by side.
@@ -167,7 +169,7 @@ store_layer() {
             --verbatim-files-from -T "$work/list-$number"
     fi | zstd -cq -3 > "$file"
     layer=$(describe "$file" application/vnd.oci.image.layer.v1.tar+zstd)
-    if [[ $(visibility) != private ]]; then echo "The relief package is not private" >&2; return 1; fi
+    if [[ $(visibility) != private ]]; then echo "The package is not private" >&2; return 1; fi
     digest=$(jq -r .digest <<< "$layer")
     upload "$file" "$digest" || return 1
     rm -- "$file"
@@ -179,7 +181,7 @@ store_layer() {
 publish() {
     local tag=$1 layers=$2 bytes=$3
     jq -nc '{architecture:"amd64",os:"linux",config:{Labels:{
-        "org.opencontainers.image.description":"Relief inputs for BBN pack builds. Not for navigation."}},
+        "org.opencontainers.image.description":"Source files for BBN pack builds. Not for navigation."}},
         rootfs:{type:"layers",diff_ids:[]}}' > "$work/config-$tag"
     local config
     config=$(describe "$work/config-$tag" application/vnd.oci.image.config.v1+json)
@@ -193,7 +195,7 @@ publish() {
 # Upload only a notice until GitHub confirms that the package is private.
 require_private() {
     if [[ $(visibility) != private ]]; then
-        echo 'Relief inputs for BBN pack builds. Not for navigation.' > "$work/NOTICE"
+        echo 'Source files for BBN pack builds. Not for navigation.' > "$work/NOTICE"
         tar -cf - -C "$work" --owner=0 --group=0 --mtime=@0 NOTICE | zstd -cq > "$work/marker"
         describe "$work/marker" application/vnd.oci.image.layer.v1.tar+zstd > "$work/marker.json"
         upload "$work/marker" "$(jq -r .digest "$work/marker.json")"
@@ -202,7 +204,7 @@ require_private() {
             if [[ $(visibility) == private ]]; then return 0; fi
             sleep "${BBN_RELIEF_POLL_SECONDS:-5}"
         done
-        echo "Private visibility not verified. No relief inputs uploaded." >&2
+        echo "Private visibility not verified. No source files uploaded." >&2
         return 1
     fi
 }
@@ -223,7 +225,7 @@ save() {
         { used+=$1; print $2 > (work "/list-" list) }' "$work/files" > "$work/plan"
     side_by_side store_layer < "$work/plan"
     cat "$work"/stored-* > "$work/layers.json"
-    if [[ $(visibility) != private ]]; then echo "The relief package is not private" >&2; return 1; fi
+    if [[ $(visibility) != private ]]; then echo "The package is not private" >&2; return 1; fi
     publish "$name" "$work/layers.json" "$bytes"
 }
 
@@ -233,4 +235,4 @@ case $operation in
     save) save ;;
     *) exit 2 ;;
 esac
-echo "Private relief cache: $operation $name, $((bytes >> 20)) MiB in $((SECONDS-started)) s"
+echo "Private cache: $operation $name, $((bytes >> 20)) MiB in $((SECONDS-started)) s"

@@ -24,9 +24,9 @@ The budget decides how many charts are prepared at once, not what they contain. 
 
 ### Reusing verified pull request results
 
-A pull request builds a pack only when something that affects it has changed. After each run the audit job saves the reports of every verified chart, world shapes and world terrain pack as `verified-packs-<key>`. The key covers `generator.sha`, the region definitions, licence notices, the build scripts, `build.yml` and every tool that the input fingerprint covers. The next pull request run with the same key downloads the upstream catalogues again and compares their digests with the saved manifests. An exact match reuses the report. The audit then checks the complete chart union across reused and new reports.
+A pull request builds a pack only when something that affects it has changed. After each run the audit job saves the reports of every verified chart, world shapes and world terrain pack as `verified-packs-<key>`. The key covers `generator.sha`, the region definitions, licence notices, the build scripts, `build.yml` and every tool that the input fingerprint covers. The next pull request run with the same key downloads the other upstream catalogues again and compares their digests with the saved manifests. An exact match reuses the report. The audit then checks the complete chart union across reused and new reports.
 
-Any difference means a normal build. That includes a new ISO week for world terrain, a result more than seven days old and an unavailable catalogue. NOAA republishes its catalogues daily, so the first pull request run after an update builds the NOAA packs again. Raster and harmonic packs take seconds and always run. Edits to reviews, documentation, tests, `publish.cpp` or the batch planner do not change the key.
+Any difference means a normal build. That includes a new ISO week for world terrain, a result more than seven days old and an unavailable catalogue. The digests of the [stored NOAA release](#stored-noaa-release) take the place of the live ones, so pull requests build the NOAA packs again only after it is replaced. Raster and harmonic packs take seconds and always run. Edits to reviews, documentation, tests, `publish.cpp` or the batch planner do not change the key.
 
 Only pull requests reuse results. Scheduled builds, manual builds and publication never read them. Results uploaded by forks are ignored. Use **Re-run all jobs** to rebuild every pack of a pull request from scratch.
 
@@ -59,9 +59,24 @@ Most of a terrain build used to be spent downloading and cutting the same raster
 
 Only fixed editions are stored: Copernicus 2021, GEBCO 2026 and the NOAA Coastal Relief Models of 2023 and 2025. Providers that update their data in place are always downloaded again. The revision is that of `src/relief` in the pinned Chartplotter, so a changed downloader starts a new copy. A build that finds rasters missing downloads them and stores the extended copy.
 
-[relief-cache.sh](../ci/relief-cache.sh) uploads nothing but a short notice until GitHub reports the package as private, and asks again before every layer. Making the package public later would expose every copy in it, so delete its versions first. Each layer is checked against its SHA-256 on the way in. The generator then verifies every raster as if it had just been downloaded. A copy that is missing, damaged or too large for the disk only means that the build downloads from the providers. Pull requests and chart builds do not get access.
+[relief-cache.sh](../ci/relief-cache.sh) uploads nothing but a short notice until GitHub reports the package as private, and asks again before every layer. Making the package public later would expose every copy in it, so delete its versions first. Each layer is checked against its SHA-256 on the way in. The generator then verifies every raster as if it had just been downloaded. A copy that is missing, damaged or too large for the disk only means that the build downloads from the providers. Pull requests and chart builds do not get access to it.
 
 A new revision does not delete the previous copies. Remove old versions of the package by hand when they are no longer needed.
+
+### Stored NOAA release
+
+Each NOAA chart pack used to download the same 800 MB archive. NOAA's servers can also return lists and charts from different days, which stopped builds or combined new lists with older charts. Builds now share one verified release in the private container package `ghcr.io/bareboat-necessities/bbn-noaa-sources`:
+
+| Tag | Content |
+|---|---|
+| `noaa-lists` | Both NOAA catalogues of the current release |
+| `noaa-charts-<digest>` | All charts of the release with these catalogues, as split and indexed by the pinned Chartplotter |
+
+The **Store the current NOAA release** job in [build.yml](../.github/workflows/build.yml) runs [noaa-files.sh](../ci/noaa-files.sh) on `main`. It replaces the release at the start of the scheduled Monday and Friday builds. It also runs when a build on `main` contains NOAA chart packs and no usable release is stored. For a manual replacement, choose **refresh_noaa** in the manual build together with a selection that contains NOAA chart packs. The job stores a release only if the edition and the latest update of every active chart match the catalogues. It keeps the last three releases and uses the same checks for a private package as the relief cache.
+
+All jobs of a run take their catalogues from the plan. Chart packs restore the matching charts, and Chartplotter verifies each one offline. Terrain packs need the catalogues only. The agreement and coverage checks do not change. A build downloads from NOAA as before when the release is missing, more than eight days old or from another Chartplotter revision, or when its charts cannot be restored. Pull requests from this repository read the package but never write to it. Forks do not use it.
+
+Published packs must all name the same NOAA release. A stored release stays the same between two scheduled builds, so packs reviewed on different days still fit together. In return, a pack can contain charts that are up to four days older than NOAA's current ones. The next scheduled build brings them up to date.
 
 ### Full inventory and release status
 
@@ -77,11 +92,11 @@ Use **Actions → Universal prepared packs → Run workflow**. Select an exact I
 
 | Day at 05:23 UTC | Cohort |
 | --- | --- |
-| Monday | NOAA and accompanying terrain, Peru and Brazil virtual manifests |
+| Monday | NOAA with a new release and accompanying terrain, Peru and Brazil virtual manifests |
 | Tuesday | OSEA Japan and terrain |
 | Wednesday | World shapes, worldwide 3D and hydrography |
 | Thursday | OSEA Europe and terrain |
-| Friday | NOAA retry and changed inputs |
+| Friday | NOAA with a new release |
 | Saturday | OSEA Australia and terrain |
 | Sunday | Verify active manifests and uploaded digests, clean eligible managed releases |
 

@@ -31,10 +31,13 @@ declare -A digests=()
 # Sets $digest, which is no valid digest after a failed transfer. Each
 # catalogue is fetched once, however many packs share it.
 upstream_digest() {
-    local url=$1
+    local url=$1 list=noaa-lists/${1##*/}
     if [[ -z ${digests[$url]:-} ]]; then
         digests[$url]=unavailable
-        if curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' \
+        # A stored NOAA release takes the place of the live lists.
+        if [[ $url == https://www.charts.noaa.gov/ENCs/* && -s noaa-lists/stored && -s $list ]]; then
+            digests[$url]=$(sha256sum < "$list" | cut -d' ' -f1)
+        elif curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' \
                 --connect-timeout 30 --max-time 300 --retry 4 --retry-all-errors \
                 --output "$work/upstream" -- "$url"; then
             digests[$url]=$(sha256sum < "$work/upstream" | cut -d' ' -f1)

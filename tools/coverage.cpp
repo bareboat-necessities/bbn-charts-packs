@@ -304,7 +304,11 @@ void osea(const Path& source, Add add) {
 }
 } // namespace
 
-void verifyNoaaCatalogues(const Path& polygons, const Path& active) { noaa(polygons, activeCells(active)); }
+std::map<std::string, std::string> verifyNoaaCatalogues(const Path& polygons, const Path& active) {
+    const auto known = activeCells(active);
+    noaa(polygons, known);
+    return {known.begin(), known.end()};
+}
 
 nlohmann::json plan(const std::string& collection, const Path& source, const Path& active) {
     auto rows = Json::parse(std::ifstream(root() / "regions/catalog.json"));

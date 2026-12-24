@@ -319,6 +319,65 @@ rm relief.tree
 relief new-3d
 [[ $(logged) != *restore* && $(logged) != *save* ]]
 
+# Every pack of a run uses the stored NOAA release. Chart packs also get their
+# own links to its charts, or else download both lists and charts from NOAA.
+mkdir -p "$work/noaa"/{ci,bin,native,noaa-lists,store}
+cd "$work/noaa"
+for file in "$scripts"/*.sh; do ln -s "$file" ci/; done
+rm ci/noaa-files.sh ci/noaa-consent.sh
+export STORE="$PWD/store"
+echo ':' > ci/noaa-consent.sh
+cat > ci/noaa-files.sh <<'MOCK'
+set -eu
+test "$RELIEF_CACHE_TOKEN" = noaa-token
+test "$1 $2" = 'charts noaa-lists'
+echo charts >> "$STORE/log"
+test ! -e "$STORE/broken"
+mkdir "$3"
+echo index > "$3/catalog-v1.txt"
+echo cell > "$3/US1AAAAA.zip"
+MOCK
+cat > native/bbn-pack <<'MOCK'
+#!/bin/bash
+set -eu
+test -z "${NOAA_CACHE_TOKEN:-}${RELIEF_CACHE_TOKEN:-}"
+mkdir cache
+if [[ ${BBN_NOAA_LISTS:-} ]]; then test -s "$BBN_NOAA_LISTS/stored"; echo "$3 lists" >> "$STORE/log"; fi
+if [[ $3 != *-3d ]]; then "$5" --cache-dir "$PWD/cache" --download-noaa-usa; fi
+# Packs drop the charts they do not need.
+rm -r cache
+echo '{"sources":{}}' > "dist/$3.manifest.json"
+cp "dist/$3.manifest.json" report/
+MOCK
+cat > bin/chartplotter <<'MOCK'
+#!/bin/bash
+set -eu
+if [[ -s $2/noaa/US1AAAAA.zip && -s $2/noaa/catalog-v1.txt ]]; then
+    test "${*:3}" = '--download-noaa-usa --offline'
+    echo linked >> "$STORE/log"
+else
+    test "${*:3}" = --download-noaa-usa
+    echo downloaded >> "$STORE/log"
+fi
+MOCK
+chmod +x native/* bin/*
+noaa() {
+    rm -rf reports store/log .noaa-charts
+    NOAA_CACHE_TOKEN=noaa-token PATH="$PWD/native:$PATH" PUBLISH=false bash ci/batch.sh "$@"
+    for id in "$@"; do test -s "reports/report-$id/verified.txt"; done
+}
+noaa noaa-east
+[[ $(logged) == 'downloaded,' ]]
+echo now > noaa-lists/stored
+noaa noaa-east noaa-west new-3d
+[[ $(logged) == 'charts,linked,linked,new-3d lists,noaa-east lists,noaa-west lists,' ]]
+[[ -s .noaa-charts/US1AAAAA.zip ]]
+noaa osea-japan
+[[ $(logged) == 'downloaded,' ]]
+touch store/broken
+noaa noaa-east new-3d
+[[ $(logged) == 'charts,downloaded,new-3d lists,' ]]
+
 # The Thursday planner must not duplicate in-flight regional terrain, even
 # when the generator had no reviews entry at the start of the dedicated run.
 mkdir "$work/weekly"
