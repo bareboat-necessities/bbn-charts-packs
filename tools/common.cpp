@@ -40,7 +40,7 @@ struct Sink {
         return bytes;
     }
 };
-void fetch(const std::string& url,const fs::path& file,std::uint64_t limit) {
+void fetch(const std::string& url,const fs::path& file,std::uint64_t limit,const std::string& encoding) {
     static const auto init=curl_global_init(CURL_GLOBAL_DEFAULT);
     if(init!=CURLE_OK) throw std::runtime_error("curl initialization failed");
     thread_local std::unique_ptr<CURL,decltype(&curl_easy_cleanup)> handle(curl_easy_init(),curl_easy_cleanup);
@@ -64,6 +64,7 @@ void fetch(const std::string& url,const fs::path& file,std::uint64_t limit) {
         curl_easy_setopt(c,CURLOPT_LOW_SPEED_LIMIT,1024L);
         curl_easy_setopt(c,CURLOPT_FAILONERROR,1L);
         curl_easy_setopt(c,CURLOPT_USERAGENT,"BBN-Pack/1");
+        if(!encoding.empty()) curl_easy_setopt(c,CURLOPT_ACCEPT_ENCODING,encoding.c_str());
         curl_easy_setopt(c,CURLOPT_WRITEFUNCTION,Sink::write);
         curl_easy_setopt(c,CURLOPT_WRITEDATA,&sink);
         auto status=curl_easy_perform(c);

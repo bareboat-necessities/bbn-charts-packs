@@ -50,7 +50,7 @@ For a USB installation keep the manifest and every volume together. A fresh prof
 Build the C++20 tools on Debian Trixie amd64 with the following commands.
 
 ```sh
-sudo apt install jq build-essential cmake ninja-build pkg-config libcurl4-openssl-dev libssl-dev libgeos-dev libxml2-dev libsqlite3-dev nlohmann-json3-dev libxxhash0 libzstd-dev curl xz-utils
+sudo apt install jq build-essential cmake ninja-build pkg-config libcurl4-openssl-dev libssl-dev libgeos-dev libxml2-dev libsqlite3-dev nlohmann-json3-dev libxxhash0 libzstd-dev curl unzip xz-utils zstd
 sudo bash ci/tcd.sh
 cmake -S . -B native -G Ninja -DCMAKE_BUILD_TYPE=Release
 cmake --build native --parallel 4

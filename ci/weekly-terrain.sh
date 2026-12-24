@@ -47,7 +47,7 @@ repo_git() { git -c safe.directory="$PWD" "$@"; }
 if [[ $(date -ud "$started" +%G-W%V) != "$(date -u +%G-W%V)" ]] ||
    ! repo_git merge-base --is-ancestor "$sha" HEAD ||
    ! repo_git diff --quiet "$sha" HEAD -- generator.sha regions/catalog.json LICENSES tools \
-       ci/batches.cpp ci/chartplotter.sh ci/one-pack.sh .github/workflows/terrain.yml; then
+       ci/batches.cpp ci/chartplotter.sh ci/support-export.sh ci/one-pack.sh .github/workflows/terrain.yml; then
     echo "$wanted"
     exit 0
 fi

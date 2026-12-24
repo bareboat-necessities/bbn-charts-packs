@@ -1,8 +1,8 @@
 # Regional terrain validation and publication
 
-The production generator pins the merged Chartplotter commit
-`e8c72eae61a95e8edb953f84273fe13e74d1a10b`
-([#257](https://github.com/bareboat-necessities/bbn-chartplotter/pull/257)).
+The production generator pins Chartplotter commit
+`c144b4939d9a01107b6d8c2339e0c884022b39c8`
+([#277](https://github.com/bareboat-necessities/bbn-chartplotter/pull/277)).
 It prepares `enc-pages-18` meshes. Drafts staged under an earlier pin
 cannot be published and are built again.
 The regional jobs independently generate and install the exact production
@@ -32,9 +32,34 @@ checks, including shared catalogue snapshots, dependencies, public release
 identity and public readback, still apply. A staging or review failure must
 not make a release public.
 
+## Native validation on December 24, 2026
+
+This evidence is for Chartplotter merge commit
+`4f25c2a6dad70595e37d846d037cd4ad142c41d1`, the parent of the generator pin.
+Results for the pin itself are pending, and nothing can be published before they
+are recorded. The jobs ran on that exact commit. The
+[reference producer](https://github.com/bareboat-necessities/bbn-chartplotter/actions/runs/51620192586/job/159553864264) built one archive from it.
+
+| File | SHA-256 |
+| --- | --- |
+| Reference ZIP | `8adbb086713282808a2daf701ea113e303c565d51e4fcf44b68aa33e50121c85` |
+| manifests.sha256 | `85b41bf4fb54567e763a9ef03f1446733f434b9b26b5134361518233e3a09ee1` |
+
+- [linux-amd64](https://github.com/bareboat-necessities/bbn-chartplotter/actions/runs/51620192586/job/159556546430)
+- [windows-amd64](https://github.com/bareboat-necessities/bbn-chartplotter/actions/runs/51620192586/job/159556546699)
+- [windows-arm64](https://github.com/bareboat-necessities/bbn-chartplotter/actions/runs/51620192586/job/159556546567)
+- [linux-arm64](https://github.com/bareboat-necessities/bbn-chartplotter/actions/runs/51620192586/job/159556546625)
+
+All four hosted readers passed and logged both digests. They ran the same
+checks as on December 23. Production regions still require their own installed
+reports.
+
+The mesh format stays `enc-pages-18`. Between the two pins, modelled OSEA depths
+gained a wider scale range, so chart packs differ from those of the earlier pin.
+
 ## Native validation on December 23, 2026
 
-This evidence is for the generator pin, Chartplotter merge commit
+This evidence is for the previous generator pin, Chartplotter merge commit
 `e8c72eae61a95e8edb953f84273fe13e74d1a10b`. Its OSEA reader is identical to
 the one in osm-chart-tiles `c2d2934`. The
 [reference producer](https://github.com/bareboat-necessities/bbn-chartplotter/actions/runs/51415283778/job/158869633851) built one archive from that exact commit.

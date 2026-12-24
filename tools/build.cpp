@@ -66,7 +66,8 @@ struct Snapshot {
     Ids expected;
 };
 
-// Terrain is prepared with neighbouring sources, then clipped by the support exporter.
+// A terrain manifest names the chart collections around its region. The
+// support exporter reads elevation providers only, never these charts.
 std::map<std::string, Ids> vectorInputs(const Json& index, const Json& item) {
     std::map<std::string, Ids> result;
     if (item.at("type") == "vector") {
@@ -83,12 +84,16 @@ std::map<std::string, Ids> vectorInputs(const Json& index, const Json& item) {
     return result;
 }
 
-// Independent NOAA endpoints. Join both transfers before planning or checking
-// the revision, including when one transfer fails.
 void noaaCatalogues(const fs::path& polygons, const fs::path& active) {
-    auto list = std::async(std::launch::async, [&] { fetch(noaaBaseUrl + "ENCProdCat.xml", active); });
-    fetch(noaaBaseUrl + "ENCProdCat_19115.xml", polygons);
-    list.get();
+    // CI keeps one verified release for all packs. Its charts come with it.
+    if (const auto* stored = std::getenv("BBN_NOAA_LISTS")) {
+        fs::copy_file(fs::path(stored) / "ENCProdCat_19115.xml", polygons, fs::copy_options::overwrite_existing);
+        fs::copy_file(fs::path(stored) / "ENCProdCat.xml", active, fs::copy_options::overwrite_existing);
+        return;
+    }
+    matchingCatalogues(polygons, active, [&](const fs::path& file, const std::string& encoding, const fs::path& target) {
+        fetch(noaaBaseUrl + (file == active ? "ENCProdCat.xml" : "ENCProdCat_19115.xml"), target, 64ULL << 20, encoding);
+    });
 }
 
 Snapshot snapshot(const Json& index, const Json& item, const fs::path& work) {
@@ -194,7 +199,7 @@ void timed(const fs::path& report, const std::string& phase, const std::vector<s
 void assemble(const Options& opts, const fs::path& work, const Snapshot& data, Json& item) {
     const auto cache = work / "cache";
     fs::create_directories(cache);
-    if (!data.expected.empty()) {
+    if (item.at("type") == "vector") {
         timed(opts.report, "portrayal", {opts.binary, "--cache-dir", cache, "--prepare-catalogue"});
         const auto start = Clock::now();
         for (const auto& [group, records] : data.selected.items()) {
@@ -463,6 +468,21 @@ int generate(int argc, char** argv) {
     }
     if (argc == 3 && std::string_view(argv[1]) == "jobs") {
         std::cout << select(catalogue(), argv[2], utc().tm_wday).dump() << '\n';
+        return 0;
+    }
+    if (argc == 3 && std::string_view(argv[1]) == "noaa-lists") {
+        const fs::path target = argv[2];
+        fs::create_directories(target);
+        noaaCatalogues(target / "ENCProdCat_19115.xml", target / "ENCProdCat.xml");
+        return 0;
+    }
+    // Print the edition and update of every active chart that INDEX describes.
+    if (argc == 4 && std::string_view(argv[1]) == "noaa-verify") {
+        const fs::path lists = argv[2];
+        const auto active = lists / "ENCProdCat.xml";
+        bbnpack::verifyNoaaCatalogues(lists / "ENCProdCat_19115.xml", active);
+        for (const auto& [id, edition] : bbnpack::verifyNoaaCatalogues(argv[3], active))
+            std::cout << id << ' ' << edition << '\n';
         return 0;
     }
     if (argc < 2 || std::string_view(argv[1]) != "build")

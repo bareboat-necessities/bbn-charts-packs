@@ -36,7 +36,7 @@ inline bool retryHttp(std::string_view url, long code) {
     }
     return code < 400 || code >= 500 || code == 408 || code == 429;
 }
-void fetch(const std::string& url,const std::filesystem::path& file,std::uint64_t limit=64ULL<<20);
+void fetch(const std::string& url,const std::filesystem::path& file,std::uint64_t limit=64ULL<<20,const std::string& encoding={});
 void run(const std::vector<std::string>& args,const std::filesystem::path& log={});
 int measureChild(int argc,char** argv);
 void runTimed(const std::vector<std::string>& args,const std::filesystem::path& log,

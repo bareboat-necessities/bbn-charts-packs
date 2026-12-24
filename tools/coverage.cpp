@@ -233,16 +233,16 @@ std::vector<Cell> noaa(const Path& source, const Active& known) {
                     found = true;
                 }
             }
-            require(found || (!known.empty() && !known.contains(id)), "Missing footprint for " + id);
+            if (!found && (known.empty() || known.contains(id))) throw CatalogueMismatch("Missing footprint for " + id);
         });
     }
     if (!known.empty()) {
-        require(known.size() == cells.size(), "NOAA active inventory mismatch");
         for (auto& row : cells) {
             auto it = known.find(row.id);
-            require(it != known.end() && row.revision.substr(0,row.revision.find('@')) == it->second,
-                    "NOAA active inventory mismatch for " + row.id);
+            if (it == known.end() || row.revision.substr(0,row.revision.find('@')) != it->second)
+                throw CatalogueMismatch("NOAA active inventory mismatch for " + row.id);
         }
+        if (known.size() != cells.size()) throw CatalogueMismatch("NOAA active inventory mismatch");
     }
     return cells;
 }
@@ -303,6 +303,12 @@ void osea(const Path& source, Add add) {
         require(cat.at("assets").at(name).at("bytes") == bytes, "Incomplete OSEA source coverage");
 }
 } // namespace
+
+std::map<std::string, std::string> verifyNoaaCatalogues(const Path& polygons, const Path& active) {
+    const auto known = activeCells(active);
+    noaa(polygons, known);
+    return {known.begin(), known.end()};
+}
 
 nlohmann::json plan(const std::string& collection, const Path& source, const Path& active) {
     auto rows = Json::parse(std::ifstream(root() / "regions/catalog.json"));

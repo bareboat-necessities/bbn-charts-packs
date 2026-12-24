@@ -18,6 +18,10 @@ on:
         description: Publish reviewed revisions and promote the catalogue
         type: boolean
         default: false
+      refresh_noaa:
+        description: Replace the stored NOAA release first
+        type: boolean
+        default: false
   workflow_call:
     inputs:
       pending_terrain:
@@ -47,6 +51,7 @@ jobs:
     permissions:
       contents: read
       actions: read
+      packages: read
     runs-on: ubuntu-24.04
     container: ${{ github.run_attempt == '1' && 'docker.io/library/debian:trixie' || 'public.ecr.aws/docker/library/debian:trixie' }}
     outputs:
@@ -58,6 +63,8 @@ jobs:
       publish: ${{ steps.select.outputs.publish }}
       trials: ${{ steps.select.outputs.trials }}
       staged: ${{ steps.select.outputs.staged }}
+      noaa_lists: ${{ steps.noaa.outputs.checksum }}
+      noaa_refresh: ${{ steps.select.outputs.noaa_refresh }}
     steps:
       - name: Install generation toolchain
         run: |
@@ -112,12 +119,34 @@ jobs:
           run-id: ${{ steps.receipts.outputs.run }}
           github-token: ${{ github.token }}
           path: receipts
+      - id: noaa
+        name: Take the lists of the stored NOAA release
+        # Forks and every failure use NOAA's servers instead.
+        if: github.repository == 'bareboat-necessities/bbn-charts-packs' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
+        env:
+          RELIEF_CACHE_TOKEN: ${{ github.token }}
+        run: |
+          if timeout -k 30s 180s bash ci/noaa-files.sh lists noaa-lists; then
+            echo "checksum=$(bash ci/noaa-files.sh checksum noaa-lists)" >> "$GITHUB_OUTPUT"
+          else
+            rm -rf noaa-lists
+          fi
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: steps.noaa.outputs.checksum != ''
+        with:
+          name: noaa-lists
+          path: noaa-lists/
+          overwrite: true
+          retention-days: 2
       - id: select
         shell: bash
         env:
           GH_TOKEN: ${{ github.event_name == 'schedule' && github.token || '' }}
           TRIAL: ${{ inputs.pending_terrain || false }}
           SELECTION: ${{ inputs.selection || 'weekly' }}
+          # Only main stores a release. Weekly NOAA builds start from a new one.
+          STORE_NOAA: ${{ github.ref == 'refs/heads/main' && github.repository == 'bareboat-necessities/bbn-charts-packs' }}
+          REFRESH_NOAA: ${{ inputs.refresh_noaa || false }}
           PUBLISH: ${{ !inputs.pending_terrain && (inputs.publish || github.event_name == 'schedule' || github.event_name == 'push') && github.ref == 'refs/heads/main' && github.repository == 'bareboat-necessities/bbn-charts-packs' }}
         run: |
           set -eu
@@ -144,6 +173,10 @@ jobs:
             fi
           else
             selected=$(native/bbn-pack jobs "$SELECTION")
+            # Compare earlier results with the release that is about to be stored.
+            if echo "$selected" | grep -q '"noaa-' && { [ "$REFRESH_NOAA" = true ] || [ "$GITHUB_EVENT_NAME" = schedule ]; }; then
+              rm -rf noaa-lists
+            fi
             if [ "$GITHUB_EVENT_NAME" = schedule ]; then
               trials=$(echo "$selected" | bash ci/weekly-terrain.sh | native/pack-batches)
               selected=$(echo "$selected" | jq -c 'map(select(. == "world-3d" or (endswith("-3d") | not)))')
@@ -151,6 +184,9 @@ jobs:
           fi
           matrix=$(printf '%s\n' "$selected" | native/pack-batches)
           echo "$matrix" >> "$GITHUB_STEP_SUMMARY"
+          if [ "$STORE_NOAA" = true ] && [ ! -e noaa-lists ] && echo "$matrix$trials" | grep -q '"noaa-'; then
+            echo "noaa_refresh=true" >> "$GITHUB_OUTPUT"
+          fi
           echo "trials=$trials" >> "$GITHUB_OUTPUT"
           echo "staged=$staged" >> "$GITHUB_OUTPUT"
           echo "matrix=$matrix" >> "$GITHUB_OUTPUT"
@@ -237,7 +273,9 @@ jobs:
         run: |
           install -d share/bbn-chartplotter
           install -m 644 plotter/assets/gebco-2026-medium.nc plotter/assets/gebco-2026-bootstrap.sqlite3 plotter/assets/GEBCO-NOTICE.md share/bbn-chartplotter/
-          tar czf compiler.tar.gz bin/chartplotter bin/bbn-support-export share/bbn-chartplotter generator.sha
+          # Names the revision of the relief downloader for the private relief cache.
+          git -c safe.directory='*' -C plotter rev-parse HEAD:src/relief > relief.tree
+          tar czf compiler.tar.gz bin/chartplotter bin/bbn-support-export share/bbn-chartplotter generator.sha relief.tree
           sha256sum compiler.tar.gz > compiler.sha256
       - uses: actions/cache/save@caa296126883cff596d87d8935842f9db880ef25
         if: steps.verify.outputs.reuse != 'true' && steps.restore.outputs.cache-hit != 'true'
@@ -261,8 +299,8 @@ jobs:
 
   build:
     name: Build ${{ matrix.name }}
-    needs: plan
-    if: needs.plan.outputs.matrix != '[]'
+    needs: [plan, noaa]
+    if: "!cancelled() && needs.plan.result == 'success' && needs.plan.outputs.matrix != '[]'"
     # Configure BBN_LARGE_X64_RUNNER with a Linux amd64 label for large cohorts.
     runs-on: ${{ vars.BBN_LARGE_X64_RUNNER || 'ubuntu-24.04' }}
     container: ${{ github.run_attempt == '1' && 'docker.io/library/debian:trixie' || 'public.ecr.aws/docker/library/debian:trixie' }}
@@ -276,46 +314,63 @@ jobs:
         include: ${{ fromJSON(needs.plan.outputs.matrix) }}
     permissions:
       contents: write
+      packages: read
     env:
       PACKS: ${{ join(matrix.packs, ' ') }}
       BBN_PACK_LANES: ${{ matrix.lanes }}
       DEBIAN_FRONTEND: noninteractive
     steps: &pack_steps
-      - name: Install pack runtime dependencies
+      - &install_runtime
+        name: Install pack runtime dependencies
         run: |
           test "$(uname -m)" = x86_64
           df -h .
           apt-get -o Acquire::Retries=3 update -qq
           apt-get -o Acquire::Retries=3 install -y --no-install-recommends \
-            ca-certificates fonts-dejavu-core fonts-noto-cjk git gh time xz-utils xvfb xauth mesa-vulkan-drivers \
+            ca-certificates curl fonts-dejavu-core fonts-noto-cjk git gh jq time xz-utils xvfb xauth zstd mesa-vulkan-drivers \
             libarchive13t64 liblzma5 libcairo2 libcurl4t64 libgdal36 libgeos-c1t64 libhdf5-310 liblua5.4-0 \
             libnetcdf22 libpng16-16t64 libpango-1.0-0 libpangocairo-1.0-0 libfribidi0 librsvg2-2 \
             libsdl2-2.0-0 libsqlite3-0 libssl3t64 libvulkan1 libxml2 libxxhash0 libzstd1 libproj25 proj-data zlib1g
-      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0
+      - &checkout
+        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0
         with:
           persist-credentials: false
-      - uses: actions/download-artifact@v5
+      - &get_tools
+        uses: actions/download-artifact@v5
         with:
           name: generation-tools
-      - name: Verify and extract generation tools
+      - &check_tools
+        name: Verify and extract generation tools
         env:
           CHECKSUM: ${{ needs.plan.outputs.checksum }}
         run: |
           echo "$CHECKSUM  tools.tar.gz" | sha256sum -c -
           tar xzf tools.tar.gz
-      - uses: actions/download-artifact@v5
+      - &get_compiler
+        uses: actions/download-artifact@v5
         with:
           name: bbn-compiler
-      - name: Check compiler integrity and test installation
+      - &check_compiler
+        name: Check compiler integrity and test installation
         env:
           CHECKSUM: ${{ needs.plan.outputs.compiler }}
           PIN: ${{ needs.plan.outputs.pin }}
         run: |
           echo "$CHECKSUM  compiler.tar.gz" | sha256sum -c -
           test "$(tar xOf compiler.tar.gz generator.sha)" = "$PIN"
-          tar xzf compiler.tar.gz bin share/bbn-chartplotter
+          tar xzf compiler.tar.gz bin share/bbn-chartplotter relief.tree
           test -s share/bbn-chartplotter/gebco-2026-medium.nc
           test -s share/bbn-chartplotter/gebco-2026-bootstrap.sqlite3
+      - uses: actions/download-artifact@v5
+        if: needs.noaa.outputs.checksum || needs.plan.outputs.noaa_lists
+        with:
+          name: noaa-lists
+          path: noaa-lists
+      - name: Check the lists of the stored NOAA release
+        if: needs.noaa.outputs.checksum || needs.plan.outputs.noaa_lists
+        env:
+          CHECKSUM: ${{ needs.noaa.outputs.checksum || needs.plan.outputs.noaa_lists }}
+        run: test "$(bash ci/noaa-files.sh checksum noaa-lists)" = "$CHECKSUM"
       - name: Verify native installation and all nineteen terrain fixtures once per matrix
         if: matrix.fixtures
         run: |
@@ -329,6 +384,10 @@ jobs:
           # Only regional trial jobs on main can save private drafts.
           STAGED_PACKS: ${{ join(fromJSON(needs.plan.outputs.staged), ' ') }}
           STAGE_TERRAIN: ${{ (inputs.pending_terrain || (github.job == 'trials' && github.event_name == 'schedule')) && github.ref == 'refs/heads/main' && github.repository == 'bareboat-necessities/bbn-charts-packs' }}
+          # Only those jobs may read or extend the private relief cache.
+          RELIEF_CACHE_TOKEN: ${{ github.job == 'trials' && github.ref == 'refs/heads/main' && github.repository == 'bareboat-necessities/bbn-charts-packs' && github.token || '' }}
+          # Reads the charts of the stored NOAA release.
+          NOAA_CACHE_TOKEN: ${{ github.repository == 'bareboat-necessities/bbn-charts-packs' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && github.token || '' }}
           GH_TOKEN: ${{ ((github.job == 'build' && needs.plan.outputs.publish == 'true') || ((inputs.pending_terrain || (github.job == 'trials' && github.event_name == 'schedule')) && github.ref == 'refs/heads/main' && github.repository == 'bareboat-necessities/bbn-charts-packs')) && github.token || '' }}
         run: |
           set -eu
@@ -347,6 +406,53 @@ jobs:
           retention-days: 30
       - if: always()
         run: df -h .
+
+  noaa:
+    name: Store the current NOAA release
+    needs: plan
+    # The planner runs code of the pull request. It can't start this job there.
+    if: github.ref == 'refs/heads/main' && github.repository == 'bareboat-necessities/bbn-charts-packs' && needs.plan.outputs.noaa_refresh == 'true'
+    runs-on: ubuntu-24.04
+    container: ${{ github.run_attempt == '1' && 'docker.io/library/debian:trixie' || 'public.ecr.aws/docker/library/debian:trixie' }}
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      packages: write
+    # Runs that need a release at the same time share the first one.
+    concurrency: private-noaa-release
+    outputs:
+      checksum: ${{ steps.refresh.outputs.checksum }}
+    env:
+      DEBIAN_FRONTEND: noninteractive
+    steps:
+      - *install_runtime
+      - run: apt-get -o Acquire::Retries=3 install -y --no-install-recommends unzip
+      - *checkout
+      - *get_tools
+      - *check_tools
+      - *get_compiler
+      - *check_compiler
+      - id: refresh
+        name: Download, verify and store lists and charts of one release
+        env:
+          RELIEF_CACHE_TOKEN: ${{ github.token }}
+          REPLACE: ${{ github.event_name == 'schedule' || inputs.refresh_noaa || false }}
+        run: |
+          # Another run can store one while this job waits for it.
+          if [ "$REPLACE" = true ] || ! bash ci/noaa-files.sh lists noaa-lists; then
+            if ! bash ci/noaa-files.sh refresh noaa-lists; then
+              echo "::warning::No new NOAA release stored. Builds use the previous one or NOAA's servers."
+              exit 0
+            fi
+          fi
+          echo "checksum=$(bash ci/noaa-files.sh checksum noaa-lists)" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: steps.refresh.outputs.checksum != ''
+        with:
+          name: noaa-lists
+          path: noaa-lists/
+          overwrite: true
+          retention-days: 2
 
   audit:
     needs: [plan, build]
@@ -445,16 +551,17 @@ jobs:
 
   trials:
     name: Validate pending ${{ matrix.name }}
-    needs: plan
-    if: needs.plan.outputs.trials != '[]'
+    needs: [plan, noaa]
+    if: "!cancelled() && github.event_name != 'pull_request' && needs.plan.result == 'success' && needs.plan.outputs.trials != '[]'"
     permissions:
       contents: write
+      packages: write
     runs-on: ${{ vars.BBN_LARGE_X64_RUNNER || 'ubuntu-24.04' }}
     container: ${{ github.run_attempt == '1' && 'docker.io/library/debian:trixie' || 'public.ecr.aws/docker/library/debian:trixie' }}
     timeout-minutes: 350
     strategy:
+      # The planner asks only for runners that end the matrix sooner.
       fail-fast: false
-      max-parallel: 4
       matrix:
         include: ${{ fromJSON(needs.plan.outputs.trials) }}
     env:

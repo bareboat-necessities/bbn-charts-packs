@@ -5,6 +5,11 @@
 set -euo pipefail
 token=${GH_TOKEN:-}
 unset GH_TOKEN
+# Regional terrain jobs on main may read and extend the private relief cache.
+relief_token=${RELIEF_CACHE_TOKEN:-}
+noaa_token=${NOAA_CACHE_TOKEN:-}
+unset RELIEF_CACHE_TOKEN NOAA_CACHE_TOKEN
+relief_format=$(cat relief.tree 2> /dev/null || :)
 mkdir -p reports
 lanes=${BBN_PACK_LANES:-1}
 [[ $lanes =~ ^[1-8]$ ]] || exit 2
@@ -41,6 +46,56 @@ generate() {
             }
             {print; fflush()}'
 }
+# relief_cache SECONDS OPERATION NAME DIRECTORY
+relief_cache() {
+    local seconds=$1 limit=${BBN_RELIEF_SECONDS:-1800}
+    shift
+    if (( seconds > limit )); then seconds=$limit; fi
+    if (( seconds <= 0 )); then echo "No time left for the private relief cache"; return 1; fi
+    RELIEF_CACHE_TOKEN=$relief_token timeout -k 30s "${seconds}s" bash ci/relief-cache.sh "$@"
+}
+# A changed downloader in Chartplotter may cut its rasters differently, so its
+# source revision is part of the name.
+relief_name() { echo "$id-${relief_format:0:12}"; }
+uses_relief() { [[ -n $relief_token && $id == *-3d && $id != world-3d && $relief_format =~ ^[0-9a-f]{40}$ ]]; }
+# Packs of one batch share the worldwide grids. Anything missing is downloaded
+# from its provider during the build.
+restore_relief() {
+    # A slow registry must leave time to download from the providers instead.
+    local seconds=$(((deadline-SECONDS)/4)) unchecked="$PWD/.relief-grids.unchecked"
+    export BBN_RELIEF="$scratch/relief" BBN_RELIEF_GRIDS="$PWD/.relief-grids"
+    mkdir "$BBN_RELIEF"
+    relief_cache "$seconds" restore "$(relief_name)" "$BBN_RELIEF/restored" &
+    (
+        flock 9
+        if [[ -e $BBN_RELIEF_GRIDS ]]; then exit 0; fi
+        # Chartplotter opens a grid that is already there without hashing it, so
+        # no build may see this directory before the check.
+        if relief_cache "$seconds" restore gebco-2026 "$unchecked"; then
+            if (cd "$unchecked" && sha256sum --quiet -c "$OLDPWD/ci/gebco-2026.sha256"); then
+                mv "$unchecked" "$BBN_RELIEF_GRIDS"
+            else
+                mkdir "$BBN_RELIEF_GRIDS"
+            fi
+        fi
+        rm -rf -- "$unchecked"
+    ) 9> "$logs/relief.lock" || :
+    wait "$!" || :
+}
+# Packs of one run use the lists of one NOAA release. Chart packs need its
+# charts too. Without them, a build downloads lists and charts from NOAA.
+restore_noaa() {
+    if [[ ! -s noaa-lists/stored || $id != *-3d && $id != noaa-* ]]; then return 0; fi
+    if [[ $id != *-3d ]]; then
+        export BBN_NOAA_CHARTS="$PWD/.noaa-charts"
+        (
+            flock 9
+            if [[ -e $BBN_NOAA_CHARTS ]]; then exit 0; fi
+            RELIEF_CACHE_TOKEN=$noaa_token timeout -k 30s 600s bash ci/noaa-files.sh charts noaa-lists "$BBN_NOAA_CHARTS"
+        ) 9> "$logs/noaa.lock" || { unset BBN_NOAA_CHARTS; return 0; }
+    fi
+    export BBN_NOAA_LISTS="$PWD/noaa-lists"
+}
 # Runs in a background subshell. A nonzero exit marks this pack as failed.
 build_pack() {
     local id=$1 display=$2 niceness=$3
@@ -51,6 +106,8 @@ build_pack() {
     started=$SECONDS
     result=failed
     oom_before=$(oom_count)
+    if uses_relief; then restore_relief; fi
+    restore_noaa
     if [[ $PUBLISH == true && $GITHUB_EVENT_NAME == push && " ${STAGED_PACKS:-} " == *" $id "* ]]; then
         # The reviewed report is committed by the maintainer. Recheck its
         # exact manifest and remote volume digests; don't rebuild the relief.
@@ -107,6 +164,12 @@ build_pack() {
             mv "$frame" "$report/screenshots/$phase/"
         done
     done
+    # Verified rasters help the next attempt even if a later step failed. The
+    # reports come first, and the job needs a few minutes to upload them.
+    if [[ -d $scratch/relief/new ]]; then
+        relief_cache "$((deadline-SECONDS+600))" save "$(relief_name)" "$scratch/relief/new" ||
+            echo "::warning::Could not save the relief inputs of $id"
+    fi
     rm -rf -- "$scratch"
     echo "::endgroup::"
     printf '%s — %s (%d s)\n\n' "$id" "$result" "$((SECONDS-started))" >> "$GITHUB_STEP_SUMMARY"

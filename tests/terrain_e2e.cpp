@@ -70,6 +70,20 @@ void test(const fs::path& viewer, const fs::path& exporter) {
     const auto once=plan(1);
     check(once==plan(2),"Repeated windows changed the provider inventory");
 
+    // A region can be wider than the exporter's queue for its workers. One row
+    // around the world has eight times as many blocks as four workers may queue.
+    const auto wide=work.path/"wide"/folder;
+    fs::create_directories(wide);
+    std::vector<TerrainRun> rows;
+    std::ofstream wideIndex(wide/"runs.txt");
+    for (int z=0; z<=12; ++z) {
+        rows.push_back({z,1500>>(12-z),0,(1<<z)-1});
+        wideIndex << z << ' ' << rows.back().row << " 0 " << rows.back().last << '\n';
+    }
+    wideIndex.close();
+    run({exporter.string(),wide.parent_path().string(),"terrain",(wide/"runs.txt").string()});
+    check(verifyTerrain(wide,rows).at("terrain_tiles")==8191,"Incomplete wide region");
+
     const auto start=Clock::now();
     run({exporter.string(),cache.string(),"terrain",index.string()});
     const auto exported=Clock::now();

@@ -4,13 +4,15 @@ The C++20 generator uses GEOS to select intersecting vector sources, SQLite to c
 
 The first attempt uses the official Debian Trixie image on Docker Hub. A GitHub Actions rerun uses the public ECR mirror if the first registry is unavailable or throttled. Use **Re-run failed jobs** to preserve successful jobs.
 
-CMake passes `-j "$(nproc)"` to the selected build system and CTest uses the same parallelism. An exact GitHub Actions cache hit for the pinned compiler commit and compiler recipe SHA-256 skips the second checkout, development packages and Chartplotter compilation. Both the archive digest and embedded generator pin must match. A missing or invalid cache triggers a fresh build. The cache contains build tools and bundled terrain fixtures only. All regional installation, verification and coverage checks still run. The build matrix uses at most three runners at a time, because every repository in the organization shares the same pool. A full selection uses 16 jobs. Up to three groups hold the chart, raster, world and harmonic packs. Thirteen groups handle at most two regional terrain packs each. The matrix lists the chart batches before regional terrain so long terrain transfers do not take every slot before the last chart batch starts. Terrain pairs use the [measured request counts](benchmarks.md#regional-terrain-acquisition) as scheduling weights. The seven largest regions run alone. Other regions are paired within a budget of 300,000 estimated requests per pair. Each pair starts with its smaller region so a long transfer in the second region cannot prevent the first from finishing. The small offline and live tests supplement those production attempts. Regional workers install runtime libraries and retrieve both binaries instead of installing the build toolchain. The generator fetches the NOAA active and polygon catalogues in parallel, selects up to 16 CPU workers for chart preparation and counts the four SQLite shards concurrently. It keeps the four-way Zstandard worker limit for normal compression. These settings affect generation resources only. Every reader uses the same files.
+CMake passes `-j "$(nproc)"` to the selected build system and CTest uses the same parallelism. An exact GitHub Actions cache hit for the pinned compiler commit and compiler recipe SHA-256 skips the second checkout, development packages and Chartplotter compilation. Both the archive digest and embedded generator pin must match. A missing or invalid cache triggers a fresh build. The cache contains build tools and bundled terrain fixtures only. All regional installation, verification and coverage checks still run. The build matrix uses at most three runners at a time, because every repository in the organization shares the same pool. A full selection uses 12 jobs. Up to three groups hold the chart, raster, world and harmonic packs. Nine groups hold regional terrain. The matrix lists the chart batches before regional terrain so long terrain transfers do not take every slot before the last chart batch starts. [Packs sharing a runner](#packs-sharing-a-runner) describes how the planner forms the groups. The small offline and live tests supplement those production attempts. Regional workers install runtime libraries and retrieve both binaries instead of installing the build toolchain. The generator fetches the NOAA active and polygon catalogues in parallel, selects up to 16 CPU workers for chart preparation and counts the four SQLite shards concurrently. It keeps the four-way Zstandard worker limit for normal compression. These settings affect generation resources only. Every reader uses the same files.
 
 Once per nonempty matrix, one build job also runs the offline terrain integration test. The planner marks a batch other than the one with the slowest pack. It checks a New York subset through zoom 12 and then generates the 18 regional masks through zoom 7 and worldwide terrain through zoom 9. It installs them together, moves the registry, verifies the files, decodes each region through the installed reader and compares every shared tile's compressed samples. The bundled GEBCO grid exercises the reader and overlap handling. Regional sources, mixed resolution seams and rendered normals still need separate checks.
 
 ### Packs sharing a runner
 
-Downloads, screenshots and verification leave most of a runner's four cores idle, so a chart batch runs up to four packs at once, longest first. Each later pack starts with a lower CPU priority, because the longest packs decide when the batch ends. [batches.cpp](../ci/batches.cpp) records the wall and CPU seconds of each pack. It requests another runner for every 20 minutes of CPU time, with a limit of three. `cpu.time` in each report holds the user and system time to check these numbers against. Regional terrain still runs one pack at a time.
+Downloads, screenshots and verification leave most of a runner's four cores idle, so a chart batch runs up to four packs at once, longest first. Each later pack starts with a lower CPU priority, because the longest packs decide when the batch ends. [batches.cpp](../ci/batches.cpp) records the wall and CPU seconds of each pack. It requests another runner for every 20 minutes of CPU time, with a limit of three. `cpu.time` in each report holds the user and system time to check these numbers against. Regional terrain runs one pack at a time, because each pack already uses every core.
+
+Regional terrain has its own runners. The longest region decides when the matrix ends, so [batches.cpp](../ci/batches.cpp) gives it a runner to itself and packs the others so that each batch should end within three quarters of that time. More runners would not finish any sooner. The times in the planner are estimates until the reports of a complete run replace them.
 
 [batch.sh](../ci/batch.sh) gives every pack its own scratch directory and X display and prints its log when it finishes. It waits for a running pack to end before starting the next one while less than 25 GiB is free. Set `BBN_PACK_LANES` and `BBN_PACK_FREE_GIB` to change either limit. Phase times in chart reports now include competition from other packs. Do not compare them with the sequential measurements in [benchmarks.md](benchmarks.md).
 
@@ -22,9 +24,9 @@ The budget decides how many charts are prepared at once, not what they contain. 
 
 ### Reusing verified pull request results
 
-A pull request builds a pack only when something that affects it has changed. After each run the audit job saves the reports of every verified chart, world shapes and world terrain pack as `verified-packs-<key>`. The key covers `generator.sha`, the region definitions, licence notices, the build scripts, `build.yml` and every tool that the input fingerprint covers. The next pull request run with the same key downloads the upstream catalogues again and compares their digests with the saved manifests. An exact match reuses the report. The audit then checks the complete chart union across reused and new reports.
+A pull request builds a pack only when something that affects it has changed. After each run the audit job saves the reports of every verified chart, world shapes and world terrain pack as `verified-packs-<key>`. The key covers `generator.sha`, the region definitions, licence notices, the build scripts, `build.yml` and every tool that the input fingerprint covers. The next pull request run with the same key downloads the other upstream catalogues again and compares their digests with the saved manifests. An exact match reuses the report. The audit then checks the complete chart union across reused and new reports.
 
-Any difference means a normal build. That includes a new ISO week for world terrain, a result more than seven days old and an unavailable catalogue. NOAA republishes its catalogues daily, so the first pull request run after an update builds the NOAA packs again. Raster and harmonic packs take seconds and always run. Edits to reviews, documentation, tests, `publish.cpp` or the batch planner do not change the key.
+Any difference means a normal build. That includes a new ISO week for world terrain, a result more than seven days old and an unavailable catalogue. The digests of the [stored NOAA release](#stored-noaa-release) take the place of the live ones, so pull requests build the NOAA packs again only after it is replaced. Raster and harmonic packs take seconds and always run. Edits to reviews, documentation, tests, `publish.cpp` or the batch planner do not change the key.
 
 Only pull requests reuse results. Scheduled builds, manual builds and publication never read them. Results uploaded by forks are ignored. Use **Re-run all jobs** to rebuild every pack of a pull request from scratch.
 
@@ -36,13 +38,45 @@ Generation shares a 330-minute clock per batch within the 350-minute job. This r
 
 ### Terrain acquisition
 
-The exporter checks the SHA-256 of the downloaded native GEBCO 2026 file before reusing it. Large plans with at least 8,192 GEBCO requests can also stage a verified identifier grid if space permits. The original subset service remains available for fallback. Adjacent Copernicus windows share open datasets. Dedicated export workers retain recently used rasters and check their identities before and after sampling.
+The exporter checks the SHA-256 of the downloaded native GEBCO 2026 file before reusing it. Large plans with at least 8,192 GEBCO requests can also stage a verified identifier grid if space permits. The original subset service remains available for fallback. Plans with at least 32,768 GEBCO requests are split over two to four processes, because GDAL reads and writes NetCDF under one lock per process. Copernicus requests that share a source file run together on 8 to 32 workers. Composition decodes each raster once and shares it between its workers.
+
+Terrain packs contain elevations only, so a terrain build neither prepares charts nor installs the basemap. The manifest still names the chart collections around the region and the NOAA agreement still applies to it.
 
 The generator verifies the raw cache and the persisted source catalogue, then composes the pack database directly. This avoids building a second copy in the viewer’s prewarmed cache. The installed pack still goes through coverage checks and a full offline decode. Logs report acquisition, verification and composition times separately.
 
 The generator writes the exact acquisition windows to `terrain-windows.txt` in its scratch cache. The native exporter runs once per region, reuses the viewer's tile selection and subdivides capped windows before transferring any rasters. It deduplicates by provider, zoom, X and Y, then transfers in parallel across providers using the existing download memory budget. Parent requests and finer requests remain distinct. A failed required transfer fails the build.
 
 Use `bbn-support-export CACHE terrain-plan WINDOWS` for an offline count of the windows, raw requests and unique provider tiles. Each line of WINDOWS contains west, south, east and north in decimal degrees separated by spaces. Split at the date line. The production `terrain-inputs` operation additionally downloads the plan. Neither operation changes the output tile mask.
+
+### Private relief cache
+
+Most of a terrain build used to be spent downloading and cutting the same rasters again. Terrain jobs on `main` now keep them in the private container package `ghcr.io/bareboat-necessities/bbn-relief-sources`:
+
+| Tag | Content | Stored by |
+|---|---|---|
+| `gebco-2026` | Both worldwide GEBCO 2026 grids | [seed-relief.yml](../.github/workflows/seed-relief.yml), after checking [gebco-2026.sha256](../ci/gebco-2026.sha256) |
+| `<pack ID>-<revision>` | Rasters of one region | The terrain job, after verification |
+
+Only fixed editions are stored: Copernicus 2021, GEBCO 2026 and the NOAA Coastal Relief Models of 2023 and 2025. Providers that update their data in place are always downloaded again. The revision is that of `src/relief` in the pinned Chartplotter, so a changed downloader starts a new copy. A build that finds rasters missing downloads them and stores the extended copy.
+
+[relief-cache.sh](../ci/relief-cache.sh) uploads nothing but a short notice until GitHub reports the package as private, and asks again before every layer. Making the package public later would expose every copy in it, so delete its versions first. Each layer is checked against its SHA-256 on the way in. The generator then verifies every raster as if it had just been downloaded. A copy that is missing, damaged or too large for the disk only means that the build downloads from the providers. Pull requests and chart builds do not get access to it.
+
+A new revision does not delete the previous copies. Remove old versions of the package by hand when they are no longer needed.
+
+### Stored NOAA release
+
+Each NOAA chart pack used to download the same 800 MB archive. NOAA's servers can also return lists and charts from different days, which stopped builds or combined new lists with older charts. Builds now share one verified release in the private container package `ghcr.io/bareboat-necessities/bbn-noaa-sources`:
+
+| Tag | Content |
+|---|---|
+| `noaa-lists` | Both NOAA catalogues of the current release |
+| `noaa-charts-<digest>` | All charts of the release with these catalogues, as split and indexed by the pinned Chartplotter |
+
+The **Store the current NOAA release** job in [build.yml](../.github/workflows/build.yml) runs [noaa-files.sh](../ci/noaa-files.sh) on `main`. It replaces the release at the start of the scheduled Monday and Friday builds. It also runs when a build on `main` contains NOAA chart packs and no usable release is stored. For a manual replacement, choose **refresh_noaa** in the manual build together with a selection that contains NOAA chart packs. The job stores a release only if the edition and the latest update of every active chart match the catalogues. It deletes a release after ten days, when no build can use it anymore, and uses the same checks for a private package as the relief cache.
+
+All jobs of a run take their catalogues from the plan. Chart packs restore the matching charts, and Chartplotter verifies each one offline. Terrain packs need the catalogues only. The agreement and coverage checks do not change. A build downloads from NOAA as before when the release is missing, more than eight days old or from another Chartplotter revision, or when its charts cannot be restored. Pull requests from this repository read the package but never write to it. Forks do not use it.
+
+Published packs must all name the same NOAA release. A stored release stays the same between two scheduled builds, so packs reviewed on different days still fit together. In return, a pack can contain charts that are up to four days older than NOAA's current ones. The next scheduled build brings them up to date.
 
 ### Full inventory and release status
 
@@ -58,11 +92,11 @@ Use **Actions → Universal prepared packs → Run workflow**. Select an exact I
 
 | Day at 05:23 UTC | Cohort |
 | --- | --- |
-| Monday | NOAA and accompanying terrain, Peru and Brazil virtual manifests |
+| Monday | NOAA with a new release and accompanying terrain, Peru and Brazil virtual manifests |
 | Tuesday | OSEA Japan and terrain |
 | Wednesday | World shapes, worldwide 3D and hydrography |
 | Thursday | OSEA Europe and terrain |
-| Friday | NOAA retry and changed inputs |
+| Friday | NOAA with a new release |
 | Saturday | OSEA Australia and terrain |
 | Sunday | Verify active manifests and uploaded digests, clean eligible managed releases |
 
@@ -87,7 +121,7 @@ Keep a separate empty output directory for each attempt. Set `--output` and `--r
 
 For a pull request or a forced rebuild of all vectors, download the report artifacts into separate `reports/report-<id>` directories. Run `native/bbn-pack audit reports` to repeat the final workflow check. It compares prepared and installed fingerprints within each pack, deduplicates installed chart IDs by collection and checks the union against the complete upstream identity digest. The check also requires matching source snapshots, regional counts, band totals and shared reference counts. The workflow saves the result as `coverage-union.json`. Partial and incremental selections retain their per-region checks and the publication check across retained and replacement sources.
 
-The generator retries HTTP 404 on the two NOAA rolling catalogue URLs after 5, 10 and 20 seconds, opening a fresh connection each time. A persistent failure stops the job. An unavailable release asset or a missing chart never counts as complete. BBN downloads the consolidated NOAA archive. The complete active catalogue and the ISO polygon catalogue must agree. OSEA acquisition checks each selected physical asset and optional depth companion against the upstream byte count and SHA-256. Multiple bands can share a single downloaded asset. The original package and catalogue are retained. BBN's `--prepare-cached --prepare-cell-list FILE` compiles the requested logical identities from these assets. The selection file contains one ID per line. The compiler rejects missing and duplicate IDs.
+The generator retries HTTP 404 on the two NOAA rolling catalogue URLs after 5, 10 and 20 seconds, opening a fresh connection each time. A persistent failure stops the job. An unavailable release asset or a missing chart never counts as complete. BBN downloads the consolidated NOAA archive. The complete active catalogue and the ISO polygon catalogue must agree. NOAA's servers can return a copy of either file that is up to a day old, and keep a separate copy for each content encoding. When the two disagree, the generator asks for the other copies and uses a pair from one release. OSEA acquisition checks each selected physical asset and optional depth companion against the upstream byte count and SHA-256. Multiple bands can share a single downloaded asset. The original package and catalogue are retained. BBN's `--prepare-cached --prepare-cell-list FILE` compiles the requested logical identities from these assets. The selection file contains one ID per line. The compiler rejects missing and duplicate IDs.
 
 The report includes coverage by source, collection and selected usage bands, shared references, cold and warm runs, wall time, peak RSS in KiB, filesystem block I/O and installation and verification timings. In the work tree, `expected.json` records the selected input identities and `prepared.json` records published generation fingerprints. The workflow saves both `prepared.json` and `installed.json` for vector jobs. Each region reports the SHA-256 of the sorted upstream identities, encoded as a compact JSON array. The builder requires every expected ID and publication manifest, checks the warm log for rebuilding, verifies generation stability and checks the installed inventory after native installation in a different directory. The build checks do not establish native Windows, Raspberry Pi, visual or offline rendering compatibility. A public revision additionally needs those reviews.
 

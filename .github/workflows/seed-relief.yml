@@ -1,0 +1,39 @@
+name: Seed private relief cache
+# Store the worldwide GEBCO grids once, so that terrain builds do not wait for
+# their server. Terrain builds add the smaller rasters of their own regions.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [.github/workflows/seed-relief.yml, ci/gebco-2026.sha256]
+permissions:
+  contents: read
+  packages: write
+concurrency: private-relief-seed
+jobs:
+  seed:
+    if: github.repository == 'bareboat-necessities/bbn-charts-packs' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0
+        with:
+          persist-credentials: false
+      - name: Download and verify the pinned GEBCO 2026 grids
+        run: |
+          mkdir -p grids/world-relief-v1
+          fetch() {
+            curl -fsSL --proto '=https' --connect-timeout 30 --max-time 5400 --retry 3 --retry-all-errors \
+              --speed-limit 1024 --speed-time 120 -o "grids/world-relief-v1/$1" \
+              "https://dap.ceda.ac.uk/thredds/fileServer/bodc/gebco/global/gebco_2026/$2"
+          }
+          fetch full.grid ice_surface_elevation/netcdf/GEBCO_2026.nc &
+          elevation=$!
+          fetch gebco-2026-types.nc type_identifier_grid/netcdf/gebco_2026_tid.nc
+          wait "$elevation"
+          cd grids
+          sha256sum -c ../ci/gebco-2026.sha256
+      - name: Store them once the package is confirmed private
+        env:
+          RELIEF_CACHE_TOKEN: ${{ github.token }}
+        run: bash ci/relief-cache.sh save gebco-2026 grids
