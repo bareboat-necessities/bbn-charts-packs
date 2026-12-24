@@ -1106,7 +1106,25 @@ void selftest() {
             completeSplits(current,complete);
             completeSplits({},{{id,definitions().at(id)}});
             reject([&]{completeSplits(current,{{id,definitions().at(id)}});});
-            if (former.at("type")!="vector") continue;
+            if (former.at("type")=="terrain") {
+                auto relief=chart;
+                for (auto key:{"mesh_format","terrain","charts"}) relief.erase(key);
+                const auto built=[&](const Json& definition) {
+                    relief.update(definition);
+                    relief["terrain_schema"]=3;
+                    relief["maximum_zoom"]=12;
+                    relief["sources"]["maximum_zoom"]=12;
+                    relief["terrain_sources"]=Json::array({"fixture"});
+                    relief["volumes"][0]["name"]=id+".bbnpak.001";
+                    relief.update(bbnpack::terrainCoverage(bbnpack::terrainRuns(relief.at("coverage"),12)));
+                };
+                built(definitions().at(id));
+                candidate(relief);
+                built(former);
+                validateEntry(relief);
+                reject([&]{candidate(relief);});
+                continue;
+            }
             // Retain the former public pack, but never build it again.
             auto region=chart;
             region.update(definitions().at(id));
@@ -1117,6 +1135,27 @@ void selftest() {
             reject([&]{candidate(region);});
             region["name"]="Changed";
             reject([&]{validateEntry(region);});
+        }
+        // Replace every former chart and terrain entry in one promotion, as the
+        // public catalogue requires. Leaving out any single part must fail.
+        Index retained, replacements;
+        for (const auto& split:formerRegions()) {
+            retained[field(split.at("definition"),"id")]=split.at("definition");
+            for (const auto& part:split.at("into"))
+                replacements[part.get<std::string>()]=definitions().at(part.get<std::string>());
+        }
+        const auto promoted=[&](const Index& changes) {
+            auto proposed=retained;
+            for (const auto& [id,item]:changes) proposed[id]=item;
+            completeSplits(retained,proposed);
+        };
+        promoted({});
+        promoted(replacements);
+        for (const auto& [id,item]:replacements) {
+            if (retained.contains(id)) continue;
+            auto partial=replacements;
+            partial.erase(id);
+            reject([&]{promoted(partial);});
         }
     }
     const Index proposed{{"brazil-raster",item}};
