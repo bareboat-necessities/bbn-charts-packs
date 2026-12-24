@@ -13000,6 +13000,313 @@
         ],
         "review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/main/docs/results/staged/osea-europe-straits-3d/review.md",
         "staged_manifest_sha256": "c580c8bc9bec1126ef9f4bd1d6d452833eb7f92159df4cb111a61acea7f6fe8c"
+      },
+      "osea-japan": {
+        "review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/main/docs/results/chart-union-1038.md",
+        "input_sha256": "e4f0e469f2c540396ea45888f3641d3cc77e41ee6c81984daa5a81443c7eadae",
+        "sources": {
+          "japan": {
+            "generation": "322c31fd42901f8f503d60080f4349a4c7d5addc071e3959189754cb7f017caa",
+            "sha256": "66986e65d07e60a18d5a75bb80d4f226f9951765aef1f64bba2cc1ad227fe773",
+            "url": "https://github.com/bareboat-necessities/osm-chart-tiles/releases/download/tiles-japan-catalog-v6/catalog.json"
+          }
+        },
+        "source_ids": [
+          "osm-odbl",
+          "osea-v6",
+          "portrayal",
+          "osmshp",
+          "nied-gttm-2020",
+          "gebco-2026",
+          "gmrt-2026"
+        ]
+      },
+      "osea-australia-east": {
+        "review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/main/docs/results/chart-union-1038.md",
+        "input_sha256": "298a4a6861057f88e8e0c14f826818fdd0a1fa61f2c4b62a229743b1c78f3ad3",
+        "sources": {
+          "australia": {
+            "generation": "be4eaac06731f375c1d316b0f4afa8cd24d3160452dd3881acb97767b548ca0e",
+            "sha256": "ff365ff22e72204b8b360dd40c0c1f78005e76dd9136a85a54f759c5e187549a",
+            "url": "https://github.com/bareboat-necessities/osm-chart-tiles/releases/download/tiles-australia-catalog-v6/catalog.json"
+          }
+        },
+        "source_ids": [
+          "osm-odbl",
+          "osea-v6",
+          "portrayal",
+          "osmshp",
+          "ga-australia-2026",
+          "ga-perth-2026",
+          "gebco-2026",
+          "ausseabed-grids-2026",
+          "ga-darwin-2012",
+          "csiro-estuaries-2025",
+          "imas-eez-2026",
+          "nsw-oeh-2015",
+          "victoria-nearshore-2009",
+          "gmrt-2026"
+        ]
+      },
+      "osea-australia-other": {
+        "review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/main/docs/results/chart-union-1038.md",
+        "input_sha256": "e0442aa04e74b2f091be17337141b025dbc0d408d14e7138832c6a1ce136f4eb",
+        "sources": {
+          "australia": {
+            "generation": "be4eaac06731f375c1d316b0f4afa8cd24d3160452dd3881acb97767b548ca0e",
+            "sha256": "ff365ff22e72204b8b360dd40c0c1f78005e76dd9136a85a54f759c5e187549a",
+            "url": "https://github.com/bareboat-necessities/osm-chart-tiles/releases/download/tiles-australia-catalog-v6/catalog.json"
+          }
+        },
+        "source_ids": [
+          "osm-odbl",
+          "osea-v6",
+          "portrayal",
+          "osmshp",
+          "ga-australia-2026",
+          "ga-perth-2026",
+          "gebco-2026",
+          "ausseabed-grids-2026",
+          "ga-darwin-2012",
+          "csiro-estuaries-2025",
+          "imas-eez-2026",
+          "nsw-oeh-2015",
+          "victoria-nearshore-2009",
+          "gmrt-2026"
+        ]
+      },
+      "osea-australia-west": {
+        "review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/main/docs/results/chart-union-1038.md",
+        "input_sha256": "9e9619b7d5e7e2a93ce3fd97eb6e810a06def122c380b87a4b39d543c4c69d2d",
+        "sources": {
+          "australia": {
+            "generation": "be4eaac06731f375c1d316b0f4afa8cd24d3160452dd3881acb97767b548ca0e",
+            "sha256": "ff365ff22e72204b8b360dd40c0c1f78005e76dd9136a85a54f759c5e187549a",
+            "url": "https://github.com/bareboat-necessities/osm-chart-tiles/releases/download/tiles-australia-catalog-v6/catalog.json"
+          }
+        },
+        "source_ids": [
+          "osm-odbl",
+          "osea-v6",
+          "portrayal",
+          "osmshp",
+          "ga-australia-2026",
+          "ga-perth-2026",
+          "gebco-2026",
+          "ausseabed-grids-2026",
+          "ga-darwin-2012",
+          "csiro-estuaries-2025",
+          "imas-eez-2026",
+          "nsw-oeh-2015",
+          "victoria-nearshore-2009",
+          "gmrt-2026"
+        ]
+      },
+      "osea-australia-east-3d": {
+        "input_sha256": "f7e33a47831293ac3624241f6804027050ee1b8b74dffbf62b97ae1d0a8ae86d",
+        "sources": {
+          "australia": {
+            "generation": "be4eaac06731f375c1d316b0f4afa8cd24d3160452dd3881acb97767b548ca0e",
+            "sha256": "ff365ff22e72204b8b360dd40c0c1f78005e76dd9136a85a54f759c5e187549a",
+            "url": "https://github.com/bareboat-necessities/osm-chart-tiles/releases/download/tiles-australia-catalog-v6/catalog.json"
+          },
+          "maximum_zoom": 12,
+          "refresh_week": "2026-W52",
+          "shapes": {
+            "sha256": "0119302102ff115f239371dd155f2dd7103e2d62c01cede74ca3d024a9311266",
+            "url": "https://raw.githubusercontent.com/chartcatalogs/catalogs/master/OSMSHP_Catalog.xml"
+          }
+        },
+        "terrain_sources": [
+          [
+            "Copernicus GLO-30 Public",
+            "2021 (AWS COG)",
+            "Approximate visual sea level"
+          ],
+          [
+            "Copernicus GLO-30 Public",
+            "2021 (AWS COG)",
+            "EGM2008"
+          ],
+          [
+            "Copernicus GLO-30 Public / Copernicus GLO-90",
+            "2021 (AWS COG) / 2021 (AWS COG)",
+            "Approximate visual sea level"
+          ],
+          [
+            "Copernicus GLO-30 Public / Copernicus GLO-90",
+            "2021 (AWS COG) / 2021 (AWS COG)",
+            "EGM2008"
+          ],
+          [
+            "Copernicus GLO-30 Public / Copernicus GLO-90 / GEBCO",
+            "2021 (AWS COG) / 2021 (AWS COG) / 2026",
+            "Approximate visual sea level"
+          ],
+          [
+            "Copernicus GLO-30 Public / GEBCO",
+            "2021 (AWS COG) / 2026",
+            "Approximate visual sea level"
+          ],
+          [
+            "Copernicus GLO-90",
+            "2021 (AWS COG)",
+            "EGM2008"
+          ],
+          [
+            "Copernicus GLO-90 / GEBCO",
+            "2021 (AWS COG) / 2026",
+            "Approximate visual sea level"
+          ],
+          [
+            "GEBCO",
+            "2026",
+            "Approximate mean sea level"
+          ],
+          [
+            "GEBCO",
+            "2026",
+            "Approximate visual sea level"
+          ],
+          [
+            "GEBCO",
+            "2026",
+            "regional:GEBCO:2026_NOMINAL_MSL"
+          ],
+          [
+            "GEBCO / Copernicus GLO-90 / GEBCO",
+            "2026 / 2021 (AWS COG) / 2026",
+            "Approximate visual sea level"
+          ],
+          [
+            "GEBCO / GEBCO",
+            "2026 / 2026",
+            "Approximate visual sea level"
+          ]
+        ],
+        "source_ids": [
+          "osm-odbl",
+          "osea-v6",
+          "portrayal",
+          "gebco-2026",
+          "regional-relief",
+          "osmshp",
+          "copernicus-dem",
+          "ga-australia-2026",
+          "ga-perth-2026",
+          "ausseabed-grids-2026",
+          "ga-darwin-2012",
+          "csiro-estuaries-2025",
+          "imas-eez-2026",
+          "nsw-oeh-2015",
+          "victoria-nearshore-2009",
+          "gmrt-2026"
+        ],
+        "review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/main/docs/results/staged/osea-australia-east-3d/review.md",
+        "staged_manifest_sha256": "85592da4ee7b5a8ced1b5e396a2d345ae4de261111d62aec478af8cb5473c943"
+      },
+      "osea-australia-west-3d": {
+        "input_sha256": "c13fd151c56fbe92ce78c8ac1ee6a7d7b314bcb6dc11d285d2d44da816169f42",
+        "sources": {
+          "australia": {
+            "generation": "be4eaac06731f375c1d316b0f4afa8cd24d3160452dd3881acb97767b548ca0e",
+            "sha256": "ff365ff22e72204b8b360dd40c0c1f78005e76dd9136a85a54f759c5e187549a",
+            "url": "https://github.com/bareboat-necessities/osm-chart-tiles/releases/download/tiles-australia-catalog-v6/catalog.json"
+          },
+          "maximum_zoom": 12,
+          "refresh_week": "2026-W52",
+          "shapes": {
+            "sha256": "0119302102ff115f239371dd155f2dd7103e2d62c01cede74ca3d024a9311266",
+            "url": "https://raw.githubusercontent.com/chartcatalogs/catalogs/master/OSMSHP_Catalog.xml"
+          }
+        },
+        "terrain_sources": [
+          [
+            "Copernicus GLO-30 Public",
+            "2021 (AWS COG)",
+            "Approximate visual sea level"
+          ],
+          [
+            "Copernicus GLO-30 Public",
+            "2021 (AWS COG)",
+            "EGM2008"
+          ],
+          [
+            "Copernicus GLO-30 Public / Copernicus GLO-90",
+            "2021 (AWS COG) / 2021 (AWS COG)",
+            "Approximate visual sea level"
+          ],
+          [
+            "Copernicus GLO-30 Public / Copernicus GLO-90",
+            "2021 (AWS COG) / 2021 (AWS COG)",
+            "EGM2008"
+          ],
+          [
+            "Copernicus GLO-30 Public / Copernicus GLO-90 / GEBCO",
+            "2021 (AWS COG) / 2021 (AWS COG) / 2026",
+            "Approximate visual sea level"
+          ],
+          [
+            "Copernicus GLO-30 Public / GEBCO",
+            "2021 (AWS COG) / 2026",
+            "Approximate visual sea level"
+          ],
+          [
+            "Copernicus GLO-90",
+            "2021 (AWS COG)",
+            "EGM2008"
+          ],
+          [
+            "Copernicus GLO-90 / GEBCO",
+            "2021 (AWS COG) / 2026",
+            "Approximate visual sea level"
+          ],
+          [
+            "GEBCO",
+            "2026",
+            "Approximate mean sea level"
+          ],
+          [
+            "GEBCO",
+            "2026",
+            "Approximate visual sea level"
+          ],
+          [
+            "GEBCO",
+            "2026",
+            "regional:GEBCO:2026_NOMINAL_MSL"
+          ],
+          [
+            "GEBCO / Copernicus GLO-90 / GEBCO",
+            "2026 / 2021 (AWS COG) / 2026",
+            "Approximate visual sea level"
+          ],
+          [
+            "GEBCO / GEBCO",
+            "2026 / 2026",
+            "Approximate visual sea level"
+          ]
+        ],
+        "source_ids": [
+          "osm-odbl",
+          "osea-v6",
+          "portrayal",
+          "gebco-2026",
+          "regional-relief",
+          "osmshp",
+          "copernicus-dem",
+          "ga-australia-2026",
+          "ga-perth-2026",
+          "ausseabed-grids-2026",
+          "ga-darwin-2012",
+          "csiro-estuaries-2025",
+          "imas-eez-2026",
+          "nsw-oeh-2015",
+          "victoria-nearshore-2009",
+          "gmrt-2026"
+        ],
+        "review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/main/docs/results/staged/osea-australia-west-3d/review.md",
+        "staged_manifest_sha256": "4814dbbbfd5a747f61aeb45cc7c07293c1d8844fd2730bc8b624b3e9cd4579b4"
       }
     },
     "platform_reports": {
