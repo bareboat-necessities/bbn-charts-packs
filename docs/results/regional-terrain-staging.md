@@ -93,3 +93,19 @@ With the December 23 tiles the former Norway selection reached
 [2,478,959,548 bytes](https://github.com/bareboat-necessities/bbn-charts-packs/actions/runs/51460303528/job/159027697970).
 It is now two selections divided at 65 degrees north, `osea-europe-norway`
 and `osea-europe-norway-north`. The limit is unchanged.
+
+## Scheduled regional updates
+
+The weekly selection sends regional relief to private trials, separate
+from the chart publication matrix. A failed private upload fails its trial.
+Only a reviewed push can reuse and promote a regional draft.
+
+The planner compares each weekly selection with the latest main terrain run
+using that run’s review ledger, recipe and ISO week. It records overlapping
+queued or running IDs in the weekly-terrain-deferred artifact. The next
+daily planner checks them again, even for another region’s day. Failed or
+cancelled groups return to the trial queue. Successful groups need verified
+reports matching the pinned generator, current week and fresh upstream
+catalogue digests. Missing or stale results trigger normal incremental
+generation. These checks only save duplicate preparation work. They grant
+no publication or redistribution permission.

@@ -64,7 +64,7 @@ jobs:
           test "$(uname -m)" = x86_64
           apt-get -o Acquire::Retries=3 update -qq
           apt-get -o Acquire::Retries=3 install -y --no-install-recommends \
-            ca-certificates git jq build-essential cmake ninja-build pkg-config \
+            ca-certificates git jq unzip build-essential cmake ninja-build pkg-config \
             libcurl4-openssl-dev libssl-dev libgeos-dev libxml2-dev \
             libsqlite3-dev nlohmann-json3-dev libxxhash0 libzstd-dev curl xz-utils zstd
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0
@@ -113,7 +113,9 @@ jobs:
           github-token: ${{ github.token }}
           path: receipts
       - id: select
+        shell: bash
         env:
+          GH_TOKEN: ${{ github.event_name == 'schedule' && github.token || '' }}
           TRIAL: ${{ inputs.pending_terrain || false }}
           SELECTION: ${{ inputs.selection || 'weekly' }}
           PUBLISH: ${{ !inputs.pending_terrain && (inputs.publish || github.event_name == 'schedule' || github.event_name == 'push') && github.ref == 'refs/heads/main' && github.repository == 'bareboat-necessities/bbn-charts-packs' }}
@@ -121,7 +123,7 @@ jobs:
           set -eu
           grep -Ex '[a-f0-9]{40}' generator.sha
           trials='[]'
-          staged=$(jq -c --arg pin "$(cat generator.sha)" '.[$pin].packs | to_entries | map(select(.value.staged_manifest_sha256 != null) | .key)' reviews.json)
+          staged=$(jq -c --arg pin "$(cat generator.sha)" '(.[$pin].packs // {}) | to_entries | map(select(.value.staged_manifest_sha256 != null) | .key)' reviews.json)
           if [ "$TRIAL" = true ] || [ "$GITHUB_EVENT_NAME" = push ] || [ "$GITHUB_EVENT_NAME" = pull_request ]; then
             reviewed=$(native/bbn-pack publish reviewed)
             all=$(native/bbn-pack jobs all)
@@ -142,6 +144,10 @@ jobs:
             fi
           else
             selected=$(native/bbn-pack jobs "$SELECTION")
+            if [ "$GITHUB_EVENT_NAME" = schedule ]; then
+              trials=$(echo "$selected" | bash ci/weekly-terrain.sh | native/pack-batches)
+              selected=$(echo "$selected" | jq -c 'map(select(. == "world-3d" or (endswith("-3d") | not)))')
+            fi
           fi
           matrix=$(printf '%s\n' "$selected" | native/pack-batches)
           echo "$matrix" >> "$GITHUB_STEP_SUMMARY"
@@ -150,6 +156,14 @@ jobs:
           echo "matrix=$matrix" >> "$GITHUB_OUTPUT"
           echo "pin=$(cat generator.sha)" >> "$GITHUB_OUTPUT"
           echo "publish=$PUBLISH" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: github.event_name == 'schedule'
+        with:
+          name: weekly-terrain-deferred
+          path: deferred.json
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 14
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: hashFiles('reused/**/verified.txt') != ''
         with:
@@ -312,10 +326,10 @@ jobs:
         env:
           REBUILD: ${{ inputs.rebuild }}
           PUBLISH: ${{ github.job == 'build' && needs.plan.outputs.publish || 'false' }}
-          # Only main's dedicated regional workflow can save private drafts.
+          # Only regional trial jobs on main can save private drafts.
           STAGED_PACKS: ${{ join(fromJSON(needs.plan.outputs.staged), ' ') }}
-          STAGE_TERRAIN: ${{ inputs.pending_terrain && github.ref == 'refs/heads/main' && github.repository == 'bareboat-necessities/bbn-charts-packs' }}
-          GH_TOKEN: ${{ ((github.job == 'build' && needs.plan.outputs.publish == 'true') || (inputs.pending_terrain && github.ref == 'refs/heads/main' && github.repository == 'bareboat-necessities/bbn-charts-packs')) && github.token || '' }}
+          STAGE_TERRAIN: ${{ (inputs.pending_terrain || (github.job == 'trials' && github.event_name == 'schedule')) && github.ref == 'refs/heads/main' && github.repository == 'bareboat-necessities/bbn-charts-packs' }}
+          GH_TOKEN: ${{ ((github.job == 'build' && needs.plan.outputs.publish == 'true') || ((inputs.pending_terrain || (github.job == 'trials' && github.event_name == 'schedule')) && github.ref == 'refs/heads/main' && github.repository == 'bareboat-necessities/bbn-charts-packs')) && github.token || '' }}
         run: |
           set -eu
           export VK_DRIVER_FILES=$(find /usr/share/vulkan/icd.d -name "lvp_icd*.json" -print -quit)
@@ -432,7 +446,7 @@ jobs:
   trials:
     name: Validate pending ${{ matrix.name }}
     needs: plan
-    if: inputs.pending_terrain && needs.plan.outputs.trials != '[]'
+    if: needs.plan.outputs.trials != '[]'
     permissions:
       contents: write
     runs-on: ${{ vars.BBN_LARGE_X64_RUNNER || 'ubuntu-24.04' }}

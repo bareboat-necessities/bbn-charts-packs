@@ -133,12 +133,16 @@ grep -Eq '^exit=137 elapsed_seconds=[0-9]+ cgroup_oom_kills=1$' reports/report-t
 test ! -e reports/report-test-early-kill/timeout.txt
 test ! -e reports/report-test-early-kill/verified.txt
 
-if BBN_MEMORY_EVENTS="$PWD/missing" BBN_BATCH_SECONDS=1 PUBLISH=false bash ci/batch.sh test-timeout test-expired; then exit 1; fi
+# Bash SECONDS can tick between setting the batch deadline and launching
+# the first process. Reserve two whole seconds for startup even at a tick
+# boundary so the mock gets to emit progress before the real timeout.
+if BBN_MEMORY_EVENTS="$PWD/missing" BBN_BATCH_SECONDS=3 PUBLISH=false bash ci/batch.sh test-timeout test-expired; then exit 1; fi
 grep -Eq '^exit=124 elapsed_seconds=[0-9]+ cgroup_oom_kills=unknown$' reports/report-test-timeout/failure.txt
 test -s reports/report-test-timeout/timeout.txt
 test -s reports/report-test-expired/timeout.txt
 test ! -e reports/report-test-timeout/verified.txt
 test ! -e reports/report-test-expired/verified.txt
+grep -Eq '^exit=124 elapsed_seconds=[0-9]+ cgroup_oom_kills=unknown$' reports/report-test-expired/failure.txt
 grep -Eq $'^[0-9]+\t256\t777$' reports/report-test-timeout/progress.tsv
 PUBLISH=false bash ci/batch.sh test-images
 test -f reports/report-test-images/screenshots/local/frame.png
@@ -207,3 +211,75 @@ MOCK
 chmod +x native/bbn-pack
 STAGED_PACKS=noaa-east-3d GITHUB_EVENT_NAME=push bash ci/batch.sh noaa-east-3d
 test -s reports/report-noaa-east-3d/verified.txt
+
+# The Thursday planner must not duplicate in-flight regional terrain, even
+# when the generator had no reviews entry at the start of the dedicated run.
+mkdir "$work/weekly"
+cd "$work/weekly"
+ln -s "$scripts" ci
+mkdir native
+ln -s "$planner" native/pack-batches
+export PATH="$PWD/native:$PATH" GITHUB_API_URL=https://example.org GITHUB_REPOSITORY=test/repo
+echo pin >generator.sha
+echo '{}' >reviews.json
+git init -q
+git add generator.sha reviews.json
+git -c user.name=test -c user.email=test@example.org commit -qm base
+export SHA DIGEST
+SHA=$(git rev-parse HEAD)
+DIGEST=$(printf abc | sha256sum | cut -d' ' -f1)
+cat >native/bbn-pack <<'MOCK'
+#!/bin/bash
+test "$*" = "jobs all" || exit 1
+echo '["world-3d","new-3d","other-3d","future-3d","new"]'
+MOCK
+cat >native/curl <<'MOCK'
+#!/bin/bash
+set -eu
+case ${!#} in
+    */artifacts\?name=*)
+        if [[ ${CARRY:-} ]]; then
+            jq -nc --arg hash "sha256:$DIGEST" '{artifacts:[{name:"weekly-terrain-deferred",
+                id:22,expired:false,digest:$hash,workflow_run:{head_branch:"main",head_repository_id:1,repository_id:1}}]}'
+        else echo '{"artifacts":[]}'; fi ;;
+    */terrain.yml/runs*)
+        jq -nc --arg sha "$SHA" '{workflow_runs:[{head_branch:"main",path:".github/workflows/terrain.yml",
+            id:456,head_sha:$sha,status:"queued",created_at:(now|todateiso8601)}]}' ;;
+    */456/jobs*)
+        jq -nc --arg state "${STATE:-queued}" '{jobs:[
+            {name:"regional / Validate pending terrain-1",status:$state},
+            {name:"regional / Validate pending terrain-2",status:"completed",conclusion:"failure"}]}' ;;
+    */456/artifacts*)
+        jq -nc --arg hash "sha256:$DIGEST" '{artifacts:[{name:"trials-report-terrain-1",expired:false,id:11,digest:$hash}]}' ;;
+    */zip) printf %s "${ZIP:-abc}" ;;
+    https://example.org/source)
+        test -z "${GH_TOKEN:-}"
+        printf %s "${DATA:-abc}" >"${@: -3:1}" ;;
+    *) exit 1 ;;
+esac
+MOCK
+cat >native/unzip <<'MOCK'
+#!/bin/bash
+case ${!#} in
+    deferred.json) echo '["new-3d","world-3d","bogus"]' ;;
+    report-new-3d/verified.txt) echo new-3d ;;
+    report-new-3d/new-3d.manifest.json)
+        jq -nc --arg week "$(date -u +%G-W%V)" --arg hash "$DIGEST" '{
+            id:"new-3d",generator:"pin",type:"terrain",maximum_zoom:12,generated_utc:(now|todateiso8601),
+            sources:{refresh_week:$week,shapes:{url:"https://example.org/source",sha256:$hash}}}' ;;
+    *) exit 1 ;;
+esac
+MOCK
+chmod +x native/{bbn-pack,curl,unzip}
+weekly() { GH_TOKEN=test bash ci/weekly-terrain.sh; }
+[[ $(weekly <<<'["world-3d","new-3d","other-3d","new"]') == '["other-3d"]' ]]
+[[ $(cat deferred.json) == '["new-3d"]' ]]
+[[ $(CARRY=1 STATE=failure weekly <<<'[]') == '["new-3d"]' ]]
+[[ $(CARRY=1 STATE=success weekly <<<'[]') == '[]' ]]
+[[ $(STATE=success weekly <<<'["new-3d","future-3d"]') == '["future-3d"]' ]]
+[[ $(STATE=success DATA=changed weekly <<<'["new-3d"]') == '["new-3d"]' ]]
+if STATE=success ZIP=corrupt weekly <<<'["new-3d"]'; then exit 1; fi
+echo different >generator.sha
+git add generator.sha
+git -c user.name=test -c user.email=test@example.org commit -qm repin
+[[ $(weekly <<<'["new-3d"]') == '["new-3d"]' ]]
