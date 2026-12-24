@@ -12,17 +12,18 @@ using Names = std::vector<std::string>;
 
 namespace {
 // Wall seconds of a pack running alone and its CPU seconds, averaged over the
-// complete rebuilds of December 24. Britain, Straits and Finland exceed 2 GB
-// at first and spend most of their time in a second, slower compression.
+// complete rebuilds of December 24. Britain exceeds 2 GB at first and spends
+// most of its time in a second, slower compression. Straits, Finland and both
+// Norway packs are estimates since their borders moved.
 // Unknown IDs remain schedulable.
 struct Cost { int wall, cpu; };
 Cost cost(const std::string& id) {
     static const std::map<std::string,Cost> measured{
         {"noaa-east",{310,810}},{"noaa-north",{245,600}},{"noaa-lakes-rivers",{200,490}},
         {"noaa-gulf",{150,385}},{"noaa-west",{110,280}},{"noaa-pacific",{65,170}},
-        {"osea-europe-norway",{310,530}},{"osea-europe-norway-north",{297,315}},
-        {"osea-europe-britain",{900,1930}},{"osea-europe-straits",{945,1825}},
-        {"osea-europe-finland",{810,1825}},{"osea-europe-southwest",{270,390}},
+        {"osea-europe-norway",{330,560}},{"osea-europe-norway-north",{330,450}},
+        {"osea-europe-britain",{900,1930}},{"osea-europe-straits",{330,420}},
+        {"osea-europe-finland",{330,420}},{"osea-europe-southwest",{270,390}},
         {"osea-europe-north-sea",{310,385}},{"osea-europe-southeast",{235,345}},
         {"osea-japan",{225,270}},{"osea-australia-west",{185,215}},
         {"osea-australia-east",{150,150}},{"osea-australia-other",{48,50}},
@@ -52,13 +53,13 @@ int terrainSeconds(const std::string& id) {
         {"noaa-gulf-3d",850},
         {"noaa-west-3d",650},
         {"osea-europe-southeast-3d",2700},
-        {"osea-europe-finland-3d",1650},
+        {"osea-europe-finland-3d",1100},
         {"osea-europe-southwest-3d",1000},
-        {"osea-europe-norway-north-3d",850},
+        {"osea-europe-norway-north-3d",1600},
         {"osea-europe-britain-3d",650},
         {"osea-europe-north-sea-3d",550},
         {"osea-europe-straits-3d",500},
-        {"osea-europe-norway-3d",300},
+        {"osea-europe-norway-3d",400},
         {"osea-australia-other-3d",1650},
         {"osea-australia-east-3d",1000},
         {"osea-australia-west-3d",900},

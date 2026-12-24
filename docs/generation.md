@@ -165,11 +165,12 @@ points for the new region and its boundaries, check the full source union
 and verify identical masks for the pair. Run the native inventory and
 terrain tests. Keep the 41 and 19 checks when only moving a boundary.
 
-When splitting a region that is already public, also record its former chart
-and terrain definitions in `regions/former.json` with the IDs of all parts.
-The publisher then still accepts the former public pack until the parts
-replace it. New builds must match the current definition, and all parts must
-be published together. Remove the record once neither `catalog.json` nor
+When splitting a public region or moving its border, also record its former
+chart and terrain definitions in `regions/former.json` with the IDs of all packs
+that now cover its area. The publisher then still accepts the former public pack
+until it is replaced. New builds must match the current definition. A region that
+gives up area can only be published together with the new edition of the pack
+that takes it over. Remove the record once neither `catalog.json` nor
 `previous.json` in the public catalogue uses it.
 
 Preview the map with `native/region_map --preview < regions/catalog.json > preview.svg`.

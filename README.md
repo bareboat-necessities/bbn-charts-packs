@@ -31,9 +31,14 @@ chartplotter --verify-packs
 chartplotter --offline
 ```
 
-**Upgrading Norway.** On December 24, 2026 the former Norway and Iceland selection was divided at 65 degrees north. An existing `osea-europe-norway` installation keeps its full area until you update it. After the update that pack ends at 65 degrees north. Download the northern pack before updating to keep northern Norway, Iceland and East Greenland.
+**Changed borders in northern Europe.** On December 24, 2026 three European selections gave their northern strips to the two Norway selections. An installed pack keeps its area until you update it. Download the pack that now covers your waters before you update:
+
+* Shetland, Fair Isle and the Faroes moved from `osea-europe-britain` to `osea-europe-norway`.
+* Waters north of 68 degrees north moved from `osea-europe-straits` and `osea-europe-finland` to `osea-europe-norway-north`. These are eastern Finnmark, Murmansk and the Barents and Kara Seas.
+* Northern Norway, Iceland and East Greenland moved from `osea-europe-norway` to `osea-europe-norway-north` earlier that day. The border is at 65 degrees north.
 
 ```sh
+chartplotter --download-pack osea-europe-norway --with-3d
 chartplotter --download-pack osea-europe-norway-north --with-3d
 ```
 
