@@ -126,8 +126,10 @@ jobs:
         env:
           RELIEF_CACHE_TOKEN: ${{ github.token }}
         run: |
-          if bash ci/noaa-files.sh lists noaa-lists; then
+          if timeout -k 30s 180s bash ci/noaa-files.sh lists noaa-lists; then
             echo "checksum=$(bash ci/noaa-files.sh checksum noaa-lists)" >> "$GITHUB_OUTPUT"
+          else
+            rm -rf noaa-lists
           fi
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: steps.noaa.outputs.checksum != ''
@@ -408,7 +410,8 @@ jobs:
   noaa:
     name: Store the current NOAA release
     needs: plan
-    if: needs.plan.outputs.noaa_refresh == 'true'
+    # The planner runs code of the pull request. It can't start this job there.
+    if: github.ref == 'refs/heads/main' && github.repository == 'bareboat-necessities/bbn-charts-packs' && needs.plan.outputs.noaa_refresh == 'true'
     runs-on: ubuntu-24.04
     container: ${{ github.run_attempt == '1' && 'docker.io/library/debian:trixie' || 'public.ecr.aws/docker/library/debian:trixie' }}
     timeout-minutes: 45
@@ -549,7 +552,7 @@ jobs:
   trials:
     name: Validate pending ${{ matrix.name }}
     needs: [plan, noaa]
-    if: "!cancelled() && needs.plan.result == 'success' && needs.plan.outputs.trials != '[]'"
+    if: "!cancelled() && github.event_name != 'pull_request' && needs.plan.result == 'success' && needs.plan.outputs.trials != '[]'"
     permissions:
       contents: write
       packages: write

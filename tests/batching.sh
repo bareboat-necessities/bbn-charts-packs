@@ -233,7 +233,8 @@ case $1 in
         test -d "$STORE/$2"; cp -R "$STORE/$2" "$3" ;;
     save)
         # The reports are safe before an upload that may run out of time.
-        test -s "reports/report-${2%-*}/verified.txt" && test -s "reports/report-${2%-*}/${2%-*}.manifest.json"
+        test -s "reports/report-${2%-*}/verified.txt"
+        test -s "reports/report-${2%-*}/${2%-*}.manifest.json"
         test ! -e "$STORE/broken"; rm -rf "${STORE:?}/$2"; cp -R "$3" "$STORE/$2" ;;
 esac
 MOCK

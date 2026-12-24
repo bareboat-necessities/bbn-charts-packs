@@ -76,11 +76,15 @@ download_release() {
     return 1
 }
 
-# Every refresh adds almost 1 GB. Keep the charts and lists of the last three.
+# Every refresh adds almost 1 GB. Builds accept lists for eight days, and a run
+# keeps its copy for two more. Nothing needs an older release after that. An
+# unchanged release can keep its first date, so the current one always stays.
 prune() {
     local api=/orgs/bareboat-necessities/packages/container/$BBN_CACHE_PACKAGE/versions id
-    GH_TOKEN=$cache_token gh api "$api?per_page=100" --jq 'sort_by(.created_at) | reverse | .[6:][] |
-        select(.metadata.container.tags | all(startswith("noaa-charts-"))) | .id' > "$work/old" || return 1
+    GH_TOKEN=$cache_token gh api "$api?per_page=100" --jq '.[] |
+        select((.created_at | fromdateiso8601) < now-10*86400) |
+        select(.metadata.container.tags | all(startswith("noaa-charts-") and .!="noaa-charts-'"$(release_id)"'")) |
+        .id' > "$work/old" || return 1
     while IFS= read -r id; do
         [[ $id =~ ^[0-9]+$ ]] || return 1
         GH_TOKEN=$cache_token gh api -X DELETE "$api/$id" > /dev/null || return 1

@@ -158,10 +158,13 @@ if noaa refresh noaa-lists; then exit 1; fi
 rm store/unavailable-save
 diff -r before store
 
-# The marker and the current lists stay, however old they are.
-jq -n '[range(10) | {id:(100+.),created_at:"2026-12-\(10+.)T00:00:00Z",
-    metadata:{container:{tags:(if .==0 then ["privacy-check"] elif .==1 then ["noaa-lists"]
-        elif .%2==0 then ["noaa-charts-\(.)"] else [] end)}}}]' > store/versions
+# Releases go once no build can use them. The marker, the current lists and the
+# current charts stay, however old they are.
+current=$(cat noaa-lists/ENCProdCat_19115.xml noaa-lists/ENCProdCat.xml generator.sha | sha256sum | cut -c1-12)
+jq -n --arg current "noaa-charts-$current" '[
+    [100,30,"privacy-check"],[101,30,"noaa-lists"],[102,30,$current],[103,30,"noaa-charts-0123456789ab"],
+    [104,11],[105,9,"noaa-charts-ba9876543210"],[106,9],[107,0,"noaa-charts-aaaaaaaaaaaa"] |
+    {id:.[0],created_at:(now-.[1]*86400 | floor | todate),metadata:{container:{tags:.[2:]}}}]' > store/versions
 noaa refresh noaa-lists
-[[ $(logged) == *'save noaa-lists,delete 103,delete 102,' ]]
+[[ $(logged) == *"save noaa-charts-$current,save noaa-lists,delete 103,delete 104," ]]
 if RELIEF_CACHE_TOKEN='' bash ci/noaa-files.sh lists restored > /dev/null 2>&1; then exit 1; fi
