@@ -58,7 +58,7 @@ The public catalogue has 2,017 tiles, 76 geography archives (83,916,391 bytes) a
 
 ## Europe
 
-The public catalogue has 10,245 tiles, 108 geography archives (884,758,426 bytes) and 1,973 depth archives (64,510,108 bytes). We downloaded all 2,081 archives and matched each length and SHA-256.
+The 23 December catalogue has 10,245 tiles, 108 geography archives (884,758,426 bytes) and 1,973 depth archives (64,510,108 bytes). We downloaded all 2,081 archives and matched each length and SHA-256.
 
 * Tile IDs are unchanged. Depth references rose from 1,085 to 1,973 tiles, and none was lost.
 * The catalogue lists 81 depth sources, and every one is used by at least one tile. The 46 new ones match the reviewed registry entries in source, licence, edition, datum, checksum and URL. The 35 earlier ones keep their source and licence fields.

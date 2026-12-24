@@ -51,15 +51,26 @@ void catalog() {
     auto coast = checked(GEOSUnion_r(ctx(), west.get(), north.get()));
     require(GEOSEquals_r(ctx(), pacificCoast.get(), coast.get()) == 1 &&
             GEOSTouches_r(ctx(), west.get(), north.get()) == 1, "Gap or overlap in NOAA West/North split");
-    auto norway = read(Json::parse(R"({"type":"Polygon","coordinates":[[
-        [-46,61],[-18,61],[-11.5,61],[-10,63.2],[-5,63.2],[0.5,61.2],[1,59.4],[5,57],
-        [6,58.5],[6.5,58.75],[6.5,59.25],[6.25,59.5],[9,60.5],[10,61],[11,62],[15,66],
-        [21,69],[26,76],[-46,76],[-46,61]]]})"));
-    auto south = read(index.at("osea-europe-norway").at("coverage"));
+    // Britain, Straits and Finland gave their northern strips to the two Norway
+    // packs. No area may be lost. Britain overlapped its neighbours before.
+    Parts previous, current;
+    const auto former = Json::parse(std::ifstream(root() / "regions/former.json"));
+    for (const auto& split : former.at("splits")) {
+        const auto& definition = split.at("definition");
+        if (definition.at("type") != "vector") continue;
+        previous.push_back(read(definition.at("coverage")));
+        current.push_back(read(index.at(definition.at("id").get<std::string>()).at("coverage")));
+    }
+    require(previous.size() == 5, "Expected five moved European borders");
+    // Diagonal borders cross at rounded points, so compare areas in square degrees.
+    auto changed = checked(GEOSSymDifference_r(ctx(), combine(std::move(previous)).get(), combine(std::move(current)).get()));
+    double area = 1;
+    require(GEOSArea_r(ctx(), changed.get(), &area) == 1 && area < 1e-12,
+            "Area lost or gained by the European border change");
     auto arctic = read(index.at("osea-europe-norway-north").at("coverage"));
-    auto whole = checked(GEOSUnion_r(ctx(), south.get(), arctic.get()));
-    require(GEOSEquals_r(ctx(), norway.get(), whole.get()) == 1 &&
-            GEOSTouches_r(ctx(), south.get(), arctic.get()) == 1, "Gap or overlap in Norway split");
+    for (const auto* id : {"osea-europe-norway", "osea-europe-straits", "osea-europe-finland"})
+        require(GEOSTouches_r(ctx(), read(index.at(id).at("coverage")).get(), arctic.get()) == 1,
+                "Gap or overlap at a moved border");
     for (const auto* id : {"brazil-raster", "peru-raster"}) {
         const auto& row = index.at(id);
         require(!row.contains("terrain"), "Unexpected raster-specific relief");
@@ -94,11 +105,11 @@ void catalog() {
         {"noaa-west", {{-122,37},{-124,46},{-122.35,47.6}}},
         {"noaa-north", {{179.9,52},{-179.9,52},{-134.4,58.3},{-156.8,71.3}}},
         {"noaa-pacific", {{-157.84,21.3},{144.75,13.4}}},
-        {"osea-europe-norway", {{5.73,58.97},{10.4,63.43},{0,65},{14,65}}},
-        {"osea-europe-norway-north", {{-21.94,64.15},{14.38,67.28},{18.96,69.65},{-5,64},{0,65},{14,65}}},
-        {"osea-europe-straits", {{12.57,55.68},{18.07,59.33},{10.75,59.91},{8.01,58.15},{9.66,59.14}}},
-        {"osea-europe-finland", {{27.8,58},{31.6,61},{35.5,62},{24.93,60.17}}},
-        {"osea-europe-britain", {{2.33,48.85},{-2.2,53.48},{-6.26,53.35},{-6.77,62.01},{-1.14,60.15},{-0.86,60.75}}},
+        {"osea-europe-norway", {{5.73,58.97},{10.4,63.43},{0,65},{14,65},{-6.77,62.01},{-1.14,60.15},{-0.86,60.75}}},
+        {"osea-europe-norway-north", {{-21.94,64.15},{14.38,67.28},{18.96,69.65},{-5,64},{0,65},{14,65},{30.05,69.73},{33.05,69}}},
+        {"osea-europe-straits", {{12.57,55.68},{18.07,59.33},{10.75,59.91},{8.01,58.15},{9.66,59.14},{22.15,65.58}}},
+        {"osea-europe-finland", {{27.8,58},{31.6,61},{35.5,62},{24.93,60.17},{40.5,64.55}}},
+        {"osea-europe-britain", {{2.33,48.85},{-2.2,53.48},{-6.26,53.35},{-2.96,58.98}}},
         {"osea-europe-north-sea", {{14.4,50.08},{4.9,52.4},{9.99,53.55}}},
         {"osea-europe-southwest", {{6.1,46.2},{8.5,47.4},{-27,38.6},{-17,28}}},
         {"osea-europe-southeast", {{12.34,45.43},{23.7,37.9},{36.5,46},{34.7,32.1},{52,26}}},

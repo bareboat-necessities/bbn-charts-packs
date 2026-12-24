@@ -17,12 +17,12 @@ cd "$work"
 [[ $(grep -o '"lanes":4,"name":"charts-[1-3]"' plan | wc -l) == 3 ]]
 [[ $(grep -o '"lanes":1,"name":"terrain-[0-9]*"' plan | wc -l) == 9 ]]
 [[ $(grep -o '"fixtures":true' plan | wc -l) == 1 ]]
-[[ $(cat plan) == '[{"lanes":4,"name":"charts-1","packs":["osea-europe-straits",'* ]]
+[[ $(cat plan) == '[{"lanes":4,"name":"charts-1","packs":["osea-europe-britain",'* ]]
 [[ $(cat plan) == *'"fixtures":true,"lanes":4,'* ]]
 # The longest region has a runner to itself. Shorter ones share a runner only
 # when they still end well before it.
 [[ $(cat plan) == *'"packs":["noaa-north-3d"]'* ]]
-[[ $(cat plan) == *'"packs":["osea-japan-3d","noaa-east-3d"]'* ]]
+[[ $(cat plan) == *'"packs":["osea-japan-3d","osea-europe-finland-3d"]'* ]]
 [[ $(echo '["new-3d","other-3d"]' | "$planner") == '[{"fixtures":true,"lanes":1,"name":"terrain-1","packs":["new-3d"]},{"lanes":1,"name":"terrain-2","packs":["other-3d"]}]' ]]
 [[ $(echo '["osea-europe-norway-3d","osea-japan-3d","osea-europe-straits-3d"]' | "$planner") == *'"packs":["osea-japan-3d"]'*'"packs":["osea-europe-straits-3d","osea-europe-norway-3d"]'* ]]
 # Small selections stay on one runner.

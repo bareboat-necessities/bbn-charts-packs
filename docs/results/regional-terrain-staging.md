@@ -116,6 +116,13 @@ With the December 23 tiles the former Norway selection reached
 It is now two selections divided at 65 degrees north, `osea-europe-norway`
 and `osea-europe-norway-north`. The limit is unchanged.
 
+The tiles published later on December 24 made
+[Britain](https://github.com/bareboat-necessities/bbn-charts-packs/actions/runs/51661694666/job/159693121992)
+and [Straits](https://github.com/bareboat-necessities/bbn-charts-packs/actions/runs/51663603709)
+exceed the limit, and left Finland just below it. Their northern strips moved to
+the two Norway selections. See the [current borders](../../regions/README.md#european-chart-selections).
+The relief masks moved with the chart masks.
+
 ## Scheduled regional updates
 
 The weekly selection sends regional relief to private trials, separate
