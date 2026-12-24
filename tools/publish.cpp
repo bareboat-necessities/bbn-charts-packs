@@ -113,17 +113,19 @@ bool formerRegion(const Json& item) {
     return false;
 }
 
-// The first part reuses the former ID, so publishing it alone would drop the
-// rest of the former region from the catalogue.
+// Every part keeps a public ID, so publishing the smaller region alone would
+// drop the area that moved to another pack from the catalogue.
 void completeSplits(const Index& current, const Index& proposed) {
     for (const auto& split : formerRegions()) {
         const auto& definition = split.at("definition");
         const auto id = field(definition, "id");
         if (!current.contains(id) || !matches(current.at(id), definition) ||
             (proposed.contains(id) && matches(proposed.at(id), definition))) continue;
-        for (const auto& part : split.at("into"))
-            check(proposed.contains(part.get<std::string>()),
-                  "Publish every part of the former " + id + " together, missing " + part.get<std::string>());
+        for (const auto& part : split.at("into")) {
+            const auto name = part.get<std::string>();
+            check(proposed.contains(name) && !formerRegion(proposed.at(name)),
+                  "Publish every part of the former " + id + " together, missing " + name);
+        }
     }
 }
 
@@ -1170,7 +1172,7 @@ void selftest() {
         reject([&]{validateEntry(chart);});
         chart["mesh_format"]=bbnpack::meshFormat;
         for (const auto& split:formerRegions()) {
-            // The parts must cover the former region exactly.
+            // The parts must cover the whole former region.
             using namespace bbnpack::geo;
             const auto& former=split.at("definition");
             const auto id=field(former,"id");
@@ -1181,14 +1183,15 @@ void selftest() {
                 complete[name]=definitions().at(name);
                 parts.push_back(read(complete.at(name).at("coverage")));
             }
-            check(complete.contains(id) && complete.size()>1 &&
-                  GEOSEquals_r(ctx(),read(former.at("coverage")).get(),combine(std::move(parts)).get())==1,
-                  "Former region differs from its parts");
+            check(complete.contains(id) &&
+                  GEOSCovers_r(ctx(),combine(std::move(parts)).get(),read(former.at("coverage")).get())==1,
+                  "Former region exceeds its parts");
             const Index current{{id,former}};
             completeSplits(current,current);
             completeSplits(current,complete);
             completeSplits({},{{id,definitions().at(id)}});
-            reject([&]{completeSplits(current,{{id,definitions().at(id)}});});
+            if (complete.size()>1)
+                reject([&]{completeSplits(current,{{id,definitions().at(id)}});});
             if (former.at("type")=="terrain") {
                 auto relief=chart;
                 for (auto key:{"mesh_format","terrain","charts"}) relief.erase(key);
@@ -1220,7 +1223,8 @@ void selftest() {
             reject([&]{validateEntry(region);});
         }
         // Replace every former chart and terrain entry in one promotion, as the
-        // public catalogue requires. Leaving out any single part must fail.
+        // public catalogue requires. A region that shrinks needs the new edition
+        // of the one that takes over the area. A region that only grows does not.
         Index retained, replacements;
         for (const auto& split:formerRegions()) {
             retained[field(split.at("definition"),"id")]=split.at("definition");
@@ -1234,12 +1238,20 @@ void selftest() {
         };
         promoted({});
         promoted(replacements);
+        int required=0;
         for (const auto& [id,item]:replacements) {
-            if (retained.contains(id)) continue;
+            bool receives=false;
+            for (const auto& split:formerRegions())
+                if (field(split.at("definition"),"id")!=id)
+                    for (const auto& part:split.at("into")) receives=receives || part==id;
             auto partial=replacements;
             partial.erase(id);
-            reject([&]{promoted(partial);});
+            if (receives) {
+                ++required;
+                reject([&]{promoted(partial);});
+            } else promoted(partial);
         }
+        check(formerRegions().empty() || required>0,"No region receives area");
     }
     const Index proposed{{"brazil-raster",item}};
     verifySnapshot(proposed,&proposed);
