@@ -237,7 +237,9 @@ jobs:
         run: |
           install -d share/bbn-chartplotter
           install -m 644 plotter/assets/gebco-2026-medium.nc plotter/assets/gebco-2026-bootstrap.sqlite3 plotter/assets/GEBCO-NOTICE.md share/bbn-chartplotter/
-          tar czf compiler.tar.gz bin/chartplotter bin/bbn-support-export share/bbn-chartplotter generator.sha
+          # Names the revision of the relief downloader for the private relief cache.
+          git -c safe.directory='*' -C plotter rev-parse HEAD:src/relief > relief.tree
+          tar czf compiler.tar.gz bin/chartplotter bin/bbn-support-export share/bbn-chartplotter generator.sha relief.tree
           sha256sum compiler.tar.gz > compiler.sha256
       - uses: actions/cache/save@caa296126883cff596d87d8935842f9db880ef25
         if: steps.verify.outputs.reuse != 'true' && steps.restore.outputs.cache-hit != 'true'
@@ -287,7 +289,7 @@ jobs:
           df -h .
           apt-get -o Acquire::Retries=3 update -qq
           apt-get -o Acquire::Retries=3 install -y --no-install-recommends \
-            ca-certificates fonts-dejavu-core fonts-noto-cjk git gh time xz-utils xvfb xauth mesa-vulkan-drivers \
+            ca-certificates curl fonts-dejavu-core fonts-noto-cjk git gh jq time xz-utils xvfb xauth zstd mesa-vulkan-drivers \
             libarchive13t64 liblzma5 libcairo2 libcurl4t64 libgdal36 libgeos-c1t64 libhdf5-310 liblua5.4-0 \
             libnetcdf22 libpng16-16t64 libpango-1.0-0 libpangocairo-1.0-0 libfribidi0 librsvg2-2 \
             libsdl2-2.0-0 libsqlite3-0 libssl3t64 libvulkan1 libxml2 libxxhash0 libzstd1 libproj25 proj-data zlib1g
@@ -313,7 +315,7 @@ jobs:
         run: |
           echo "$CHECKSUM  compiler.tar.gz" | sha256sum -c -
           test "$(tar xOf compiler.tar.gz generator.sha)" = "$PIN"
-          tar xzf compiler.tar.gz bin share/bbn-chartplotter
+          tar xzf compiler.tar.gz bin share/bbn-chartplotter relief.tree
           test -s share/bbn-chartplotter/gebco-2026-medium.nc
           test -s share/bbn-chartplotter/gebco-2026-bootstrap.sqlite3
       - name: Verify native installation and all nineteen terrain fixtures once per matrix
@@ -329,6 +331,8 @@ jobs:
           # Only regional trial jobs on main can save private drafts.
           STAGED_PACKS: ${{ join(fromJSON(needs.plan.outputs.staged), ' ') }}
           STAGE_TERRAIN: ${{ (inputs.pending_terrain || (github.job == 'trials' && github.event_name == 'schedule')) && github.ref == 'refs/heads/main' && github.repository == 'bareboat-necessities/bbn-charts-packs' }}
+          # Only those jobs may read or extend the private relief cache.
+          RELIEF_CACHE_TOKEN: ${{ github.job == 'trials' && github.ref == 'refs/heads/main' && github.repository == 'bareboat-necessities/bbn-charts-packs' && github.token || '' }}
           GH_TOKEN: ${{ ((github.job == 'build' && needs.plan.outputs.publish == 'true') || ((inputs.pending_terrain || (github.job == 'trials' && github.event_name == 'schedule')) && github.ref == 'refs/heads/main' && github.repository == 'bareboat-necessities/bbn-charts-packs')) && github.token || '' }}
         run: |
           set -eu
@@ -449,12 +453,13 @@ jobs:
     if: needs.plan.outputs.trials != '[]'
     permissions:
       contents: write
+      packages: write
     runs-on: ${{ vars.BBN_LARGE_X64_RUNNER || 'ubuntu-24.04' }}
     container: ${{ github.run_attempt == '1' && 'docker.io/library/debian:trixie' || 'public.ecr.aws/docker/library/debian:trixie' }}
     timeout-minutes: 350
     strategy:
+      # The planner asks only for runners that end the matrix sooner.
       fail-fast: false
-      max-parallel: 4
       matrix:
         include: ${{ fromJSON(needs.plan.outputs.trials) }}
     env:

@@ -5,6 +5,10 @@
 set -euo pipefail
 token=${GH_TOKEN:-}
 unset GH_TOKEN
+# Regional terrain jobs on main may read and extend the private relief cache.
+relief_token=${RELIEF_CACHE_TOKEN:-}
+unset RELIEF_CACHE_TOKEN
+relief_format=$(cat relief.tree 2> /dev/null || :)
 mkdir -p reports
 lanes=${BBN_PACK_LANES:-1}
 [[ $lanes =~ ^[1-8]$ ]] || exit 2
@@ -41,6 +45,29 @@ generate() {
             }
             {print; fflush()}'
 }
+relief_cache() { RELIEF_CACHE_TOKEN=$relief_token timeout -k 30s "${BBN_RELIEF_SECONDS:-1800}s" bash ci/relief-cache.sh "$@"; }
+# A changed downloader in Chartplotter may cut its rasters differently, so its
+# source revision is part of the name.
+relief_name() { echo "$id-${relief_format:0:12}"; }
+uses_relief() { [[ -n $relief_token && $id == *-3d && $id != world-3d && $relief_format =~ ^[0-9a-f]{40}$ ]]; }
+# Packs of one batch share the worldwide grids. Anything missing is downloaded
+# from its provider during the build.
+restore_relief() {
+    export BBN_RELIEF="$scratch/relief" BBN_RELIEF_GRIDS="$PWD/.relief-grids"
+    mkdir "$BBN_RELIEF"
+    relief_cache restore "$(relief_name)" "$BBN_RELIEF/restored" &
+    (
+        flock 9
+        if [[ -e $BBN_RELIEF_GRIDS ]]; then exit 0; fi
+        relief_cache restore gebco-2026 "$BBN_RELIEF_GRIDS" || exit 0
+        # Chartplotter opens a grid that is already there without hashing it.
+        if ! (cd "$BBN_RELIEF_GRIDS" && sha256sum --quiet -c "$OLDPWD/ci/gebco-2026.sha256"); then
+            rm -rf -- "$BBN_RELIEF_GRIDS"
+            mkdir "$BBN_RELIEF_GRIDS"
+        fi
+    ) 9> "$logs/relief.lock" || :
+    wait "$!" || :
+}
 # Runs in a background subshell. A nonzero exit marks this pack as failed.
 build_pack() {
     local id=$1 display=$2 niceness=$3
@@ -51,6 +78,7 @@ build_pack() {
     started=$SECONDS
     result=failed
     oom_before=$(oom_count)
+    if uses_relief; then restore_relief; fi
     if [[ $PUBLISH == true && $GITHUB_EVENT_NAME == push && " ${STAGED_PACKS:-} " == *" $id "* ]]; then
         # The reviewed report is committed by the maintainer. Recheck its
         # exact manifest and remote volume digests; don't rebuild the relief.
@@ -93,6 +121,11 @@ build_pack() {
         if (( stopped >= deadline && (code == 124 || code == 137) )); then
             printf 'Generation stopped after %d seconds (exit %d)\n' "$((stopped-started))" "$code" > "$report/timeout.txt"
         fi
+    fi
+    # Verified rasters help the next attempt even if a later step failed.
+    if [[ -d $scratch/relief/new ]]; then
+        relief_cache save "$(relief_name)" "$scratch/relief/new" ||
+            echo "::warning::Could not save the relief inputs of $id"
     fi
     for file in "$scratch"/report/{*.manifest.json,*.time,metrics.json,coverage.json,prepared.json,installed.json,visual.json,unchanged,verified.txt,held.txt}; do
         if [[ -f $file ]]; then mv "$file" "$report/"; fi

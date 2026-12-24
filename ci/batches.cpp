@@ -39,32 +39,34 @@ Cost cost(const std::string& id) {
 // than three of the organization's shared runners for charts.
 constexpr int packsPerRunner=4, maximumRunners=3, runnerCpu=1200;
 
-// Unique provider tile requests from terrain-plan on the zoom-7 windows.
-// This is a scheduling hint only. The catalogue controls membership.
-int terrainWeight(const std::string& id) {
-    static const std::map<std::string,int> requests{
-        {"noaa-east-3d",185187},
-        {"noaa-gulf-3d",73988},
-        {"noaa-lakes-rivers-3d",164897},
-        {"noaa-west-3d",140426},
-        {"noaa-north-3d",1135163},
-        {"noaa-pacific-3d",553079},
-        // The former Norway mask needed 326,941, shared here by Mercator area.
-        {"osea-europe-norway-3d",20235},
-        {"osea-europe-norway-north-3d",306706},
-        {"osea-europe-straits-3d",109219},
-        {"osea-europe-finland-3d",325849},
-        {"osea-europe-britain-3d",151004},
-        {"osea-europe-north-sea-3d",49322},
-        {"osea-europe-southwest-3d",206962},
-        {"osea-europe-southeast-3d",474692},
-        {"osea-australia-east-3d",87240},
-        {"osea-australia-west-3d",118054},
-        {"osea-australia-other-3d",637790},
-        {"osea-japan-3d",297693}
+// Estimated seconds for a region whose inputs are not in the private relief
+// cache. They scale the phases measured on December 24 by the speedup of the
+// exporter in bareboat-necessities/bbn-chartplotter#267. The older one takes
+// longer in similar proportions. This is a scheduling hint only. The catalogue
+// controls membership.
+int terrainSeconds(const std::string& id) {
+    static const std::map<std::string,int> estimated{
+        {"noaa-north-3d",3200},
+        {"noaa-lakes-rivers-3d",1900},
+        {"noaa-east-3d",1050},
+        {"noaa-pacific-3d",950},
+        {"noaa-gulf-3d",850},
+        {"noaa-west-3d",650},
+        {"osea-europe-southeast-3d",2700},
+        {"osea-europe-finland-3d",1650},
+        {"osea-europe-southwest-3d",1000},
+        {"osea-europe-norway-north-3d",850},
+        {"osea-europe-britain-3d",650},
+        {"osea-europe-north-sea-3d",550},
+        {"osea-europe-straits-3d",500},
+        {"osea-europe-norway-3d",300},
+        {"osea-australia-other-3d",1650},
+        {"osea-australia-east-3d",1000},
+        {"osea-australia-west-3d",900},
+        {"osea-japan-3d",1200}
     };
-    auto it=requests.find(id);
-    return it==requests.end() ? 150000 : it->second;
+    auto it=estimated.find(id);
+    return it==estimated.end() ? 1000 : it->second;
 }
 
 Json plan(const Names& ids) {
@@ -101,22 +103,24 @@ Json plan(const Names& ids) {
     // holds the slowest pack, which already decides when the workflow ends.
     if (runners) result[std::min_element(load.begin()+(runners>1),load.end())-load.begin()]["fixtures"]=true;
 
+    // The longest region decides when the matrix ends. Give the others as many
+    // runners as they need to finish well before it, since these times are
+    // estimates. More runners would not end the matrix any sooner. Packs of a
+    // batch run one after another. Each already uses all processors.
     std::stable_sort(terrain.begin(),terrain.end(),[](const auto& a,const auto& b){
-        return terrainWeight(a)>terrainWeight(b);
+        return terrainSeconds(a)>terrainSeconds(b);
     });
-    // Reserve the whole job clock for the largest masks. Pair only
-    // smaller regions, within a combined raw-input budget. Each one still
-    // runs alone. Their disk and memory needs side by side are unmeasured.
-    constexpr int budget=300000;
-    std::size_t first=0,last=terrain.size(),batch=0;
-    while (first<last) {
-        Names pair{terrain[first++]};
-        if (first<last && terrainWeight(pair.front())+terrainWeight(terrain[last-1])<=budget) {
-            pair.push_back(terrain[--last]);
-            if (terrainWeight(pair.back())<terrainWeight(pair.front())) std::swap(pair[0],pair[1]);
-        }
-        result.push_back({{"name","terrain-"+std::to_string(++batch)},{"packs",pair},{"lanes",1}});
+    struct Batch { Names packs; int seconds; };
+    std::vector<Batch> batches;
+    for (const auto& id:terrain) {
+        const int limit=terrainSeconds(terrain.front())*3/4, seconds=terrainSeconds(id);
+        auto slot=std::find_if(batches.begin(),batches.end(),[&](const auto& b){ return b.seconds+seconds<=limit; });
+        if (slot==batches.end()) slot=batches.insert(batches.end(),{{},0});
+        slot->packs.push_back(id);
+        slot->seconds+=seconds;
     }
+    for (std::size_t i=0; i<batches.size(); ++i)
+        result.push_back({{"name","terrain-"+std::to_string(i+1)},{"packs",batches[i].packs},{"lanes",1}});
     if (!runners && !result.empty()) result[0]["fixtures"]=true;
     return result;
 }

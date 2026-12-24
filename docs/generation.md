@@ -10,7 +10,9 @@ Once per nonempty matrix, one build job also runs the offline terrain integratio
 
 ### Packs sharing a runner
 
-Downloads, screenshots and verification leave most of a runner's four cores idle, so a chart batch runs up to four packs at once, longest first. Each later pack starts with a lower CPU priority, because the longest packs decide when the batch ends. [batches.cpp](../ci/batches.cpp) records the wall and CPU seconds of each pack. It requests another runner for every 20 minutes of CPU time, with a limit of three. `cpu.time` in each report holds the user and system time to check these numbers against. Regional terrain still runs one pack at a time.
+Downloads, screenshots and verification leave most of a runner's four cores idle, so a chart batch runs up to four packs at once, longest first. Each later pack starts with a lower CPU priority, because the longest packs decide when the batch ends. [batches.cpp](../ci/batches.cpp) records the wall and CPU seconds of each pack. It requests another runner for every 20 minutes of CPU time, with a limit of three. `cpu.time` in each report holds the user and system time to check these numbers against. Regional terrain runs one pack at a time, because each pack already uses every core.
+
+Regional terrain has its own runners. The longest region decides when the matrix ends, so [batches.cpp](../ci/batches.cpp) gives it a runner to itself and packs the others so that each batch should end within three quarters of that time. More runners would not finish any sooner. The times in the planner are estimates until the reports of a complete run replace them.
 
 [batch.sh](../ci/batch.sh) gives every pack its own scratch directory and X display and prints its log when it finishes. It waits for a running pack to end before starting the next one while less than 25 GiB is free. Set `BBN_PACK_LANES` and `BBN_PACK_FREE_GIB` to change either limit. Phase times in chart reports now include competition from other packs. Do not compare them with the sequential measurements in [benchmarks.md](benchmarks.md).
 
@@ -43,6 +45,21 @@ The generator verifies the raw cache and the persisted source catalogue, then co
 The generator writes the exact acquisition windows to `terrain-windows.txt` in its scratch cache. The native exporter runs once per region, reuses the viewer's tile selection and subdivides capped windows before transferring any rasters. It deduplicates by provider, zoom, X and Y, then transfers in parallel across providers using the existing download memory budget. Parent requests and finer requests remain distinct. A failed required transfer fails the build.
 
 Use `bbn-support-export CACHE terrain-plan WINDOWS` for an offline count of the windows, raw requests and unique provider tiles. Each line of WINDOWS contains west, south, east and north in decimal degrees separated by spaces. Split at the date line. The production `terrain-inputs` operation additionally downloads the plan. Neither operation changes the output tile mask.
+
+### Private relief cache
+
+Most of a terrain build used to be spent downloading and cutting the same rasters again. Terrain jobs on `main` now keep them in the private container package `ghcr.io/bareboat-necessities/bbn-relief-sources`:
+
+| Tag | Content | Stored by |
+|---|---|---|
+| `gebco-2026` | Both worldwide GEBCO 2026 grids | [seed-relief.yml](../.github/workflows/seed-relief.yml), after checking [gebco-2026.sha256](../ci/gebco-2026.sha256) |
+| `<pack ID>-<revision>` | Rasters of one region | The terrain job, after verification |
+
+Only fixed editions are stored: Copernicus 2021, GEBCO 2026 and the NOAA Coastal Relief Models of 2023 and 2025. Providers that update their data in place are always downloaded again. The revision is that of `src/relief` in the pinned Chartplotter, so a changed downloader starts a new copy. A build that finds rasters missing downloads them and stores the extended copy.
+
+[relief-cache.sh](../ci/relief-cache.sh) uploads nothing but a short notice until GitHub reports the package as private, and asks again before every layer. Each layer is checked against its SHA-256 on the way in. The generator then verifies every raster as if it had just been downloaded. A copy that is missing, damaged or too large for the disk only means that the build downloads from the providers. Pull requests and chart builds do not get access.
+
+A new revision does not delete the previous copies. Remove old versions of the package by hand when they are no longer needed.
 
 ### Full inventory and release status
 
