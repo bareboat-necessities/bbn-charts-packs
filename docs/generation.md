@@ -18,14 +18,7 @@ Downloads, screenshots and verification leave most of a runner's four cores idle
 
 Chartplotter picks a preparation budget that suits an onboard computer. On a runner that is 192 MiB, which admits about one OSEA chart at a time. Pack builds in CI start the generator through [chartplotter.sh](../ci/chartplotter.sh), which adds `--prepare-memory-mib 1024` to the preparation command, the most the generator accepts. Set `BBN_PREPARE_MIB` to try another value. Nothing changes for people who run Chartplotter or `bbn-pack` themselves.
 
-The budget decides how many charts are prepared at once, not what they contain. Different budgets gave `osea-japan` and `osea-australia-west` the same chart identities, coverage and screenshots. Chart preparation on a four-core machine, running nothing else:
-
-| Pack | 192 MiB | 1024 MiB | 3072 MiB |
-| --- | ---: | ---: | ---: |
-| `osea-japan`, December 23 tiles | 240 s | 97 s | 74 s |
-| `osea-australia-west`, earlier tiles | 58 s | 23 s | not measured |
-
-512 MiB was no faster than 192 MiB. Peak memory stayed near 250 to 290 MB at every budget, because Chartplotter reserves the worst case for each chart. The 3072 MiB figure needed a modified generator and would help little here, since packs that share a runner already keep its cores busy.
+The budget decides how many charts are prepared at once, not what they contain. On a four-core machine with the runners' GEOS version, preparing the charts of `osea-japan` took 170 seconds with 192 MiB and 65 seconds with 1024 MiB. Chart identities, coverage and screenshots were the same. Peak memory stayed near 290 MB, because Chartplotter reserves the worst case for each chart.
 
 ### Reusing verified pull request results
 
