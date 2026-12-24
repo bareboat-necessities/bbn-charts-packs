@@ -41,9 +41,8 @@ constexpr int packsPerRunner=4, maximumRunners=3, runnerCpu=1200;
 
 // Estimated seconds for a region whose inputs are not in the private relief
 // cache. They scale the phases measured on December 24 by the speedup of the
-// exporter in bareboat-necessities/bbn-chartplotter#267. The older one takes
-// longer in similar proportions. This is a scheduling hint only. The catalogue
-// controls membership.
+// current exporter. This is a scheduling hint only. The catalogue controls
+// membership.
 int terrainSeconds(const std::string& id) {
     static const std::map<std::string,int> estimated{
         {"noaa-north-3d",3200},

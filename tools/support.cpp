@@ -498,7 +498,7 @@ Json prepareSupport(const fs::path& binary,const fs::path& cache,const Json& ite
         args.insert(args.begin(),{binary.string(),"--cache-dir",cache.string()});
         run(args);
     };
-    if (id!="world-3d") {
+    if (id=="world-shapes") {
         cli({"--install-basemap","all"});
         constexpr std::array levels{"low","medium","high","full"};
         Json versions=Json::object();
@@ -515,7 +515,7 @@ Json prepareSupport(const fs::path& binary,const fs::path& cache,const Json& ite
                 throw std::runtime_error(std::string("Incomplete basemap ")+level);
             versions[level]={{"version",metadata.text(1)},{"fingerprint",metadata.text(2)}};
         }
-        if (id=="world-shapes") return {{"basemap_levels",levels},{"basemap_sources",versions}};
+        return {{"basemap_levels",levels},{"basemap_sources",versions}};
     }
 
     const int zoom=item.at("sources").at("maximum_zoom").get<int>();

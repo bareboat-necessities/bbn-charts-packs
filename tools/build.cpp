@@ -66,7 +66,8 @@ struct Snapshot {
     Ids expected;
 };
 
-// Terrain is prepared with neighbouring sources, then clipped by the support exporter.
+// A terrain manifest names the chart collections around its region. The
+// support exporter reads elevation providers only, never these charts.
 std::map<std::string, Ids> vectorInputs(const Json& index, const Json& item) {
     std::map<std::string, Ids> result;
     if (item.at("type") == "vector") {
@@ -83,12 +84,10 @@ std::map<std::string, Ids> vectorInputs(const Json& index, const Json& item) {
     return result;
 }
 
-// Independent NOAA endpoints. Join both transfers before planning or checking
-// the revision, including when one transfer fails.
 void noaaCatalogues(const fs::path& polygons, const fs::path& active) {
-    auto list = std::async(std::launch::async, [&] { fetch(noaaBaseUrl + "ENCProdCat.xml", active); });
-    fetch(noaaBaseUrl + "ENCProdCat_19115.xml", polygons);
-    list.get();
+    matchingCatalogues(polygons, active, [&](const fs::path& file, const std::string& encoding, const fs::path& target) {
+        fetch(noaaBaseUrl + (file == active ? "ENCProdCat.xml" : "ENCProdCat_19115.xml"), target, 64ULL << 20, encoding);
+    });
 }
 
 Snapshot snapshot(const Json& index, const Json& item, const fs::path& work) {
@@ -194,7 +193,7 @@ void timed(const fs::path& report, const std::string& phase, const std::vector<s
 void assemble(const Options& opts, const fs::path& work, const Snapshot& data, Json& item) {
     const auto cache = work / "cache";
     fs::create_directories(cache);
-    if (!data.expected.empty()) {
+    if (item.at("type") == "vector") {
         timed(opts.report, "portrayal", {opts.binary, "--cache-dir", cache, "--prepare-catalogue"});
         const auto start = Clock::now();
         for (const auto& [group, records] : data.selected.items()) {

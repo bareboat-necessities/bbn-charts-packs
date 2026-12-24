@@ -6,6 +6,7 @@
 #include <algorithm>
 #include <cstdlib>
 #include <iostream>
+#include <iterator>
 #include <set>
 #include <string>
 #include <string_view>
@@ -335,6 +336,42 @@ void inventory(const fs::path& dir) {
 }
 } // namespace
 
+// Each encoding can return a different release of either NOAA file.
+void noaaCopies(const fs::path& work) {
+    const auto polygons = work / "noaa.xml", active = work / "active.xml";
+    using Releases = std::map<std::string, std::pair<int, int>>;
+    const auto match = [&](const Releases& served) {
+        std::atomic<int> downloads = 0;
+        matchingCatalogues(polygons, active, [&](const fs::path& file, const std::string& encoding, const fs::path& target) {
+            ++downloads;
+            const auto [area, list] = served.at(encoding);
+            if (file == active) {
+                writeText(target, "<root><cell><name>US1TEST1</name><edtn>1</edtn><updn>" + std::to_string(list) +
+                          "</updn><status>Active</status></cell></root>");
+            } else {
+                writeText(target, R"(<doc xmlns:gml="http://www.opengis.net/gml/3.2"><MD_DataIdentification>
+                    <citation><CI_Citation><title>US1TEST1</title><edition>1.)" + std::to_string(area) +
+                    R"(</edition></CI_Citation></citation><EX_BoundingPolygon><gml:Polygon><gml:exterior><gml:posList>
+                    51 179 52 179 52 -179 51 -179 51 179</gml:posList></gml:exterior></gml:Polygon></EX_BoundingPolygon>
+                    </MD_DataIdentification></doc>)");
+            }
+        });
+        const auto release = [](const fs::path& file, const std::string& before) {
+            std::ifstream input(file);
+            const std::string text{std::istreambuf_iterator<char>(input), {}};
+            return text.at(text.find(before) + before.size()) - '0';
+        };
+        const int chosen = release(polygons, "<edition>1.");
+        check(chosen == release(active, "<updn>"), "Catalogues of different releases");
+        return std::pair(chosen, downloads.load());
+    };
+    check(match({{"", {5, 5}}}) == std::pair(5, 2), "Matching copies need one download each");
+    check(match({{"", {5, 4}}, {"gzip", {4, 4}}}) == std::pair(4, 4), "Second copies ignored");
+    check(match({{"", {5, 4}}, {"gzip", {3, 5}}}) == std::pair(5, 4), "New list not matched with the first polygons");
+    check(match({{"", {4, 5}}, {"gzip", {3, 2}}, {"br", {5, 6}}}) == std::pair(5, 6), "Third copies ignored");
+    reject([&]{ match({{"", {5, 4}}, {"gzip", {5, 4}}, {"br", {5, 4}}}); });
+}
+
 int main(int argc,char** argv) {
     if(argc>1 && std::string_view(argv[1])=="measure-child") {
         try { return bbnpack::measureChild(argc,argv); }
@@ -351,6 +388,7 @@ int main(int argc,char** argv) {
     auto work = (fs::temp_directory_path() / "bbnpak-test-XXXXXX").string();
     if (!mkdtemp(work.data())) throw std::runtime_error("Cannot create test directory");
     try {
+        noaaCopies(work);
         const auto log=fs::path(work)/"phase.log";
         const auto metrics=fs::path(work)/"phase.time";
         // The short-lived echo and false children must not inherit this peak.

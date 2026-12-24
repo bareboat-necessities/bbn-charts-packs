@@ -2,15 +2,18 @@
 #pragma once
 
 #include "common.hpp"
+#include "coverage.hpp"
 #include <nlohmann/json.hpp>
 #include <sqlite3.h>
 
 #include <algorithm>
+#include <array>
 #include <atomic>
 #include <chrono>
 #include <filesystem>
 #include <fstream>
 #include <future>
+#include <iostream>
 #include <map>
 #include <memory>
 #include <set>
@@ -133,6 +136,37 @@ inline Json verifyInventory(const fs::path& cache, const Ids& expected) {
         throw std::runtime_error("Installed coverage mismatch, expected " + std::to_string(expected.size()) +
                                  ", found " + std::to_string(result.size()));
     return result;
+}
+
+// Copies of one file can be up to a day old on NOAA's servers, which keep a
+// separate one for each content encoding. Ask for the others until the polygons
+// and the active list come from the same release. GET(file, encoding, target)
+// downloads one of the two.
+template<class Get>
+void matchingCatalogues(const fs::path& polygons, const fs::path& active, const Get& get) {
+    static constexpr std::array encodings{"", "gzip", "br"};
+    const auto copy = [](const fs::path& file, std::size_t index) {
+        return fs::path(file.string() + "." + encodings.at(index));
+    };
+    for (std::size_t last = 0; last < encodings.size(); ++last) {
+        auto list = std::async(std::launch::async, [&] { get(active, encodings[last], copy(active, last)); });
+        get(polygons, encodings[last], copy(polygons, last));
+        list.get();
+        for (std::size_t i = 0; i < 2 * last + 1; ++i) {
+            // The new copies together first, then each with the earlier ones.
+            const auto first = copy(polygons, i <= last ? last : i - last - 1);
+            const auto second = copy(active, i == 0 || i > last ? last : i - 1);
+            try { verifyNoaaCatalogues(first, second); }
+            catch (const CatalogueMismatch& error) {
+                if (last + 1 == encodings.size() && i == 2 * last) throw;
+                if (i == 0) std::cerr << error.what() << ". Asking for other copies.\n";
+                continue;
+            }
+            fs::rename(first, polygons);
+            fs::rename(second, active);
+            return;
+        }
+    }
 }
 
 struct Download {
