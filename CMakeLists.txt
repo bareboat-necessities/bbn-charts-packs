@@ -26,6 +26,7 @@ if(BUILD_TESTING)
   target_include_directories(pack-batches PRIVATE "${NLOHMANN_INCLUDE_DIR}")
   add_test(NAME batching COMMAND bash "${CMAKE_CURRENT_SOURCE_DIR}/tests/batching.sh"
     "$<TARGET_FILE:bbn-pack>" "$<TARGET_FILE:pack-batches>" "${CMAKE_CURRENT_SOURCE_DIR}/ci")
+  add_test(NAME receipts COMMAND bash "${CMAKE_CURRENT_SOURCE_DIR}/tests/receipts.sh" "${CMAKE_CURRENT_SOURCE_DIR}")
   add_executable(hydro_e2e tests/hydro_e2e.cpp)
   target_link_libraries(hydro_e2e PRIVATE pack_core)
   add_executable(terrain_e2e tests/terrain_e2e.cpp)

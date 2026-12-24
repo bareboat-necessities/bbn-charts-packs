@@ -7,17 +7,26 @@ work=$(mktemp -d)
 trap 'rm -rf -- "$work"' EXIT
 cd "$work"
 "$generator" jobs all | "$planner" > plan
-[[ $(grep -o '"name":' plan | wc -l) == 18 ]]
+[[ $(grep -o '"name":' plan | wc -l) == 16 ]]
 [[ $(grep -o '"terrain-[0-9]*"' plan | wc -l) == 13 ]]
 [[ $(echo '[]' | "$planner") == '[]' ]]
 # All charts must have a slot ahead of long regional source acquisition.
-[[ $(cat plan) == *'"charts-4"'*'"terrain-1"'* ]]
+[[ $(cat plan) == *'"charts-3"'*'"terrain-1"'* ]]
+# Charts share runners, regional relief never does. The fixtures run once,
+# away from the batch with the slowest pack.
+[[ $(grep -o '"lanes":4,"name":"charts-[1-3]"' plan | wc -l) == 3 ]]
+[[ $(grep -o '"lanes":1,"name":"terrain-[0-9]*"' plan | wc -l) == 13 ]]
+[[ $(grep -o '"fixtures":true' plan | wc -l) == 1 ]]
+[[ $(cat plan) == '[{"lanes":4,"name":"charts-1","packs":["osea-europe-straits",'* ]]
+[[ $(cat plan) == *'"fixtures":true,"lanes":4,'* ]]
 [[ $(cat plan) == *'"packs":["noaa-north-3d"]'* ]]
-[[ $(echo '["new-3d","other-3d","future-3d"]' | "$planner") == '[{"name":"terrain-1","packs":["new-3d","future-3d"]},{"name":"terrain-2","packs":["other-3d"]}]' ]]
-[[ $(echo '["new-3d","other-3d"]' | "$planner") == '[{"name":"terrain-1","packs":["new-3d","other-3d"]}]' ]]
+[[ $(echo '["new-3d","other-3d","future-3d"]' | "$planner") == '[{"fixtures":true,"lanes":1,"name":"terrain-1","packs":["new-3d","future-3d"]},{"lanes":1,"name":"terrain-2","packs":["other-3d"]}]' ]]
+[[ $(echo '["new-3d","other-3d"]' | "$planner") == '[{"fixtures":true,"lanes":1,"name":"terrain-1","packs":["new-3d","other-3d"]}]' ]]
 [[ $(echo '["osea-japan-3d","noaa-gulf-3d"]' | "$planner") == *'"packs":["osea-japan-3d"]'*'"packs":["noaa-gulf-3d"]'* ]]
 [[ $(cat plan) == *'"packs":["osea-australia-other-3d"]'* ]]
 [[ $(cat plan) == *'"packs":["osea-europe-north-sea-3d","noaa-east-3d"]'* ]]
+# Small selections stay on one runner.
+[[ $(echo '["tides-currents","peru-raster","brazil-raster"]' | "$planner") == '[{"fixtures":true,"lanes":4,"name":"charts-1","packs":["brazil-raster","peru-raster","tides-currents"]}]' ]]
 for selection in noaa vector virtual terrain region:japan osea-japan world-3d weekly; do
     "$generator" jobs "$selection" | "$planner" > subset
 done
@@ -31,7 +40,9 @@ export PATH="$work/native:$PATH" GITHUB_STEP_SUMMARY="$work/summary" REBUILD=fal
 export PUBLISH=true GH_TOKEN=test-token GITHUB_EVENT_NAME=workflow_dispatch
 cat > native/xvfb-run <<'EOF'
 #!/bin/bash
-shift 3
+test "$4" = -n
+echo "$5" >> "${DISPLAYS:-/dev/null}"
+shift 5
 exec "$@"
 EOF
 cat > native/bbn-pack <<'EOF'
@@ -50,7 +61,12 @@ if [[ $1 == publish ]]; then
     exit 0
 fi
 test -z "${GH_TOKEN:-}"
-test "$5" = "$(dirname "$PWD")/bin/chartplotter"
+test "$5" = "$PWD/bin/chartplotter"
+test -L bin/bbn-support-export
+echo "$3 $(nice)" >> "${PRIORITIES:-/dev/null}"
+# Only the preparation command may change on its way to the generator.
+[[ $("$5" --offline --prepare-cached --prepare-jobs 4) == "--offline --prepare-cached --prepare-jobs 4 --prepare-memory-mib 1024" ]]
+[[ $("$5" --offline --verify-pack "$3") == "--offline --verify-pack $3" ]]
 test "$6" = --incremental
 touch report/private.log dist/volume
 case $3 in
@@ -63,11 +79,28 @@ case $3 in
     ln -s "$PWD/report/private.log" report/screenshots/local/link.png
     echo '{}' > "dist/$3.manifest.json"; cp "dist/$3.manifest.json" report/ ;;
   noaa-east) echo old > report/unchanged ;;
+  # Passes only while its two siblings are also running.
+  test-lane-*)
+    touch "$LANES/$3"
+    for _ in {1..100}; do
+        if [[ $(ls "$LANES" | wc -l) == 3 ]]; then break; fi
+        sleep 0.1
+    done
+    test "$(ls "$LANES" | wc -l)" = 3
+    echo "one $3"; sleep 0.2; echo "two $3"
+    if [[ $3 == test-lane-b ]]; then exit 1; fi
+    echo '{}' > "dist/$3.manifest.json"; cp "dist/$3.manifest.json" report/ ;;
+  # Fails if any other pack is running at the same time.
+  test-alone-*)
+    mkdir "$LANES/alone"; sleep 0.2; rmdir "$LANES/alone"
+    echo '{}' > "dist/$3.manifest.json"; cp "dist/$3.manifest.json" report/ ;;
   osea-japan|osea-australia-west|osea-australia-east) echo '{}' > "dist/$3.manifest.json"; cp "dist/$3.manifest.json" report/ ;;
   *) exit 2 ;;
 esac
 EOF
-chmod +x native/*
+mkdir bin
+printf '#!/bin/bash\necho "$*"\n' > bin/chartplotter
+chmod +x native/* bin/chartplotter
 if bash ci/batch.sh noaa-pacific osea-japan; then exit 1; fi
 test -f uploaded
 test ! -e reports/report-noaa-pacific/verified.txt
@@ -83,6 +116,7 @@ mkdir automatic
 cd automatic
 ln -s ../ci ci
 ln -s ../native native
+ln -s ../bin bin
 GITHUB_EVENT_NAME=push bash ci/batch.sh osea-australia-west osea-japan
 test -f uploaded
 test -s reports/report-osea-australia-west/held.txt
@@ -110,6 +144,43 @@ PUBLISH=false bash ci/batch.sh test-images
 test -f reports/report-test-images/screenshots/local/frame.png
 test -f reports/report-test-images/screenshots/installed/frame.png
 test -z "$(find reports -name 'private.log' -o -type l)"
+
+# Packs sharing a runner overlap, use separate displays and keep whole logs.
+# One failure neither stops nor hides the others.
+export LANES="$work/lanes" DISPLAYS="$work/displays" PRIORITIES="$work/priorities"
+mkdir "$LANES"
+if BBN_PACK_LANES=3 BBN_PACK_FREE_GIB=0 PUBLISH=false bash ci/batch.sh test-lane-a test-lane-b test-lane-c > lanes.log; then exit 1; fi
+test "$(cat reports/report-test-lane-a/verified.txt)" = test-lane-a
+test ! -e reports/report-test-lane-b/verified.txt
+test -s reports/report-test-lane-b/failure.txt
+test "$(cat reports/report-test-lane-c/verified.txt)" = test-lane-c
+test -s reports/report-test-lane-a/cpu.time
+[[ $(sort -u "$DISPLAYS" | wc -l) == 3 ]]
+# Earlier packs are longer and keep their priority over later ones.
+base=$(nice)
+[[ $(sort "$PRIORITIES") == "test-lane-a $base"$'\n'"test-lane-b $((base+3))"$'\n'"test-lane-c $((base+6))" ]]
+for id in a b c; do
+    [[ $(grep -A1 "^one test-lane-$id\$" lanes.log | tail -n 1) == "two test-lane-$id" ]]
+done
+grep -Fq '::error::Failed to build, verify or upload test-lane-b' lanes.log
+[[ $(grep -c '^::error::' lanes.log) == 1 ]]
+rm -r "${LANES:?}"/*
+# Neither one lane nor a nearly full disk may overlap two packs.
+BBN_PACK_LANES=1 PUBLISH=false bash ci/batch.sh test-alone-a test-alone-b
+BBN_PACK_LANES=3 BBN_PACK_FREE_GIB=999999 PUBLISH=false bash ci/batch.sh test-alone-c test-alone-d test-alone-e
+for id in a b c d e; do test -s "reports/report-test-alone-$id/verified.txt"; done
+# Statuses survive a shell whose "wait -n" forgets packs that already ended.
+cat > forgetful <<'EOF'
+wait() { if [[ $1 == -n ]]; then pid=''; return 127; fi; builtin wait "$@"; }
+EOF
+rm -r reports
+if BASH_ENV="$PWD/forgetful" BBN_PACK_LANES=3 BBN_PACK_FREE_GIB=0 PUBLISH=false bash ci/batch.sh test-lane-a test-lane-b test-lane-c > lanes.log; then exit 1; fi
+test -s reports/report-test-lane-a/verified.txt
+test -s reports/report-test-lane-b/failure.txt
+test -s reports/report-test-lane-c/verified.txt
+[[ $(grep -c '^two ' lanes.log) == 3 && $(grep -c '^::error::' lanes.log) == 1 ]]
+if BBN_PACK_LANES=0 PUBLISH=false bash ci/batch.sh test-alone-f; then exit 1; fi
+test -z "$(find . -maxdepth 1 -name '.batch-*')"
 
 # Staged regional relief never goes through the expensive generator twice.
 mkdir -p docs/results/staged/noaa-east-3d

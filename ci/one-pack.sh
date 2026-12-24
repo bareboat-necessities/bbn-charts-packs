@@ -9,8 +9,16 @@ if [[ $REBUILD != true && $GITHUB_EVENT_NAME != pull_request ]]; then mode=(--in
 if [[ $id == tides-currents ]]; then
     "$root/native/harmonic-pack" "$root/bin/chartplotter"
 else
-    xvfb-run -a -s "-screen 0 1280x800x24 -noreset" "$root/native/bbn-pack" build --id "$id" --binary "$root/bin/chartplotter" "${mode[@]}"
+    # The build looks for the support exporter beside the generator.
+    mkdir bin
+    ln -s "$root/ci/chartplotter.sh" bin/chartplotter
+    ln -s "$root/bin/bbn-support-export" bin/bbn-support-export
+    BBN_GENERATOR="$root/bin/chartplotter" xvfb-run -a -s "-screen 0 1280x800x24 -noreset" -n "${3:-99}" \
+        "$root/native/bbn-pack" build --id "$id" --binary "$PWD/bin/chartplotter" "${mode[@]}"
 fi
+# User and system time of this shell, then of the build. Batch planning needs
+# CPU use as well as wall time to decide how many packs can share a runner.
+times > report/cpu.time
 if [[ -s report/unchanged && ${#mode[@]} == 1 ]]; then exit 0; fi
 test -s "report/$id.manifest.json"
 cmp "report/$id.manifest.json" "dist/$id.manifest.json"
