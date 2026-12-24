@@ -28,6 +28,8 @@ constexpr Case locations[] = {
     {"osea-europe-finland", "sweden-finland", "23.8,65.63,24.35,65.88"},
     {"osea-europe-norway", "fjords", "6.82,62.02,7.35,62.19"},
     {"osea-europe-norway", "stavanger", "5.56,58.88,5.94,59.08"},
+    {"osea-europe-norway-north", "lofoten", "14.4,68.14,14.8,68.32"},
+    {"osea-europe-norway-north", "reykjavik", "-22.12,64.08,-21.74,64.22"},
     {"osea-europe-southwest", "mediterranean", "2.54,39.48,2.81,39.63"},
     {"osea-europe-southeast", "venice", "12.23,45.36,12.45,45.52"},
     {"osea-europe-southeast", "adriatic", "16.26,43.41,16.6,43.58"},

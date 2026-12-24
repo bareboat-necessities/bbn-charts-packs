@@ -2,7 +2,7 @@
 
 An entry in the UTF-8 JSON catalogue is the manifest for one logical revision. The same JSON travels as an adjacent `ID.manifest.json` on removable storage. Production URLs resolve relative to the releases/download directory of bareboat-necessities/bbn-charts-packs, using `ID-v1-REVISION/NAME`. The reader uses the fixed GitHub HTTPS origin and ignores unrelated URL or script fields. The remote catalogue derives authentication from HTTPS. SHA-256 checks detect damaged bytes. There is no detached signature for removable media. Copy manifests only from trusted releases and compare them against the published catalogue before using untrusted storage.
 
-The manifest pins the reader contract `bbn-cache-1`, four geographic shards, four shades, inventory schema 5, feature schema 11, mesh cache key `enc-pages-16` (page record ENCPAG15), terrain schema 3, safety settings, source identifiers and generator commit. Generation dates are ISO 8601 UTC. Sizes are bytes. Release IDs carry UTC generation time and a source fingerprint suffix. A new build number alone does not invalidate cached data.
+The manifest pins the reader contract `bbn-cache-1`, four geographic shards, four shades, inventory schema 5, feature schema 11, mesh cache key `enc-pages-18` (page record ENCPAG15), terrain schema 3, safety settings, source identifiers and generator commit. Generation dates are ISO 8601 UTC. Sizes are bytes. Release IDs carry UTC generation time and a source fingerprint suffix. A new build number alone does not invalidate cached data.
 
 ## Byte stream
 

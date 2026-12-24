@@ -12,16 +12,17 @@ using Names = std::vector<std::string>;
 
 namespace {
 // Wall seconds of a pack running alone and its CPU seconds, both from complete
-// rebuilds on the December 23 tiles. Norway's CPU time is estimated, because it
-// currently fails the size limit. Norway, Britain, Straits and Finland exceed
-// 2 GB at first and spend most of their time in a second, slower compression.
+// rebuilds on the December 23 tiles. The CPU times of both Norway packs are
+// estimated. Britain, Straits and Finland exceed 2 GB at first and spend most
+// of their time in a second, slower compression.
 // Unknown IDs remain schedulable.
 struct Cost { int wall, cpu; };
 Cost cost(const std::string& id) {
     static const std::map<std::string,Cost> measured{
         {"noaa-east",{356,870}},{"noaa-north",{220,565}},{"noaa-lakes-rivers",{187,540}},
         {"noaa-gulf",{178,360}},{"noaa-west",{126,300}},{"noaa-pacific",{75,160}},
-        {"osea-europe-norway",{1354,2450}},{"osea-europe-britain",{917,1900}},
+        {"osea-europe-norway",{310,400}},{"osea-europe-norway-north",{330,450}},
+        {"osea-europe-britain",{917,1900}},
         {"osea-europe-straits",{890,2120}},{"osea-europe-finland",{881,1985}},
         {"osea-europe-southwest",{297,345}},{"osea-europe-north-sea",{288,400}},
         {"osea-europe-southeast",{243,370}},{"osea-japan",{214,290}},
@@ -49,7 +50,9 @@ int terrainWeight(const std::string& id) {
         {"noaa-west-3d",140426},
         {"noaa-north-3d",1135163},
         {"noaa-pacific-3d",553079},
-        {"osea-europe-norway-3d",326941},
+        // The former Norway mask needed 326,941, shared here by Mercator area.
+        {"osea-europe-norway-3d",20235},
+        {"osea-europe-norway-north-3d",306706},
         {"osea-europe-straits-3d",109219},
         {"osea-europe-finland-3d",325849},
         {"osea-europe-britain-3d",151004},

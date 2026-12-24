@@ -4,7 +4,7 @@ map=$1
 regions=$2
 "$map" --preview <"$regions/catalog.json" | cmp - "$regions/coverage.svg"
 
-# Append a synthetic eighth European vector and its terrain counterpart.
+# Append a synthetic ninth European vector and its terrain counterpart.
 # Neither the committed catalogue nor the checked-in SVG should be rewritten.
 preview=$(awk '
     /^\{"id":"osea-europe-norway(-3d)?"/ {
@@ -16,5 +16,5 @@ preview=$(awk '
 ' "$regions/catalog.json" | "$map" --preview)
 grep -Fq '>osea-europe-example</text>' <<<"$preview"
 if grep -Fq '>osea-europe-example-3d</text>' <<<"$preview"; then exit 1; fi
-grep -Fq 'viewBox="0 0 960 1277"' <<<"$preview"
-grep -Fq "y='686' width='940'" <<<"$preview"
+grep -Fq 'viewBox="0 0 960 1311"' <<<"$preview"
+grep -Fq "y='720' width='940'" <<<"$preview"
