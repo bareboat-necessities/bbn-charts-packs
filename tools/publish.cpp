@@ -454,11 +454,18 @@ void managed(const Json& info, const std::string& expected) {
     check(managedBody(info,expected),"Refusing to modify an unmanaged release " + expected);
 }
 
-bool knownReleaseTag(const std::string& name) {
-    if (name==stable) return true;
+struct PackTag { std::string id, revision; };
+
+// Split the tag of a defined pack. Any other tag gives an empty ID.
+PackTag packTag(const std::string& name) {
     static const std::regex pattern("([a-z0-9-]+)-v1-([0-9]{14}-[a-f0-9]{12})");
     std::smatch parsed;
-    return std::regex_match(name,parsed,pattern) && definitions().contains(parsed[1].str());
+    if (!std::regex_match(name,parsed,pattern) || !definitions().contains(parsed[1].str())) return {};
+    return {parsed[1].str(),parsed[2].str()};
+}
+
+bool knownReleaseTag(const std::string& name) {
+    return name==stable || !packTag(name).id.empty();
 }
 
 bool needsShortNotes(const Json& info) {
@@ -467,17 +474,23 @@ bool needsShortNotes(const Json& info) {
            field(info,"body")!=releaseBody(tag);
 }
 
-void compactNotes() {
-    // Snapshot IDs before PATCH: GitHub may reorder a release on update.
-    std::vector<Json> candidates;
+// Every release including drafts, which need a token with write access.
+std::vector<Json> listReleases() {
+    std::vector<Json> all;
     for (unsigned page=1;;++page) {
         check(page<=100,"Too many pages of release metadata");
         auto rows=api("?per_page=100&page="+std::to_string(page));
         check(rows.is_array() && rows.size()<=100,"Invalid release metadata");
-        for (const auto& info:rows)
-            if (needsShortNotes(info)) candidates.push_back(info);
-        if (rows.size()<100) break;
+        all.insert(all.end(),rows.begin(),rows.end());
+        if (rows.size()<100) return all;
     }
+}
+
+void compactNotes() {
+    // Snapshot IDs before PATCH: GitHub may reorder a release on update.
+    std::vector<Json> candidates;
+    for (const auto& info:listReleases())
+        if (needsShortNotes(info)) candidates.push_back(info);
     std::size_t updated{};
     for (const auto& candidate:candidates) {
         const auto info=api(resource(candidate));
@@ -845,6 +858,76 @@ void maintain() {
         managed(latest, field(release, "tag_name"));
         if (obsolete(latest, current, previous, retained)) api(resource(release), {"-X", "DELETE"});
     }
+}
+
+// Select every managed release older than the newest two of its pack. Drafts
+// use storage too and count the same as public releases. The build time in the
+// revision gives the order, since GitHub reports a commit date as created_at.
+// Retained tags stay in addition to those two, whatever their age.
+constexpr std::size_t keptRevisions=2;
+std::vector<Json> superseded(const std::vector<Json>& all, const std::set<std::string>& retained) {
+    // Keyed by revision, so that a release listed twice is counted once.
+    std::map<std::string,std::map<std::string,Json,std::greater<>>> packs;
+    for (const auto& info:all) {
+        const auto name=field(info,"tag_name");
+        const auto [id,revision]=packTag(name);
+        if (!id.empty() && managedBody(info,name)) packs[id].emplace(revision,info);
+    }
+    std::vector<Json> result;
+    for (const auto& [id,revisions]:packs) {
+        std::size_t position{};
+        for (const auto& [revision,info]:revisions)
+            if (++position>keptRevisions && !retained.contains(field(info,"tag_name"))) result.push_back(info);
+    }
+    return result;
+}
+
+// Tags the public catalogue, its rollback copy and the committed reviews of
+// staged terrain still need. Any doubt about them stops the cleanup.
+std::set<std::string> referencedReleases() {
+    const auto info=api("/tags/"+stable);
+    publicRelease(info,stable);
+    Workspace work;
+    std::set<std::string> tags;
+    Files snapshot;
+    for (const std::string name:{"catalog.json","previous.json"}) {
+        for (const auto& [id,item]:getCatalogue(info,work,name)) tags.insert(tag(item));
+        snapshot.emplace(name,digest(work.path/name));
+    }
+    // A promotion between the two downloads would leave a gap.
+    verifyAssets(assets(info),snapshot);
+    const auto staged=bbnpack::root()/"docs/results/staged";
+    // Git drops the folder once no staged report is left.
+    if (fs::exists(staged)) for (const auto& entry:fs::directory_iterator(staged)) {
+        const auto id=entry.path().filename().string();
+        const auto item=readJson(entry.path()/(id+".manifest.json"));
+        check(item.at("id")==id,"Incorrect staged report identity");
+        tags.insert(tag(item));
+    }
+    return tags;
+}
+
+void prune(bool preview) {
+    const auto retained=referencedReleases();
+    const auto all=listReleases();
+    const auto old=superseded(all,retained);
+    std::uint64_t bytes{};
+    for (const auto& candidate:old) {
+        const auto name=field(candidate,"tag_name");
+        std::uint64_t size{};
+        for (const auto& asset:candidate.at("assets")) size+=asset.at("size").get<std::uint64_t>();
+        if (!preview) {
+            // Recheck identity and ownership immediately before deletion.
+            const auto latest=api(resource(candidate));
+            managed(latest,name);
+            api(resource(latest),{"-X","DELETE"});
+        }
+        bytes+=size;
+        std::cout<<(preview ? "Would delete " : "Deleted ")<<name
+                 <<(candidate.at("draft")==true ? " (draft, " : " (public, ")<<size<<" bytes)\n";
+    }
+    std::cout<<(preview ? "Would delete " : "Deleted ")<<old.size()<<" of "<<all.size()
+             <<" releases, "<<bytes<<" bytes\n";
 }
 
 void installedTerrainReport(const Json& item, const Json& installed) {
@@ -1421,6 +1504,36 @@ void selftest() {
     retired["updated_at"]=ancient;
     retired["body"] = "unrelated";
     check(!obsolete(retired,{},{},{}), "Foreign release targeted");
+    // Only the newest two revisions of each pack survive, in any listed order.
+    auto listed=[](const std::string& name,bool isDraft=false) {
+        return Json{{"tag_name",name},{"body",releaseBody(name)},{"draft",isDraft}};
+    };
+    auto revision=[](const std::string& id,int day) {
+        return id+"-v1-200001"+std::to_string(day)+"000000-abcdefabcdef";
+    };
+    auto selected=[](const std::vector<Json>& all,const std::set<std::string>& keep) {
+        std::set<std::string> names;
+        for (const auto& info:superseded(all,keep)) names.insert(field(info,"tag_name"));
+        return names;
+    };
+    using Names=std::set<std::string>;
+    const std::string pack="osea-japan", relief="osea-japan-3d";
+    std::vector<Json> history{listed(revision(pack,12)),listed(revision(pack,14)),listed(stable),
+                              listed(revision(pack,11)),listed(revision(pack,13)),
+                              listed(revision(relief,10)),listed(revision(relief,11))};
+    check(selected(history,{})==Names{revision(pack,11),revision(pack,12)},"Incorrect superseded releases");
+    // Drafts take part, but cannot displace the release users download.
+    history={listed(revision(relief,12),true),listed(revision(relief,13),true),
+             listed(revision(relief,11)),listed(revision(relief,10))};
+    check(selected(history,{revision(relief,11)})==Names{revision(relief,10)},"Catalogue release unprotected");
+    // A page boundary can repeat a release. It must not count as a second one.
+    history={listed(revision(pack,12)),listed(revision(pack,12)),listed(revision(pack,11))};
+    check(selected(history,{}).empty(),"Repeated release counted twice");
+    history={listed(revision(pack,14)),listed(revision(pack,13)),listed(revision(pack,12)),
+             listed(revision("unknown",12)),listed(revision("unknown",13)),listed(revision("unknown",14)),
+             listed("v1.0"),listed("v1.1"),listed("v1.2")};
+    history[2]["body"]="custom notes";
+    check(selected(history,{}).empty(),"Foreign or edited release targeted");
     std::cout << "Release review, digest, source cohort and retention tests passed\n";
 }
 } // namespace
@@ -1436,7 +1549,7 @@ int publish(int argc, char** argv) {
         return 0;
     }
     check(argc == 3 || (argc == 5 && std::string(argv[3]) == "--folder"),
-          "Usage: publish inventory|reviewed|check|upload|stage-terrain|verify-staged|promote|maintain|compact-notes|verify-public|verify-bytes|selftest [--folder DIR]");
+          "Usage: publish inventory|reviewed|check|upload|stage-terrain|verify-staged|promote|maintain|prune|prune-preview|compact-notes|verify-public|verify-bytes|selftest [--folder DIR]");
     const std::string op = argv[2];
     if (op=="verify-public" || op=="verify-bytes") {
         check(argc==3,"Public checks only use published data");
@@ -1446,6 +1559,11 @@ int publish(int argc, char** argv) {
     if (op == "inventory") { inventory(argc==5 ? argv[4] : "reports"); return 0; }
     if (op == "selftest") { selftest(); return 0; }
     if (op == "maintain") { maintain(); return 0; }
+    if (op == "prune" || op == "prune-preview") {
+        check(argc==3,"No folder for release cleanup");
+        prune(op=="prune-preview");
+        return 0;
+    }
     if (op == "compact-notes") { check(argc==3,"No folder for release note changes"); compactNotes(); return 0; }
     if (op=="reviewed") {
         auto ledger=readJson(bbnpack::root()/"reviews.json");
