@@ -34,23 +34,18 @@ not make a release public.
 
 ## Native validation on December 24, 2026
 
-This evidence is for Chartplotter merge commit
-`fbc45b583e8a5fce8bbf890df699e5e221896cbe`, the first parent of the generator
-pin. Results for the pin itself are pending, and nothing can be published before
-they are recorded. The jobs ran on the pull request's test
-merge `ba4ab1c`, which has the same tree
-(`c1e61ca7971779bf9626fa98844ac3c2b41a997a`) as the merge commit. The
-[reference producer](https://github.com/bareboat-necessities/bbn-chartplotter/actions/runs/51604479170/job/159501079195) built one archive from it.
+This evidence is for the generator pin. The jobs ran on that exact commit. The
+[reference producer](https://github.com/bareboat-necessities/bbn-chartplotter/actions/runs/51620192586/job/159553864264) built one archive from it.
 
 | File | SHA-256 |
 | --- | --- |
-| Reference ZIP | `6f6629754ab11c583ab774e29a7b0b4c75a01f9f8d28cf2405c599c9a0679cc9` |
-| manifests.sha256 | `a3049c743cc1bb7a7d963d7d8b323cd3ad62849c71310dd951ec29775ea1439f` |
+| Reference ZIP | `8adbb086713282808a2daf701ea113e303c565d51e4fcf44b68aa33e50121c85` |
+| manifests.sha256 | `85b41bf4fb54567e763a9ef03f1446733f434b9b26b5134361518233e3a09ee1` |
 
-- [linux-amd64](https://github.com/bareboat-necessities/bbn-chartplotter/actions/runs/51604479170/job/159504578719)
-- [windows-amd64](https://github.com/bareboat-necessities/bbn-chartplotter/actions/runs/51604479170/job/159504578635)
-- [windows-arm64](https://github.com/bareboat-necessities/bbn-chartplotter/actions/runs/51604479170/job/159504578794)
-- [linux-arm64](https://github.com/bareboat-necessities/bbn-chartplotter/actions/runs/51604479170/job/159504578715)
+- [linux-amd64](https://github.com/bareboat-necessities/bbn-chartplotter/actions/runs/51620192586/job/159556546430)
+- [windows-amd64](https://github.com/bareboat-necessities/bbn-chartplotter/actions/runs/51620192586/job/159556546699)
+- [windows-arm64](https://github.com/bareboat-necessities/bbn-chartplotter/actions/runs/51620192586/job/159556546567)
+- [linux-arm64](https://github.com/bareboat-necessities/bbn-chartplotter/actions/runs/51620192586/job/159556546625)
 
 All four hosted readers passed and logged both digests. They ran the same
 checks as on December 23. Production regions still require their own installed
