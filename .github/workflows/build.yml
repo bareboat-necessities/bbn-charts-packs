@@ -114,6 +114,7 @@ jobs:
           path: receipts
       - id: select
         env:
+          GH_TOKEN: ${{ github.event_name == 'schedule' && github.token || '' }}
           TRIAL: ${{ inputs.pending_terrain || false }}
           SELECTION: ${{ inputs.selection || 'weekly' }}
           PUBLISH: ${{ !inputs.pending_terrain && (inputs.publish || github.event_name == 'schedule' || github.event_name == 'push') && github.ref == 'refs/heads/main' && github.repository == 'bareboat-necessities/bbn-charts-packs' }}
@@ -142,6 +143,9 @@ jobs:
             fi
           else
             selected=$(native/bbn-pack jobs "$SELECTION")
+            if [ "$GITHUB_EVENT_NAME" = schedule ]; then
+              selected=$(echo "$selected" | bash ci/weekly-terrain.sh)
+            fi
           fi
           matrix=$(printf '%s\n' "$selected" | native/pack-batches)
           echo "$matrix" >> "$GITHUB_STEP_SUMMARY"

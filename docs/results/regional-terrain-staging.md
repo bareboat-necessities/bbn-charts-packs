@@ -93,3 +93,17 @@ With the December 23 tiles the former Norway selection reached
 [2,478,959,548 bytes](https://github.com/bareboat-necessities/bbn-charts-packs/actions/runs/51460303528/job/159027697970).
 It is now two selections divided at 65 degrees north, `osea-europe-norway`
 and `osea-europe-norway-north`. The limit is unchanged.
+
+## Scheduled updates during a regional build
+
+A weekly job checks the current main terrain run before assigning runners.
+It defers only overlapping regional groups that are queued, running or
+successful in an active run from the same ISO week with matching generation
+inputs. It reconstructs that run’s groups from its own review ledger.
+Failed groups, charts and global packs keep their scheduled selection.
+Manual builds and pushes of reviewed manifests are unaffected.
+
+When a weekly regional build needs a new review, it saves the validated
+volumes in a private draft and retains the held report in the batch
+artifact. A staging error fails the batch. The draft still requires an
+exact manifest review and the normal promotion checks on main.
