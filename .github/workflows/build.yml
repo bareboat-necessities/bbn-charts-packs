@@ -272,7 +272,7 @@ jobs:
         name: Bundle the pinned native BBN executables and offline terrain fixture
         run: |
           install -d share/bbn-chartplotter
-          install -m 644 plotter/assets/gebco-2026-medium.nc plotter/assets/gebco-2026-bootstrap.sqlite3 plotter/assets/GEBCO-NOTICE.md share/bbn-chartplotter/
+          install -m 644 plotter/assets/gebco-2026-coarse.nc plotter/assets/gebco-2026-medium.nc plotter/assets/gebco-2026-bootstrap.sqlite3 plotter/assets/GEBCO-NOTICE.md share/bbn-chartplotter/
           # Names the revision of the relief downloader for the private relief cache.
           git -c safe.directory='*' -C plotter rev-parse HEAD:src/relief > relief.tree
           tar czf compiler.tar.gz bin/chartplotter bin/bbn-support-export share/bbn-chartplotter generator.sha relief.tree
@@ -359,6 +359,7 @@ jobs:
           echo "$CHECKSUM  compiler.tar.gz" | sha256sum -c -
           test "$(tar xOf compiler.tar.gz generator.sha)" = "$PIN"
           tar xzf compiler.tar.gz bin share/bbn-chartplotter relief.tree
+          test -s share/bbn-chartplotter/gebco-2026-coarse.nc
           test -s share/bbn-chartplotter/gebco-2026-medium.nc
           test -s share/bbn-chartplotter/gebco-2026-bootstrap.sqlite3
       - uses: actions/download-artifact@v5
