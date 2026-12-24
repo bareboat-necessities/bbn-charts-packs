@@ -32,7 +32,7 @@ generate() {
         return 124
     fi
     # Record counts only. Provider responses and raw diagnostic logs stay private.
-    timeout -k 30s "${left}s" bash ci/one-pack.sh "$id" "$scratch" "$display" 2>&1 |
+    nice -n "$niceness" timeout -k 30s "${left}s" bash ci/one-pack.sh "$id" "$scratch" "$display" 2>&1 |
         awk -v file="$report/progress.tsv" '
             /^Regional inputs [0-9]+\/[0-9]+ / {
                 split($3, counts, "/")
@@ -43,7 +43,7 @@ generate() {
 }
 # Runs in a background subshell. A nonzero exit marks this pack as failed.
 build_pack() {
-    local id=$1 display=$2
+    local id=$1 display=$2 niceness=$3
     echo "::group::$id"
     scratch=$(mktemp -d "$PWD/.batch-XXXXXX")
     report="$PWD/reports/report-$id"
@@ -124,6 +124,15 @@ status=0
 finish_one() {
     local pid='' code=0 id
     wait -n -p pid "${!running[@]}" || code=$?
+    if [[ -z ${pid:-} ]]; then
+        # Some Bash releases lose track here of a pack that ended before this
+        # call. Waiting for it by number still returns its exit status.
+        for pid in "${!running[@]}"; do
+            if ! kill -0 "$pid" 2>/dev/null; then break; fi
+        done
+        code=0
+        wait "$pid" || code=$?
+    fi
     id=${running[$pid]}
     unset "running[$pid]"
     if [[ -f $logs/$id ]]; then
@@ -134,22 +143,26 @@ finish_one() {
 }
 has_room() {
     local free
-    free=$(df --output=avail -BG . | tail -n 1)
-    (( ${free//[!0-9]/} >= free_gib ))
+    free=$(df --output=avail -B1 . | tail -n 1)
+    (( ${free//[!0-9]/} >= free_gib << 30 ))
 }
 # xvfb-run probes for a free display without reserving it. Give every pack
 # its own range so that simultaneous starts cannot choose the same number.
 display=99
+# The planner lists the longest packs first and those decide when the batch
+# ends. Later packs get a lower CPU priority so that they don't delay them.
+niceness=0
 for id in "$@"; do
     while (( ${#running[@]} >= lanes )) || { (( ${#running[@]} )) && ! has_room; }; do finish_one; done
     display=$((display+10))
     if (( lanes == 1 )); then
-        build_pack "$id" "$display" &
+        build_pack "$id" "$display" "$niceness" &
     else
         echo "Starting $id"
-        build_pack "$id" "$display" > "$logs/$id" 2>&1 &
+        build_pack "$id" "$display" "$niceness" > "$logs/$id" 2>&1 &
     fi
     running[$!]=$id
+    if (( lanes > 1 && niceness < 9 )); then niceness=$((niceness+3)); fi
 done
 while (( ${#running[@]} )); do finish_one; done
 exit "$status"

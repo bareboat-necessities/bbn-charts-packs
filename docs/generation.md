@@ -10,9 +10,22 @@ Once per nonempty matrix, one build job also runs the offline terrain integratio
 
 ### Packs sharing a runner
 
-Under the pinned generator's memory budget Chartplotter prepares OSEA charts one at a time, so those packs use about one of a runner's four cores. NOAA packs use nearly all of them. A chart batch therefore runs up to four packs at once, longest first. [batches.cpp](../ci/batches.cpp) records the wall and CPU seconds of each pack. It requests another runner for every 20 minutes of CPU time, with a limit of three. `cpu.time` in each report holds the user and system time to check these numbers against. Regional terrain still runs one pack at a time.
+Downloads, screenshots and verification leave most of a runner's four cores idle, so a chart batch runs up to four packs at once, longest first. Each later pack starts with a lower CPU priority, because the longest packs decide when the batch ends. [batches.cpp](../ci/batches.cpp) records the wall and CPU seconds of each pack. It requests another runner for every 20 minutes of CPU time, with a limit of three. `cpu.time` in each report holds the user and system time to check these numbers against. Regional terrain still runs one pack at a time.
 
 [batch.sh](../ci/batch.sh) gives every pack its own scratch directory and X display and prints its log when it finishes. It waits for a running pack to end before starting the next one while less than 25 GiB is free. Set `BBN_PACK_LANES` and `BBN_PACK_FREE_GIB` to change either limit. Phase times in chart reports now include competition from other packs. Do not compare them with the sequential measurements in [benchmarks.md](benchmarks.md).
+
+### Chart preparation memory in CI
+
+Chartplotter picks a preparation budget that suits an onboard computer. On a runner that is 192 MiB, which admits about one OSEA chart at a time. Pack builds in CI start the generator through [chartplotter.sh](../ci/chartplotter.sh), which adds `--prepare-memory-mib 1024` to the preparation command, the most the generator accepts. Set `BBN_PREPARE_MIB` to try another value. Nothing changes for people who run Chartplotter or `bbn-pack` themselves.
+
+The budget decides how many charts are prepared at once, not what they contain. Different budgets gave `osea-japan` and `osea-australia-west` the same chart identities, coverage and screenshots. Chart preparation on a four-core machine, running nothing else:
+
+| Pack | 192 MiB | 1024 MiB | 3072 MiB |
+| --- | ---: | ---: | ---: |
+| `osea-japan`, December 23 tiles | 240 s | 97 s | 74 s |
+| `osea-australia-west`, earlier tiles | 58 s | 23 s | not measured |
+
+512 MiB was no faster than 192 MiB. Peak memory stayed near 250 to 290 MB at every budget, because Chartplotter reserves the worst case for each chart. The 3072 MiB figure needed a modified generator and would help little here, since packs that share a runner already keep its cores busy.
 
 ### Reusing verified pull request results
 

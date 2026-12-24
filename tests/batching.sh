@@ -61,7 +61,12 @@ if [[ $1 == publish ]]; then
     exit 0
 fi
 test -z "${GH_TOKEN:-}"
-test "$5" = "$(dirname "$PWD")/bin/chartplotter"
+test "$5" = "$PWD/bin/chartplotter"
+test -L bin/bbn-support-export
+echo "$3 $(nice)" >> "${PRIORITIES:-/dev/null}"
+# Only the preparation command may change on its way to the generator.
+[[ $("$5" --offline --prepare-cached --prepare-jobs 4) == "--offline --prepare-cached --prepare-jobs 4 --prepare-memory-mib 1024" ]]
+[[ $("$5" --offline --verify-pack "$3") == "--offline --verify-pack $3" ]]
 test "$6" = --incremental
 touch report/private.log dist/volume
 case $3 in
@@ -93,7 +98,9 @@ case $3 in
   *) exit 2 ;;
 esac
 EOF
-chmod +x native/*
+mkdir bin
+printf '#!/bin/bash\necho "$*"\n' > bin/chartplotter
+chmod +x native/* bin/chartplotter
 if bash ci/batch.sh noaa-pacific osea-japan; then exit 1; fi
 test -f uploaded
 test ! -e reports/report-noaa-pacific/verified.txt
@@ -109,6 +116,7 @@ mkdir automatic
 cd automatic
 ln -s ../ci ci
 ln -s ../native native
+ln -s ../bin bin
 GITHUB_EVENT_NAME=push bash ci/batch.sh osea-australia-west osea-japan
 test -f uploaded
 test -s reports/report-osea-australia-west/held.txt
@@ -139,7 +147,7 @@ test -z "$(find reports -name 'private.log' -o -type l)"
 
 # Packs sharing a runner overlap, use separate displays and keep whole logs.
 # One failure neither stops nor hides the others.
-export LANES="$work/lanes" DISPLAYS="$work/displays"
+export LANES="$work/lanes" DISPLAYS="$work/displays" PRIORITIES="$work/priorities"
 mkdir "$LANES"
 if BBN_PACK_LANES=3 BBN_PACK_FREE_GIB=0 PUBLISH=false bash ci/batch.sh test-lane-a test-lane-b test-lane-c > lanes.log; then exit 1; fi
 test "$(cat reports/report-test-lane-a/verified.txt)" = test-lane-a
@@ -148,6 +156,9 @@ test -s reports/report-test-lane-b/failure.txt
 test "$(cat reports/report-test-lane-c/verified.txt)" = test-lane-c
 test -s reports/report-test-lane-a/cpu.time
 [[ $(sort -u "$DISPLAYS" | wc -l) == 3 ]]
+# Earlier packs are longer and keep their priority over later ones.
+base=$(nice)
+[[ $(sort "$PRIORITIES") == "test-lane-a $base"$'\n'"test-lane-b $((base+3))"$'\n'"test-lane-c $((base+6))" ]]
 for id in a b c; do
     [[ $(grep -A1 "^one test-lane-$id\$" lanes.log | tail -n 1) == "two test-lane-$id" ]]
 done
@@ -158,6 +169,16 @@ rm -r "${LANES:?}"/*
 BBN_PACK_LANES=1 PUBLISH=false bash ci/batch.sh test-alone-a test-alone-b
 BBN_PACK_LANES=3 BBN_PACK_FREE_GIB=999999 PUBLISH=false bash ci/batch.sh test-alone-c test-alone-d test-alone-e
 for id in a b c d e; do test -s "reports/report-test-alone-$id/verified.txt"; done
+# Statuses survive a shell whose "wait -n" forgets packs that already ended.
+cat > forgetful <<'EOF'
+wait() { if [[ $1 == -n ]]; then pid=''; return 127; fi; builtin wait "$@"; }
+EOF
+rm -r reports
+if BASH_ENV="$PWD/forgetful" BBN_PACK_LANES=3 BBN_PACK_FREE_GIB=0 PUBLISH=false bash ci/batch.sh test-lane-a test-lane-b test-lane-c > lanes.log; then exit 1; fi
+test -s reports/report-test-lane-a/verified.txt
+test -s reports/report-test-lane-b/failure.txt
+test -s reports/report-test-lane-c/verified.txt
+[[ $(grep -c '^two ' lanes.log) == 3 && $(grep -c '^::error::' lanes.log) == 1 ]]
 if BBN_PACK_LANES=0 PUBLISH=false bash ci/batch.sh test-alone-f; then exit 1; fi
 test -z "$(find . -maxdepth 1 -name '.batch-*')"
 
