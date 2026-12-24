@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Mikhail Grushinskiy
 #include "common.hpp"
 #include "audit.hpp"
+#include "coverage_geometry.hpp"
 #include "support.hpp"
 #include "digest.hpp"
 
@@ -87,11 +88,51 @@ std::string manifestName(const Json& item) { return field(item, "id") + ".manife
 constexpr std::string_view emptyContent =
     "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855";
 
+// The reader still opens these versions, so a public pack may keep one until it
+// is rebuilt. candidate() requires the current version from the pinned compiler.
+bool retainedMesh(std::string_view version) {
+    return version == bbnpack::meshFormat || version == "enc-pages-17" || version == "enc-pages-16";
+}
+
+// A public pack may keep the definition from before its region was split until
+// the parts replace it. candidate() requires the current definition.
+const Json& formerRegions() {
+    static const Json splits = readJson(bbnpack::root() / "regions/former.json").at("splits");
+    return splits;
+}
+
+bool matches(const Json& item, const Json& definition) {
+    for (const auto& [key, value] : definition.items())
+        if (!item.contains(key) || item.at(key) != value) return false;
+    return true;
+}
+
+bool formerRegion(const Json& item) {
+    for (const auto& split : formerRegions())
+        if (matches(item, split.at("definition"))) return true;
+    return false;
+}
+
+// The first part reuses the former ID, so publishing it alone would drop the
+// rest of the former region from the catalogue.
+void completeSplits(const Index& current, const Index& proposed) {
+    for (const auto& split : formerRegions()) {
+        const auto& definition = split.at("definition");
+        const auto id = field(definition, "id");
+        if (!current.contains(id) || !matches(current.at(id), definition) ||
+            (proposed.contains(id) && matches(proposed.at(id), definition))) continue;
+        for (const auto& part : split.at("into"))
+            check(proposed.contains(part.get<std::string>()),
+                  "Publish every part of the former " + id + " together, missing " + part.get<std::string>());
+    }
+}
+
 void validateFormat(const Json& item) {
     const auto id = field(item, "id");
     const auto& expected = definitions().at(id);
-    for (const auto& [key, value] : expected.items())
-        check(item.at(key) == value, "Catalogue mismatch for " + id + " field " + key);
+    if (!formerRegion(item))
+        for (const auto& [key, value] : expected.items())
+            check(item.at(key) == value, "Catalogue mismatch for " + id + " field " + key);
     for (auto key : {"architecture", "os", "platform", "gpu"})
         check(!item.contains(key), "Non-universal pack");
     check(item.at("compatibility") == "bbn-cache-1" &&
@@ -100,7 +141,7 @@ void validateFormat(const Json& item) {
         check(std::regex_match(field(item, key), digestPattern), "Invalid digest");
     if (item.at("type") == "vector") {
         check(item.at("feature_schema") == 11 && item.at("inventory_schema") == 5 &&
-              item.at("mesh_format") == "enc-pages-16" &&
+              retainedMesh(field(item, "mesh_format")) &&
               item.at("portrayal_catalogue") == "33cd0ac8bb883eb4484ab8c7e538f6701247e28ce02abd45326d50412bbbce6c" &&
               item.at("safety_profile") == Json{{"shallow_contour",5},{"safety_contour",30},
                                                {"safety_depth",30},{"deep_contour",30}},
@@ -186,6 +227,9 @@ void validateEntry(const Json& item) {
 void candidate(const Json& item) {
     validateEntry(item);
     check(field(item,"generator")==pin(), "Mismatched compiler");
+    check(matches(item,definitions().at(field(item,"id"))), "Outdated region definition");
+    if (item.at("type")=="vector")
+        check(field(item,"mesh_format")==bbnpack::meshFormat, "Outdated prepared mesh format");
     if (item.at("type")!="virtual") {
         for (const auto& notice : fs::directory_iterator(bbnpack::root()/"LICENSES")) {
             if (!notice.is_regular_file()) continue;
@@ -230,20 +274,22 @@ void sourceTerms(const Json& item, const Json& review) {
         needs("osea-v6");
         needs("osm-odbl");
         if (std::string_view(group)=="japan") {
-            needs("nied-gttm-2020");
-            needs("gebco-2026");
+            for (auto key:{"nied-gttm-2020","gebco-2026","gmrt-2026"}) needs(key);
         }
         if (std::string_view(group)=="australia") {
-            needs("ga-australia-2026");
-            needs("ga-perth-2026");
-            needs("gebco-2026");
+            for (auto key:{"ga-australia-2026","ga-perth-2026","gebco-2026","ausseabed-grids-2026",
+                           "ga-darwin-2012","csiro-estuaries-2025","imas-eez-2026","nsw-oeh-2015",
+                           "victoria-nearshore-2009","gmrt-2026"}) needs(key);
         }
         if (std::string_view(group)=="europe") {
             needs("pangaea-972152");
             needs("pangaea-972153");
             needs("gebco-2026");
+            needs("gmrt-2026");
             for (auto key:{"no-kartverket-50m","fi-syke-2016","pangaea-938628",
-                           "es-socib-2026","emodnet-dtm-2024","nl-rws-grids"}) {
+                           "es-socib-2026","emodnet-dtm-2024","nl-rws-grids","bsh-terrain-2026",
+                           "baw-trave-2023","trilawatt-2021","emodnet-hr-2026","shom-coastal-2026",
+                           "infomar-2026","jncc-bassurelle-2013"}) {
                 needs(key);
                 check(sources.at(group).at("sha256")==review.at("source_reviews").at(key).at("catalogue_sha256"),
                       id+" has an unreviewed European depth catalogue for "+key);
@@ -678,6 +724,7 @@ void promote(const Index& changes, const std::map<std::string, fs::path>& files)
             check(field(item,"revision") > field(current.at(id),"revision"), "Refusing catalogue regression " + id);
         proposed[id] = item;
     }
+    completeSplits(current, proposed);
     std::vector<Json> drafts;
     for (const auto& [id,item]:changes) {
         auto staged=findRelease(tag(item));
@@ -1016,6 +1063,101 @@ void selftest() {
         retained["disclosure"]="";
         reject([&]{validateEntry(retained);});
     }
+    {
+        // Public packs keep an older mesh format until they are rebuilt.
+        auto chart=definitions().at("osea-japan");
+        chart.update({{"generator",pin()},{"revision","20261221000000-abcdefabcdef"},{"input_sha256",hash},
+                      {"content_sha256",hash},{"compatibility","bbn-cache-1"},{"feature_schema",11},
+                      {"inventory_schema",5},{"mesh_format",bbnpack::meshFormat},
+                      {"portrayal_catalogue","33cd0ac8bb883eb4484ab8c7e538f6701247e28ce02abd45326d50412bbbce6c"},
+                      {"safety_profile",{{"shallow_contour",5},{"safety_contour",30},{"safety_depth",30},{"deep_contour",30}}},
+                      {"attribution","Fixture"},{"disclosure","Not for navigation"},{"sources",Json::object()},
+                      {"volumes",Json::array({{{"name","osea-japan.bbnpak.001"},{"sha256",hash},{"size",1u}}})},
+                      {"compressed_size",1u},{"installed_size",1u},{"file_count",1u}});
+        for (const auto& file:fs::directory_iterator(bbnpack::root()/"LICENSES"))
+            if (file.is_regular_file())
+                chart["notice_sha256"][file.path().filename().string()]=bbnpack::sha256(file.path());
+        candidate(chart);
+        for (const auto* old:{"enc-pages-17","enc-pages-16"}) {
+            chart["mesh_format"]=old;
+            validateEntry(chart);
+            reject([&]{candidate(chart);});
+        }
+        chart["mesh_format"]="enc-pages-15";
+        reject([&]{validateEntry(chart);});
+        chart["mesh_format"]=bbnpack::meshFormat;
+        for (const auto& split:formerRegions()) {
+            // The parts must cover the former region exactly.
+            using namespace bbnpack::geo;
+            const auto& former=split.at("definition");
+            const auto id=field(former,"id");
+            Parts parts;
+            Index complete;
+            for (const auto& part:split.at("into")) {
+                const auto name=part.get<std::string>();
+                complete[name]=definitions().at(name);
+                parts.push_back(read(complete.at(name).at("coverage")));
+            }
+            check(complete.contains(id) && complete.size()>1 &&
+                  GEOSEquals_r(ctx(),read(former.at("coverage")).get(),combine(std::move(parts)).get())==1,
+                  "Former region differs from its parts");
+            const Index current{{id,former}};
+            completeSplits(current,current);
+            completeSplits(current,complete);
+            completeSplits({},{{id,definitions().at(id)}});
+            reject([&]{completeSplits(current,{{id,definitions().at(id)}});});
+            if (former.at("type")=="terrain") {
+                auto relief=chart;
+                for (auto key:{"mesh_format","terrain","charts"}) relief.erase(key);
+                const auto built=[&](const Json& definition) {
+                    relief.update(definition);
+                    relief["terrain_schema"]=3;
+                    relief["maximum_zoom"]=12;
+                    relief["sources"]["maximum_zoom"]=12;
+                    relief["terrain_sources"]=Json::array({"fixture"});
+                    relief["volumes"][0]["name"]=id+".bbnpak.001";
+                    relief.update(bbnpack::terrainCoverage(bbnpack::terrainRuns(relief.at("coverage"),12)));
+                };
+                built(definitions().at(id));
+                candidate(relief);
+                built(former);
+                validateEntry(relief);
+                reject([&]{candidate(relief);});
+                continue;
+            }
+            // Retain the former public pack, but never build it again.
+            auto region=chart;
+            region.update(definitions().at(id));
+            region["volumes"][0]["name"]=id+".bbnpak.001";
+            candidate(region);
+            region.update(former);
+            validateEntry(region);
+            reject([&]{candidate(region);});
+            region["name"]="Changed";
+            reject([&]{validateEntry(region);});
+        }
+        // Replace every former chart and terrain entry in one promotion, as the
+        // public catalogue requires. Leaving out any single part must fail.
+        Index retained, replacements;
+        for (const auto& split:formerRegions()) {
+            retained[field(split.at("definition"),"id")]=split.at("definition");
+            for (const auto& part:split.at("into"))
+                replacements[part.get<std::string>()]=definitions().at(part.get<std::string>());
+        }
+        const auto promoted=[&](const Index& changes) {
+            auto proposed=retained;
+            for (const auto& [id,item]:changes) proposed[id]=item;
+            completeSplits(retained,proposed);
+        };
+        promoted({});
+        promoted(replacements);
+        for (const auto& [id,item]:replacements) {
+            if (retained.contains(id)) continue;
+            auto partial=replacements;
+            partial.erase(id);
+            reject([&]{promoted(partial);});
+        }
+    }
     const Index proposed{{"brazil-raster",item}};
     verifySnapshot(proposed,&proposed);
     reject([&]{verifySnapshot({},nullptr);});
@@ -1166,7 +1308,7 @@ void selftest() {
     combined["type"]="terrain";
     combined["sources"]={{"noaa",Json::object()},{"japan",{{"sha256",hash}}}};
     combined["terrain_sources"]=Json::array({"fixture"});
-    Json rights=Json::array({"noaa-enc","noaa-public-download","osm-odbl","osea-v6","nied-gttm-2020","gebco-2026"});
+    Json rights=Json::array({"noaa-enc","noaa-public-download","osm-odbl","osea-v6","nied-gttm-2020","gebco-2026","gmrt-2026"});
     for (const auto& key:rights) mixed["source_reviews"][key.get<std::string>()]=record;
     mixed["source_reviews"]["osea-v6"]["catalogue_sha256"]["japan"]=hash;
     mixed["source_requirements"]["osea-japan-3d"]=rights;
@@ -1185,7 +1327,8 @@ void selftest() {
         auto& sources=au["source_requirements"]["osea-japan-3d"];
         auto& build=au["packs"]["osea-japan-3d"];
         build["sources"]=coastal.at("sources");
-        for (const char* key:{"ga-australia-2026","ga-perth-2026"}) {
+        for (const char* key:{"ga-australia-2026","ga-perth-2026","ausseabed-grids-2026","ga-darwin-2012",
+                              "csiro-estuaries-2025","imas-eez-2026","nsw-oeh-2015","victoria-nearshore-2009"}) {
             reject([&]{sourceApproval(coastal,au);});
             au["source_reviews"][key]=record;
             sources.push_back(key);
@@ -1194,7 +1337,7 @@ void selftest() {
         sourceApproval(coastal,au);
     }
     // European chart inputs in any acquisition halo require the exact
-    // catalogue reviewed for the five Dutch model grids.
+    // catalogue bound to every European depth review.
     {
         auto eu=mixed;
         auto crossing=combined;
@@ -1204,7 +1347,9 @@ void selftest() {
         auto& build=eu["packs"]["osea-japan-3d"];
         build["sources"]=crossing.at("sources");
         for (const char* key:{"pangaea-972152","pangaea-972153","no-kartverket-50m","fi-syke-2016",
-                              "pangaea-938628","es-socib-2026","emodnet-dtm-2024","nl-rws-grids"}) {
+                              "pangaea-938628","es-socib-2026","emodnet-dtm-2024","nl-rws-grids",
+                              "bsh-terrain-2026","baw-trave-2023","trilawatt-2021","emodnet-hr-2026",
+                              "shom-coastal-2026","infomar-2026","jncc-bassurelle-2013"}) {
             reject([&]{sourceApproval(crossing,eu);});
             eu["source_reviews"][key]=record;
             eu["source_reviews"][key]["catalogue_sha256"]=hash;

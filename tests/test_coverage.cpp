@@ -33,7 +33,7 @@ void catalog() {
     auto rows = Json::parse(std::ifstream(root()/"regions/catalog.json"));
     std::map<std::string, Json> index;
     for (auto& item : rows.at("packs")) index.emplace(item.at("id").get<std::string>(), item);
-    require(index.size() == 39 && rows.at("packs").size() == 39, "Unexpected catalogue size");
+    require(index.size() == 41 && rows.at("packs").size() == 41, "Unexpected catalogue size");
     // Check the full area, including offshore waters without a chart fixture.
     auto original = read(Json::parse(R"({"type":"Polygon","coordinates":[[
         [-102,35],[-102,18],[-85,9],[-55,9],[-50,42],[-64,48],
@@ -51,6 +51,15 @@ void catalog() {
     auto coast = checked(GEOSUnion_r(ctx(), west.get(), north.get()));
     require(GEOSEquals_r(ctx(), pacificCoast.get(), coast.get()) == 1 &&
             GEOSTouches_r(ctx(), west.get(), north.get()) == 1, "Gap or overlap in NOAA West/North split");
+    auto norway = read(Json::parse(R"({"type":"Polygon","coordinates":[[
+        [-46,61],[-18,61],[-11.5,61],[-10,63.2],[-5,63.2],[0.5,61.2],[1,59.4],[5,57],
+        [6,58.5],[6.5,58.75],[6.5,59.25],[6.25,59.5],[9,60.5],[10,61],[11,62],[15,66],
+        [21,69],[26,76],[-46,76],[-46,61]]]})"));
+    auto south = read(index.at("osea-europe-norway").at("coverage"));
+    auto arctic = read(index.at("osea-europe-norway-north").at("coverage"));
+    auto whole = checked(GEOSUnion_r(ctx(), south.get(), arctic.get()));
+    require(GEOSEquals_r(ctx(), norway.get(), whole.get()) == 1 &&
+            GEOSTouches_r(ctx(), south.get(), arctic.get()) == 1, "Gap or overlap in Norway split");
     for (const auto* id : {"brazil-raster", "peru-raster"}) {
         const auto& row = index.at(id);
         require(!row.contains("terrain"), "Unexpected raster-specific relief");
@@ -76,7 +85,7 @@ void catalog() {
             ++relief;
         }
     }
-    require(relief == 18, "Expected 18 terrain selections");
+    require(relief == 19, "Expected 19 terrain selections");
     const std::map<std::string, std::vector<std::pair<double,double>>> points = {
         {"world-3d", {{-179.9,-70},{179.9,75},{-77,-12},{140,35},{0,0}}},
         {"noaa-east", {{-76.4,38.1},{-66.1,18.4},{-80.14,25.77}}},
@@ -85,7 +94,8 @@ void catalog() {
         {"noaa-west", {{-122,37},{-124,46},{-122.35,47.6}}},
         {"noaa-north", {{179.9,52},{-179.9,52},{-134.4,58.3},{-156.8,71.3}}},
         {"noaa-pacific", {{-157.84,21.3},{144.75,13.4}}},
-        {"osea-europe-norway", {{5.73,58.97},{-21.94,64.15}}},
+        {"osea-europe-norway", {{5.73,58.97},{10.4,63.43},{0,65},{14,65}}},
+        {"osea-europe-norway-north", {{-21.94,64.15},{14.38,67.28},{18.96,69.65},{-5,64},{0,65},{14,65}}},
         {"osea-europe-straits", {{12.57,55.68},{18.07,59.33},{10.75,59.91},{8.01,58.15},{9.66,59.14}}},
         {"osea-europe-finland", {{27.8,58},{31.6,61},{35.5,62},{24.93,60.17}}},
         {"osea-europe-britain", {{2.33,48.85},{-2.2,53.48},{-6.26,53.35},{-6.77,62.01},{-1.14,60.15},{-0.86,60.75}}},

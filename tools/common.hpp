@@ -9,6 +9,8 @@
 namespace bbnpack {
 const std::filesystem::path& root();
 std::string sha256(const std::filesystem::path& file);
+// CACHE_VERSION of the compiler that generator.sha pins.
+inline constexpr std::string_view meshFormat = "enc-pages-18";
 inline constexpr std::string_view iwlsStations="https://api-iwls.dfo-mpo.gc.ca/api/v1/stations?time-series-code=wlp";
 inline constexpr std::string_view iwlsNoticeHash="909a9631b21f7f83c4472acdedb84a415815daa47d57b3bf33357df656e684a2";
 inline const std::filesystem::path& iwlsNoticePath() {

@@ -314,7 +314,7 @@ void build(const Options& opts) {
     writeText(opts.report / "expected.json", data.selected.dump());
     item.update(Json{
         {"generator", generator}, {"compatibility", "bbn-cache-1"}, {"sources", data.sources},
-        {"feature_schema", 11}, {"inventory_schema", 5}, {"mesh_format", "enc-pages-16"}, {"terrain_schema", 3},
+        {"feature_schema", 11}, {"inventory_schema", 5}, {"mesh_format", meshFormat}, {"terrain_schema", 3},
         {"portrayal_catalogue", "33cd0ac8bb883eb4484ab8c7e538f6701247e28ce02abd45326d50412bbbce6c"},
         {"safety_profile", {{"shallow_contour", 5}, {"safety_depth", 30}, {"safety_contour", 30}, {"deep_contour", 30}}},
         {"attribution", item.value("attribution", contents(root() / "LICENSES/credits.md"))}

@@ -1,12 +1,10 @@
 # Regional terrain validation and publication
 
 The production generator pins the merged Chartplotter commit
-`cd7e3113dbd2cb2f38f3d80a28fe9dece2c10bd1`
-([#241](https://github.com/bareboat-necessities/bbn-chartplotter/pull/241)).
-It includes the terrain acquisition speedups, coarse-band depth support
-and the latest harmonic reader. The earlier #241 branch passed all four
-native consumer jobs in [run 51137300056](https://github.com/bareboat-necessities/bbn-chartplotter/actions/runs/51137300056).
-Fresh native compatibility evidence is required for the merged pin.
+`e8c72eae61a95e8edb953f84273fe13e74d1a10b`
+([#257](https://github.com/bareboat-necessities/bbn-chartplotter/pull/257)).
+It prepares `enc-pages-18` meshes. Drafts staged under an earlier pin
+cannot be published and are built again.
 The regional jobs independently generate and install the exact production
 candidate, check the complete geographic mask, and decode all installed
 terrain tiles offline.
@@ -33,6 +31,28 @@ staged asset digests, avoiding a second terrain build. The normal promotion
 checks, including shared catalogue snapshots, dependencies, public release
 identity and public readback, still apply. A staging or review failure must
 not make a release public.
+
+## Native validation on December 23, 2026
+
+This evidence is for the generator pin, Chartplotter merge commit
+`e8c72eae61a95e8edb953f84273fe13e74d1a10b`. Its OSEA reader is identical to
+the one in osm-chart-tiles `c2d2934`. The
+[reference producer](https://github.com/bareboat-necessities/bbn-chartplotter/actions/runs/51415283778/job/158869633851) built one archive from that exact commit.
+
+| File | SHA-256 |
+| --- | --- |
+| Reference ZIP | `ee0e33f3412b55836d18004a6d627133c812b806c947dc0ddcc198e73e0bb036` |
+| manifests.sha256 | `9f8c4383aef16448cfee2dd70e1de5bae5deef8ae16cfa9f2f9dbb5c695f79ce` |
+
+- [linux-amd64](https://github.com/bareboat-necessities/bbn-chartplotter/actions/runs/51415283778/job/158873149794)
+- [windows-amd64](https://github.com/bareboat-necessities/bbn-chartplotter/actions/runs/51415283778/job/158873149671)
+- [windows-arm64](https://github.com/bareboat-necessities/bbn-chartplotter/actions/runs/51415283778/job/158873149727)
+- [linux-arm64](https://github.com/bareboat-necessities/bbn-chartplotter/actions/runs/51415283778/job/158873149678)
+
+All four hosted readers passed and logged both digests. They read 127 vector
+meshes, queried four feature shards, decoded terrain and four basemap levels,
+and ran the harmonic calculations. These tests establish reader compatibility
+only. Production regions still require their own installed reports.
 
 ## Native validation on December 22, 2026
 
@@ -68,3 +88,8 @@ from the same payload. It compares the uncompressed content digest and
 uses the final volumes for installation, visual comparisons and verification.
 The aggregate limit remains strict. This does not change the regional masks,
 terrain inputs or current public releases.
+
+With the December 23 tiles the former Norway selection reached
+[2,478,959,548 bytes](https://github.com/bareboat-necessities/bbn-charts-packs/actions/runs/51460303528/job/159027697970).
+It is now two selections divided at 65 degrees north, `osea-europe-norway`
+and `osea-europe-norway-north`. The limit is unchanged.
