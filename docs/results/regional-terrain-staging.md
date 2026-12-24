@@ -88,3 +88,8 @@ from the same payload. It compares the uncompressed content digest and
 uses the final volumes for installation, visual comparisons and verification.
 The aggregate limit remains strict. This does not change the regional masks,
 terrain inputs or current public releases.
+
+With the December 23 tiles the former Norway selection reached
+[2,478,959,548 bytes](https://github.com/bareboat-necessities/bbn-charts-packs/actions/runs/51460303528/job/159027697970).
+It is now two selections divided at 65 degrees north, `osea-europe-norway`
+and `osea-europe-norway-north`. The limit is unchanged.

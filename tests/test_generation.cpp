@@ -100,6 +100,11 @@ void rights() {
             packs.erase("noaa-gulf");
             packs.erase("noaa-gulf-3d");
         }
+        // Retained evidence predating the split at 65 degrees north.
+        if (&review!=&registry.at(pin) && !required.contains("osea-europe-norway-north")) {
+            packs.erase("osea-europe-norway-north");
+            packs.erase("osea-europe-norway-north-3d");
+        }
         if (&review!=&registry.at(pin) && required.contains("noaa-west-north")) {
             for (std::string suffix:{"","-3d"}) {
                 packs["noaa-west-north"+suffix]=packs.at("noaa-west"+suffix);
@@ -233,11 +238,11 @@ void schedule() {
         for (const auto& id : selection) ids.insert(id.get<std::string>());
     }
     check(ids.size() == packs.size(), "Incomplete schedule");
-    check(select(packs, "europe", 1).size() == 14, "European selection");
+    check(select(packs, "europe", 1).size() == 16, "European selection");
     check(select(packs, "region:noaa-east", 1).size() == 2, "Regional selection");
     check(select(packs, "region:noaa-gulf", 1).size() == 2, "Gulf selection");
     check(select(packs, "noaa", 1).size() == 12, "Six NOAA regions and matching terrain");
-    check(select(packs, "terrain", 1).size() == 18, "Terrain selection");
+    check(select(packs, "terrain", 1).size() == 19, "Terrain selection");
     check(select(packs, "region:world-shapes", 1) == Json::array({"world-shapes","world-3d"}), "World terrain selection");
     check(select(packs, "osea-japan", 1) == Json::array({"osea-japan"}), "Single selection");
     reject([&]{ select(packs, "../typo", 1); });

@@ -16,7 +16,7 @@ namespace {
 int weight(const std::string& id) {
     static const std::map<std::string,int> seconds{
         {"noaa-east",243},{"noaa-gulf",153},{"noaa-west",111},{"noaa-north",267},{"noaa-lakes-rivers",165},{"noaa-pacific",59},
-        {"osea-europe-norway",155},{"osea-europe-straits",131},{"osea-europe-finland",144},
+        {"osea-europe-norway",80},{"osea-europe-norway-north",80},{"osea-europe-straits",131},{"osea-europe-finland",144},
         {"osea-europe-britain",124},{"osea-europe-north-sea",120},{"osea-europe-southwest",129},
         {"osea-europe-southeast",65},{"osea-japan",65},{"osea-australia-east",40},
         {"osea-australia-west",25},{"osea-australia-other",10},
@@ -36,7 +36,9 @@ int terrainWeight(const std::string& id) {
         {"noaa-west-3d",140426},
         {"noaa-north-3d",1135163},
         {"noaa-pacific-3d",553079},
-        {"osea-europe-norway-3d",326941},
+        // The former Norway mask needed 326,941, shared here by Mercator area.
+        {"osea-europe-norway-3d",20235},
+        {"osea-europe-norway-north-3d",306706},
         {"osea-europe-straits-3d",109219},
         {"osea-europe-finland-3d",325849},
         {"osea-europe-britain-3d",151004},
