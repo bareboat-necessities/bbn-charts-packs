@@ -94,16 +94,18 @@ With the December 23 tiles the former Norway selection reached
 It is now two selections divided at 65 degrees north, `osea-europe-norway`
 and `osea-europe-norway-north`. The limit is unchanged.
 
-## Scheduled updates during a regional build
+## Scheduled regional updates
 
-A weekly job checks the current main terrain run before assigning runners.
-It defers only overlapping regional groups that are queued, running or
-successful in an active run from the same ISO week with matching generation
-inputs. It reconstructs that run’s groups from its own review ledger.
-Failed groups, charts and global packs keep their scheduled selection.
-Manual builds and pushes of reviewed manifests are unaffected.
+The weekly selection sends regional relief to private trials, separate
+from the chart publication matrix. A failed private upload fails its trial.
+Only a reviewed push can reuse and promote a regional draft.
 
-When a weekly regional build needs a new review, it saves the validated
-volumes in a private draft and retains the held report in the batch
-artifact. A staging error fails the batch. The draft still requires an
-exact manifest review and the normal promotion checks on main.
+The planner compares each weekly selection with the latest main terrain run
+using that run’s review ledger, recipe and ISO week. It records overlapping
+queued or running IDs in the weekly-terrain-deferred artifact. The next
+daily planner checks them again, even for another region’s day. Failed or
+cancelled groups return to the trial queue. Successful groups need verified
+reports matching the pinned generator, current week and fresh upstream
+catalogue digests. Missing or stale results trigger normal incremental
+generation. These checks only save duplicate preparation work. They grant
+no publication or redistribution permission.

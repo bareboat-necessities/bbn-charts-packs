@@ -52,17 +52,10 @@ if [[ $1 == publish ]]; then
     if [[ $2 == check ]]; then
         test -z "${GH_TOKEN:-}"
         if [[ -f "$4/osea-australia-west.manifest.json" ]]; then exit 3; fi
-        if [[ -f "$4/osea-japan-3d.manifest.json" ]]; then exit 3; fi
         if [[ -f "$4/osea-australia-east.manifest.json" ]]; then exit 1; fi
         exit 0
     fi
     test "$GH_TOKEN" = test-token
-    if [[ $2 == stage-terrain ]]; then
-        test -f "$4/dist/osea-japan-3d.manifest.json"
-        test -f "$4/report/verified.txt"
-        touch staged
-        exit "${STAGE_EXIT:-0}"
-    fi
     test -f "$4/osea-japan.manifest.json"
     echo uploaded > uploaded
     exit 0
@@ -101,7 +94,7 @@ case $3 in
   test-alone-*)
     mkdir "$LANES/alone"; sleep 0.2; rmdir "$LANES/alone"
     echo '{}' > "dist/$3.manifest.json"; cp "dist/$3.manifest.json" report/ ;;
-  osea-japan|osea-japan-3d|osea-australia-west|osea-australia-east) echo '{}' > "dist/$3.manifest.json"; cp "dist/$3.manifest.json" report/ ;;
+  osea-japan|osea-australia-west|osea-australia-east) echo '{}' > "dist/$3.manifest.json"; cp "dist/$3.manifest.json" report/ ;;
   *) exit 2 ;;
 esac
 EOF
@@ -130,14 +123,6 @@ test -s reports/report-osea-australia-west/held.txt
 test ! -e reports/report-osea-japan/held.txt
 if GITHUB_EVENT_NAME=schedule bash ci/batch.sh osea-australia-east; then exit 1; fi
 test ! -e reports/report-osea-australia-east/held.txt
-rm uploaded
-GITHUB_EVENT_NAME=schedule bash ci/batch.sh osea-japan-3d
-test -f staged
-test ! -f uploaded
-test -s reports/report-osea-japan-3d/held.txt
-rm -r reports/report-osea-japan-3d staged
-if GITHUB_EVENT_NAME=schedule STAGE_EXIT=1 bash ci/batch.sh osea-japan-3d; then exit 1; fi
-test -f staged
 mv reports first
 if bash ci/batch.sh osea-australia-west; then exit 1; fi
 test ! -e reports/report-osea-australia-west/held.txt
@@ -223,39 +208,74 @@ chmod +x native/bbn-pack
 STAGED_PACKS=noaa-east-3d GITHUB_EVENT_NAME=push bash ci/batch.sh noaa-east-3d
 test -s reports/report-noaa-east-3d/verified.txt
 
-# Only the overlap with a matching, active main terrain run is deferred.
-cd "$work"
-mkdir weekly
-cd weekly
+# The Thursday planner must not duplicate in-flight regional terrain, even
+# when the generator had no reviews entry at the start of the dedicated run.
+mkdir "$work/weekly"
+cd "$work/weekly"
+ln -s "$scripts" ci
 mkdir native
 ln -s "$planner" native/pack-batches
+export PATH="$PWD/native:$PATH" GITHUB_API_URL=https://example.org GITHUB_REPOSITORY=test/repo
+echo pin >generator.sha
+echo '{}' >reviews.json
+git init -q
+git add generator.sha reviews.json
+git -c user.name=test -c user.email=test@example.org commit -qm base
+export SHA DIGEST
+SHA=$(git rev-parse HEAD)
+DIGEST=$(printf abc | sha256sum | cut -d' ' -f1)
 cat >native/bbn-pack <<'MOCK'
 #!/bin/bash
-echo '["world-3d","new-3d","other-3d","future-3d","covered-3d","new"]'
+test "$*" = "jobs all" || exit 1
+echo '["world-3d","new-3d","other-3d","future-3d","new"]'
 MOCK
 cat >native/curl <<'MOCK'
 #!/bin/bash
 set -eu
 case ${!#} in
-    */terrain.yml/runs*) jq -cn --arg sha "$SHA" --arg date "$(date -u +%FT%TZ)" \
-        '{workflow_runs:[{head_branch:"main",path:".github/workflows/terrain.yml",status:"queued",
-           id:456,head_sha:$sha,created_at:$date}]}';;
-    */456/jobs*) echo '{"jobs":[{"name":"regional / Validate pending terrain-1","status":"queued"},
-        {"name":"regional / Validate pending terrain-2","status":"completed","conclusion":"failure"}]}';;
-    *) exit 1;;
+    */artifacts\?name=*)
+        if [[ ${CARRY:-} ]]; then
+            jq -nc --arg hash "sha256:$DIGEST" '{artifacts:[{name:"weekly-terrain-deferred",
+                id:22,expired:false,digest:$hash,workflow_run:{head_branch:"main",head_repository_id:1,repository_id:1}}]}'
+        else echo '{"artifacts":[]}'; fi ;;
+    */terrain.yml/runs*)
+        jq -nc --arg sha "$SHA" '{workflow_runs:[{head_branch:"main",path:".github/workflows/terrain.yml",
+            id:456,head_sha:$sha,status:"queued",created_at:(now|todateiso8601)}]}' ;;
+    */456/jobs*)
+        jq -nc --arg state "${STATE:-queued}" '{jobs:[
+            {name:"regional / Validate pending terrain-1",status:$state},
+            {name:"regional / Validate pending terrain-2",status:"completed",conclusion:"failure"}]}' ;;
+    */456/artifacts*)
+        jq -nc --arg hash "sha256:$DIGEST" '{artifacts:[{name:"trials-report-terrain-1",expired:false,id:11,digest:$hash}]}' ;;
+    */zip) printf %s "${ZIP:-abc}" ;;
+    https://example.org/source)
+        test -z "${GH_TOKEN:-}"
+        printf %s "${DATA:-abc}" >"${@: -3:1}" ;;
+    *) exit 1 ;;
 esac
 MOCK
-chmod +x native/bbn-pack native/curl
-echo pin >generator.sha
-echo '{"pin":{"packs":{"covered-3d":{}}}}' >reviews.json
-git init -q
-git add generator.sha reviews.json
-git -c user.name=test -c user.email=test@example.org commit -qm base
-SHA=$(git rev-parse HEAD)
-export SHA PATH="$PWD/native:$PATH" GITHUB_API_URL=https://example.org GITHUB_REPOSITORY=test/repo
-input='["new","new-3d","world-3d","other-3d","future-3d","covered-3d"]'
-result=$(bash "$scripts/weekly-terrain.sh" <<<"$input")
-[[ $result == '["new","world-3d","other-3d","covered-3d"]' ]]
-echo changed >generator.sha
-git -c user.name=test -c user.email=test@example.org commit -qam changed
-[[ $(bash "$scripts/weekly-terrain.sh" <<<"$input") == "$input" ]]
+cat >native/unzip <<'MOCK'
+#!/bin/bash
+case ${!#} in
+    deferred.json) echo '["new-3d","world-3d","bogus"]' ;;
+    report-new-3d/verified.txt) echo new-3d ;;
+    report-new-3d/new-3d.manifest.json)
+        jq -nc --arg week "$(date -u +%G-W%V)" --arg hash "$DIGEST" '{
+            id:"new-3d",generator:"pin",type:"terrain",maximum_zoom:12,generated_utc:(now|todateiso8601),
+            sources:{refresh_week:$week,shapes:{url:"https://example.org/source",sha256:$hash}}}' ;;
+    *) exit 1 ;;
+esac
+MOCK
+chmod +x native/{bbn-pack,curl,unzip}
+weekly() { GH_TOKEN=test bash ci/weekly-terrain.sh; }
+[[ $(weekly <<<'["world-3d","new-3d","other-3d","new"]') == '["other-3d"]' ]]
+[[ $(cat deferred.json) == '["new-3d"]' ]]
+[[ $(CARRY=1 STATE=failure weekly <<<'[]') == '["new-3d"]' ]]
+[[ $(CARRY=1 STATE=success weekly <<<'[]') == '[]' ]]
+[[ $(STATE=success weekly <<<'["new-3d","future-3d"]') == '["future-3d"]' ]]
+[[ $(STATE=success DATA=changed weekly <<<'["new-3d"]') == '["new-3d"]' ]]
+if STATE=success ZIP=corrupt weekly <<<'["new-3d"]'; then exit 1; fi
+echo different >generator.sha
+git add generator.sha
+git -c user.name=test -c user.email=test@example.org commit -qm repin
+[[ $(weekly <<<'["new-3d"]') == '["new-3d"]' ]]

@@ -5,7 +5,7 @@
 # trip. It stays valid while the local recipe (the key below), the pinned
 # generator and the digest of every upstream catalogue are unchanged. Anything
 # missing, unknown, older than a week or unreachable means a normal rebuild.
-# Only pull request planning calls "select". Publication never reads receipts.
+# Pull request and private weekly trial planning call "select". Publication never reads receipts.
 set -euo pipefail
 
 max_age=$((7*86400))

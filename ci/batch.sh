@@ -69,13 +69,6 @@ build_pack() {
                 printf '%s\n' "$id" > "$scratch/report/held.txt"
                 echo "::warning::$id verified but awaiting release review"
                 result=held
-                # Preserve a verified weekly update for exact review, never
-                # publish a regional candidate just because the job ran.
-                if [[ $GITHUB_EVENT_NAME == schedule && $id == *-3d && $id != world-3d ]]; then
-                    if ! GH_TOKEN="$token" native/bbn-pack publish stage-terrain --folder "$scratch"; then
-                        result=failed
-                    fi
-                fi
             fi
         elif [[ ${STAGE_TERRAIN:-false} == true && ! -s $scratch/report/unchanged ]]; then
             if GH_TOKEN="$token" native/bbn-pack publish stage-terrain --folder "$scratch"; then
