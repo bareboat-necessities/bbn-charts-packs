@@ -11,7 +11,7 @@ This repository builds portable caches for [BBN Chartplotter](https://github.com
 | Collection | Chart selections | Terrain selections | Global |
 | --- | ---: | ---: | ---: |
 | NOAA ENC | 6 | 6 | |
-| OSEA Europe including Africa and Middle East | 7 | 7 | |
+| OSEA Europe including Africa and Middle East | 8 | 8 | |
 | OSEA Australia | 3 | 3 | |
 | OSEA Japan | 1 | 1 | |
 | Brazil and Peru direct provider acquisition | 2 | — | |

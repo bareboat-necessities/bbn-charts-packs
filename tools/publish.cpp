@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Mikhail Grushinskiy
 #include "common.hpp"
 #include "audit.hpp"
+#include "coverage_geometry.hpp"
 #include "support.hpp"
 #include "digest.hpp"
 
@@ -93,11 +94,45 @@ bool retainedMesh(std::string_view version) {
     return version == bbnpack::meshFormat || version == "enc-pages-17" || version == "enc-pages-16";
 }
 
+// A public pack may keep the definition from before its region was split until
+// the parts replace it. candidate() requires the current definition.
+const Json& formerRegions() {
+    static const Json splits = readJson(bbnpack::root() / "regions/former.json").at("splits");
+    return splits;
+}
+
+bool matches(const Json& item, const Json& definition) {
+    for (const auto& [key, value] : definition.items())
+        if (!item.contains(key) || item.at(key) != value) return false;
+    return true;
+}
+
+bool formerRegion(const Json& item) {
+    for (const auto& split : formerRegions())
+        if (matches(item, split.at("definition"))) return true;
+    return false;
+}
+
+// The first part reuses the former ID, so publishing it alone would drop the
+// rest of the former region from the catalogue.
+void completeSplits(const Index& current, const Index& proposed) {
+    for (const auto& split : formerRegions()) {
+        const auto& definition = split.at("definition");
+        const auto id = field(definition, "id");
+        if (!current.contains(id) || !matches(current.at(id), definition) ||
+            (proposed.contains(id) && matches(proposed.at(id), definition))) continue;
+        for (const auto& part : split.at("into"))
+            check(proposed.contains(part.get<std::string>()),
+                  "Publish every part of the former " + id + " together, missing " + part.get<std::string>());
+    }
+}
+
 void validateFormat(const Json& item) {
     const auto id = field(item, "id");
     const auto& expected = definitions().at(id);
-    for (const auto& [key, value] : expected.items())
-        check(item.at(key) == value, "Catalogue mismatch for " + id + " field " + key);
+    if (!formerRegion(item))
+        for (const auto& [key, value] : expected.items())
+            check(item.at(key) == value, "Catalogue mismatch for " + id + " field " + key);
     for (auto key : {"architecture", "os", "platform", "gpu"})
         check(!item.contains(key), "Non-universal pack");
     check(item.at("compatibility") == "bbn-cache-1" &&
@@ -192,6 +227,7 @@ void validateEntry(const Json& item) {
 void candidate(const Json& item) {
     validateEntry(item);
     check(field(item,"generator")==pin(), "Mismatched compiler");
+    check(matches(item,definitions().at(field(item,"id"))), "Outdated region definition");
     if (item.at("type")=="vector")
         check(field(item,"mesh_format")==bbnpack::meshFormat, "Outdated prepared mesh format");
     if (item.at("type")!="virtual") {
@@ -688,6 +724,7 @@ void promote(const Index& changes, const std::map<std::string, fs::path>& files)
             check(field(item,"revision") > field(current.at(id),"revision"), "Refusing catalogue regression " + id);
         proposed[id] = item;
     }
+    completeSplits(current, proposed);
     std::vector<Json> drafts;
     for (const auto& [id,item]:changes) {
         auto staged=findRelease(tag(item));
@@ -1048,6 +1085,39 @@ void selftest() {
         }
         chart["mesh_format"]="enc-pages-15";
         reject([&]{validateEntry(chart);});
+        chart["mesh_format"]=bbnpack::meshFormat;
+        for (const auto& split:formerRegions()) {
+            // The parts must cover the former region exactly.
+            using namespace bbnpack::geo;
+            const auto& former=split.at("definition");
+            const auto id=field(former,"id");
+            Parts parts;
+            Index complete;
+            for (const auto& part:split.at("into")) {
+                const auto name=part.get<std::string>();
+                complete[name]=definitions().at(name);
+                parts.push_back(read(complete.at(name).at("coverage")));
+            }
+            check(complete.contains(id) && complete.size()>1 &&
+                  GEOSEquals_r(ctx(),read(former.at("coverage")).get(),combine(std::move(parts)).get())==1,
+                  "Former region differs from its parts");
+            const Index current{{id,former}};
+            completeSplits(current,current);
+            completeSplits(current,complete);
+            completeSplits({},{{id,definitions().at(id)}});
+            reject([&]{completeSplits(current,{{id,definitions().at(id)}});});
+            if (former.at("type")!="vector") continue;
+            // Retain the former public pack, but never build it again.
+            auto region=chart;
+            region.update(definitions().at(id));
+            region["volumes"][0]["name"]=id+".bbnpak.001";
+            candidate(region);
+            region.update(former);
+            validateEntry(region);
+            reject([&]{candidate(region);});
+            region["name"]="Changed";
+            reject([&]{validateEntry(region);});
+        }
     }
     const Index proposed{{"brazil-raster",item}};
     verifySnapshot(proposed,&proposed);
