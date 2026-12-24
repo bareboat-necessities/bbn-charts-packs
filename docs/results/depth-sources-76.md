@@ -39,7 +39,9 @@ The new catalogue has 908 tiles, 31 geography archives (89,062,292 bytes) and 71
 * Charted features rose from 617,324 to 652,144 with upstream PR 78. That rebuild changed no source, licence, datum or depth reference.
 * The catalogue lists 22 depth sources, 18 of them new, and every listed source is used by at least one tile: GEBCO 2026, 17 NIED grids and four GMRT windows. One of the 19 new registry entries for Japan, `gttm-hokkaido-north-2020`, is not used.
 * Attribution, basemap and broad surface records are identical to the previous reviewed snapshot.
-* Japan v6 SHA-256 `a1b51d4816ddd6c36b0ec4ea4adef273071ca7021c9e42f514c9fb064c6b5baa`
+* Japan v6 SHA-256 on 23 December: `a1b51d4816ddd6c36b0ec4ea4adef273071ca7021c9e42f514c9fb064c6b5baa`
+* Upstream rebuilt this catalogue on 24 December from OpenStreetMap extracts dated 22 December. 57 of 908 tiles have new content. Tile IDs, the depth source list, every tile's depth record, attribution, basemap and broad surface records are identical. The geography archives matched their lengths and SHA-256.
+* Japan v6 SHA-256 on 24 December, now bound: `66986e65d07e60a18d5a75bb80d4f226f9951765aef1f64bba2cc1ad227fe773`
 
 ## Australia
 
@@ -50,7 +52,9 @@ The public catalogue has 2,017 tiles, 76 geography archives (83,916,391 bytes) a
 * GEBCO 2026 no longer supplies any depth tile here. The 3D packs still use it for relief.
 * Eight of the 86 new registry entries are not used: three AHO reference sites, three IMAS windows and two GMRT windows.
 * Attribution, basemap and broad surface records are identical to the previous reviewed snapshot.
-* Australia v6 SHA-256 `37f41a1b52fbecfe53750e908d4997ca5ff19ef22fff47a8fb52c21bd669ba1c`
+* Australia v6 SHA-256 on 23 December: `37f41a1b52fbecfe53750e908d4997ca5ff19ef22fff47a8fb52c21bd669ba1c`
+* Upstream rebuilt this catalogue on 24 December from OpenStreetMap extracts dated 22 December. 64 of 2,017 tiles have new content. Tile IDs, the depth source list, every tile's depth record, attribution, basemap and broad surface records are identical. The geography archives matched their lengths and SHA-256.
+* Australia v6 SHA-256 on 24 December, now bound: `ff365ff22e72204b8b360dd40c0c1f78005e76dd9136a85a54f759c5e187549a`
 
 ## Europe
 
