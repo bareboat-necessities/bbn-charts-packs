@@ -11,24 +11,23 @@ using Json = nlohmann::json;
 using Names = std::vector<std::string>;
 
 namespace {
-// Wall seconds of a pack running alone and its CPU seconds, both from complete
-// rebuilds on the December 23 tiles. The CPU times of both Norway packs are
-// estimated. Britain, Straits and Finland exceed 2 GB at first and spend most
-// of their time in a second, slower compression.
+// Wall seconds of a pack running alone and its CPU seconds, averaged over the
+// complete rebuilds of December 24. Britain, Straits and Finland exceed 2 GB
+// at first and spend most of their time in a second, slower compression.
 // Unknown IDs remain schedulable.
 struct Cost { int wall, cpu; };
 Cost cost(const std::string& id) {
     static const std::map<std::string,Cost> measured{
-        {"noaa-east",{356,870}},{"noaa-north",{220,565}},{"noaa-lakes-rivers",{187,540}},
-        {"noaa-gulf",{178,360}},{"noaa-west",{126,300}},{"noaa-pacific",{75,160}},
-        {"osea-europe-norway",{310,400}},{"osea-europe-norway-north",{330,450}},
-        {"osea-europe-britain",{917,1900}},
-        {"osea-europe-straits",{890,2120}},{"osea-europe-finland",{881,1985}},
-        {"osea-europe-southwest",{297,345}},{"osea-europe-north-sea",{288,400}},
-        {"osea-europe-southeast",{243,370}},{"osea-japan",{214,290}},
-        {"osea-australia-west",{193,260}},{"osea-australia-east",{135,150}},
-        {"osea-australia-other",{46,55}},{"world-3d",{523,240}},{"world-shapes",{104,220}},
-        {"brazil-raster",{32,60}},{"peru-raster",{13,15}},{"tides-currents",{2,5}}
+        {"noaa-east",{310,810}},{"noaa-north",{245,600}},{"noaa-lakes-rivers",{200,490}},
+        {"noaa-gulf",{150,385}},{"noaa-west",{110,280}},{"noaa-pacific",{65,170}},
+        {"osea-europe-norway",{310,530}},{"osea-europe-norway-north",{297,315}},
+        {"osea-europe-britain",{900,1930}},{"osea-europe-straits",{945,1825}},
+        {"osea-europe-finland",{810,1825}},{"osea-europe-southwest",{270,390}},
+        {"osea-europe-north-sea",{310,385}},{"osea-europe-southeast",{235,345}},
+        {"osea-japan",{225,270}},{"osea-australia-west",{185,215}},
+        {"osea-australia-east",{150,150}},{"osea-australia-other",{48,50}},
+        {"world-3d",{415,245}},{"world-shapes",{97,210}},
+        {"brazil-raster",{30,60}},{"peru-raster",{13,15}},{"tides-currents",{2,5}}
     };
     auto it=measured.find(id);
     return it==measured.end() ? Cost{200,300} : it->second;

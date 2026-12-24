@@ -17,7 +17,7 @@ cd "$work"
 [[ $(grep -o '"lanes":4,"name":"charts-[1-3]"' plan | wc -l) == 3 ]]
 [[ $(grep -o '"lanes":1,"name":"terrain-[0-9]*"' plan | wc -l) == 13 ]]
 [[ $(grep -o '"fixtures":true' plan | wc -l) == 1 ]]
-[[ $(cat plan) == '[{"lanes":4,"name":"charts-1","packs":["osea-europe-britain",'* ]]
+[[ $(cat plan) == '[{"lanes":4,"name":"charts-1","packs":["osea-europe-straits",'* ]]
 [[ $(cat plan) == *'"fixtures":true,"lanes":4,'* ]]
 [[ $(cat plan) == *'"packs":["noaa-north-3d"]'* ]]
 [[ $(echo '["new-3d","other-3d","future-3d"]' | "$planner") == '[{"fixtures":true,"lanes":1,"name":"terrain-1","packs":["new-3d","future-3d"]},{"lanes":1,"name":"terrain-2","packs":["other-3d"]}]' ]]
