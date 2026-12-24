@@ -1,0 +1,49 @@
+name: Prune old chart pack releases
+on:
+  schedule:
+    # Every two weeks. Cron has no 14-day step, so use fixed days of the month.
+    - cron: '41 19 1,15 * *'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Only list what would be deleted
+        type: boolean
+        default: true
+permissions:
+  contents: read
+# Keep a separate queue. Joining the publication queue could replace a waiting
+# release, and cleanup never selects anything a promotion still needs.
+concurrency:
+  group: chart-pack-release-prune-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  prune:
+    if: github.ref == 'refs/heads/main' && github.repository == 'bareboat-necessities/bbn-charts-packs'
+    runs-on: ubuntu-24.04
+    container: ${{ github.run_attempt == '1' && 'docker.io/library/debian:trixie' || 'public.ecr.aws/docker/library/debian:trixie' }}
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    steps:
+      - name: Install native dependencies
+        run: |
+          apt-get -o Acquire::Retries=3 update -qq
+          apt-get -o Acquire::Retries=3 install -y --no-install-recommends \
+            ca-certificates git gh build-essential cmake ninja-build pkg-config \
+            libcurl4-openssl-dev libssl-dev libgeos-dev libxml2-dev \
+            libsqlite3-dev nlohmann-json3-dev libxxhash0 libzstd-dev curl xz-utils
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0
+        with:
+          persist-credentials: false
+      - name: Build and test publisher
+        run: |
+          bash ci/tcd.sh
+          cmake -S . -B native -G Ninja -DCMAKE_BUILD_TYPE=Release
+          cmake --build native -j "$(nproc)" --target bbn-pack
+          native/bbn-pack publish selftest
+      - name: Keep the newest two releases of each pack
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          OPERATION: ${{ inputs.dry_run && 'prune-preview' || 'prune' }}
+        run: native/bbn-pack publish "$OPERATION" | tee -a "$GITHUB_STEP_SUMMARY"
