@@ -226,8 +226,15 @@ test "$RELIEF_CACHE_TOKEN" = relief-token
 test -z "${GH_TOKEN:-}"
 echo "$1 $2" >> "$STORE/log"
 case $1 in
-    restore) test -d "$STORE/$2"; cp -R "$STORE/$2" "$3" ;;
-    save) test ! -e "$STORE/broken"; rm -rf "${STORE:?}/$2"; cp -R "$3" "$STORE/$2" ;;
+    restore)
+        # Grids stay out of sight of the build until their digests match.
+        if [[ $2 == gebco-2026 ]]; then test "${3##*/}" = .relief-grids.unchecked; fi
+        if [[ -e $STORE/interrupted ]]; then mkdir "$3"; echo partial > "$3/part"; exit 1; fi
+        test -d "$STORE/$2"; cp -R "$STORE/$2" "$3" ;;
+    save)
+        # The reports are safe before an upload that may run out of time.
+        test -s "reports/report-${2%-*}/verified.txt" && test -s "reports/report-${2%-*}/${2%-*}.manifest.json"
+        test ! -e "$STORE/broken"; rm -rf "${STORE:?}/$2"; cp -R "$3" "$STORE/$2" ;;
 esac
 MOCK
 cat > native/bbn-pack <<'MOCK'
@@ -294,8 +301,16 @@ echo other > store/gebco-2026/world-relief-v1/full.grid
 relief new-3d other-3d
 [[ $(grep -c 'restore gebco-2026' store/log) == 1 ]]
 if grep -Eq '^(other|types)$' store/log; then exit 1; fi
+# An interrupted restore leaves nothing behind.
+rm -r .relief-grids
+touch store/interrupted
+relief new-3d
+test ! -e .relief-grids
+test ! -e .relief-grids.unchecked
+if grep -Eq '^(other|types|world)$' store/log; then exit 1; fi
+rm store/interrupted
 touch store/broken
-rm -r .relief-grids store/gebco-2026
+rm -r store/gebco-2026
 relief third-3d
 grep -Fq 'save third-3d' store/log
 relief world-3d

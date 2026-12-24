@@ -45,7 +45,14 @@ generate() {
             }
             {print; fflush()}'
 }
-relief_cache() { RELIEF_CACHE_TOKEN=$relief_token timeout -k 30s "${BBN_RELIEF_SECONDS:-1800}s" bash ci/relief-cache.sh "$@"; }
+# relief_cache SECONDS OPERATION NAME DIRECTORY
+relief_cache() {
+    local seconds=$1 limit=${BBN_RELIEF_SECONDS:-1800}
+    shift
+    if (( seconds > limit )); then seconds=$limit; fi
+    if (( seconds <= 0 )); then echo "No time left for the private relief cache"; return 1; fi
+    RELIEF_CACHE_TOKEN=$relief_token timeout -k 30s "${seconds}s" bash ci/relief-cache.sh "$@"
+}
 # A changed downloader in Chartplotter may cut its rasters differently, so its
 # source revision is part of the name.
 relief_name() { echo "$id-${relief_format:0:12}"; }
@@ -53,18 +60,24 @@ uses_relief() { [[ -n $relief_token && $id == *-3d && $id != world-3d && $relief
 # Packs of one batch share the worldwide grids. Anything missing is downloaded
 # from its provider during the build.
 restore_relief() {
+    # A slow registry must leave time to download from the providers instead.
+    local seconds=$(((deadline-SECONDS)/4)) unchecked="$PWD/.relief-grids.unchecked"
     export BBN_RELIEF="$scratch/relief" BBN_RELIEF_GRIDS="$PWD/.relief-grids"
     mkdir "$BBN_RELIEF"
-    relief_cache restore "$(relief_name)" "$BBN_RELIEF/restored" &
+    relief_cache "$seconds" restore "$(relief_name)" "$BBN_RELIEF/restored" &
     (
         flock 9
         if [[ -e $BBN_RELIEF_GRIDS ]]; then exit 0; fi
-        relief_cache restore gebco-2026 "$BBN_RELIEF_GRIDS" || exit 0
-        # Chartplotter opens a grid that is already there without hashing it.
-        if ! (cd "$BBN_RELIEF_GRIDS" && sha256sum --quiet -c "$OLDPWD/ci/gebco-2026.sha256"); then
-            rm -rf -- "$BBN_RELIEF_GRIDS"
-            mkdir "$BBN_RELIEF_GRIDS"
+        # Chartplotter opens a grid that is already there without hashing it, so
+        # no build may see this directory before the check.
+        if relief_cache "$seconds" restore gebco-2026 "$unchecked"; then
+            if (cd "$unchecked" && sha256sum --quiet -c "$OLDPWD/ci/gebco-2026.sha256"); then
+                mv "$unchecked" "$BBN_RELIEF_GRIDS"
+            else
+                mkdir "$BBN_RELIEF_GRIDS"
+            fi
         fi
+        rm -rf -- "$unchecked"
     ) 9> "$logs/relief.lock" || :
     wait "$!" || :
 }
@@ -122,11 +135,6 @@ build_pack() {
             printf 'Generation stopped after %d seconds (exit %d)\n' "$((stopped-started))" "$code" > "$report/timeout.txt"
         fi
     fi
-    # Verified rasters help the next attempt even if a later step failed.
-    if [[ -d $scratch/relief/new ]]; then
-        relief_cache save "$(relief_name)" "$scratch/relief/new" ||
-            echo "::warning::Could not save the relief inputs of $id"
-    fi
     for file in "$scratch"/report/{*.manifest.json,*.time,metrics.json,coverage.json,prepared.json,installed.json,visual.json,unchanged,verified.txt,held.txt}; do
         if [[ -f $file ]]; then mv "$file" "$report/"; fi
     done
@@ -140,6 +148,12 @@ build_pack() {
             mv "$frame" "$report/screenshots/$phase/"
         done
     done
+    # Verified rasters help the next attempt even if a later step failed. The
+    # reports come first, and the job needs a few minutes to upload them.
+    if [[ -d $scratch/relief/new ]]; then
+        relief_cache "$((deadline-SECONDS+600))" save "$(relief_name)" "$scratch/relief/new" ||
+            echo "::warning::Could not save the relief inputs of $id"
+    fi
     rm -rf -- "$scratch"
     echo "::endgroup::"
     printf '%s — %s (%d s)\n\n' "$id" "$result" "$((SECONDS-started))" >> "$GITHUB_STEP_SUMMARY"
