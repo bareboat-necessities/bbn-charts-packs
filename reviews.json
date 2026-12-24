@@ -13373,8 +13373,8 @@
         "conditions": "Ship catalogue, ODbL notices, visible attribution and reusable database. Separate decisions required for supplements. Exclude rendered tiles and restricted exchanges.",
         "review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/d09c2b603667519b6d4b0e0a254ff36d36889581/docs/december-source-review.md#osea",
         "catalogue_sha256": {
-          "australia": "ff365ff22e72204b8b360dd40c0c1f78005e76dd9136a85a54f759c5e187549a",
-          "japan": "66986e65d07e60a18d5a75bb80d4f226f9951765aef1f64bba2cc1ad227fe773",
+          "australia": "5eaa218caa1bfeaaa2d797cb3f9903fb6d67561ccff73803ae5755051366c89a",
+          "japan": "cca34205382fddef80ba24c7930f18d4bb5a66c50e67fcce270bda51614afbce",
           "europe": "a421ebebc58fc131f384411bd735ff7ec3cfa39fdffd23ad49316b5313e0f20d"
         },
         "pacific_review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/main/docs/results/depth-sources-76.md",
