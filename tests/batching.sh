@@ -254,7 +254,9 @@ cat > bin/chartplotter <<'MOCK'
 #!/bin/bash
 if [[ $1 == --cache-dir ]]; then
     test "$*" = "--cache-dir $2 --download-relief-world --relief-resolution full"
-    cat "$2/world-relief-v1/full.grid" >> "$STORE/log" 2> /dev/null || mkdir -p "$2/world-relief-v1"
+    for level in coarse medium full; do
+        cat "$2/world-relief-v1/$level.grid" >> "$STORE/log" 2> /dev/null || echo "download $level" >> "$STORE/log"
+    done
 fi
 MOCK
 cat > bin/bbn-support-export <<'MOCK'
@@ -285,12 +287,19 @@ relief() {
     test -z "$(find . -name '.batch-*')"
 }
 logged() { LC_ALL=C sort store/log | tr '\n' ','; }
+# Without the overviews that ship with Chartplotter, it downloads them.
+relief bare-3d
+[[ $(logged) == *'download coarse,'*'download medium,'*'world,' ]]
+rm -r .relief-grids store/bare-3d-000000000000
+mkdir -p share/bbn-chartplotter
+echo coarse > share/bbn-chartplotter/gebco-2026-coarse.nc
+echo medium > share/bbn-chartplotter/gebco-2026-medium.nc
 relief new-3d
-[[ $(logged) == 'composed,consent,download copernicus-30-2021/1.tif,download gebco-2026/1.nc,download usgs/1.tif,restore gebco-2026,restore new-3d-000000000000,save new-3d-000000000000,types,world,' ]]
+[[ $(logged) == 'coarse,composed,consent,download copernicus-30-2021/1.tif,download gebco-2026/1.nc,download usgs/1.tif,medium,restore gebco-2026,restore new-3d-000000000000,save new-3d-000000000000,types,world,' ]]
 test ! -e store/new-3d-000000000000/relief-v1/usgs
 rm -r .relief-grids
 relief new-3d
-[[ $(logged) == 'composed,consent,download usgs/1.tif,restore gebco-2026,restore new-3d-000000000000,types,world,' ]]
+[[ $(logged) == 'coarse,composed,consent,download usgs/1.tif,medium,restore gebco-2026,restore new-3d-000000000000,types,world,' ]]
 rm -r .relief-grids
 # One copy of the grids serves the whole batch. New rasters are added.
 EXTRA=copernicus-90-2021/7.tif relief new-3d other-3d
@@ -315,7 +324,7 @@ rm -r store/gebco-2026
 relief third-3d
 grep -Fq 'save third-3d' store/log
 relief world-3d
-[[ $(logged) == *composed* && $(logged) != *restore* ]]
+[[ $(logged) == coarse,composed,*'download full,'*medium,* && $(logged) != *restore* ]]
 rm relief.tree
 relief new-3d
 [[ $(logged) != *restore* && $(logged) != *save* ]]
