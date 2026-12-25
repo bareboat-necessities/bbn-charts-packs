@@ -2,7 +2,7 @@
 
 The Japan, Australia, harmonic and raster packs come from [run 51681524564](https://github.com/bareboat-necessities/bbn-charts-packs/actions/runs/51681524564). The NOAA and world packs come from [run 51670864513](https://github.com/bareboat-necessities/bbn-charts-packs/actions/runs/51670864513). All use the pinned generator `c144b4939d9a01107b6d8c2339e0c884022b39c8`. Upstream is rebuilding the Europe catalogue. Its packs will be reviewed here after that. The [previous version](https://github.com/bareboat-necessities/bbn-charts-packs/blob/ccf206f7a5785c20aab150a7310344cebad295c5/docs/results/chart-union-1038.md) of this page covers the European packs that are public now. The report archives matched their GitHub digests. The NOAA packs use the stored NOAA release, whose files were compared with the NOAA chart list before use.
 
-The native union audit compared 33,320 regional references with 31,612 distinct chart IDs. The installed counts match all four upstream inventories and shared revisions agree. See the [audit](chart-union-1038.json) for the regional assignments. The NOAA catalogues and the three OSEA catalogues were downloaded again and matched these inputs.
+The native union audit compared 33,320 regional references with 31,612 distinct chart IDs. The installed counts match all four upstream inventories and shared revisions agree. See the [audit](chart-union-1038.json) for the regional assignments. The NOAA, Japan and Australia catalogues were downloaded again and matched these inputs. The audited Europe catalogue has since been replaced.
 
 | Source | Catalogue SHA-256 |
 | --- | --- |
@@ -44,6 +44,6 @@ Byte counts can vary between builds. All 75 local and installed image pairs matc
 
 ## Conditions
 
-The [depth source review](depth-sources-76.md) covers the new Japan, Australia and Europe inputs and binds the three OSEA catalogue digests above. Retain the ODbL notices and the credits for all depth inputs. The NOAA agreement digests are unchanged. Preserve the full NOAA agreement, origin and modification disclosure. All embedded notice digests matched the repository files. See [source conditions](../redistribution.md). This review does not cover regional terrain, which requires separate evidence.
+The [depth source review](depth-sources-76.md) covers the new Japan, Australia and Europe inputs and binds the Japan and Australia catalogue digests above. Retain the ODbL notices and the credits for all depth inputs. The NOAA agreement digests are unchanged. Preserve the full NOAA agreement, origin and modification disclosure. All embedded notice digests matched the repository files. See [source conditions](../redistribution.md). This review does not cover regional terrain, which requires separate evidence.
 
 Unofficial evaluation data. Not for navigation.
