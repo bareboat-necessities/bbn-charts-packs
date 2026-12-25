@@ -295,7 +295,7 @@ void testReader(const char* reader, const fs::path& base, const fs::path& cache,
     write(next / file, conflict.dump());
     rejected("changed bytes under an active revision", [&] { install(next / file); });
     active("test-1");
-    const json invalidFields{{"feature_shards", 8}, {"version", 2}, {"byte_order", "big"},
+    const json invalidFields{{"feature_shards", 8}, {"version", 1}, {"byte_order", "big"},
                              {"portable", false}, {"architecture", "arm64"}, {"os", "linux"},
                              {"dependencies", json::array({"missing-id"})}, {"revision", "../unsafe"},
                              {"file_count", 2000001}, {"installed_size", 1},

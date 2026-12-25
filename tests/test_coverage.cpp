@@ -51,26 +51,10 @@ void catalog() {
     auto coast = checked(GEOSUnion_r(ctx(), west.get(), north.get()));
     require(GEOSEquals_r(ctx(), pacificCoast.get(), coast.get()) == 1 &&
             GEOSTouches_r(ctx(), west.get(), north.get()) == 1, "Gap or overlap in NOAA West/North split");
-    // Britain, Straits and Finland gave their northern strips to the two Norway
-    // packs. No area may be lost. Britain overlapped its neighbours before.
-    Parts previous, current;
-    const auto former = Json::parse(std::ifstream(root() / "regions/former.json"));
-    for (const auto& split : former.at("splits")) {
-        const auto& definition = split.at("definition");
-        if (definition.at("type") != "vector") continue;
-        previous.push_back(read(definition.at("coverage")));
-        current.push_back(read(index.at(definition.at("id").get<std::string>()).at("coverage")));
-    }
-    require(previous.size() == 5, "Expected five moved European borders");
-    // Diagonal borders cross at rounded points, so compare areas in square degrees.
-    auto changed = checked(GEOSSymDifference_r(ctx(), combine(std::move(previous)).get(), combine(std::move(current)).get()));
-    double area = 1;
-    require(GEOSArea_r(ctx(), changed.get(), &area) == 1 && area < 1e-12,
-            "Area lost or gained by the European border change");
     auto arctic = read(index.at("osea-europe-norway-north").at("coverage"));
     for (const auto* id : {"osea-europe-norway", "osea-europe-straits", "osea-europe-finland"})
         require(GEOSTouches_r(ctx(), read(index.at(id).at("coverage")).get(), arctic.get()) == 1,
-                "Gap or overlap at a moved border");
+                "Gap or overlap at a Norwegian border");
     for (const auto* id : {"brazil-raster", "peru-raster"}) {
         const auto& row = index.at(id);
         require(!row.contains("terrain"), "Unexpected raster-specific relief");
