@@ -17262,7 +17262,7 @@
     "reference_sha256": "d505882470673b2d68695ceb064c32ce4f6e51846b8aae6d5626a1e38d87e136",
     "reference_manifest_list_sha256": "c087aa061b210392791361411e9d2ee4e5e2741586198f4900b2dde70b8a5910"
   },
-  "96cb8c04e3c22ada74b37e61902af212058f2c3b": {
+  "7c40052dd95924d8c87b074a52e1906b511ddac7": {
     "reviewed_on": "2026-12-25",
     "source_reviews": {
       "brazil-instructions": {
@@ -17317,8 +17317,8 @@
         "conditions": "Ship catalogue, ODbL notices, visible attribution and reusable database. Separate decisions required for supplements. Exclude rendered tiles and restricted exchanges.",
         "review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/d09c2b603667519b6d4b0e0a254ff36d36889581/docs/december-source-review.md#osea",
         "catalogue_sha256": {
-          "australia": "3ef62d0f346866b576717f5fe965c6cc9f68a632f85c266b85846d7bd46761bc",
-          "japan": "9f5848cc63e4b7d62f6360f91f695baba99cf316b20207834abf198de5d36aec",
+          "australia": "ebfdf300d9092868b4016ff88fe6341cb550fb1b4e8d20c22b530a83ca49671b",
+          "japan": "1cfee870040d0f58b7533baaeb3fc2b3d914ac6549df0e2d716b8695b51097e6",
           "europe": "fd2f3316289b453532aa65950899e04eba63df82e77f4b01a5df5da85b0a9490"
         },
         "pacific_review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/main/docs/results/depth-sources-76.md",
@@ -18201,12 +18201,12 @@
     },
     "packs": {},
     "platform_reports": {
-      "windows-amd64": "https://github.com/bareboat-necessities/bbn-chartplotter/actions/runs/51821936611/job/160213046166",
-      "linux-arm64": "https://github.com/bareboat-necessities/bbn-chartplotter/actions/runs/51821936611/job/160213046189",
-      "windows-arm64": "https://github.com/bareboat-necessities/bbn-chartplotter/actions/runs/51821936611/job/160213046180",
-      "linux-amd64": "https://github.com/bareboat-necessities/bbn-chartplotter/actions/runs/51821936611/job/160213046187"
+      "windows-amd64": "https://github.com/bareboat-necessities/bbn-chartplotter/actions/runs/51847663387/job/160295868372",
+      "linux-arm64": "https://github.com/bareboat-necessities/bbn-chartplotter/actions/runs/51847663387/job/160295868402",
+      "windows-arm64": "https://github.com/bareboat-necessities/bbn-chartplotter/actions/runs/51847663387/job/160295868343",
+      "linux-amd64": "https://github.com/bareboat-necessities/bbn-chartplotter/actions/runs/51847663387/job/160295868393"
     },
-    "reference_sha256": "6de737d82d40960de78f03dcfe593aa2c18fc69cae085e013d1103028e40b1b0",
-    "reference_manifest_list_sha256": "0cd1e8f6b1b3d1e33a799d21ecf1bca26912e68aa398d7807c9af8e20c79e4c1"
+    "reference_sha256": "2f7c26b400cd0345abb6d6147abccb9e469be7dce3405c4f58be90a9256cb6e9",
+    "reference_manifest_list_sha256": "8058f574ccf7e895bab986cdd6e8cf47438756d7ba8db5d41cc8cd548d73e2bc"
   }
 }
