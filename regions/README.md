@@ -148,6 +148,7 @@ entries, including 810 shared references. The eight vectors and their eight
 relief packs use identical paired masks. Earlier tables above describe prior snapshots.
 These counts use the December 24 catalogue
 `ffd0c7f5ef7efdee1c501836795ee35771252deb6d7a0d27db0e3e2fe0784260`.
+The OSEA 7 catalogue of December 25 has the same chart IDs.
 
 | Selection | Chart IDs |
 | --- | ---: |
