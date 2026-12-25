@@ -1,6 +1,6 @@
 # OSEA depth sources added on 23 December 2026
 
-[Upstream PR 76](https://github.com/bareboat-necessities/osm-chart-tiles/pull/76) adds 155 bathymetry registry entries: 86 for Australia, 50 for Europe and 19 for Japan. The 40 earlier entries keep their source and licence fields. All three regional catalogues were then rebuilt with the extra chart objects from [upstream PR 78](https://github.com/bareboat-necessities/osm-chart-tiles/pull/78). This page binds the catalogues that were public on 23 December 2026. Pack approvals stay in `reviews.json`.
+[Upstream PR 76](https://github.com/bareboat-necessities/osm-chart-tiles/pull/76) adds 155 bathymetry registry entries: 86 for Australia, 50 for Europe and 19 for Japan. The 40 earlier entries keep their source and licence fields. All three regional catalogues were then rebuilt with the extra chart objects from [upstream PR 78](https://github.com/bareboat-necessities/osm-chart-tiles/pull/78). The first summary of each region describes the catalogue of 23 December 2026. Later versions follow it, and the last one listed is bound. Pack approvals stay in `reviews.json`.
 
 We read the licence on the provider's own page, API or DOI record on 23 December 2026, except where a row says otherwise. The [bundled notices](../../LICENSES/OSEA-NOTICES.md) include the upstream text at the same revision, plus the Darwin Harbour notice.
 
@@ -33,7 +33,7 @@ These are contextual depth derivatives, not soundings. Vertical references diffe
 
 ## Japan
 
-The new catalogue has 908 tiles, 31 geography archives (89,062,292 bytes) and 719 depth archives (12,810,856 bytes). We downloaded all 750 archives and matched each length and SHA-256.
+The 23 December catalogue has 908 tiles, 31 geography archives (89,062,292 bytes) and 719 depth archives (12,810,856 bytes). We downloaded all 750 archives and matched each length and SHA-256.
 
 * Tile IDs are unchanged. Depth references rose from 129 to 719 tiles.
 * Charted features rose from 617,324 to 652,144 with upstream PR 78. That rebuild changed no source, licence, datum or depth reference.
@@ -47,7 +47,7 @@ The new catalogue has 908 tiles, 31 geography archives (89,062,292 bytes) and 71
 
 ## Australia
 
-The public catalogue has 2,017 tiles, 76 geography archives (83,916,391 bytes) and 1,320 depth archives (27,697,922 bytes). We downloaded all 1,396 archives and matched each length and SHA-256.
+The 23 December catalogue has 2,017 tiles, 76 geography archives (83,916,391 bytes) and 1,320 depth archives (27,697,922 bytes). We downloaded all 1,396 archives and matched each length and SHA-256.
 
 * Tile IDs are unchanged. Depth references rose from 414 to 1,320 tiles, and none was lost.
 * The catalogue lists 80 depth sources, and every one is used by at least one tile. The 78 new ones match the reviewed registry entries in source, licence, edition, datum, checksum and URL. The other two are the Geoscience Australia 2026 and Perth models reviewed earlier.
