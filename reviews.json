@@ -13375,7 +13375,7 @@
         "catalogue_sha256": {
           "australia": "5eaa218caa1bfeaaa2d797cb3f9903fb6d67561ccff73803ae5755051366c89a",
           "japan": "cca34205382fddef80ba24c7930f18d4bb5a66c50e67fcce270bda51614afbce",
-          "europe": "a421ebebc58fc131f384411bd735ff7ec3cfa39fdffd23ad49316b5313e0f20d"
+          "europe": "ffd0c7f5ef7efdee1c501836795ee35771252deb6d7a0d27db0e3e2fe0784260"
         },
         "pacific_review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/main/docs/results/depth-sources-76.md",
         "europe_review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/main/docs/results/depth-sources-76.md"
@@ -13468,7 +13468,7 @@
         "scope": "Eleven Norwegian windows of the public 50 m model",
         "conditions": "Credit Kartverket under CC BY 4.0. Preserve vertical uncertainty and exclude finer restricted data. Retain changes and warnings. Context only. Not for navigation or safety at sea.",
         "review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/149f3ad9a2b9a2c90b711a79afb85699606e472e/docs/results/europe-74.md",
-        "catalogue_sha256": "a421ebebc58fc131f384411bd735ff7ec3cfa39fdffd23ad49316b5313e0f20d",
+        "catalogue_sha256": "ffd0c7f5ef7efdee1c501836795ee35771252deb6d7a0d27db0e3e2fe0784260",
         "catalogue_review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/main/docs/results/depth-sources-76.md",
         "depth_sources_review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/main/docs/results/depth-sources-76.md"
       },
@@ -13478,7 +13478,7 @@
         "scope": "Syke 2016 inland contours from Järvien ja jokien syvyysaineisto",
         "conditions": "Credit Syke and dataset under CC BY 4.0 and preserve the unverified local lake reference. Retain changes and warnings. Context only. Not for navigation or safety at sea.",
         "review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/149f3ad9a2b9a2c90b711a79afb85699606e472e/docs/results/europe-74.md",
-        "catalogue_sha256": "a421ebebc58fc131f384411bd735ff7ec3cfa39fdffd23ad49316b5313e0f20d",
+        "catalogue_sha256": "ffd0c7f5ef7efdee1c501836795ee35771252deb6d7a0d27db0e3e2fe0784260",
         "catalogue_review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/main/docs/results/depth-sources-76.md"
       },
       "pangaea-938628": {
@@ -13487,7 +13487,7 @@
         "scope": "Fehmarn RV Littorina L13-20 gridded derivative only",
         "conditions": "Credit Mohrmann and Kampmeier under CC BY 4.0 and preserve the unverified survey reference. Retain changes and warnings. Context only. Not for navigation or safety at sea.",
         "review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/149f3ad9a2b9a2c90b711a79afb85699606e472e/docs/results/europe-74.md",
-        "catalogue_sha256": "a421ebebc58fc131f384411bd735ff7ec3cfa39fdffd23ad49316b5313e0f20d",
+        "catalogue_sha256": "ffd0c7f5ef7efdee1c501836795ee35771252deb6d7a0d27db0e3e2fe0784260",
         "catalogue_review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/main/docs/results/depth-sources-76.md"
       },
       "es-socib-2026": {
@@ -13496,7 +13496,7 @@
         "scope": "Three reviewed SOCIB v1.0.0 coastal survey slices",
         "conditions": "Retain CC BY 4.0 attribution, quality mask, local geoid reference and survey provenance. Retain changes and warnings. Context only. Not for navigation or safety at sea.",
         "review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/149f3ad9a2b9a2c90b711a79afb85699606e472e/docs/results/europe-74.md",
-        "catalogue_sha256": "a421ebebc58fc131f384411bd735ff7ec3cfa39fdffd23ad49316b5313e0f20d",
+        "catalogue_sha256": "ffd0c7f5ef7efdee1c501836795ee35771252deb6d7a0d27db0e3e2fe0784260",
         "catalogue_review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/main/docs/results/depth-sources-76.md"
       },
       "emodnet-dtm-2024": {
@@ -13505,7 +13505,7 @@
         "scope": "Thirteen interpolated LAT windows of the European DTM 2024 composite only",
         "conditions": "Free redistribution with consortium credit and interpolation warnings. No legal use or separate surveys. Retain changes and warnings. Context only. Not for navigation or safety at sea.",
         "review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/149f3ad9a2b9a2c90b711a79afb85699606e472e/docs/results/europe-74.md",
-        "catalogue_sha256": "a421ebebc58fc131f384411bd735ff7ec3cfa39fdffd23ad49316b5313e0f20d",
+        "catalogue_sha256": "ffd0c7f5ef7efdee1c501836795ee35771252deb6d7a0d27db0e3e2fe0784260",
         "catalogue_review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/main/docs/results/depth-sources-76.md"
       },
       "nl-rws-grids": {
@@ -13514,7 +13514,7 @@
         "scope": "Only the five reviewed Rijkswaterstaat channel grids in the bound European OSEA catalogue, including the three specified one-metre windows.",
         "conditions": "Credit Rijkswaterstaat and describe the resampling and clipping. Preserve NAP and LAT separately and retain partial survey warnings. Not for navigation or safety at sea. No Inland ENC exchanges.",
         "review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/4f718f8c8ad82e86d3e757dec3ae013792710fcc/docs/results/europe-72.md",
-        "catalogue_sha256": "a421ebebc58fc131f384411bd735ff7ec3cfa39fdffd23ad49316b5313e0f20d",
+        "catalogue_sha256": "ffd0c7f5ef7efdee1c501836795ee35771252deb6d7a0d27db0e3e2fe0784260",
         "catalogue_review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/main/docs/results/depth-sources-76.md"
       },
       "gmrt-2026": {
@@ -13572,7 +13572,7 @@
         "scope": "BSH North Sea and Baltic 50 m models and the Baltic Sea 10 m model.",
         "conditions": "Datenlizenz Deutschland Namensnennung 2.0 for the 50 m models and CC BY 4.0 for the 10 m model. Credit Bundesamt fuer Seeschifffahrt und Hydrographie and state the changes. Retain licence links, changes, survey dates, source datum and uncertainty. Contextual derivatives only. Not for navigation or safety at sea. No soundings or endorsement claims.",
         "review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/main/docs/results/depth-sources-76.md",
-        "catalogue_sha256": "a421ebebc58fc131f384411bd735ff7ec3cfa39fdffd23ad49316b5313e0f20d"
+        "catalogue_sha256": "ffd0c7f5ef7efdee1c501836795ee35771252deb6d7a0d27db0e3e2fe0784260"
       },
       "baw-trave-2023": {
         "decision": "approved",
@@ -13580,7 +13580,7 @@
         "scope": "DGM Trave 2023. Terms reviewed only: the bound catalogue leaves it out.",
         "conditions": "CC BY 4.0. Credit Dr. Guntram Seiss, Bundesanstalt fuer Wasserbau. Retain licence links, changes, survey dates, source datum and uncertainty. Contextual derivatives only. Not for navigation or safety at sea. No soundings or endorsement claims.",
         "review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/main/docs/results/depth-sources-76.md",
-        "catalogue_sha256": "a421ebebc58fc131f384411bd735ff7ec3cfa39fdffd23ad49316b5313e0f20d"
+        "catalogue_sha256": "ffd0c7f5ef7efdee1c501836795ee35771252deb6d7a0d27db0e3e2fe0784260"
       },
       "trilawatt-2021": {
         "decision": "approved",
@@ -13588,7 +13588,7 @@
         "scope": "TrilaWatt topography for Germany and the Netherlands 2021 and Denmark 2020. Terms reviewed only: the bound catalogue leaves it out.",
         "conditions": "CC BY 4.0. Credit Peter Milbradt and Diego Pineda, BAW. Retain licence links, changes, survey dates, source datum and uncertainty. Contextual derivatives only. Not for navigation or safety at sea. No soundings or endorsement claims.",
         "review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/main/docs/results/depth-sources-76.md",
-        "catalogue_sha256": "a421ebebc58fc131f384411bd735ff7ec3cfa39fdffd23ad49316b5313e0f20d"
+        "catalogue_sha256": "ffd0c7f5ef7efdee1c501836795ee35771252deb6d7a0d27db0e3e2fe0784260"
       },
       "emodnet-hr-2026": {
         "decision": "approved",
@@ -13596,7 +13596,7 @@
         "scope": "EMODnet high-resolution products for the Kiel approach, Corinth Gulf and Venice Lagoon.",
         "conditions": "CC BY 4.0. Retain the EMODnet ownership statement and the BSH, HCMR/HNODC and Deltares credits. Retain licence links, changes, survey dates, source datum and uncertainty. Contextual derivatives only. Not for navigation or safety at sea. No soundings or endorsement claims.",
         "review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/main/docs/results/depth-sources-76.md",
-        "catalogue_sha256": "a421ebebc58fc131f384411bd735ff7ec3cfa39fdffd23ad49316b5313e0f20d"
+        "catalogue_sha256": "ffd0c7f5ef7efdee1c501836795ee35771252deb6d7a0d27db0e3e2fe0784260"
       },
       "shom-coastal-2026": {
         "decision": "approved",
@@ -13604,7 +13604,7 @@
         "scope": "Ten public Shom coastal topo-bathymetric models listed in the review.",
         "conditions": "Licence Ouverte 2.0. Credit Shom with each title and edition. Retain licence links, changes, survey dates, source datum and uncertainty. Contextual derivatives only. Not for navigation or safety at sea. No soundings or endorsement claims.",
         "review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/main/docs/results/depth-sources-76.md",
-        "catalogue_sha256": "a421ebebc58fc131f384411bd735ff7ec3cfa39fdffd23ad49316b5313e0f20d"
+        "catalogue_sha256": "ffd0c7f5ef7efdee1c501836795ee35771252deb6d7a0d27db0e3e2fe0784260"
       },
       "infomar-2026": {
         "decision": "approved",
@@ -13612,7 +13612,7 @@
         "scope": "INFOMAR bathymetry grids in the bound European catalogue.",
         "conditions": "CC BY 4.0. Contains Irish Public Sector Data (Geological Survey Ireland and Marine Institute). Retain licence links, changes, survey dates, source datum and uncertainty. Contextual derivatives only. Not for navigation or safety at sea. No soundings or endorsement claims.",
         "review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/main/docs/results/depth-sources-76.md",
-        "catalogue_sha256": "a421ebebc58fc131f384411bd735ff7ec3cfa39fdffd23ad49316b5313e0f20d"
+        "catalogue_sha256": "ffd0c7f5ef7efdee1c501836795ee35771252deb6d7a0d27db0e3e2fe0784260"
       },
       "jncc-bassurelle-2013": {
         "decision": "approved",
@@ -13620,7 +13620,7 @@
         "scope": "Two processed 2 m grids from the Bassurelle Sandbank survey.",
         "conditions": "Open Government Licence v3.0. Credit JNCC and Cefas. Retain licence links, changes, survey dates, source datum and uncertainty. Contextual derivatives only. Not for navigation or safety at sea. No soundings or endorsement claims.",
         "review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/main/docs/results/depth-sources-76.md",
-        "catalogue_sha256": "a421ebebc58fc131f384411bd735ff7ec3cfa39fdffd23ad49316b5313e0f20d"
+        "catalogue_sha256": "ffd0c7f5ef7efdee1c501836795ee35771252deb6d7a0d27db0e3e2fe0784260"
       }
     },
     "source_requirements": {
