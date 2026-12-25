@@ -2,7 +2,7 @@
 
 This repository builds portable caches for [BBN Chartplotter](https://github.com/bareboat-necessities/bbn-chartplotter). A Linux amd64 worker generates one set of volumes per revision. Linux, Windows, Raspberry Pi 4 and Raspberry Pi 5 all receive those exact bytes. No CPU, OS, driver or GPU selector exists in the catalogue.
 
-**Development status.** The [41 definitions](regions/catalog.json) describe the target inventory. Only validated revisions may appear in the [release catalogue](https://github.com/bareboat-necessities/bbn-charts-packs/releases/download/catalog-v1/catalog.json). Until the first promotion that URL can return 404. Check [Releases](https://github.com/bareboat-necessities/bbn-charts-packs/releases) for actual availability. No release sizes or hardware acceptance results are implied by the definitions.
+**Development status.** The [41 definitions](regions/catalog.json) describe the target inventory. Only validated revisions may appear in the [release catalogue](https://github.com/bareboat-necessities/bbn-charts-packs/releases/download/catalog-v2/catalog.json). Until the first promotion that URL can return 404. Check [Releases](https://github.com/bareboat-necessities/bbn-charts-packs/releases) for actual availability. No release sizes or hardware acceptance results are implied by the definitions.
 
 **This product is not to be used for navigation.** Use official charts and publications for navigation. Check chart dates, survey quality, datum, prediction validity and each source's restrictions. OSEA is a community product. The EMODnet layer is for visual context and should never be used for navigation or safety at sea.
 
@@ -31,18 +31,18 @@ chartplotter --verify-packs
 chartplotter --offline
 ```
 
-**Changed borders in northern Europe.** On December 24, 2026 three European selections gave their northern strips to the two Norway selections. An installed pack keeps its area until you update it. Download the pack that now covers your waters before you update:
-
-* Shetland, Fair Isle and the Faroes moved from `osea-europe-britain` to `osea-europe-norway`.
-* Waters north of 68 degrees north moved from `osea-europe-straits` and `osea-europe-finland` to `osea-europe-norway-north`. These are eastern Finnmark, Murmansk and the Barents and Kara Seas.
-* Northern Norway, Iceland and East Greenland moved from `osea-europe-norway` to `osea-europe-norway-north` earlier that day. The border is at 65 degrees north.
+**Version 2.** Packs now contain the v7 community charts. Chartplotter reads version 2 only and ignores installed version 1 packs until you update them. The version 1 releases stay available for older Chartplotter builds, but get no further updates.
 
 ```sh
-chartplotter --download-pack osea-europe-norway --with-3d
-chartplotter --download-pack osea-europe-norway-north --with-3d
+chartplotter --update-packs
 ```
 
-For a USB installation keep the manifest and every volume together. A fresh profile also needs the verified IHO portrayal catalogue for vector packs. See the [reader guide](https://github.com/bareboat-necessities/bbn-chartplotter/blob/universal-packs-v1/docs/packs.md).
+Three European selections gave their northern strips to the two Norway selections. If you used a version 1 pack from before December 24, 2026, also download the pack that now covers your waters:
+
+* Shetland, Fair Isle and the Faroes are in `osea-europe-norway`.
+* Northern Norway, Iceland and East Greenland north of 65 degrees north, and eastern Finnmark, Murmansk and the Barents and Kara Seas north of 68 degrees north, are in `osea-europe-norway-north`.
+
+For a USB installation keep the manifest and every volume together. A fresh profile also needs the verified IHO portrayal catalogue for vector packs. See the [reader guide](https://github.com/bareboat-necessities/bbn-chartplotter/blob/main/docs/packs.md).
 
 ## Building and reviewing
 

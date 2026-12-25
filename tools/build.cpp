@@ -20,7 +20,7 @@ namespace {
 using Clock = std::chrono::steady_clock;
 const std::string noaaBaseUrl(noaaBase);
 const std::string shapesUrl = "https://raw.githubusercontent.com/chartcatalogs/catalogs/master/OSMSHP_Catalog.xml";
-const std::string catalogueUrl = "https://github.com/bareboat-necessities/bbn-charts-packs/releases/download/catalog-v1/catalog.json";
+const std::string catalogueUrl = "https://github.com/bareboat-necessities/bbn-charts-packs/releases/download/" + std::string(catalogueTag) + "/catalog.json";
 
 std::tm utc() {
     auto now = std::time(nullptr);

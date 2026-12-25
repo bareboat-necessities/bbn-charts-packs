@@ -170,7 +170,7 @@ On December 24 upstream added deeper contour levels and the packs grew by about
 2 to 3%. Britain then reached 2,026,471,890 bytes, Straits 1,999,212,847 to
 2,000,603,494 and Finland 1,980,595,980. The three gave their northern strips to
 the two Norway selections, which had room. No area was lost and no selection was
-added. `former.json` holds the previous definitions until all five are replaced.
+added.
 
 The former North, Northwest and Africa/Middle East pilots predate the first
 public catalogue. Their sizes cannot be used as download sizes for these
