@@ -1,10 +1,24 @@
 # Regional terrain validation and publication
 
-The production generator pins Chartplotter commit
-`c144b4939d9a01107b6d8c2339e0c884022b39c8`
-([#277](https://github.com/bareboat-necessities/bbn-chartplotter/pull/277)).
-It prepares `enc-pages-18` meshes. Drafts staged under an earlier pin
-cannot be published and are built again.
+The production generator pins Chartplotter [merge #290](https://github.com/bareboat-necessities/bbn-chartplotter/pull/290) at `7c40052dd95924d8c87b074a52e1906b511ddac7`. The jobs below use OSEA 7 and pack format 2. Earlier drafts are ineligible for this release.
+
+## Version 2 review, December 25, 2026
+
+The [reference producer](https://github.com/bareboat-necessities/bbn-chartplotter/actions/runs/51847663387/job/160292883724) ran on PR head `2a7e014b8cf1e7f599b5b0a0a94ef962d5d0d2af`. That head and the merged pin have the same Git tree, `2b3d43d1364ae6eca9ddfed641548c69b49a4736`. The hosted [Linux amd64](https://github.com/bareboat-necessities/bbn-chartplotter/actions/runs/51847663387/job/160295868393), [Linux arm64](https://github.com/bareboat-necessities/bbn-chartplotter/actions/runs/51847663387/job/160295868402), [Windows amd64](https://github.com/bareboat-necessities/bbn-chartplotter/actions/runs/51847663387/job/160295868372) and [Windows arm64](https://github.com/bareboat-necessities/bbn-chartplotter/actions/runs/51847663387/job/160295868343) logs show the same two SHA-256 digests.
+
+| File | SHA-256 |
+| --- | --- |
+| Reference ZIP | `2f7c26b400cd0345abb6d6147abccb9e469be7dce3405c4f58be90a9256cb6e9` |
+| manifests.sha256 | `8058f574ccf7e895bab986cdd6e8cf47438756d7ba8db5d41cc8cd548d73e2bc` |
+
+The downloaded ZIP, manifest list, four manifests, OSEA fixtures and 20 volumes passed independent hashing. Each reader decoded terrain, read 127 vector meshes and queried four shards. The [chart reports](chart-union-1131.md) were also downloaded after the original chart review. The native union audit reproduced the hosted report. Rehashing the images confirmed all 140 pairs.
+
+For each of the 18 [regional reports](https://github.com/bareboat-necessities/bbn-charts-packs/actions/runs/51853602363), the review used the repository's C++ generator code to recalculate the input digest and coverage from the stored NOAA release, the three downloaded OSEA 7 catalogues and the shoreline catalogue. Replaying the coverage masks reproduced every zoom count and tile index digest. Each region's chart mask and shared source records matched the published version 2 charts. The installed reports matched the new manifests and remained byte-identical to the preceding installed reports. These reports describe the index and source inventory, not the payload bytes. The new approvals bind each new manifest by its full digest.
+
+Together the regions contain 7,663,793 tile references including 5,713,624 at zoom 12, counting overlaps. The 19 regional volumes total 10,335,351,390 bytes compressed and 15,180,619,750 bytes installed. Provider request totals include the parallel GEBCO workers. The individual [review records](staged/) link to the jobs, source conditions, volume digests and offline decode measurements. The [public catalogue](https://github.com/bareboat-necessities/bbn-charts-packs/releases/download/catalog-v2/catalog.json) determines availability.
+
+## Staging and promotion
+
 The regional jobs independently generate and install the exact production
 candidate, check the complete geographic mask, and decode all installed
 terrain tiles offline.
@@ -34,7 +48,7 @@ not make a release public.
 
 ## Native validation on December 24, 2026
 
-This evidence is for the generator pin. The jobs ran on that exact commit. The
+The December 24 jobs used the earlier pin `c144b4939d9a01107b6d8c2339e0c884022b39c8`. The
 [reference producer](https://github.com/bareboat-necessities/bbn-chartplotter/actions/runs/51628784539/job/159582632398) built one archive from it.
 
 | File | SHA-256 |
