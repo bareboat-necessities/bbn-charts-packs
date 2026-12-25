@@ -144,7 +144,7 @@ The masks retain all five bands and all depth references across 20,093 regional
 entries, including 810 shared references. The eight vectors and their eight
 relief packs use identical paired masks. Earlier tables above describe prior snapshots.
 These counts use the December 24 catalogue
-`a421ebebc58fc131f384411bd735ff7ec3cfa39fdffd23ad49316b5313e0f20d`.
+`ffd0c7f5ef7efdee1c501836795ee35771252deb6d7a0d27db0e3e2fe0784260`.
 
 | Selection | Chart IDs |
 | --- | ---: |

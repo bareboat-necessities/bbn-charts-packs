@@ -45,7 +45,7 @@ std::vector<std::string> components(const std::string& label) {
 bool reviewedRelief(const std::string& id,const Json& layer,bool copernicus) {
     // Add a datum only with the review of the first pack that contains it.
     static const std::set<std::string> datums{"Approximate mean sea level","Approximate visual sea level","EGM2008",
-        "regional:GEBCO:2026_NOMINAL_MSL","regional:NOAA:CRM:HAWAII_MSL"};
+        "regional:GEBCO:2026_NOMINAL_MSL","regional:NOAA:CRM:HAWAII_MSL","regional:NOAA:CRM:PUERTO_RICO_MSL"};
     if (!layer.is_array() || layer.size()!=3 || !datums.contains(layer.at(2).get<std::string>())) return false;
     const auto sources=components(layer.at(0).get<std::string>());
     const auto editions=components(layer.at(1).get<std::string>());
