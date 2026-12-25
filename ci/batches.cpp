@@ -40,30 +40,32 @@ Cost cost(const std::string& id) {
 // than three of the organization's shared runners for charts.
 constexpr int packsPerRunner=4, maximumRunners=3, runnerCpu=1200;
 
-// Estimated seconds for a region whose inputs are not in the private relief
-// cache. They scale the phases measured on December 24 by the speedup of the
-// current exporter. This is a scheduling hint only. The catalogue controls
-// membership.
+// Seconds for a region that starts from its copy in the private relief cache,
+// from the complete runs of December 24 and 25. Australia-other and NOAA West
+// had no copy yet, so theirs leave out most of the measured acquisition. Without
+// any copies the regions take about twice as long, and the fullest group ends
+// about 20 minutes after the longest region. This is a scheduling hint only. The
+// catalogue controls membership.
 int terrainSeconds(const std::string& id) {
     static const std::map<std::string,int> estimated{
         {"noaa-north-3d",3200},
-        {"noaa-lakes-rivers-3d",1900},
-        {"noaa-east-3d",1050},
-        {"noaa-pacific-3d",950},
-        {"noaa-gulf-3d",850},
-        {"noaa-west-3d",650},
-        {"osea-europe-southeast-3d",2700},
-        {"osea-europe-finland-3d",1100},
-        {"osea-europe-southwest-3d",1000},
-        {"osea-europe-norway-north-3d",1600},
-        {"osea-europe-britain-3d",650},
-        {"osea-europe-north-sea-3d",550},
-        {"osea-europe-straits-3d",500},
-        {"osea-europe-norway-3d",400},
-        {"osea-australia-other-3d",1650},
-        {"osea-australia-east-3d",1000},
-        {"osea-australia-west-3d",900},
-        {"osea-japan-3d",1200}
+        {"noaa-pacific-3d",800},
+        {"noaa-lakes-rivers-3d",800},
+        {"noaa-east-3d",360},
+        {"noaa-west-3d",300},
+        {"noaa-gulf-3d",140},
+        {"osea-europe-southeast-3d",2450},
+        {"osea-europe-norway-north-3d",1200},
+        {"osea-europe-finland-3d",750},
+        {"osea-europe-southwest-3d",550},
+        {"osea-europe-straits-3d",320},
+        {"osea-europe-britain-3d",200},
+        {"osea-europe-north-sea-3d",190},
+        {"osea-europe-norway-3d",180},
+        {"osea-australia-other-3d",1200},
+        {"osea-australia-west-3d",320},
+        {"osea-australia-east-3d",180},
+        {"osea-japan-3d",870}
     };
     auto it=estimated.find(id);
     return it==estimated.end() ? 1000 : it->second;
