@@ -92,6 +92,9 @@ the map generator), OpenSSL and nlohmann JSON. Install the repository build
 dependencies and run from the project root. Passing a chartplotter checkout to
 `region_map` also refreshes the indexed raster masks and the paired
 terrain geometry. Without that argument it only redraws the map.
+The commands check the current OSEA 7 catalogues, whose plans differ from the
+December 21 table above. That table needs the OSEA 6 catalogues it links and a
+planner from before the change to OSEA 7.
 
 ```sh
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
