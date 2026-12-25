@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://raw.githubusercontent.com/bareboat-necessities/bbn-charts-packs/main/schemas/manifest-v1.json",
+  "$id": "https://raw.githubusercontent.com/bareboat-necessities/bbn-charts-packs/main/schemas/manifest-v2.json",
   "title": "BBN universal release manifest",
   "type": "object",
   "$defs": {
@@ -25,7 +25,7 @@
   ],
   "properties": {
     "architecture": false, "platform": false, "os": false, "gpu": false,
-    "format": {"const": "bbn-pack"}, "version": {"const": 1}, "portable": {"const": true},
+    "format": {"const": "bbn-pack"}, "version": {"const": 2}, "portable": {"const": true},
     "byte_order": {"const": "little"}, "feature_shards": {"const": 4}, "depth_shades": {"const": 4},
     "compatibility": {"const": "bbn-cache-1"},
     "id": {"type": "string", "pattern": "^[a-z0-9-]{1,100}$"},
@@ -50,7 +50,7 @@
     "file_count": {"type": "integer", "minimum": 0, "maximum": 2000000},
     "volumes": {"type": "array", "maxItems": 999, "items": {"$ref": "#/$defs/volume"}},
     "feature_schema": {"const": 11}, "inventory_schema": {"const": 5},
-    "mesh_format": {"enum": ["enc-pages-18", "enc-pages-17", "enc-pages-16"]}, "terrain_schema": {"const": 3},
+    "mesh_format": {"const": "enc-pages-18"}, "terrain_schema": {"const": 3},
     "portrayal_catalogue": {"$ref": "#/$defs/sha"},
     "safety_profile": {"const": {"shallow_contour": 5, "safety_contour": 30, "safety_depth": 30, "deep_contour": 30}}
   },

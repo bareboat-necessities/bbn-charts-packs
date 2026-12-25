@@ -1,8 +1,12 @@
-# BBN Pack v1
+# BBN Pack v2
 
-An entry in the UTF-8 JSON catalogue is the manifest for one logical revision. The same JSON travels as an adjacent `ID.manifest.json` on removable storage. Production URLs resolve relative to the releases/download directory of bareboat-necessities/bbn-charts-packs, using `ID-v1-REVISION/NAME`. The reader uses the fixed GitHub HTTPS origin and ignores unrelated URL or script fields. The remote catalogue derives authentication from HTTPS. SHA-256 checks detect damaged bytes. There is no detached signature for removable media. Copy manifests only from trusted releases and compare them against the published catalogue before using untrusted storage.
+An entry in the UTF-8 JSON catalogue is the manifest for one logical revision. The same JSON travels as an adjacent `ID.manifest.json` on removable storage. Production URLs resolve relative to the releases/download directory of bareboat-necessities/bbn-charts-packs, using `ID-v2-REVISION/NAME`. The reader uses the fixed GitHub HTTPS origin and ignores unrelated URL or script fields. The remote catalogue derives authentication from HTTPS. SHA-256 checks detect damaged bytes. There is no detached signature for removable media. Copy manifests only from trusted releases and compare them against the published catalogue before using untrusted storage.
 
 The manifest pins the reader contract `bbn-cache-1`, four geographic shards, four shades, inventory schema 5, feature schema 11, mesh cache key `enc-pages-18` (page record ENCPAG15), terrain schema 3, safety settings, source identifiers and generator commit. Generation dates are ISO 8601 UTC. Sizes are bytes. Release IDs carry UTC generation time and a source fingerprint suffix. A new build number alone does not invalidate cached data.
+
+## Version 2
+
+`version` is 2 in every manifest and in the catalogue, which is published at `catalog-v2`. Version 2 packs hold OSEA 7 charts. The publisher and the reader accept no other version. The byte stream, the reader contract `bbn-cache-1` and the terrain key `bbn-pack-v1` are the same as in version 1, so their names did not change.
 
 ## Byte stream
 
@@ -32,6 +36,6 @@ SQLite must support R-tree and FTS5. Verify relative generation references and s
 
 ## Release schemas
 
-The [manifest](../schemas/manifest-v1.json) and [catalogue](../schemas/catalog-v1.json) describe production JSON. The publisher also checks canonical identifiers, correspondence between volume names and IDs, contiguous numbering, sizes, checksums, rights and consistent source snapshots. The reader checks its supported subset and tests the installed databases. Test fixtures use synthetic revision labels and are ineligible for publication.
+The [manifest](../schemas/manifest-v2.json) and [catalogue](../schemas/catalog-v2.json) describe production JSON. The publisher also checks canonical identifiers, correspondence between volume names and IDs, contiguous numbering, sizes, checksums, rights and consistent source snapshots. The reader checks its supported subset and tests the installed databases. Test fixtures use synthetic revision labels and are ineligible for publication.
 
 The writer checks independent SQLite databases on up to four worker threads. Committed WAL pages are checkpointed before hashing. Database links are rejected because checkpointing modifies the database. Regular non-database source aliases are serialized as independent file records. Symbolic links and special files are rejected.

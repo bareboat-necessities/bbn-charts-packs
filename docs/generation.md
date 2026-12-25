@@ -139,7 +139,7 @@ The upload step leaves each reviewed pack in a draft and checks every server-rep
 
 Sunday checks examine only the latest 100 releases for cleanup. They retain the current and previous catalogue entries and ignore unrelated tags, unmarked releases and candidates under 14 days old. Cleanup never deletes tags. This is deliberately conservative and can retain additional older assets.
 
-The [release cleanup](../.github/workflows/prune-releases.yml) limits storage. On the 1st and 15th of each month it keeps the newest two releases of each pack and deletes the older ones, without a grace period. Drafts count the same as public releases, and the build time in the tag gives the order. It also keeps every release named in `catalog.json`, `previous.json` or a manifest under `docs/results/staged`, so a pack can have more than two releases while newer drafts await review. Commit the staged report before two newer drafts of that pack exist, or the reviewed draft can be deleted. Cleanup ignores unrelated tags, releases with edited notes and packs no longer in the definitions. It stops without deleting anything if it cannot read either catalogue. Git tags remain.
+The [release cleanup](../.github/workflows/prune-releases.yml) limits storage. On the 1st and 15th of each month it keeps the newest two releases of each pack and deletes the older ones, without a grace period. Drafts count the same as public releases, and the build time in the tag gives the order. It also keeps every release named in `catalog.json`, `previous.json` or a manifest under `docs/results/staged`, so a pack can have more than two releases while newer drafts await review. Commit the staged report before two newer drafts of that pack exist, or the reviewed draft can be deleted. Cleanup ignores version 1 releases, unrelated tags, releases with edited notes and packs no longer in the definitions. It stops without deleting anything if it cannot read either catalogue. Git tags remain.
 
 Run the workflow manually to list what would be deleted. Clear **dry_run** to delete. `native/bbn-pack publish prune-preview` prints the same list locally and needs a GitHub token with write access to see drafts.
 
@@ -179,8 +179,8 @@ Preview the map with `native/region_map --preview < regions/catalog.json > previ
 The legend expands for additional regions in a collection. Regenerate
 `regions/coverage.svg` with `native/region_map` before running CTest.
 The definitions file plans
-builds. Only the verified release manifests enter the version 1 catalogue at
-`releases/download/catalog-v1/catalog.json`. Each manifest includes the ID,
+builds. Only the verified release manifests enter the version 2 catalogue at
+`releases/download/catalog-v2/catalog.json`. Each manifest includes the ID,
 region, collection, coverage, revision, volumes and checksums. The reader
 derives release URLs from these fields and the fixed repository origin.
 

@@ -9,6 +9,10 @@
 namespace bbnpack {
 const std::filesystem::path& root();
 std::string sha256(const std::filesystem::path& file);
+// Version of the manifests, release tags and public catalogue. Chartplotter
+// reads only the version it was built for, so change both together.
+inline constexpr int packVersion = 2;
+inline constexpr std::string_view catalogueTag = "catalog-v2";
 // CACHE_VERSION of the compiler that generator.sha pins.
 inline constexpr std::string_view meshFormat = "enc-pages-18";
 inline constexpr std::string_view iwlsStations="https://api-iwls.dfo-mpo.gc.ca/api/v1/stations?time-series-code=wlp";

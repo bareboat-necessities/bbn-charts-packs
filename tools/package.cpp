@@ -1,4 +1,5 @@
 #include "package.hpp"
+#include "common.hpp"
 #include "digest.hpp"
 #include <sqlite3.h>
 #include <zstd.h>
@@ -245,7 +246,7 @@ json package(const fs::path& root,json meta,const fs::path& output,int level,std
     std::tm utc{};
     char timestamp[32];
     std::strftime(timestamp,sizeof(timestamp),"%FT%TZ",gmtime_r(&now,&utc));
-    meta.update({{"format","bbn-pack"},{"version",1},{"portable",true},{"byte_order","little"},
+    meta.update({{"format","bbn-pack"},{"version",packVersion},{"portable",true},{"byte_order","little"},
                  {"feature_shards",4},{"depth_shades",4},{"file_count",count},{"installed_size",total},
                  {"generated_utc",timestamp},{"compressed_size",encoder.compressed},{"volumes",encoder.volumes},
                  {"content_sha256",encoder.content.finish()},{"components",components}});
