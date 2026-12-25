@@ -51,8 +51,8 @@
       },
       "shared_references": 810,
       "source": {
-        "generation": "83ba013fac65e018fbfa94541c26f1a1ae3c75398bb0e0891d637c9ab4ea430e",
-        "sha256": "a421ebebc58fc131f384411bd735ff7ec3cfa39fdffd23ad49316b5313e0f20d",
+        "generation": "6252a66e21c8f8225e0b315473cb2e9b27e1e138d9f4a32bdbada980bc6556d7",
+        "sha256": "ffd0c7f5ef7efdee1c501836795ee35771252deb6d7a0d27db0e3e2fe0784260",
         "url": "https://github.com/bareboat-necessities/osm-chart-tiles/releases/download/tiles-europe-catalog-v6/catalog.json"
       }
     },
