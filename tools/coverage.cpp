@@ -4,6 +4,7 @@
 #include "digest.hpp"
 
 #include <libxml/xmlreader.h>
+#include <zstd.h>
 #include <cctype>
 #include <algorithm>
 #include <array>
@@ -11,6 +12,7 @@
 #include <cmath>
 #include <fstream>
 #include <iomanip>
+#include <iterator>
 #include <map>
 #include <set>
 #include <sstream>
@@ -255,13 +257,11 @@ std::string checksum(const Json& value) {
 }
 
 template<class Add>
-void osea(const Path& source, Add add) {
-    auto cat = Json::parse(std::ifstream(source));
-    require(cat.at("format") == 6 && cat.at("schema") == 6 && cat.at("coveragePolicy") == 3 &&
-            cat.at("tiles").is_array() && cat.at("assets").is_object(), "Expected OSEA v6");
-    require(!cat.contains("progress") || cat.at("progress").value("complete", true),
-            "Incomplete upstream publication");
-    std::map<std::string, uint64_t> offsets;
+void osea(const std::string& collection, const Path& source, Add add) {
+    const auto cat = oseaCatalogue(source);
+    require(cat.at("releases").at("charts") == std::string(oseaBase) + "tiles-" + collection + "-v7-",
+            "OSEA catalogue of another region");
+    std::map<std::string, uint64_t> packs;
     for (const auto& tile : cat.at("tiles")) {
         auto id = tile.at("id").get<std::string>();
         require(id.size() >= 11 && id.starts_with('b') && id[1] >= '1' && id[1] <= '4' &&
@@ -284,25 +284,74 @@ void osea(const Path& source, Add add) {
         auto geometry = rectangle(x/1e7, y/1e7, (x+step)/1e7, (y+step)/1e7);
         auto asset = tile.at("pack").get<std::string>();
         auto& entry = cat.at("assets").at(asset);
-        auto& offset = offsets[asset];
         require(checksum(entry.at("sha256"))+".pack" == asset && entry.at("band") == band &&
-                tile.at("offset").is_number_unsigned() && tile.at("offset") == offset &&
-                tile.at("length").is_number_unsigned() && tile.at("length") > 0 &&
-                entry.at("bytes").is_number_unsigned() && entry.at("bytes") <= (128u << 20) &&
                 tile.at("features").is_array() && tile.at("features").size() == (band == 4 ? 2u : 1u),
                 "Invalid OSEA pack or view");
-        auto length = tile.at("length").get<uint64_t>();
-        require(length <= entry.at("bytes").get<uint64_t>() - offset, "Invalid OSEA asset length");
-        offset += length;
+        packs[asset] = tile.at("offset").get<uint64_t>() + tile.at("length").get<uint64_t>();
         Json depth = nullptr;
         if (tile.contains("depth")) depth = checksum(tile.at("depth").at("sha256")) + ".depth.pack";
         add(id.substr(0,id.size()-5), geometry, checksum(tile.at("sha256")), asset, depth);
     }
-    require(offsets.size() == cat.at("assets").size(), "Missing OSEA asset");
-    for (const auto& [name, bytes] : offsets)
-        require(cat.at("assets").at(name).at("bytes") == bytes, "Incomplete OSEA source coverage");
+    for (const auto& [name, entry] : cat.at("assets").items()) {
+        if (!entry.contains("band")) continue;
+        require(packs.contains(name), "Missing OSEA asset");
+        require(entry.at("bytes") == packs.at(name), "Incomplete OSEA source coverage");
+    }
 }
 } // namespace
+
+Json oseaCatalogue(const Path& source) {
+    std::ifstream input(source, std::ios::binary);
+    std::string text(std::istreambuf_iterator<char>(input), {});
+    require(input && !text.empty(), "Cannot read OSEA catalogue");
+    if (text.starts_with("\x28\xb5\x2f\xfd")) {
+        // A frame with a signature can follow. It holds no content.
+        const auto size = ZSTD_getFrameContentSize(text.data(), text.size());
+        require(size <= (256u << 20), "Invalid OSEA catalogue size");
+        std::string plain(size, '\0');
+        const auto read = ZSTD_decompress(plain.data(), plain.size(), text.data(), text.size());
+        require(!ZSTD_isError(read) && read == size, "Damaged OSEA catalogue");
+        text = std::move(plain);
+    }
+    auto cat = Json::parse(text);
+    require(cat.at("format") == 7 && cat.at("schema") == 7 && cat.at("coveragePolicy") == 3 &&
+            cat.at("tiles").is_array() && cat.at("assets").is_object(), "Expected OSEA v7");
+    require(!cat.contains("progress") || cat.at("progress").value("complete", true),
+            "Incomplete upstream publication");
+    const auto charts = cat.at("releases").at("charts").get<std::string>();
+    require(charts.starts_with(oseaBase), "Invalid OSEA address");
+    for (auto& [name, entry] : cat.at("assets").items()) {
+        const auto square = entry.at("square").get<std::string>();
+        require(name.starts_with(checksum(entry.at("sha256")) + ".") && square.size() <= 8 &&
+                square.find_first_not_of("nsew-0123456789") == std::string::npos &&
+                entry.at("bytes").is_number_unsigned() && entry.at("bytes") > 0 && entry.at("bytes") <= (128u << 20),
+                "Invalid OSEA asset");
+        entry["url"] = charts + square + "/" + name;
+    }
+    const auto range = [](const Json& part, uint64_t offset, const char* key, const Json& asset) {
+        require(part.at(key).is_number_unsigned() && part.at(key) > 0, "Invalid OSEA asset length");
+        const auto length = part.at(key).get<uint64_t>(), size = asset.at("bytes").get<uint64_t>();
+        require(offset <= size && length <= size - offset, "Invalid OSEA asset length");
+        return offset + length;
+    };
+    std::map<std::string, uint64_t> ends;
+    for (auto& tile : cat.at("tiles")) {
+        // Slices lie back to back.
+        const auto& asset = cat.at("assets").at(tile.at("pack").get<std::string>());
+        auto& end = ends[tile.at("pack").get<std::string>()];
+        require(tile.value("offset", end) == end, "Invalid OSEA pack or view");
+        tile["offset"] = end;
+        end = range(tile, end, "length", asset);
+        if (!tile.contains("depth")) continue;
+        const auto& depth = tile.at("depth");
+        const auto& group = cat.at("assets").at(depth.at("pack").get<std::string>());
+        require(group.at("kind") == "depth" && group.at("square") == asset.at("square") &&
+                depth.at("offset").is_number_unsigned(), "Invalid OSEA depth");
+        checksum(depth.at("sha256"));
+        range(depth, depth.at("offset").get<uint64_t>(), "bytes", group);
+    }
+    return cat;
+}
 
 std::map<std::string, std::string> verifyNoaaCatalogues(const Path& polygons, const Path& active) {
     const auto known = activeCells(active);
@@ -374,7 +423,7 @@ nlohmann::json plan(const std::string& collection, const Path& source, const Pat
         }
     } else {
         require(active.empty(), "Only NOAA supports the active list");
-        osea(source, add);
+        osea(collection, source, add);
     }
     require(!inventory.empty(), "Missing source coverage");
     for (const auto& [key, ids] : packs.items()) counts[key] = ids.size();

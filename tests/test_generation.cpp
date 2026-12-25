@@ -3,6 +3,7 @@
 #include "visual.hpp"
 #include "coverage_geometry.hpp"
 
+#include <zstd.h>
 #include <algorithm>
 #include <cstdlib>
 #include <iostream>
@@ -95,6 +96,8 @@ void rights() {
     for (const auto& review:registry) {
         const auto& required=review.at("source_requirements");
         const auto& decisions=review.at("source_reviews");
+        // Retained evidence of builds with OSEA 6.
+        const char* osea=&review!=&registry.at(pin) && decisions.contains("osea-v6") ? "osea-v6" : "osea-v7";
         auto packs=catalogue();
         // Retained evidence predating the Gulf split covers the original 31 definitions.
         if (&review!=&registry.at(pin) && !required.contains("noaa-gulf")) {
@@ -131,7 +134,7 @@ void rights() {
             const auto checkEurope=[&] {
                 check(needs("pangaea-972152") && needs("pangaea-972153") && needs("gebco-2026") && needs("gmrt-2026"),
                       "Missing European grid review");
-                const auto& catalogue=decisions.at("osea-v6").at("catalogue_sha256").at("europe");
+                const auto& catalogue=decisions.at(osea).at("catalogue_sha256").at("europe");
                 for (auto key:{"no-kartverket-50m","fi-syke-2016","pangaea-938628",
                                "es-socib-2026","emodnet-dtm-2024","nl-rws-grids","bsh-terrain-2026",
                                "baw-trave-2023","trilawatt-2021","emodnet-hr-2026","shom-coastal-2026",
@@ -163,7 +166,7 @@ void rights() {
                         !predicate(GEOSIntersects_r(ctx(),halo.get(),read(chart.at("coverage")).get()))) continue;
                     if (chart.at("collection")=="noaa")
                         check(needs("noaa-enc") && needs("noaa-public-download"),"Missing overlapped ENC review");
-                    else check(needs("osea-v6"),"Missing overlapped OSEA review");
+                    else check(needs(osea),"Missing overlapped OSEA review");
                     if (chart.at("collection")=="europe") checkEurope();
                     if (chart.at("collection")=="australia") checkAustralia();
                     if (chart.at("collection")=="japan") checkJapan();
@@ -176,7 +179,7 @@ void rights() {
             if (id.starts_with("noaa-"))
                 check(needs("noaa-enc") && needs("noaa-public-download"),"Missing recipient agreement review");
             if (id.starts_with("osea-"))
-                check(needs("osea-v6") && needs("osmshp"),"Missing base geography review");
+                check(needs(osea) && needs("osmshp"),"Missing base geography review");
             if (id.starts_with("osea-europe-") || id.starts_with("osea-africa-"))
                 check(needs("pangaea-972152") && needs("pangaea-972153"),"Missing depth supplement review");
             for (const auto& key:inputs) {
@@ -192,8 +195,8 @@ void rights() {
                 check(decisions.at("noaa-public-download").at("decision")=="approved",
                       "Overlapping ENC data requires recipient agreement review");
             if (id.starts_with("osea-") || (id.ends_with("-3d") &&
-                std::find(required.at(id).begin(),required.at(id).end(),"osea-v6")!=required.at(id).end())) {
-                const auto& digests=decisions.at("osea-v6").at("catalogue_sha256");
+                std::find(required.at(id).begin(),required.at(id).end(),osea)!=required.at(id).end())) {
+                const auto& digests=decisions.at(osea).at("catalogue_sha256");
                 bool reviewed=false;
                 for (const auto& [region,source]:record.at("sources").items()) {
                     if (region=="shapes" || region=="maximum_zoom" || region=="refresh_week") continue;
@@ -253,19 +256,58 @@ void assets(const fs::path& dir) {
     writeText(dir / "test", "test");
     const auto checksum = bbnpack::sha256(dir / "test");
     const auto name = checksum + ".pack";
-    const auto file = dir / "catalog.json";
-    Json catalog;
-    catalog["tiles"] = Json::array({Json{{"pack", name}}, Json{{"pack", name}}});
-    catalog["assets"][name] = {{"url", oseaBase + "tag/" + name}, {"bytes", 4}, {"sha256", checksum}};
-    writeText(file, catalog.dump());
-    writeText(dir / name, "bad!");
-    reject([&]{ fetchOsea(file, dir, {name}); });
-    writeText(dir / name, "test");
-    fetchOsea(file, dir, {name});
-    reject([&]{ fetchOsea(file, dir, {"unknown"}); });
-    catalog["progress"]["complete"] = false;
-    writeText(file, catalog.dump());
-    reject([&]{ fetchOsea(file, dir, {name}); });
+    const auto file = dir / "charts.json.zst", packs = dir / "packs";
+    fs::create_directory(packs);
+    // Two depths share one file of the same square.
+    fs::create_directory(dir / "depths");
+    writeText(dir / "depths/part", "deep");
+    writeText(dir / "shared", "XXdeepshallow");
+    const auto shared = bbnpack::sha256(dir / "shared") + ".depth", deep = bbnpack::sha256(dir / "depths/part");
+    const Json depth{{"pack", shared}, {"offset", 2}, {"bytes", 4}, {"sha256", deep}};
+    Json catalog{{"format", 7}, {"schema", 7}, {"coveragePolicy", 3},
+                 {"releases", {{"charts", std::string(bbnpack::oseaBase) + "tiles-japan-v7-"}}}};
+    catalog["tiles"] = Json::array({Json{{"pack", name}, {"length", 1}}, Json{{"pack", name}, {"length", 3}, {"depth", depth}}});
+    catalog["assets"][name] = {{"square", "n30-e135"}, {"bytes", 4}, {"sha256", checksum}, {"band", 4}};
+    catalog["assets"][shared] = {{"square", "n30-e135"}, {"bytes", 13}, {"kind", "depth"},
+                                 {"sha256", bbnpack::sha256(dir / "shared")}};
+    const auto save = [&](const Json& value, std::string tail = {}) {
+        const auto text = value.dump();
+        std::string packed(ZSTD_compressBound(text.size()), '\0');
+        packed.resize(ZSTD_compress(packed.data(), packed.size(), text.data(), text.size(), 3));
+        writeText(file, packed + tail);
+    };
+    save(catalog);
+    const auto parsed = bbnpack::oseaCatalogue(file);
+    check(parsed.at("tiles")[1].at("offset") == 1 && parsed.at("assets").at(shared).at("url") ==
+          std::string(bbnpack::oseaBase) + "tiles-japan-v7-n30-e135/" + shared, "Lost an implied offset or address");
+    // The frame of a signature follows the catalogue.
+    save(catalog, std::string("\x50\x2a\x4d\x18\x04\0\0\0sign", 12));
+    check(bbnpack::oseaCatalogue(file) == parsed, "A signature changed the catalogue");
+    save(catalog, "tail");
+    reject([&]{ bbnpack::oseaCatalogue(file); });
+    save(catalog);
+    fs::copy_file(dir / "shared", dir / "depths" / shared);
+    writeText(packs / name, "bad!");
+    reject([&]{ fetchOsea(file, packs, {name}); });
+    writeText(packs / name, "test");
+    fetchOsea(file, packs, {name});
+    check(bbnpack::sha256(packs / (deep + ".depth.pack")) == deep &&
+          std::distance(fs::directory_iterator(packs), {}) == 2, "A pack needs its own depths and nothing else");
+    reject([&]{ fetchOsea(file, packs, {"unknown"}); });
+    const auto broken = [&](auto change) {
+        auto copy = catalog;
+        change(copy);
+        save(copy);
+        reject([&]{ fetchOsea(file, packs, {name}); });
+    };
+    broken([](Json& c) { c["progress"]["complete"] = false; });
+    broken([](Json& c) { c["format"] = 6; });
+    broken([](Json& c) { c["tiles"][1]["depth"]["offset"] = 10; });
+    broken([](Json& c) { c["tiles"][1]["depth"]["offset"] = 3; });
+    broken([](Json& c) { c["tiles"][1]["length"] = 4; });
+    broken([&](Json& c) { c["assets"][shared]["square"] = "n30-e120"; });
+    broken([&](Json& c) { c["assets"][name]["square"] = "../n30"; });
+    broken([](Json& c) { c["releases"]["charts"] = "https://example.org/tiles-japan-v7-"; });
 }
 
 void installedUnion(const fs::path& dir) {

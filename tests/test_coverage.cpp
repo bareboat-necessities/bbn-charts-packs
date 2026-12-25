@@ -163,13 +163,18 @@ US5TEST1 -74 40.5 -73.8 41 "1.0" "2026-12-03" "completed" 10000 0 )"
 }
 
 void oseaCases(const fs::path& source) {
-    auto asset = std::string(64,'a') + ".pack";
-    Json doc = {{"format",6},{"schema",6},{"coveragePolicy",3}};
-    doc["assets"][asset] = {{"sha256",std::string(64,'a')},{"band",4},{"bytes",512}};
+    const auto pack = std::string(64,'a') + ".pack", depths = std::string(64,'d') + ".depth";
+    const std::string releases = "https://github.com/bareboat-necessities/osm-chart-tiles/releases/download/";
+    Json doc = {{"format",7},{"schema",7},{"coveragePolicy",3},{"releases",{{"charts",releases+"tiles-japan-v7-"}}}};
+    doc["assets"][pack] = {{"sha256",std::string(64,'a')},{"band",4},{"bytes",512},{"square","n30-e135"}};
+    doc["assets"][depths] = {{"sha256",std::string(64,'d')},{"kind","depth"},{"bytes",9},{"square","n30-e135"}};
+    doc["assets"][std::string(64,'e')+".names"] =
+        {{"sha256",std::string(64,'e')},{"kind","names"},{"bytes",9},{"square","n30-e135"}};
     doc["tiles"].push_back({{"id","b4_1390000000_350000000.osea"},{"features",{0,1}},
-                            {"sha256",std::string(64,'b')},{"depth",{{"sha256",std::string(64,'c')}}},
-                            {"pack",asset},{"offset",0},{"length",512}});
-    std::ofstream(source) << doc;
+                            {"sha256",std::string(64,'b')},{"pack",pack},{"length",512},
+                            {"depth",{{"pack",depths},{"offset",0},{"bytes",9},{"sha256",std::string(64,'c')}}}});
+    const auto save = [&](const Json& value) { std::ofstream(source) << value; };
+    save(doc);
     auto result = plan("japan",source);
     require(result.at("bands") == Json{{"4",1},{"5",1}}, "Missing logical view");
     auto records = result.at("inventory");
@@ -177,8 +182,21 @@ void oseaCases(const fs::path& source) {
     require(depth == std::string(64,'c')+".depth.pack", "Missing hydrographic data");
     depth = nullptr;
     rejects([&]{ verifyCoverage(result, {{"osea-japan",records}}); }, "mismatch in depth");
+    auto changed = doc;
+    changed["releases"]["charts"] = releases + "tiles-europe-v7-";
+    save(changed);
+    rejects([&]{ plan("japan",source); }, "another region");
+    changed = doc;
+    changed["assets"][pack]["bytes"] = 600;
+    save(changed);
+    rejects([&]{ plan("japan",source); }, "Incomplete OSEA source coverage");
+    changed = doc;
+    changed["assets"][std::string(64,'f')+".pack"] =
+        {{"sha256",std::string(64,'f')},{"band",4},{"bytes",5},{"square","n30-e135"}};
+    save(changed);
+    rejects([&]{ plan("japan",source); }, "Missing OSEA asset");
     doc["tiles"][0]["features"] = Json::array({0});
-    std::ofstream(source) << doc;
+    save(doc);
     rejects([&]{ plan("japan",source); }, "Invalid OSEA");
 }
 

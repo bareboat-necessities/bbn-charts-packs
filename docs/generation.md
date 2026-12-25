@@ -90,8 +90,6 @@ The forced all-pack rebuild audit summary lists each of the 41 definitions, veri
 
 Use **Actions → Universal prepared packs → Run workflow**. Select an exact ID such as `osea-japan`, standalone `world-3d`, a region such as `region:japan` (including terrain), a collection such as `europe`, a provider such as `osea`, a type such as `terrain`, or `all`. Choose **rebuild** to ignore the prior input fingerprint. Publication defaults to off. The reusable workflow accepts the same inputs. The weekly clock is UTC.
 
-The schedule below is paused during the v7 conversion. Restore the `schedule` lines of [build.yml](../.github/workflows/build.yml) to resume it.
-
 | Day at 05:23 UTC | Cohort |
 | --- | --- |
 | Monday | NOAA with a new release and accompanying terrain, Peru and Brazil virtual manifests |

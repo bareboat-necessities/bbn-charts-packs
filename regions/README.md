@@ -104,8 +104,8 @@ build/coverage --collection noaa --source ENCProdCat_19115.xml \
     --active ENCProdCat.xml --output noaa-plan.json
 for collection in japan australia europe
 do
-    curl -fL "https://github.com/bareboat-necessities/osm-chart-tiles/releases/download/tiles-${collection}-catalog-v6/catalog.json" -o "${collection}.json"
-    build/coverage --collection "${collection}" --source "${collection}.json" --output "${collection}-plan.json"
+    curl -fL "https://github.com/bareboat-necessities/osm-chart-tiles/releases/download/tiles-${collection}-catalog-v7/charts.json.zst" -o "${collection}.json.zst"
+    build/coverage --collection "${collection}" --source "${collection}.json.zst" --output "${collection}-plan.json"
 done
 ```
 
@@ -117,7 +117,7 @@ GML rings, holes and exclusions, unwraps consecutive longitudes, and splits
 at the date line. The BBN version 2 cached WKB index is also accepted.
 
 OSEA band 4 and 5 views share the same tile and optional depth asset. The
-planner reconstructs tile footprints from the integer grid in the v6 reader.
+planner reconstructs tile footprints from the integer grid in the v7 reader.
 Shared source packages can be fetched once per build by asset digest.
 The live Japan and Australia catalogues checked above contained no depth
 references. New depth references appear in the plan when providers publish them.

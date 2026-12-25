@@ -25,7 +25,6 @@ namespace bbnpack::generation {
 namespace fs = std::filesystem;
 using Json = nlohmann::json;
 using Ids = std::set<std::string>;
-inline const std::string oseaBase = "https://github.com/bareboat-necessities/osm-chart-tiles/releases/download/";
 
 inline Json readJson(const fs::path& file) {
     std::ifstream stream(file);
@@ -175,37 +174,32 @@ struct Download {
     std::string digest;
 };
 
+// Stores the required packs in `target`. Depths of a 15 degree square share a
+// file, which stays beside the catalogue. Chartplotter reads them one by one.
 inline void fetchOsea(const fs::path& source, const fs::path& target, const Ids& required) {
-    const Json catalog = readJson(source);
-    if (catalog.contains("progress") && !catalog.at("progress").value("complete", true))
-        throw std::runtime_error("Incomplete upstream publication");
+    const Json catalog = oseaCatalogue(source);
+    const auto shared = source.parent_path() / "depths";
     fs::create_directories(target);
-    std::map<std::string, Download> tasks;
-    const auto add = [&](const std::string& filename, const std::string& url, const Json& entry, bool depth) {
-        const auto hash = entry.at("sha256").get<std::string>();
-        const auto bytes = entry.at("bytes").get<std::uint64_t>();
-        if (hash.size() != 64 || hash.find_first_not_of("0123456789abcdef") != std::string::npos ||
-            filename != hash + (depth ? ".depth.pack" : ".pack") || !url.starts_with(oseaBase) ||
-            !url.ends_with("/" + filename) || bytes == 0 || bytes > (128u << 20))
-            throw std::runtime_error("Invalid OSEA package descriptor");
-        tasks.try_emplace(filename, Download{url, bytes, hash});
+    fs::create_directories(shared);
+    std::map<fs::path, Download> tasks;
+    std::map<std::string, const Json*> depths;
+    const auto add = [&](const fs::path& directory, const std::string& name) {
+        const auto& asset = catalog.at("assets").at(name);
+        tasks.try_emplace(directory / name, Download{asset.at("url"), asset.at("bytes"), asset.at("sha256")});
     };
     // An upstream container may be shared by many logical chart identities.
     for (const auto& tile : catalog.at("tiles")) {
         const auto name = tile.at("pack").get<std::string>();
         if (!required.contains(name)) continue;
-        const Json& asset = catalog.at("assets").at(name);
-        const auto url = asset.at("url").get<std::string>();
-        add(name, url, asset, false);
-        if (tile.contains("depth")) {
-            const auto& depth = tile.at("depth");
-            const auto file = depth.at("sha256").get<std::string>() + ".depth.pack";
-            add(file, url.substr(0, url.rfind('/') + 1) + file, depth, true);
-        }
+        add(target, name);
+        if (!tile.contains("depth")) continue;
+        const auto& depth = tile.at("depth");
+        add(shared, depth.at("pack"));
+        depths.try_emplace(depth.at("sha256"), &depth);
     }
     for (const auto& name : required)
-        if (!tasks.contains(name)) throw std::runtime_error("Missing OSEA asset " + name);
-    std::vector<std::map<std::string, Download>::const_iterator> queue;
+        if (!tasks.contains(target / name)) throw std::runtime_error("Missing OSEA asset " + name);
+    std::vector<std::map<fs::path, Download>::const_iterator> queue;
     for (auto it = tasks.cbegin(); it != tasks.cend(); ++it) queue.push_back(it);
     std::atomic_size_t next{};
     std::vector<std::future<void>> workers;
@@ -214,14 +208,22 @@ inline void fetchOsea(const fs::path& source, const fs::path& target, const Ids&
             for (;;) {
                 const auto pos = next.fetch_add(1);
                 if (pos >= queue.size()) break;
-                auto& [name, asset] = *queue[pos];
-                auto path = target / name;
+                auto& [path, asset] = *queue[pos];
                 if (!fs::exists(path)) fetch(asset.url, path, asset.bytes);
                 if (fs::file_size(path) != asset.bytes || sha256(path) != asset.digest)
-                    throw std::runtime_error("Invalid OSEA bytes for " + name);
+                    throw std::runtime_error("Invalid OSEA bytes for " + path.filename().string());
             }
         }));
     }
     for (auto& worker : workers) worker.get();
+    for (const auto& [digest, depth] : depths) {
+        std::ifstream input(shared / depth->at("pack").get<std::string>(), std::ios::binary);
+        input.seekg(depth->at("offset").get<std::streamoff>());
+        std::string bytes(depth->at("bytes").get<std::size_t>(), '\0');
+        input.read(bytes.data(), static_cast<std::streamsize>(bytes.size()));
+        const auto path = target / (digest + ".depth.pack");
+        writeText(path, bytes);
+        if (!input || sha256(path) != digest) throw std::runtime_error("Invalid OSEA depth " + digest);
+    }
 }
 } // namespace bbnpack::generation

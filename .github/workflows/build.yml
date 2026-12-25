@@ -37,9 +37,8 @@ on:
       publish:
         type: boolean
         default: false
-  # Paused during the v7 conversion. Restore these two lines afterwards.
-  # schedule:
-  #   - cron: '23 5 * * *'
+  schedule:
+    - cron: '23 5 * * *'
 permissions:
   contents: read
 concurrency:
