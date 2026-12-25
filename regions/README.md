@@ -92,6 +92,9 @@ the map generator), OpenSSL and nlohmann JSON. Install the repository build
 dependencies and run from the project root. Passing a chartplotter checkout to
 `region_map` also refreshes the indexed raster masks and the paired
 terrain geometry. Without that argument it only redraws the map.
+The commands check the current OSEA 7 catalogues, whose plans differ from the
+December 21 table above. That table can no longer be reproduced: the OSEA 6
+catalogues with its checksums were replaced by later ones.
 
 ```sh
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
@@ -145,6 +148,7 @@ entries, including 810 shared references. The eight vectors and their eight
 relief packs use identical paired masks. Earlier tables above describe prior snapshots.
 These counts use the December 24 catalogue
 `ffd0c7f5ef7efdee1c501836795ee35771252deb6d7a0d27db0e3e2fe0784260`.
+The OSEA 7 catalogue of December 25 has the same chart IDs.
 
 | Selection | Chart IDs |
 | --- | ---: |

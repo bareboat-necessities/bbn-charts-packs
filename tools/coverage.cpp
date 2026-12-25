@@ -322,7 +322,9 @@ Json oseaCatalogue(const Path& source) {
     require(charts.starts_with(oseaBase), "Invalid OSEA address");
     for (auto& [name, entry] : cat.at("assets").items()) {
         const auto square = entry.at("square").get<std::string>();
-        require(name.starts_with(checksum(entry.at("sha256")) + ".") && square.size() <= 8 &&
+        // The name becomes a file. A kind to come may have any plain ending.
+        require(name.starts_with(checksum(entry.at("sha256")) + ".") && name.size() > 65 &&
+                name.find_first_not_of("abcdefghijklmnopqrstuvwxyz0123456789", 65) == std::string::npos && square.size() <= 8 &&
                 square.find_first_not_of("nsew-0123456789") == std::string::npos &&
                 entry.at("bytes").is_number_unsigned() && entry.at("bytes") > 0 && entry.at("bytes") <= (128u << 20),
                 "Invalid OSEA asset");

@@ -166,6 +166,12 @@ void oseaCases(const fs::path& source) {
     require(depth == std::string(64,'c')+".depth.pack", "Missing hydrographic data");
     depth = nullptr;
     rejects([&]{ verifyCoverage(result, {{"osea-japan",records}}); }, "mismatch in depth");
+    for (const std::string end : {"", "./../x", "/x", "..", "a/b", "\\x", "Pack"}) {
+        auto named = doc;
+        named["assets"][std::string(64,'d') + "." + end] = named["assets"][depths];
+        save(named);
+        rejects([&]{ plan("japan",source); }, "Invalid OSEA asset");
+    }
     auto changed = doc;
     changed["releases"]["charts"] = releases + "tiles-europe-v7-";
     save(changed);
