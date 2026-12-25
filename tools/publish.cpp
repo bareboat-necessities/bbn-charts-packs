@@ -273,7 +273,7 @@ void sourceTerms(const Json& item, const Json& review) {
     }
     for (auto group:{"japan","australia","europe"}) {
         if (!sources.contains(group)) continue;
-        needs("osea-v6");
+        needs("osea-v7");
         needs("osm-odbl");
         if (std::string_view(group)=="japan") {
             for (auto key:{"nied-gttm-2020","gebco-2026","gmrt-2026"}) needs(key);
@@ -297,7 +297,7 @@ void sourceTerms(const Json& item, const Json& review) {
                       id+" has an unreviewed European depth catalogue for "+key);
             }
         }
-        check(sources.at(group).at("sha256")==review.at("source_reviews").at("osea-v6").at("catalogue_sha256").at(group),
+        check(sources.at(group).at("sha256")==review.at("source_reviews").at("osea-v7").at("catalogue_sha256").at(group),
               "Unreviewed OSEA catalogue");
     }
     if (item.at("type")=="virtual")
@@ -1403,9 +1403,9 @@ void selftest() {
     combined["type"]="terrain";
     combined["sources"]={{"noaa",Json::object()},{"japan",{{"sha256",hash}}}};
     combined["terrain_sources"]=Json::array({"fixture"});
-    Json rights=Json::array({"noaa-enc","noaa-public-download","osm-odbl","osea-v6","nied-gttm-2020","gebco-2026","gmrt-2026"});
+    Json rights=Json::array({"noaa-enc","noaa-public-download","osm-odbl","osea-v7","nied-gttm-2020","gebco-2026","gmrt-2026"});
     for (const auto& key:rights) mixed["source_reviews"][key.get<std::string>()]=record;
-    mixed["source_reviews"]["osea-v6"]["catalogue_sha256"]["japan"]=hash;
+    mixed["source_reviews"]["osea-v7"]["catalogue_sha256"]["japan"]=hash;
     mixed["source_requirements"]["osea-japan-3d"]=rights;
     auto& verified=mixed["packs"]["osea-japan-3d"];
     verified={{"sources",combined.at("sources")},{"input_sha256",hash},{"source_ids",rights},
@@ -1418,7 +1418,7 @@ void selftest() {
         auto au=mixed;
         auto coastal=combined;
         coastal["sources"]["australia"]={{"sha256",hash}};
-        au["source_reviews"]["osea-v6"]["catalogue_sha256"]["australia"]=hash;
+        au["source_reviews"]["osea-v7"]["catalogue_sha256"]["australia"]=hash;
         auto& sources=au["source_requirements"]["osea-japan-3d"];
         auto& build=au["packs"]["osea-japan-3d"];
         build["sources"]=coastal.at("sources");
@@ -1437,7 +1437,7 @@ void selftest() {
         auto eu=mixed;
         auto crossing=combined;
         crossing["sources"]["europe"]={{"sha256",hash}};
-        eu["source_reviews"]["osea-v6"]["catalogue_sha256"]["europe"]=hash;
+        eu["source_reviews"]["osea-v7"]["catalogue_sha256"]["europe"]=hash;
         auto& sources=eu["source_requirements"]["osea-japan-3d"];
         auto& build=eu["packs"]["osea-japan-3d"];
         build["sources"]=crossing.at("sources");
@@ -1464,7 +1464,7 @@ void selftest() {
         missing["packs"]["osea-japan-3d"]["source_ids"].erase(i);
         reject([&]{sourceApproval(combined,missing);});
     }
-    mixed["source_reviews"]["osea-v6"]["catalogue_sha256"]["japan"]="changed";
+    mixed["source_reviews"]["osea-v7"]["catalogue_sha256"]["japan"]="changed";
     reject([&]{sourceApproval(combined,mixed);});
     Json published{{"tag_name",stable},{"body",releaseBody(stable)},{"draft",false},
                    {"prerelease",false},{"published_at","2026-12-22T00:00:00Z"}};

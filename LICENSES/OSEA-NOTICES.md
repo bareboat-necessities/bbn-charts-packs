@@ -1,4 +1,4 @@
-# OSEA 6 chart data
+# OSEA 7 chart data
 
 **Not for navigation.** Unofficial, incomplete community data for reference and evaluation. No warranty of accuracy, fitness, currency or completeness. Absence of a hazard or depth does not indicate safe water. Consult current official charts and notices. No agency or contributor endorses this product.
 
@@ -16,9 +16,9 @@ Independent of the ODbL geography. Mareike Keller, Jochen Mohrmann, Julian B Sta
 
 OSEA derived one-metre contours from the June 2023 grids, negated elevation, transformed UTM 32N coordinates to WGS84, split at tile edges and grouped paths. These historical interpolated depths refer to mean sea level. Accuracy and subsequent seabed changes are unknown. They do not establish a safe depth or official chart datum.
 
-## Conditional notices for additional OSEA v6 layers
+## Conditional notices for additional OSEA v7 layers
 
-The following credits accompany the [source notice at 05b6af4](https://github.com/bareboat-necessities/osm-chart-tiles/blob/05b6af4ff13a4ae9d7c5ab6c8c390b363e9ee727/OSEA-NOTICES.md). Each applies only where the matching catalogue includes that layer. This list does not imply that a particular release includes every source.
+The following credits accompany the [source notice at 726ab5f](https://github.com/bareboat-necessities/osm-chart-tiles/blob/726ab5faac123e9cf27d548482760aa8e8c2d1d9/OSEA-NOTICES.md). Each applies only where the matching catalogue includes that layer. This list does not imply that a particular release includes every source.
 
 ## Pacific bathymetry
 

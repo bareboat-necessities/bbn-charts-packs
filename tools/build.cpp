@@ -101,8 +101,8 @@ Snapshot snapshot(const Json& index, const Json& item, const fs::path& work) {
     for (const auto& [group, ids] : vectorInputs(index, item)) {
         const bool noaa = group == "noaa";
         const auto url = noaa ? noaaBaseUrl + "ENCProdCat_19115.xml" :
-                                oseaBase + "tiles-" + group + "-catalog-v6/catalog.json";
-        auto source = work / (group + (noaa ? ".xml" : ".json"));
+                                std::string(oseaBase) + "tiles-" + group + "-catalog-v7/charts.json.zst";
+        auto source = work / (group + (noaa ? ".xml" : ".json.zst"));
         fs::path active;
         if (noaa) {
             active = work / "active.xml";
@@ -139,7 +139,7 @@ Snapshot snapshot(const Json& index, const Json& item, const fs::path& work) {
             data.sources[group]["terms_sha256"] = reviewedEncTerms();
             data.sources[group]["original_terms_sha256"] = encOriginalTermsSha256;
         }
-        else data.sources[group]["generation"] = readJson(source).at("generation");
+        else data.sources[group]["generation"] = oseaCatalogue(source).at("generation");
     }
     auto& type = item.at("type");
     if ((type == "terrain" && item.at("id") != "world-3d") || type == "shapes") {
@@ -222,12 +222,12 @@ void assemble(const Options& opts, const fs::path& work, const Snapshot& data, J
                         fs::remove(file.path());
                 }
             } else {
-                const auto source = work / (group + ".json");
+                const auto source = work / (group + ".json.zst");
                 const auto directory = cache / "providers/openseamap";
                 Ids assets;
                 for (auto& cell : records) assets.insert(cell.at("asset").get<std::string>());
                 fetchOsea(source, directory / "packages", assets);
-                fs::copy_file(source, directory / (group + "-catalog-v6-shared.json"));
+                fs::copy_file(source, directory / (group + "-catalog-v7.json.zst"));
             }
         }
         const double elapsed = std::chrono::duration<double>(Clock::now() - start).count();
