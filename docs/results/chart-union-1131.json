@@ -1,0 +1,120 @@
+{
+  "australia": {
+    "references": 3659,
+    "snapshot": {
+      "bands": {
+        "1": 24,
+        "2": 216,
+        "3": 212,
+        "4": 1565,
+        "5": 1565
+      },
+      "eligible": 3582,
+      "generator": "7c40052dd95924d8c87b074a52e1906b511ddac7",
+      "inventory_sha256": "9af65b2ebcc1717ca087fae92803e20884664d1234a9bc0bcd21fb5d15ca3d82",
+      "regions": {
+        "osea-australia-east": 1490,
+        "osea-australia-other": 261,
+        "osea-australia-west": 1908
+      },
+      "shared_references": 77,
+      "source": {
+        "generation": "2ef0ca3a359c85c9dcd18d2728d6fceebb52f62640c5a846f5ac3422c004741a",
+        "sha256": "ebfdf300d9092868b4016ff88fe6341cb550fb1b4e8d20c22b530a83ca49671b",
+        "url": "https://github.com/bareboat-necessities/osm-chart-tiles/releases/download/tiles-australia-catalog-v7/charts.json.zst"
+      }
+    },
+    "unique_installed": 3582
+  },
+  "europe": {
+    "references": 20093,
+    "snapshot": {
+      "bands": {
+        "1": 24,
+        "2": 216,
+        "3": 967,
+        "4": 9038,
+        "5": 9038
+      },
+      "eligible": 19283,
+      "generator": "7c40052dd95924d8c87b074a52e1906b511ddac7",
+      "inventory_sha256": "aa4adbd20d23a843fcb6b0e06a95b2e9b526d89f2981ab87ff0c72e9a5328a9d",
+      "regions": {
+        "osea-europe-britain": 3583,
+        "osea-europe-finland": 1872,
+        "osea-europe-north-sea": 444,
+        "osea-europe-norway": 1171,
+        "osea-europe-norway-north": 3455,
+        "osea-europe-southeast": 2497,
+        "osea-europe-southwest": 5702,
+        "osea-europe-straits": 1369
+      },
+      "shared_references": 810,
+      "source": {
+        "generation": "b2c11a77409cd616842f444b7fe92cf18f6b18dbb38eb08124385f18eb10546e",
+        "sha256": "fd2f3316289b453532aa65950899e04eba63df82e77f4b01a5df5da85b0a9490",
+        "url": "https://github.com/bareboat-necessities/osm-chart-tiles/releases/download/tiles-europe-catalog-v7/charts.json.zst"
+      }
+    },
+    "unique_installed": 19283
+  },
+  "japan": {
+    "references": 1633,
+    "snapshot": {
+      "bands": {
+        "1": 9,
+        "2": 81,
+        "3": 93,
+        "4": 725,
+        "5": 725
+      },
+      "eligible": 1633,
+      "generator": "7c40052dd95924d8c87b074a52e1906b511ddac7",
+      "inventory_sha256": "ca9001c3e924c74f54423939b70ebeebed852d21ee96e95b619981aa9b9625fb",
+      "regions": {
+        "osea-japan": 1633
+      },
+      "shared_references": 0,
+      "source": {
+        "generation": "d64552cfe69f60e108f98eadd7ac025358e8a21e1738c618cf76f8f69be6f84d",
+        "sha256": "1cfee870040d0f58b7533baaeb3fc2b3d914ac6549df0e2d716b8695b51097e6",
+        "url": "https://github.com/bareboat-necessities/osm-chart-tiles/releases/download/tiles-japan-catalog-v7/charts.json.zst"
+      }
+    },
+    "unique_installed": 1633
+  },
+  "noaa": {
+    "references": 7935,
+    "snapshot": {
+      "bands": {
+        "1": 15,
+        "2": 87,
+        "3": 300,
+        "4": 2264,
+        "5": 4385,
+        "6": 63
+      },
+      "eligible": 7114,
+      "generator": "7c40052dd95924d8c87b074a52e1906b511ddac7",
+      "inventory_sha256": "7ec9b6edbbd764fc7b12d509ec169ecb33ef15b0597ecfb208b31a4676c8ff17",
+      "regions": {
+        "noaa-east": 2601,
+        "noaa-gulf": 1110,
+        "noaa-lakes-rivers": 1662,
+        "noaa-north": 1193,
+        "noaa-pacific": 444,
+        "noaa-west": 925
+      },
+      "shared_references": 821,
+      "source": {
+        "active_sha256": "1bd0177a2e28921d292d3a02b68fa83cf1242419647402f23113f044ed2b15f8",
+        "original_terms_sha256": "27b503af0727216809c8cc9cd73a8895073f43535f4e1bdba8b0b14c599f848f",
+        "sha256": "89a33c64bb4229b3145a5cf5a4136a9f0e23dc80410c3f11baf5b7fd997af3a7",
+        "terms_sha256": "3b42f5da884a8b4bd4c93b2b22a9dd93a25c8eb1feadd3d0fcc1b9347ca677ca",
+        "terms_url": "https://charts.noaa.gov/ENCs/Agreement.shtml",
+        "url": "https://www.charts.noaa.gov/ENCs/ENCProdCat_19115.xml"
+      }
+    },
+    "unique_installed": 7114
+  }
+}
