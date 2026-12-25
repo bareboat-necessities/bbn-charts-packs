@@ -1,29 +1,31 @@
 # Britain, Ireland, Channel and northern France regional terrain
 
-Reviewed on December 24, 2026 for the exact [manifest](osea-europe-britain-3d.manifest.json) from [regional job 159854650766](https://github.com/bareboat-necessities/bbn-charts-packs/actions/runs/51710707595/job/159854650766). The [public catalogue](https://github.com/bareboat-necessities/bbn-charts-packs/releases/download/catalog-v1/catalog.json) determines availability.
+Reviewed on December 25, 2026 for the exact [manifest](osea-europe-britain-3d.manifest.json) from [regional job 160315142064](https://github.com/bareboat-necessities/bbn-charts-packs/actions/runs/51853602363/job/160315142064). See the [version 2 catalogue](https://github.com/bareboat-necessities/bbn-charts-packs/releases/download/catalog-v2/catalog.json) for availability.
 
 ## Coverage and installed data
 
 The zoom 0 through 12 mask contains 191,428 tiles, including 142,490 at zoom 12. All thirteen counts and the tile index digest matched a separate calculation from the mask. The mask equals the `osea-europe-britain` chart coverage. The job's reader decoded all tiles offline. The [installed database report](installed.json) matches the manifest for all 13 source, edition and datum combinations, including blends. The [completion record](verified.txt) identifies this pack.
 
-The pinned exporter planned 148,136 distinct input requests from 16,128 windows. It completed that request set and verified 37,800 registered regional inputs. Not all providers have coverage in every window. The installed tiles use GEBCO, Copernicus GLO-90 and Copernicus GLO-30 only. The pack contains elevations and notices only. Its build prepares no charts. The manifest names the chart collections around the region, here OSEA Europe, and these source records equal those of the [reviewed chart packs](../../chart-union-1038.md).
+The pinned exporter planned 148,136 distinct input requests from 16,128 windows. It completed that request set and verified 37800 registered regional inputs. Not all providers have coverage in every window. The installed tiles use GEBCO, Copernicus GLO-90 and Copernicus GLO-30 only. The pack contains elevations and notices only. Its build prepares no charts. The manifest names the chart collections around the region, here OSEA Europe, and these source records equal those of the [reviewed chart packs](../../chart-union-1131.md).
+
+The [version 2 review](../../regional-terrain-staging.md) describes the independent replay. The [installed report](installed.json) is byte-identical to the previous report for this mask. The new manifest and input digest bind the current generator, regional catalogues and notices.
 
 ## Source review
 
 * The [GEBCO 2026 grid](https://doi.org/10.5285/4f68d5c7-45eb-f999-e063-7086abc036fa) is resampled and blended under the [GEBCO grid terms](https://www.gebco.net/data-products/gridded-bathymetry/terms-of-use), read on December 22, 2026. The grid is in the public domain and may be adapted, with source acknowledgement and no suggestion of endorsement or official status. GEBCO states that it should not be used for navigation or safety at sea. Repeated GEBCO labels in the report preserve multiple contributions. Blended visual sea level cannot establish safe clearance.
 * The 2021 AWS inputs are Copernicus GLO-30 Public and GLO-90, including EGM2008 heights. The [public licences](https://dataspace.copernicus.eu/sites/default/files/media/files/2025-06/copernicus_contributing_mission_data_access_v2_cop_dem_licenses.pdf), read on December 22, 2026, grant distribution and adaptation with the adapted-product notices and liability sentences. The embedded [terrain credits](../../../../LICENSES/TERRAIN.md) carry both. The GLO-90 credit there omits the trademark sign, so the [release notices](../../../release-notices.md) supply the exact wording. The report contains no restricted Copernicus product or other elevation provider.
-* The surrounding OSEA charts use the reviewed European catalogue with SHA-256 `ffd0c7f5ef7efdee1c501836795ee35771252deb6d7a0d27db0e3e2fe0784260`. The [depth source review](../../depth-sources-76.md) covers their depth inputs and binds this exact catalogue. The [shoreline review](../../shoreline-967.md) and [OSM and OSEA credits](../../../../LICENSES/OSEA-NOTICES.md) apply. The [OSM terms](https://www.openstreetmap.org/copyright) require credit and ODbL for adapted databases.
+* The [version 7 catalogue review](../../chart-union-1131.md) identifies the surrounding OSEA charts. See the [survey review](../../depth-sources-76.md) and [OSEA credits](../../../../LICENSES/OSEA-NOTICES.md) for data licences, survey attribution and limitations. The [OSM terms](https://www.openstreetmap.org/copyright) require credit and ODbL for adapted databases.
 * No NOAA charts surround this region. The pack uses no NOAA relief.
 
 All embedded notice digests matched the repository files.
 
 ## Integrity and timing
 
-The [report archive](https://github.com/bareboat-necessities/bbn-charts-packs/actions/runs/51710707595/artifacts/17820092279) matched SHA-256 `6800eb762ef7975d2f31d2e6cd6c43971bd6e37f6da27a4009e4c43452b084ad`. The generator checked the local volumes before staging. All uploaded assets matched the GitHub draft inventory by name, size and SHA-256.
+The [report archive](https://github.com/bareboat-necessities/bbn-charts-packs/actions/runs/51853602363/artifacts/17876167970) matched SHA-256 `6022d92c42b468759384a865fca51f070f9950ebf19cbbe71c75671a461449b6`. The generator checked local volumes before staging. The draft asset names, lengths and SHA-256 digests matched the report.
 
 | Asset | Bytes | SHA-256 |
 | --- | ---: | --- |
-| Manifest | 7,229 | `795eed36286f2114e6b56e774b4e101b2b799e9a165362331625404c207651b5` |
-| Volume 001 | 282,314,215 | `6d570c86e6c130d146b20bcfd6269e848acac502c8e3d2893bc6305378ad7709` |
+| Manifest | 7232 | `daa6d8292e6f023c04ff99923c84f433c40fe9251dd9f9fe8783304dfb524fa6` |
+| osea-europe-britain-3d.bbnpak.001 | 282312317 | `d8a0d3662c98037d9dfda1e81db585b0e1b20c3fdc4381fa92ff831605109326` |
 
-On hosted Linux amd64, acquisition took 48.30 seconds, input verification 27.44 seconds, composition 60.50 seconds and compression 2.23 seconds. Offline installation of 402,449,864 bytes took 2.12 seconds. Verification took 0.57 seconds and full offline decoding 3.48 seconds. Physical Raspberry Pi performance remains unmeasured.
+On hosted Linux amd64, acquisition took 67.75 seconds, input verification 34.53 seconds, composition 77.50 seconds and compression 2.88 seconds. Offline installation of 402449864 bytes took 3.44 seconds. Verification took 0.65 seconds and full offline decoding 3.12 seconds. Physical Raspberry Pi performance remains unmeasured.
