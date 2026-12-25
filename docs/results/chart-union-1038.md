@@ -1,8 +1,8 @@
 # Chart input and installation review, 24 December 2026
 
-The Japan, Australia, harmonic and raster packs come from [run 51681524564](https://github.com/bareboat-necessities/bbn-charts-packs/actions/runs/51681524564). The NOAA and world packs come from [run 51670864513](https://github.com/bareboat-necessities/bbn-charts-packs/actions/runs/51670864513). All use the pinned generator `c144b4939d9a01107b6d8c2339e0c884022b39c8`. Upstream is rebuilding the Europe catalogue. Its packs will be reviewed here after that. The [previous version](https://github.com/bareboat-necessities/bbn-charts-packs/blob/ccf206f7a5785c20aab150a7310344cebad295c5/docs/results/chart-union-1038.md) of this page covers the European packs that are public now. The report archives matched their GitHub digests. The NOAA packs use the stored NOAA release, whose files were compared with the NOAA chart list before use.
+The European, harmonic and raster packs come from [run 51708325184](https://github.com/bareboat-necessities/bbn-charts-packs/actions/runs/51708325184). The Japan and Australia packs come from [run 51681524564](https://github.com/bareboat-necessities/bbn-charts-packs/actions/runs/51681524564). The NOAA and world packs come from [run 51670864513](https://github.com/bareboat-necessities/bbn-charts-packs/actions/runs/51670864513). All use the pinned generator `c144b4939d9a01107b6d8c2339e0c884022b39c8`. The report archives matched their GitHub digests. The NOAA packs use the stored NOAA release, whose files were compared with the NOAA chart list before use.
 
-The native union audit compared 33,320 regional references with 31,612 distinct chart IDs. The installed counts match all four upstream inventories and shared revisions agree. See the [audit](chart-union-1038.json) for the regional assignments. The NOAA, Japan and Australia catalogues were downloaded again and matched these inputs. The audited Europe catalogue has since been replaced.
+The native union audit compared 33,320 regional references with 31,612 distinct chart IDs. The installed counts match all four upstream inventories and shared revisions agree. See the [audit](chart-union-1038.json) for the regional assignments. The NOAA catalogues and the three OSEA catalogues were downloaded again and matched these inputs.
 
 | Source | Catalogue SHA-256 |
 | --- | --- |
@@ -10,9 +10,9 @@ The native union audit compared 33,320 regional references with 31,612 distinct 
 | NOAA ENC active list | `c14c611e4f3a2791071fa46bd71b4aa1c3cdcf5f4759ad90f698901fce8e94eb` |
 | OSEA Japan | `cca34205382fddef80ba24c7930f18d4bb5a66c50e67fcce270bda51614afbce` |
 | OSEA Australia | `5eaa218caa1bfeaaa2d797cb3f9903fb6d67561ccff73803ae5755051366c89a` |
-| OSEA Europe | `a421ebebc58fc131f384411bd735ff7ec3cfa39fdffd23ad49316b5313e0f20d` |
+| OSEA Europe | `ffd0c7f5ef7efdee1c501836795ee35771252deb6d7a0d27db0e3e2fe0784260` |
 
-Byte counts can vary between builds. All 75 local and installed image pairs matched. The PNG hashes of all pairs were recomputed. All prepared and installed inventories matched.
+Byte counts can vary between builds. All 140 local and installed image pairs matched. The PNG hashes of all pairs were recomputed. All prepared and installed inventories matched. Each European region totals less than 2,000,000,000 compressed bytes across all volumes. The [size check](regional-terrain-staging.md#european-aggregate-size-check) explains the borders.
 
 | ID | References | Download bytes | Installed bytes | Image pairs | Input SHA-256 |
 | --- | ---: | ---: | ---: | ---: | --- |
@@ -25,6 +25,14 @@ Byte counts can vary between builds. All 75 local and installed image pairs matc
 | osea-australia-east | 1490 | 731269938 | 1063801543 | 10 | 6b0089f8dbaf29f9731e4704cec827456525b6a143940469f4234ecd74e9b446 |
 | osea-australia-other | 261 | 174290878 | 258613924 | 5 | 35ff67ea5559ed34adbf5a6c21eb3bed53c7e981e5e77ea818aee9aa21f2f56e |
 | osea-australia-west | 1908 | 734723330 | 1147945867 | 5 | 30b17fce19184f820bd9ebab12e00e3e7c042e0460f133f0c7e02468e7bef296 |
+| osea-europe-britain | 3583 | 1924617296 | 2893857995 | 5 | 470022e6eba30031642afda4d0286f9fc3c97abefac4b87bbdbe8a8b5b41aaca |
+| osea-europe-finland | 1872 | 1863456161 | 2580672961 | 10 | 4ad647811ca7d0edafde248fde72e099075f24693b2c3119d898dbdebcf36e71 |
+| osea-europe-north-sea | 444 | 1845567681 | 2667648919 | 5 | af4ac5a13e0777b6984dbf698d7b37647e16c7dc2caa74f2e53cfe7d74fc09db |
+| osea-europe-norway | 1171 | 1599581800 | 2242072607 | 10 | 5f9e0b0410961d9fd644557e8136cd72d504f1f5d6730fe4fcf1fa5afb7721cf |
+| osea-europe-norway-north | 3455 | 1864391197 | 2584938702 | 10 | b5f153bc7158138f870aed9663ac73585ead695a6c84774d40dad3373e383c62 |
+| osea-europe-southeast | 2497 | 1537672489 | 2135991691 | 15 | 30c9666b09a6266b68abfc8d605bf83f5a4dd6c3f5119141e0801128b1711745 |
+| osea-europe-southwest | 5702 | 1875396165 | 2633812465 | 5 | 6d08df4218f331704fb269e8b7b010ee1253d7ae515c0fd3bc3ef521cc3990ef |
+| osea-europe-straits | 1369 | 1853570868 | 2599451765 | 5 | 382ffc0e58e3fbf9453007d59afc4cd2cb4eb01f5835c73852342f08b8a6dd32 |
 | osea-japan | 1633 | 1178059521 | 1711128692 | 10 | a0813cfc5bf5af111a428bf7e3aab6ccd5eb27e67ea3b570a1937245fe55fa4c |
 
 ## Other packs
@@ -44,6 +52,6 @@ Byte counts can vary between builds. All 75 local and installed image pairs matc
 
 ## Conditions
 
-The [depth source review](depth-sources-76.md) covers the new Japan, Australia and Europe inputs and binds the Japan and Australia catalogue digests above. Retain the ODbL notices and the credits for all depth inputs. The NOAA agreement digests are unchanged. Preserve the full NOAA agreement, origin and modification disclosure. All embedded notice digests matched the repository files. See [source conditions](../redistribution.md). This review does not cover regional terrain, which requires separate evidence.
+The [depth source review](depth-sources-76.md) covers the new Japan, Australia and Europe inputs and binds the three OSEA catalogue digests above. Retain the ODbL notices and the credits for all depth inputs. The NOAA agreement digests are unchanged. Preserve the full NOAA agreement, origin and modification disclosure. All embedded notice digests matched the repository files. See [source conditions](../redistribution.md). This review does not cover regional terrain, which requires separate evidence.
 
 Unofficial evaluation data. Not for navigation.
