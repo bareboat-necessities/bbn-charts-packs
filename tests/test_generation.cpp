@@ -451,6 +451,22 @@ int main(int argc,char** argv) {
             check(std::stoull(line.substr(line.find(" rss_kib=")+9)) < resident.size()/1024,
                   "Timed child inherited generator memory");
         }
+        {
+            const auto index = fs::path(work) / "routing.sqlite";
+            sqlite3* db = nullptr;
+            check(sqlite3_open(index.c_str(), &db) == SQLITE_OK, "Open routing test database");
+            auto run = [&](const char* sql) {
+                check(sqlite3_exec(db, sql, nullptr, nullptr, nullptr) == SQLITE_OK, "Write routing fixture");
+            };
+            run("CREATE TABLE outlines_v1(key TEXT)");
+            check(!routingMetrics(index).contains("routing_mesh_schema"), "Invented mesh for legacy index");
+            run("CREATE TABLE mesh_v1(portals BLOB,checksum INTEGER);INSERT INTO mesh_v1 VALUES(zeroblob(48),1)");
+            auto metrics = routingMetrics(index);
+            check(metrics.at("routing_triangles")==2 && metrics.at("routing_mesh_bytes")==48, "Wrong mesh metrics");
+            run("UPDATE mesh_v1 SET portals=zeroblob(23)");
+            reject([&] { routingMetrics(index); });
+            sqlite3_close(db);
+        }
         installedUnion(work);
         assets(work);
         inventory(work);
