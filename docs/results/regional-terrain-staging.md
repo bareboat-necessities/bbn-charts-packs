@@ -17,7 +17,16 @@ This review covers 16 of the 18 packs in [run 52143094918](https://github.com/ba
 
 Together the 16 regions contain 7,425,872 tile references including 5,537,091 at zoom 12, counting overlaps. Their 17 volumes total 9,987,168,761 bytes compressed and 14,682,041,608 bytes installed.
 
-`osea-europe-britain-3d` and `osea-europe-norway-3d` are not approved here. The run built them with the old border at 59.5° N. They need a new build with the border at 57.5° N. Until then the public packs keep the old border. No relief is missing in the meantime, because the public Britain 3D pack still covers all of Scotland.
+### Britain and Norway
+
+The run above built `osea-europe-britain-3d` and `osea-europe-norway-3d` with the old border at 59.5° N. Those drafts are not approved. [Run 52164145849](https://github.com/bareboat-necessities/bbn-charts-packs/actions/runs/52164145849) built both again with the border at 57.5° N. They passed the same checks, except that the masks and installed reports are new.
+
+| ID | Tiles | Zoom 12 | Download bytes | Before | Installed bytes |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| osea-europe-britain-3d | 182,076 | 135,473 | 272053225 | 282312317 | 388072882 |
+| osea-europe-norway-3d | 55,794 | 41,023 | 76384678 | 65771949 | 111213824 |
+
+Together both packs cover the same 175,640 zoom 12 tiles as before. A comparison of the tile sets found none lost and none added. The two packs must be published together, because each one covers only its side of the new border. The elevation sources have not changed.
 
 ## Version 2 review, December 25, 2026
 

@@ -37,7 +37,7 @@ chartplotter --offline
 chartplotter --update-packs
 ```
 
-**Scotland.** Scotland north of 57.5 degrees north, with Orkney, Lewis, Harris and the Moray Firth, moves from `osea-europe-britain` to `osea-europe-norway`. An installed Britain pack keeps its area until you update it. Download the Norway pack before you update. The 3D packs follow in a later update. Until then `osea-europe-britain-3d` covers all of Scotland, so keep it installed.
+**Scotland.** Scotland north of 57.5 degrees north, with Orkney, Lewis, Harris and the Moray Firth, moves from `osea-europe-britain` to `osea-europe-norway`. An installed Britain pack keeps its area until you update it. The 3D packs move the same area. Download the Norway pack with its 3D pack before you update:
 
 ```sh
 chartplotter --download-pack osea-europe-norway --with-3d
