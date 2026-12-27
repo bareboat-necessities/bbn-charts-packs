@@ -114,7 +114,7 @@ cmake -S . -B native -G Ninja -DCMAKE_BUILD_TYPE=Release
 cmake --build native -j "$(nproc)"
 ctest --test-dir native -j "$(nproc)" --output-on-failure
 native/bbn-pack jobs region:japan
-native/bbn-pack build --binary bin/chartplotter --id osea-japan --incremental
+native/bbn-pack build --binary bin/chartplotter --id osea-japan --incremental --routing
 ```
 
 Keep a separate empty output directory for each attempt. Set `--output` and `--report` to change the defaults of `dist` and `report`. The isolated temporary cache is removed when the build exits. All public generation must run in GitHub Actions. Never publish a rehearsal build or a user's cache.

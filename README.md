@@ -66,8 +66,10 @@ native/bbn-pack benchmark /path/to/closed/cache --level 9
 
 Set `BBN_READER` to the absolute path of the chartplotter executable before running CTest to include interrupted update, corruption, relocation and removal tests.
 
-## Optional routing outlines
+## Routing outlines
 
-After pinning a Chartplotter generator with the routing commands, set the Actions variable `BBN_ROUTING_INDEX=true` or add `--routing` to `bbn-pack build`. Leave the variable unset with older pins. This adds vessel-independent search outlines to vector packs. The Linux generator scans the prepared feature store offline and verifies checksums before packaging. See the routing and routing-verify timing logs and routing_bytes in the metrics report. Changing the option changes the vector input digest. Standard pack checksums, volume limits, activation and attribution still apply.
+Chart packs built by the workflow include `routing.sqlite`. It holds simplified chart geometry that speeds up route search in Chartplotter and does not depend on the vessel. It does not contain a precomputed navigation graph, and Chartplotter always checks a route against the full chart data. Readers from before this component ignore the file. Packs without it still work, because Chartplotter can prepare the outlines itself.
 
-The optional routing.sqlite contains simplified geometry keyed by source fingerprint and geometry hash. Readers use the original feature databases to validate routes. Earlier packs continue to support local outline generation. This component does not contain a precomputed navigation graph.
+The generator prepares the outlines offline after the charts and verifies every checksum before packaging. The reports contain the `routing` and `routing-verify` times and `routing_bytes`. The manifest carries `routing_outline_schema`.
+
+Set the Actions variable `BBN_ROUTING_INDEX=false` to build without outlines. For a local build, add `--routing` to `bbn-pack build` to include them. Either choice changes the input digest of the chart packs, so they need a new review.

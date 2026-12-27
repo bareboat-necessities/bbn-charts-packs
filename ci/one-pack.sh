@@ -20,7 +20,7 @@ fi
 # User and system time of this shell, then of the build. Batch planning needs
 # CPU use as well as wall time to decide how many packs can share a runner.
 times > report/cpu.time
-if [[ -s report/unchanged && ${#mode[@]} == 1 ]]; then exit 0; fi
+if [[ -s report/unchanged && ${mode[0]:-} == --incremental ]]; then exit 0; fi
 test -s "report/$id.manifest.json"
 cmp "report/$id.manifest.json" "dist/$id.manifest.json"
 # The native round trip exercises acceptance. Test the two denial paths

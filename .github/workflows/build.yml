@@ -381,7 +381,8 @@ jobs:
         shell: bash
         env:
           REBUILD: ${{ inputs.rebuild }}
-          BBN_ROUTING_INDEX: ${{ vars.BBN_ROUTING_INDEX }}
+          # Chart packs carry routing outlines unless the variable says false.
+          BBN_ROUTING_INDEX: ${{ vars.BBN_ROUTING_INDEX || 'true' }}
           PUBLISH: ${{ github.job == 'build' && needs.plan.outputs.publish || 'false' }}
           # Only regional trial jobs on main can save private drafts.
           STAGED_PACKS: ${{ join(fromJSON(needs.plan.outputs.staged), ' ') }}
