@@ -22238,8 +22238,8 @@
         ]
       },
       "osea-europe-britain": {
-        "review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/main/docs/results/chart-union-130.md",
-        "input_sha256": "44aca2f2ef51ffe75dafdec8cb506f5792b7e70a3f0baf98298b68d6acdf0885",
+        "review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/main/docs/results/chart-union-133.md",
+        "input_sha256": "0fdfef6570d6dd8c9c38317ef188daa7d79a629bfd1804eb3a4ba4bfa0dbd536",
         "sources": {
           "europe": {
             "generation": "b2c11a77409cd616842f444b7fe92cf18f6b18dbb38eb08124385f18eb10546e",
@@ -22340,8 +22340,8 @@
         ]
       },
       "osea-europe-norway": {
-        "review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/main/docs/results/chart-union-130.md",
-        "input_sha256": "be344c85b769c842da1c03ce7b5a550b79bd44f4bdf0496f716a6859757e26a4",
+        "review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/main/docs/results/chart-union-133.md",
+        "input_sha256": "fead480364f52fb8bd34107c1fe50b1a7b9506aa9187ef2a8bf74c3eb1674ad5",
         "sources": {
           "europe": {
             "generation": "b2c11a77409cd616842f444b7fe92cf18f6b18dbb38eb08124385f18eb10546e",

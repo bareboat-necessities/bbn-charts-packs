@@ -12,17 +12,18 @@ using Names = std::vector<std::string>;
 
 namespace {
 // Wall seconds of a pack running alone and its CPU seconds, averaged over the
-// complete rebuilds of December 24. Britain exceeds 2 GB at first and spends
-// most of its time in a second, slower compression. Straits, Finland and both
-// Norway packs are estimates since their borders moved.
+// complete rebuilds of December 24. Straits, Finland and Norway North are
+// estimates since their borders moved. Britain and Norway use the CPU time of
+// December 27 with their current border. A European pack that exceeds 2 GB at
+// first takes about 10 minutes longer for a second, slower compression.
 // Unknown IDs remain schedulable.
 struct Cost { int wall, cpu; };
 Cost cost(const std::string& id) {
     static const std::map<std::string,Cost> measured{
         {"noaa-east",{310,810}},{"noaa-north",{245,600}},{"noaa-lakes-rivers",{200,490}},
         {"noaa-gulf",{150,385}},{"noaa-west",{110,280}},{"noaa-pacific",{65,170}},
-        {"osea-europe-norway",{330,560}},{"osea-europe-norway-north",{330,450}},
-        {"osea-europe-britain",{900,1930}},{"osea-europe-straits",{330,420}},
+        {"osea-europe-norway",{330,650}},{"osea-europe-norway-north",{330,450}},
+        {"osea-europe-britain",{330,670}},{"osea-europe-straits",{330,420}},
         {"osea-europe-finland",{330,420}},{"osea-europe-southwest",{270,390}},
         {"osea-europe-north-sea",{310,385}},{"osea-europe-southeast",{235,345}},
         {"osea-japan",{225,270}},{"osea-australia-west",{185,215}},

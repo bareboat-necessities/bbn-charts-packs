@@ -17,7 +17,7 @@ cd "$work"
 [[ $(grep -o '"lanes":4,"name":"charts-[1-3]"' plan | wc -l) == 3 ]]
 [[ $(grep -o '"lanes":1,"name":"terrain-[0-9]*"' plan | wc -l) == 6 ]]
 [[ $(grep -o '"fixtures":true' plan | wc -l) == 1 ]]
-[[ $(cat plan) == '[{"lanes":4,"name":"charts-1","packs":["osea-europe-britain",'* ]]
+[[ $(cat plan) == '[{"lanes":4,"name":"charts-1","packs":["world-3d",'* ]]
 [[ $(cat plan) == *'"fixtures":true,"lanes":4,'* ]]
 # The two longest regions have a runner each. Shorter ones share a runner only
 # when they still end well before it.
