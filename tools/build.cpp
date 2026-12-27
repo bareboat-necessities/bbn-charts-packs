@@ -58,7 +58,7 @@ struct Scratch {
 struct Options {
     std::string id;
     fs::path binary, output = "dist", report = "report";
-    bool incremental = false;
+    bool incremental = false, routing = false;
 };
 
 struct Snapshot {
@@ -265,6 +265,11 @@ void assemble(const Options& opts, const fs::path& work, const Snapshot& data, J
         for (auto& count : counts) features += count.get();
         Json metrics = {{"download_seconds", elapsed}, {"source_bytes", bytes},
                         {"chart_count", actual.size()}, {"feature_count", features}};
+        if (opts.routing) {
+            timed(opts.report, "routing", {opts.binary, "--prepare-routing-cached", "--cache-dir", cache, "--offline"});
+            timed(opts.report, "routing-verify", {opts.binary, "--verify-routing", "--cache-dir", cache, "--offline"});
+            metrics["routing_bytes"] = fs::file_size(cache / "routing.sqlite");
+        }
         item.update(metrics);
         writeText(opts.report / "metrics.json", metrics.dump());
     }
@@ -275,6 +280,7 @@ void exportCache(const fs::path& cache, const fs::path& payload, const std::stri
     std::vector<std::string> paths;
     if (type == "vector") {
         paths = {"features.sqlite", "chart-inventory.sqlite", "dataset-generations"};
+        if (fs::is_regular_file(cache / "routing.sqlite")) paths.emplace_back("routing.sqlite");
         for (int i = 0; i < 4; ++i) paths.push_back("features.sqlite.part-" + std::to_string(i) + ".sqlite");
         for (auto name : {"noaa", "providers/openseamap"}) if (fs::exists(cache / name)) paths.emplace_back(name);
     } else if (type == "terrain") paths = {"normalized-terrain-v3/pack.sqlite3", "normalized-terrain-v3/runs.txt"};
@@ -360,6 +366,7 @@ void build(const Options& opts) {
                 fingerprints[file.path().lexically_relative(root()).generic_string()] = sha256(file.path());
         }
     }
+    if (opts.routing && item.at("type") == "vector") item["routing_outline_schema"] = 1;
     writeText(work / "source.json", Json::array({item, fingerprints}).dump());
     const auto digest = sha256(work / "source.json");
     item["input_sha256"] = digest;
@@ -491,6 +498,7 @@ int generate(int argc, char** argv) {
     for (int i = 2; i < argc; ++i) {
         std::string arg = argv[i];
         if (arg == "--incremental") opts.incremental = true;
+        else if (arg == "--routing") opts.routing = true;
         else if (++i == argc) throw std::invalid_argument("Missing argument for " + arg);
         else if (arg == "--id") opts.id = argv[i];
         else if (arg == "--binary") opts.binary = fs::absolute(argv[i]);

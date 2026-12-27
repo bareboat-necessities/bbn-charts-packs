@@ -115,7 +115,13 @@ void testCompressionRetry(const fs::path& base) {
                       "features.sqlite.part-1.sqlite","features.sqlite.part-2.sqlite","features.sqlite.part-3.sqlite"})
         station(cache / name);
     json meta{{"id","test-north"},{"type","vector"},{"collection","europe"}};
+    station(cache / "routing.sqlite");
+    const auto indexed = bbnpack::package(cache, meta, base/"indexed", 9);
+    expect(indexed.at("components").at("routing.sqlite") == fs::file_size(cache/"routing.sqlite"),
+           "Optional routing component missing from pack");
+    fs::remove(cache / "routing.sqlite");
     const auto original = bbnpack::package(cache, meta, base/"standard", 9);
+    expect(indexed.at("content_sha256") != original.at("content_sha256"), "Routing bytes outside content digest");
     const auto dense = bbnpack::package(cache, meta, base/"dense", 19);
     const auto size = original.at("compressed_size").get<std::uint64_t>();
     const auto out = base / "retry";
