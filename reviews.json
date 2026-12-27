@@ -22143,6 +22143,480 @@
         "gmrt-2026"
       ]
     },
-    "packs": {}
+    "packs": {
+      "brazil-raster": {
+        "review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/main/docs/results/chart-union-130.md",
+        "input_sha256": "ec94c79ff73cc3e854091539ecafafa24a1b073d3c68b172a9516a52383bec91",
+        "sources": {
+          "catalogues": [
+            "https://github.com/chartcatalogs/br_rnc_archive/releases/tag/2025-11-13"
+          ]
+        },
+        "source_ids": [
+          "brazil-instructions"
+        ]
+      },
+      "osea-australia-east": {
+        "review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/main/docs/results/chart-union-130.md",
+        "input_sha256": "34a5ff5cc6a6895e4fcbdd283fff7cd41c12214fbaa45d239709746b2b2adae3",
+        "sources": {
+          "australia": {
+            "generation": "2ef0ca3a359c85c9dcd18d2728d6fceebb52f62640c5a846f5ac3422c004741a",
+            "sha256": "ebfdf300d9092868b4016ff88fe6341cb550fb1b4e8d20c22b530a83ca49671b",
+            "url": "https://github.com/bareboat-necessities/osm-chart-tiles/releases/download/tiles-australia-catalog-v7/charts.json.zst"
+          }
+        },
+        "source_ids": [
+          "osm-odbl",
+          "osea-v7",
+          "portrayal",
+          "osmshp",
+          "ga-australia-2026",
+          "ga-perth-2026",
+          "gebco-2026",
+          "ausseabed-grids-2026",
+          "ga-darwin-2012",
+          "csiro-estuaries-2025",
+          "imas-eez-2026",
+          "nsw-oeh-2015",
+          "victoria-nearshore-2009",
+          "gmrt-2026"
+        ]
+      },
+      "osea-australia-other": {
+        "review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/main/docs/results/chart-union-130.md",
+        "input_sha256": "1f6e6f82559f5732fba6ab2545c0270d864120f751a6483e74fac34f0fea0563",
+        "sources": {
+          "australia": {
+            "generation": "2ef0ca3a359c85c9dcd18d2728d6fceebb52f62640c5a846f5ac3422c004741a",
+            "sha256": "ebfdf300d9092868b4016ff88fe6341cb550fb1b4e8d20c22b530a83ca49671b",
+            "url": "https://github.com/bareboat-necessities/osm-chart-tiles/releases/download/tiles-australia-catalog-v7/charts.json.zst"
+          }
+        },
+        "source_ids": [
+          "osm-odbl",
+          "osea-v7",
+          "portrayal",
+          "osmshp",
+          "ga-australia-2026",
+          "ga-perth-2026",
+          "gebco-2026",
+          "ausseabed-grids-2026",
+          "ga-darwin-2012",
+          "csiro-estuaries-2025",
+          "imas-eez-2026",
+          "nsw-oeh-2015",
+          "victoria-nearshore-2009",
+          "gmrt-2026"
+        ]
+      },
+      "osea-australia-west": {
+        "review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/main/docs/results/chart-union-130.md",
+        "input_sha256": "5fc348fcec45383ecb780b202d9e8af4a7160345e858a781c459e1d1035e30f5",
+        "sources": {
+          "australia": {
+            "generation": "2ef0ca3a359c85c9dcd18d2728d6fceebb52f62640c5a846f5ac3422c004741a",
+            "sha256": "ebfdf300d9092868b4016ff88fe6341cb550fb1b4e8d20c22b530a83ca49671b",
+            "url": "https://github.com/bareboat-necessities/osm-chart-tiles/releases/download/tiles-australia-catalog-v7/charts.json.zst"
+          }
+        },
+        "source_ids": [
+          "osm-odbl",
+          "osea-v7",
+          "portrayal",
+          "osmshp",
+          "ga-australia-2026",
+          "ga-perth-2026",
+          "gebco-2026",
+          "ausseabed-grids-2026",
+          "ga-darwin-2012",
+          "csiro-estuaries-2025",
+          "imas-eez-2026",
+          "nsw-oeh-2015",
+          "victoria-nearshore-2009",
+          "gmrt-2026"
+        ]
+      },
+      "osea-europe-britain": {
+        "review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/main/docs/results/chart-union-130.md",
+        "input_sha256": "44aca2f2ef51ffe75dafdec8cb506f5792b7e70a3f0baf98298b68d6acdf0885",
+        "sources": {
+          "europe": {
+            "generation": "b2c11a77409cd616842f444b7fe92cf18f6b18dbb38eb08124385f18eb10546e",
+            "sha256": "fd2f3316289b453532aa65950899e04eba63df82e77f4b01a5df5da85b0a9490",
+            "url": "https://github.com/bareboat-necessities/osm-chart-tiles/releases/download/tiles-europe-catalog-v7/charts.json.zst"
+          }
+        },
+        "source_ids": [
+          "osm-odbl",
+          "osea-v7",
+          "portrayal",
+          "osmshp",
+          "pangaea-972152",
+          "pangaea-972153",
+          "no-kartverket-50m",
+          "fi-syke-2016",
+          "pangaea-938628",
+          "es-socib-2026",
+          "emodnet-dtm-2024",
+          "gebco-2026",
+          "nl-rws-grids",
+          "bsh-terrain-2026",
+          "baw-trave-2023",
+          "trilawatt-2021",
+          "emodnet-hr-2026",
+          "shom-coastal-2026",
+          "infomar-2026",
+          "jncc-bassurelle-2013",
+          "gmrt-2026"
+        ]
+      },
+      "osea-europe-finland": {
+        "review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/main/docs/results/chart-union-130.md",
+        "input_sha256": "e8692d622e867ecf5449ea31205e0f61e618d58cdcd573c81d19a57aef18d2c2",
+        "sources": {
+          "europe": {
+            "generation": "b2c11a77409cd616842f444b7fe92cf18f6b18dbb38eb08124385f18eb10546e",
+            "sha256": "fd2f3316289b453532aa65950899e04eba63df82e77f4b01a5df5da85b0a9490",
+            "url": "https://github.com/bareboat-necessities/osm-chart-tiles/releases/download/tiles-europe-catalog-v7/charts.json.zst"
+          }
+        },
+        "source_ids": [
+          "osm-odbl",
+          "osea-v7",
+          "portrayal",
+          "osmshp",
+          "pangaea-972152",
+          "pangaea-972153",
+          "no-kartverket-50m",
+          "fi-syke-2016",
+          "pangaea-938628",
+          "es-socib-2026",
+          "emodnet-dtm-2024",
+          "gebco-2026",
+          "nl-rws-grids",
+          "bsh-terrain-2026",
+          "baw-trave-2023",
+          "trilawatt-2021",
+          "emodnet-hr-2026",
+          "shom-coastal-2026",
+          "infomar-2026",
+          "jncc-bassurelle-2013",
+          "gmrt-2026"
+        ]
+      },
+      "osea-europe-north-sea": {
+        "review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/main/docs/results/chart-union-130.md",
+        "input_sha256": "5d1f62bd44ed9158df6ad244fbd3ed0bf429b68cdc6e292c7ae0593ca1aecd7a",
+        "sources": {
+          "europe": {
+            "generation": "b2c11a77409cd616842f444b7fe92cf18f6b18dbb38eb08124385f18eb10546e",
+            "sha256": "fd2f3316289b453532aa65950899e04eba63df82e77f4b01a5df5da85b0a9490",
+            "url": "https://github.com/bareboat-necessities/osm-chart-tiles/releases/download/tiles-europe-catalog-v7/charts.json.zst"
+          }
+        },
+        "source_ids": [
+          "osm-odbl",
+          "osea-v7",
+          "portrayal",
+          "osmshp",
+          "pangaea-972152",
+          "pangaea-972153",
+          "no-kartverket-50m",
+          "fi-syke-2016",
+          "pangaea-938628",
+          "es-socib-2026",
+          "emodnet-dtm-2024",
+          "gebco-2026",
+          "nl-rws-grids",
+          "bsh-terrain-2026",
+          "baw-trave-2023",
+          "trilawatt-2021",
+          "emodnet-hr-2026",
+          "shom-coastal-2026",
+          "infomar-2026",
+          "jncc-bassurelle-2013",
+          "gmrt-2026"
+        ]
+      },
+      "osea-europe-norway": {
+        "review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/main/docs/results/chart-union-130.md",
+        "input_sha256": "be344c85b769c842da1c03ce7b5a550b79bd44f4bdf0496f716a6859757e26a4",
+        "sources": {
+          "europe": {
+            "generation": "b2c11a77409cd616842f444b7fe92cf18f6b18dbb38eb08124385f18eb10546e",
+            "sha256": "fd2f3316289b453532aa65950899e04eba63df82e77f4b01a5df5da85b0a9490",
+            "url": "https://github.com/bareboat-necessities/osm-chart-tiles/releases/download/tiles-europe-catalog-v7/charts.json.zst"
+          }
+        },
+        "source_ids": [
+          "osm-odbl",
+          "osea-v7",
+          "portrayal",
+          "osmshp",
+          "pangaea-972152",
+          "pangaea-972153",
+          "no-kartverket-50m",
+          "fi-syke-2016",
+          "pangaea-938628",
+          "es-socib-2026",
+          "emodnet-dtm-2024",
+          "gebco-2026",
+          "nl-rws-grids",
+          "bsh-terrain-2026",
+          "baw-trave-2023",
+          "trilawatt-2021",
+          "emodnet-hr-2026",
+          "shom-coastal-2026",
+          "infomar-2026",
+          "jncc-bassurelle-2013",
+          "gmrt-2026"
+        ]
+      },
+      "osea-europe-norway-north": {
+        "review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/main/docs/results/chart-union-130.md",
+        "input_sha256": "0d815e751a03064ef1dc5a3d475a6183abff310dc78c4709357dcda7cee89aff",
+        "sources": {
+          "europe": {
+            "generation": "b2c11a77409cd616842f444b7fe92cf18f6b18dbb38eb08124385f18eb10546e",
+            "sha256": "fd2f3316289b453532aa65950899e04eba63df82e77f4b01a5df5da85b0a9490",
+            "url": "https://github.com/bareboat-necessities/osm-chart-tiles/releases/download/tiles-europe-catalog-v7/charts.json.zst"
+          }
+        },
+        "source_ids": [
+          "osm-odbl",
+          "osea-v7",
+          "portrayal",
+          "osmshp",
+          "pangaea-972152",
+          "pangaea-972153",
+          "no-kartverket-50m",
+          "fi-syke-2016",
+          "pangaea-938628",
+          "es-socib-2026",
+          "emodnet-dtm-2024",
+          "gebco-2026",
+          "nl-rws-grids",
+          "bsh-terrain-2026",
+          "baw-trave-2023",
+          "trilawatt-2021",
+          "emodnet-hr-2026",
+          "shom-coastal-2026",
+          "infomar-2026",
+          "jncc-bassurelle-2013",
+          "gmrt-2026"
+        ]
+      },
+      "osea-europe-southeast": {
+        "review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/main/docs/results/chart-union-130.md",
+        "input_sha256": "bf704a4f451616d9cd9db195d7dd2e9a090d6e8484c0e03f969bbb6279dc16e2",
+        "sources": {
+          "europe": {
+            "generation": "b2c11a77409cd616842f444b7fe92cf18f6b18dbb38eb08124385f18eb10546e",
+            "sha256": "fd2f3316289b453532aa65950899e04eba63df82e77f4b01a5df5da85b0a9490",
+            "url": "https://github.com/bareboat-necessities/osm-chart-tiles/releases/download/tiles-europe-catalog-v7/charts.json.zst"
+          }
+        },
+        "source_ids": [
+          "osm-odbl",
+          "osea-v7",
+          "portrayal",
+          "osmshp",
+          "pangaea-972152",
+          "pangaea-972153",
+          "no-kartverket-50m",
+          "fi-syke-2016",
+          "pangaea-938628",
+          "es-socib-2026",
+          "emodnet-dtm-2024",
+          "gebco-2026",
+          "nl-rws-grids",
+          "bsh-terrain-2026",
+          "baw-trave-2023",
+          "trilawatt-2021",
+          "emodnet-hr-2026",
+          "shom-coastal-2026",
+          "infomar-2026",
+          "jncc-bassurelle-2013",
+          "gmrt-2026"
+        ]
+      },
+      "osea-europe-southwest": {
+        "review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/main/docs/results/chart-union-130.md",
+        "input_sha256": "4bdf6447fb41c656141e745d901214a41b80ff77d946bcf19b9fcb0789ff527c",
+        "sources": {
+          "europe": {
+            "generation": "b2c11a77409cd616842f444b7fe92cf18f6b18dbb38eb08124385f18eb10546e",
+            "sha256": "fd2f3316289b453532aa65950899e04eba63df82e77f4b01a5df5da85b0a9490",
+            "url": "https://github.com/bareboat-necessities/osm-chart-tiles/releases/download/tiles-europe-catalog-v7/charts.json.zst"
+          }
+        },
+        "source_ids": [
+          "osm-odbl",
+          "osea-v7",
+          "portrayal",
+          "osmshp",
+          "pangaea-972152",
+          "pangaea-972153",
+          "no-kartverket-50m",
+          "fi-syke-2016",
+          "pangaea-938628",
+          "es-socib-2026",
+          "emodnet-dtm-2024",
+          "gebco-2026",
+          "nl-rws-grids",
+          "bsh-terrain-2026",
+          "baw-trave-2023",
+          "trilawatt-2021",
+          "emodnet-hr-2026",
+          "shom-coastal-2026",
+          "infomar-2026",
+          "jncc-bassurelle-2013",
+          "gmrt-2026"
+        ]
+      },
+      "osea-europe-straits": {
+        "review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/main/docs/results/chart-union-130.md",
+        "input_sha256": "c91a1269ce7e5f142c50e51b534dba60c6dcbd9a52c84d25fef768be2c006a45",
+        "sources": {
+          "europe": {
+            "generation": "b2c11a77409cd616842f444b7fe92cf18f6b18dbb38eb08124385f18eb10546e",
+            "sha256": "fd2f3316289b453532aa65950899e04eba63df82e77f4b01a5df5da85b0a9490",
+            "url": "https://github.com/bareboat-necessities/osm-chart-tiles/releases/download/tiles-europe-catalog-v7/charts.json.zst"
+          }
+        },
+        "source_ids": [
+          "osm-odbl",
+          "osea-v7",
+          "portrayal",
+          "osmshp",
+          "pangaea-972152",
+          "pangaea-972153",
+          "no-kartverket-50m",
+          "fi-syke-2016",
+          "pangaea-938628",
+          "es-socib-2026",
+          "emodnet-dtm-2024",
+          "gebco-2026",
+          "nl-rws-grids",
+          "bsh-terrain-2026",
+          "baw-trave-2023",
+          "trilawatt-2021",
+          "emodnet-hr-2026",
+          "shom-coastal-2026",
+          "infomar-2026",
+          "jncc-bassurelle-2013",
+          "gmrt-2026"
+        ]
+      },
+      "osea-japan": {
+        "review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/main/docs/results/chart-union-130.md",
+        "input_sha256": "fff443ea651607412e7322d15d4833af3b868681ae3400eee4fc44340722d43e",
+        "sources": {
+          "japan": {
+            "generation": "d64552cfe69f60e108f98eadd7ac025358e8a21e1738c618cf76f8f69be6f84d",
+            "sha256": "1cfee870040d0f58b7533baaeb3fc2b3d914ac6549df0e2d716b8695b51097e6",
+            "url": "https://github.com/bareboat-necessities/osm-chart-tiles/releases/download/tiles-japan-catalog-v7/charts.json.zst"
+          }
+        },
+        "source_ids": [
+          "osm-odbl",
+          "osea-v7",
+          "portrayal",
+          "osmshp",
+          "nied-gttm-2020",
+          "gebco-2026",
+          "gmrt-2026"
+        ]
+      },
+      "peru-raster": {
+        "review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/main/docs/results/chart-union-130.md",
+        "input_sha256": "ddc517829a4d7b4e4146e8542f8b4ab5d4520fc89e4f370c065fb93f1655c919",
+        "sources": {
+          "catalogues": [
+            "https://www.dhn.mil.pe/portal/cartas-raster",
+            "https://www.dhn.mil.pe/sehinav/index.php?seccion=carta_bsb"
+          ],
+          "page_0": "b4c7c29e14185e912ba2c43355b857c9439cc81f1a46c9e448178d2c33725138",
+          "page_1": "4137e232b2b92bffb91fa707a8947bfc0362f7e4abf46f3c6e7d44e4bde69c43"
+        },
+        "source_ids": [
+          "peru-instructions"
+        ]
+      },
+      "tides-currents": {
+        "review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/main/docs/results/chart-union-130.md",
+        "input_sha256": "3be418c00bc56455f2c5783fdaad57750665841738d5d77806d8f543c8973929",
+        "sources": {
+          "xtide": {
+            "sha256": "7639d4bb8311a66d75e1de45c69c908c46b26b24c6a305c0050b6cc16933f980",
+            "tcd_sha256": "33f97cb73ac25a0fec273950c0b85ff55ddbe7edf4448e80ea8d5b3d59b0aeb1",
+            "url": "https://flaterco.com/files/xtide/harmonics-dwf-20251228-free.tar.xz"
+          }
+        },
+        "source_ids": [
+          "xtide"
+        ]
+      },
+      "world-3d": {
+        "review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/main/docs/results/chart-union-130.md",
+        "input_sha256": "4a9d3d4dd03ae7b6629bbe4f9de2eddeb429a66e31ca73cd108ff1d21074dae6",
+        "sources": {
+          "maximum_zoom": 9,
+          "refresh_week": "2026-W52",
+          "world_grid": "GEBCO_2026"
+        },
+        "source_ids": [
+          "gebco-2026"
+        ],
+        "terrain_sources": [
+          [
+            "GEBCO",
+            "2026",
+            "Approximate mean sea level"
+          ]
+        ]
+      },
+      "world-shapes": {
+        "review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/main/docs/results/chart-union-130.md",
+        "input_sha256": "91869cfa619a9829f8c35307b88f73c985bf9ee909b92bd5cae6c2b62fe06a74",
+        "sources": {
+          "shapes": {
+            "sha256": "0119302102ff115f239371dd155f2dd7103e2d62c01cede74ca3d024a9311266",
+            "url": "https://raw.githubusercontent.com/chartcatalogs/catalogs/master/OSMSHP_Catalog.xml"
+          }
+        },
+        "source_ids": [
+          "osm-odbl",
+          "osmshp"
+        ],
+        "basemap_sources": {
+          "full": {
+            "fingerprint": "1214e4d844eda7fc93ae428fe57a5d5e818078ec924ad37a74638aa8654d2816",
+            "version": "2024.4"
+          },
+          "high": {
+            "fingerprint": "b4701ee4b62343c62d890e0c557c198ec9bcb60dc4c180f84677df0f1e4d4b64",
+            "version": "2024.4"
+          },
+          "low": {
+            "fingerprint": "00e2d30c50e72170872c38ae19f2b66cbe7e83df54ff057cbba82dc761d153bd",
+            "version": "2024.4"
+          },
+          "medium": {
+            "fingerprint": "e84e60b1e401df05ce65ea978548668818687ed3ffea89a4f670fcf9283a657b",
+            "version": "2024.4"
+          }
+        }
+      }
+    },
+    "platform_reports": {
+      "windows-amd64": "https://github.com/bareboat-necessities/bbn-chartplotter/actions/runs/52138065166/job/161224205988",
+      "linux-arm64": "https://github.com/bareboat-necessities/bbn-chartplotter/actions/runs/52138065166/job/161224206001",
+      "windows-arm64": "https://github.com/bareboat-necessities/bbn-chartplotter/actions/runs/52138065166/job/161224205993",
+      "linux-amd64": "https://github.com/bareboat-necessities/bbn-chartplotter/actions/runs/52138065166/job/161224273166"
+    },
+    "reference_sha256": "0359e52d4fa8557f222b059a191b47aad46c99d0fb567a980aed3b1f4dcad11a",
+    "reference_manifest_list_sha256": "a3531662d82f0218822c8ca5a97f63c65b400e3b0749222b0bc7ec7c2b25c0a2"
   }
 }
