@@ -1,6 +1,23 @@
 # Regional terrain validation and publication
 
-The production generator pins Chartplotter [merge #290](https://github.com/bareboat-necessities/bbn-chartplotter/pull/290) at `7c40052dd95924d8c87b074a52e1906b511ddac7`. The jobs below use OSEA 7 and pack format 2. Earlier drafts are ineligible for this release.
+The production generator pins Chartplotter at `8dfd3df207e27dbd1deef222a8e935fa4c2a4a84`. The jobs below use OSEA 7 and pack format 2.
+
+## Routing data review, December 27, 2026
+
+The 3D packs contain no routing data. They were rebuilt because the catalogue accepts one NOAA release at a time, and the [chart packs with routing data](chart-union-133.md) use a newer one. The [chart input review](chart-union-130.md#native-readers) records the reader evidence for this generator.
+
+This review covers 16 of the 18 packs in [run 52143094918](https://github.com/bareboat-necessities/bbn-charts-packs/actions/runs/52143094918). Their report archives were downloaded and matched the digests that GitHub reports. For each pack the review then checked the following.
+
+* The input digest equals a separate calculation from the stored NOAA release, the public catalogues and the repository files.
+* The definition equals the current region. The publisher's own check recalculated the zoom counts and the tile index digest from the mask.
+* The installed report equals the manifest and is byte-identical to the previous installed report. It describes the index and the source inventory, not the payload bytes.
+* Names, lengths and SHA-256 digests of the draft assets equal the manifest.
+* The embedded notices equal the repository files. The elevation providers have not changed.
+* The reader refused the packs with NOAA charts around them without the NOAA agreement.
+
+Together the 16 regions contain 7,425,872 tile references including 5,537,091 at zoom 12, counting overlaps. Their 17 volumes total 9,987,168,761 bytes compressed and 14,682,041,608 bytes installed.
+
+`osea-europe-britain-3d` and `osea-europe-norway-3d` are not approved here. The run built them with the old border at 59.5° N. They need a new build with the border at 57.5° N. Until then the public packs keep the old border. No relief is missing in the meantime, because the public Britain 3D pack still covers all of Scotland.
 
 ## Version 2 review, December 25, 2026
 

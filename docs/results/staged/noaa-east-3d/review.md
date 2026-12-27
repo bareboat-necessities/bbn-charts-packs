@@ -1,14 +1,14 @@
 # NOAA East regional terrain
 
-Reviewed on December 25, 2026 for the exact [manifest](noaa-east-3d.manifest.json) from [regional job 160315141930](https://github.com/bareboat-necessities/bbn-charts-packs/actions/runs/51853602363/job/160315141930). See the [version 2 catalogue](https://github.com/bareboat-necessities/bbn-charts-packs/releases/download/catalog-v2/catalog.json) for availability.
+Reviewed on December 27, 2026 for the exact [manifest](noaa-east-3d.manifest.json) from [regional job 161241491998](https://github.com/bareboat-necessities/bbn-charts-packs/actions/runs/52143094918/job/161241491998). See the [version 2 catalogue](https://github.com/bareboat-necessities/bbn-charts-packs/releases/download/catalog-v2/catalog.json) for availability.
 
 ## Coverage and installed data
 
 The zoom 0 through 12 mask contains 237,050 tiles, including 176,159 at zoom 12. All thirteen counts and the tile index digest matched a separate calculation from the mask. The mask equals the `noaa-east` chart coverage. The job's reader decoded all tiles offline. The [installed database report](installed.json) matches the manifest for all 39 source, edition and datum combinations, including blends. The [completion record](verified.txt) identifies this pack.
 
-The pinned exporter planned 185,187 distinct input requests from 20,488 windows. It completed that request set and verified 66179 registered regional inputs. Not all providers have coverage in every window. The installed tiles use GEBCO, NOAA Coastal Relief Models, Copernicus GLO-90 and Copernicus GLO-30 only. The pack contains elevations and notices only. Its build prepares no charts. The manifest names the chart collections around the region, here NOAA, and these source records equal those of the [reviewed chart packs](../../chart-union-1131.md).
+The pinned exporter planned 185,187 distinct input requests from 20,488 windows. It completed that request set and verified 66,179 registered regional inputs. Not all providers have coverage in every window. The installed tiles use GEBCO, NOAA Coastal Relief Models, Copernicus GLO-90 and Copernicus GLO-30 only. The pack contains elevations and notices only. Its build prepares no charts. The manifest names the chart collections around the region, here NOAA, and these source records equal those of the [reviewed chart packs](../../chart-union-130.md).
 
-The [version 2 review](../../regional-terrain-staging.md) describes the independent replay. The [installed report](installed.json) is byte-identical to the previous report for this mask. The new manifest and input digest bind the current generator, regional catalogues and notices.
+The [routing data review](../../regional-terrain-staging.md#routing-data-review-december-27-2026) describes the checks. The [installed report](installed.json) is byte-identical to the previous report for this mask. The new manifest and input digest bind the current generator, regional catalogues and notices.
 
 ## Source review
 
@@ -22,11 +22,11 @@ All embedded notice digests matched the repository files.
 
 ## Integrity and timing
 
-The [report archive](https://github.com/bareboat-necessities/bbn-charts-packs/actions/runs/51853602363/artifacts/17877514365) matched SHA-256 `33e522e5602043329df051db7961dfb2f8c37442109638255066d31f498eae59`. The generator checked local volumes before staging. The draft asset names, lengths and SHA-256 digests matched the report.
+The [report archive](https://github.com/bareboat-necessities/bbn-charts-packs/actions/runs/52143094918/artifacts/17995569184) matched SHA-256 `a3eff16211dad9827a0704b6597ab43b6acd6958220c978d43c7feacdee7ce16`. The generator checked local volumes before staging. The draft asset names, lengths and SHA-256 digests matched the report.
 
 | Asset | Bytes | SHA-256 |
 | --- | ---: | --- |
-| Manifest | 10627 | `635c098c46e5060d14a62a949859b838ff27c6686a20f137888710b6375b5d72` |
-| noaa-east-3d.bbnpak.001 | 392502046 | `5e71038ef6c298c73ef45d6a7f8281650dd2b0d832b96ea66c7e6a88796fedd7` |
+| Manifest | 10627 | `5501c217b0d94bc207d3152708ae191a42b37738744fb2de674b89aa2bf5acbb` |
+| noaa-east-3d.bbnpak.001 | 392510047 | `27d6f1983beaffa02643cb8a5dd6bcfceaf1d88ebb98e2305d8347bd129a5e94` |
 
-On hosted Linux amd64, acquisition took 154.26 seconds, input verification 74.64 seconds, composition 173.83 seconds and compression 4.63 seconds. Offline installation of 585746076 bytes took 2.32 seconds. Verification took 1.03 seconds and full offline decoding 5.01 seconds. Physical Raspberry Pi performance remains unmeasured.
+On hosted Linux amd64, acquisition took 971.33 seconds, input verification 90.16 seconds, composition 192.00 seconds and compression 5.45 seconds. Offline installation of 585803420 bytes took 4.27 seconds. Verification took 1.27 seconds and full offline decoding 5.35 seconds. Physical Raspberry Pi performance remains unmeasured.
