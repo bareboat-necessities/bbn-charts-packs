@@ -76,12 +76,59 @@ void sync(Json& rows, const Path& bbn) {
     }
 }
 
+using Point = std::array<double, 2>;
+using Ring = std::vector<Point>;
+
+// Cut a ring at a vertical (axis 0) or horizontal (axis 1) panel edge.
+Ring cut(const Ring& ring, int axis, double edge, bool below) {
+    Ring result;
+    auto inside = [&](const Point& p){ return below ? p[axis] <= edge : p[axis] >= edge; };
+    for (std::size_t i = 0; i < ring.size(); ++i) {
+        const auto& a = ring[(i + ring.size() - 1) % ring.size()];
+        const auto& b = ring[i];
+        if (inside(a) != inside(b)) {
+            Point p;
+            p[axis] = edge;
+            p[1-axis] = a[1-axis] + (b[1-axis]-a[1-axis]) * (edge-a[axis]) / (b[axis]-a[axis]);
+            result.push_back(p);
+        }
+        if (inside(b)) result.push_back(b);
+    }
+    return result;
+}
+
+// Clip the land here instead of using clipPath, which small SVG readers ignore.
+// Leave out details below half a pixel.
+template<class X, class Y>
+void drawLand(const Json& land, const X& x, const Y& y, const Point& low, const Point& high, std::ostream& out) {
+    out << "<path d='";
+    for (const auto& part : land.at("coordinates")) {
+        for (const auto& source : part) {
+            Ring ring;
+            for (const auto& p : source) {
+                const Point q{x(p.at(0)), y(p.at(1))};
+                if (ring.empty() || std::hypot(q[0]-ring.back()[0], q[1]-ring.back()[1]) >= 0.5) ring.push_back(q);
+            }
+            for (int axis : {0,1}) {
+                ring = cut(ring, axis, low[axis], false);
+                ring = cut(ring, axis, high[axis], true);
+            }
+            if (ring.size() < 3) continue;
+            out << 'M';
+            for (const auto& p : ring) out << std::round(p[0]*10)/10 << ',' << std::round(p[1]*10)/10 << ' ';
+            out << 'Z';
+        }
+    }
+    out << "' stroke='#162e40' stroke-width='0.6' fill='#162e40' fill-rule='evenodd' fill-opacity='0.2'/>\n";
+}
+
 void render(const Json& rows, std::ostream& svg) {
+    const auto land = Json::parse(std::ifstream(root()/"regions/land.json"));
     std::ostringstream out;
     constexpr std::array colors{"#14788b","#b65324","#585bac","#8b3582","#59811c","#235fab","#af3c71"};
     out << R"(<g font-family="sans-serif" font-size="16" fill="#162e40">
 <text x="24" y="36" font-weight="bold" font-size="22">BBN geographical selections</text>
-<text x="24" y="62">Longitude and latitude in degrees. Overlap includes shared charts. These outlines show selection areas only.</text>
+<text x="24" y="62">Longitude and latitude in degrees. Overlap includes shared charts. Coloured areas show selections. Grey areas show land.</text>
 )";
     const std::vector<std::set<std::string>> groups{{"noaa"},{"europe"},{"australia"},{"japan","peru","brazil"}};
     int top = 82;
@@ -133,6 +180,7 @@ void render(const Json& rows, std::ostream& svg) {
                 << "<rect x='628' y='" << line-14 << "' width='16' height='16' fill='" << color << "'/>\n"
                 << "<text x='656' y='" << line << "'>" << name << "</text>\n";
         }
+        drawLand(land, x, y, {x(west),y(north)}, {x(east),y(south)}, out);
         top += height + 11;
     }
     const int height = top + 6;
