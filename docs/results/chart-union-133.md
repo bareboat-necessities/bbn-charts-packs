@@ -23,7 +23,7 @@ Scotland between 57.5° N and 59.5° N moved from Britain to Norway. Both packs 
 
 ## NOAA
 
-The reader refused each pack without the NOAA agreement and with changed terms. The public packs before this review hold an older NOAA release and no routing data. Their approval goes together with the regional 3D packs of the same NOAA release.
+The reader refused each pack without the NOAA agreement and with changed terms. The public packs before this review hold an older NOAA release and no routing data. They are approved together with the [regional 3D packs](regional-terrain-staging.md#routing-data-review-december-27-2026) of the same NOAA release, because the catalogue accepts one release at a time.
 
 | ID | References | Download bytes | Public pack before | Installed bytes | Routing bytes | Image pairs | Input SHA-256 |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |

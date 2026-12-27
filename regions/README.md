@@ -204,8 +204,8 @@ On December 27 the routing data made the other European packs 10 to 19% larger. 
 then exceeded 2 GB at the normal compression level. The slower second attempt
 reached 1,952,381,851 bytes. Britain gave its strip between 57.5° N and 59.5° N
 to Norway, which was the smallest neighbour. The border follows the edge of the
-0.25° chart grid. `former.json` holds the previous definitions until all four
-packs are replaced.
+0.25° chart grid. `former.json` holds the previous definitions until neither
+`catalog.json` nor `previous.json` in the public catalogue uses them.
 
 The former North, Northwest and Africa/Middle East pilots predate the first
 public catalogue. Their sizes cannot be used as download sizes for these

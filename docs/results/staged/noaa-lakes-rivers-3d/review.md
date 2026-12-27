@@ -1,14 +1,14 @@
 # NOAA Lakes and Rivers regional terrain
 
-Reviewed on December 25, 2026 for the exact [manifest](noaa-lakes-rivers-3d.manifest.json) from [regional job 160315142025](https://github.com/bareboat-necessities/bbn-charts-packs/actions/runs/51853602363/job/160315142025). See the [version 2 catalogue](https://github.com/bareboat-necessities/bbn-charts-packs/releases/download/catalog-v2/catalog.json) for availability.
+Reviewed on December 27, 2026 for the exact [manifest](noaa-lakes-rivers-3d.manifest.json) from [regional job 161241491987](https://github.com/bareboat-necessities/bbn-charts-packs/actions/runs/52143094918/job/161241491987). See the [version 2 catalogue](https://github.com/bareboat-necessities/bbn-charts-packs/releases/download/catalog-v2/catalog.json) for availability.
 
 ## Coverage and installed data
 
 The zoom 0 through 12 mask contains 155,712 tiles, including 115,065 at zoom 12. All thirteen counts and the tile index digest matched a separate calculation from the mask. The mask equals the `noaa-lakes-rivers` chart coverage. The job's reader decoded all tiles offline. The [installed database report](installed.json) matches the manifest for all 32 source, edition and datum combinations, including blends. The [completion record](verified.txt) identifies this pack.
 
-The pinned exporter planned 164,897 distinct input requests from 17,728 windows. It completed that request set and verified 100592 registered regional inputs. Not all providers have coverage in every window. The installed tiles use GEBCO, NOAA Coastal Relief Models, Copernicus GLO-90 and Copernicus GLO-30 only. The pack contains elevations and notices only. Its build prepares no charts. The manifest names the chart collections around the region, here NOAA, and these source records equal those of the [reviewed chart packs](../../chart-union-1131.md).
+The pinned exporter planned 164,897 distinct input requests from 17,728 windows. It completed that request set and verified 100,592 registered regional inputs. Not all providers have coverage in every window. The installed tiles use GEBCO, NOAA Coastal Relief Models, Copernicus GLO-90 and Copernicus GLO-30 only. The pack contains elevations and notices only. Its build prepares no charts. The manifest names the chart collections around the region, here NOAA, and these source records equal those of the [reviewed chart packs](../../chart-union-130.md).
 
-The [version 2 review](../../regional-terrain-staging.md) describes the independent replay. The [installed report](installed.json) is byte-identical to the previous report for this mask. The new manifest and input digest bind the current generator, regional catalogues and notices.
+The [routing data review](../../regional-terrain-staging.md#routing-data-review-december-27-2026) describes the checks. The [installed report](installed.json) is byte-identical to the previous report for this mask. The new manifest and input digest bind the current generator, regional catalogues and notices.
 
 ## Source review
 
@@ -22,11 +22,11 @@ All embedded notice digests matched the repository files.
 
 ## Integrity and timing
 
-The [report archive](https://github.com/bareboat-necessities/bbn-charts-packs/actions/runs/51853602363/artifacts/17876513055) matched SHA-256 `bc5bdfc1535fe53874898e1058b2ab36f7ff963654720dd00dd04a0cb35245c3`. The generator checked local volumes before staging. The draft asset names, lengths and SHA-256 digests matched the report.
+The [report archive](https://github.com/bareboat-necessities/bbn-charts-packs/actions/runs/52143094918/artifacts/17994002171) matched SHA-256 `f0e41954d50bd496704cc4d3c3d44edd1c88629d4666bcf1dcd53323dab1f480`. The generator checked local volumes before staging. The draft asset names, lengths and SHA-256 digests matched the report.
 
 | Asset | Bytes | SHA-256 |
 | --- | ---: | --- |
-| Manifest | 10088 | `b8962c8384881f24951c2b625af896d281eb07471bf503f6fc345bca02f1c9fa` |
-| noaa-lakes-rivers-3d.bbnpak.001 | 234372918 | `990252481f09943ca7668fefe9362f495b8ca30dc6ad3715f9c76eaf33d0828c` |
+| Manifest | 10088 | `a8398dbcce10ad4e5ef0f7f75b42449d1c7100bea9f5383d680fa2074232bdad` |
+| noaa-lakes-rivers-3d.bbnpak.001 | 234373194 | `94af5e43ba44e7f0a0ba751bcf708793cddca79aa9ad6284c8fdca00c6ddce91` |
 
-On hosted Linux amd64, acquisition took 114.17 seconds, input verification 70.27 seconds, composition 142.99 seconds and compression 1.77 seconds. Offline installation of 331550489 bytes took 1.68 seconds. Verification took 0.48 seconds and full offline decoding 2.97 seconds. Physical Raspberry Pi performance remains unmeasured.
+On hosted Linux amd64, acquisition took 1178.84 seconds, input verification 136.84 seconds, composition 223.49 seconds and compression 2.76 seconds. Offline installation of 331550489 bytes took 2.49 seconds. Verification took 0.55 seconds and full offline decoding 2.69 seconds. Physical Raspberry Pi performance remains unmeasured.
