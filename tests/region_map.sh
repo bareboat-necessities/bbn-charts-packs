@@ -3,6 +3,8 @@ set -euo pipefail
 map=$1
 regions=$2
 "$map" --preview <"$regions/catalog.json" | cmp - "$regions/coverage.svg"
+# Every panel shows land, so that a region can be recognised.
+[[ $(grep -c "^<rect x='10' " "$regions/coverage.svg") == $(grep -c "fill-opacity='0.2'/>$" "$regions/coverage.svg") ]]
 
 # Append a synthetic ninth European vector and its terrain counterpart.
 # Neither the committed catalogue nor the checked-in SVG should be rewritten.

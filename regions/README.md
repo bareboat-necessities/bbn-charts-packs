@@ -2,11 +2,14 @@
 
 [Catalogue](catalog.json) · [Selection map](coverage.svg) · [Planner](../tools/coverage.cpp)
 
-![Region masks by collection with a longitude and latitude grid](coverage.svg)
+![Region masks by collection over a land map with a longitude and latitude grid](coverage.svg)
 
 Each vector chart entry and its relief entry share the same GeoJSON MultiPolygon,
 in WGS 84 longitude and latitude degrees. The masks select charts. Availability,
 survey quality and detail depend on the upstream data. Use an approved system for navigation.
+
+The grey land and its coastline only help to find a region on the map. They are
+no chart data and do not affect which charts a pack contains.
 
 `world-3d` uses the global `world-shapes` mask. It provides relief independently of the two virtual raster downloads.
 
@@ -110,6 +113,26 @@ do
     curl -fL "https://github.com/bareboat-necessities/osm-chart-tiles/releases/download/tiles-${collection}-catalog-v7/charts.json.zst" -o "${collection}.json.zst"
     build/coverage --collection "${collection}" --source "${collection}.json.zst" --output "${collection}-plan.json"
 done
+```
+
+The map reads its land from [land.json](land.json), a simplified copy of the
+[Natural Earth](https://www.naturalearthdata.com/about/terms-of-use/) 1:50m land
+that BBN Chartplotter bundles as its base map. Natural Earth is in the public
+domain. Lakes above 0.9 square degrees are cut out, because the Great Lakes and
+Ladoga help to recognise their regions. To rebuild the file, install GDAL with
+SpatiaLite and jq, and run
+
+```sh
+source=https://raw.githubusercontent.com/nvkelso/natural-earth-vector/v5.1.2/geojson
+curl -fLO "$source/ne_50m_land.geojson" -fLO "$source/ne_50m_lakes.geojson"
+ogr2ogr -f SQLite -dsco SPATIALITE=YES ne.sqlite ne_50m_land.geojson -nln land -nlt PROMOTE_TO_MULTI
+ogr2ogr -update ne.sqlite ne_50m_lakes.geojson -nln lakes -nlt PROMOTE_TO_MULTI
+ogr2ogr -f GeoJSONSeq /vsistdout/ ne.sqlite -dialect sqlite -explodecollections -sql "
+    SELECT ST_SimplifyPreserveTopology(ST_Difference(l.g, k.g), 0.05) FROM
+        (SELECT ST_Union(geometry) AS g FROM land) AS l,
+        (SELECT ST_Union(geometry) AS g FROM lakes WHERE ST_Area(geometry) > 0.9) AS k" |
+    jq -rn '"{\"type\":\"MultiPolygon\",\"coordinates\":[",
+        ([inputs.geometry.coordinates | map(map(map(. * 100 | round / 100))) | tojson] | join(",\n")), "]}"' > regions/land.json
 ```
 
 The [NOAA active list](https://www.charts.noaa.gov/ENCs/ENCProdCat.xml)
