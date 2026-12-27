@@ -24,7 +24,7 @@ The budget decides how many charts are prepared at once, not what they contain. 
 
 ### Reusing verified pull request results
 
-A pull request builds a pack only when something that affects it has changed. After each run the audit job saves the reports of every verified chart, world shapes and world terrain pack as `verified-packs-<key>`. The key covers `generator.sha`, the region definitions, licence notices, the build scripts, `build.yml` and every tool that the input fingerprint covers. The next pull request run with the same key downloads the other upstream catalogues again and compares their digests with the saved manifests. An exact match reuses the report. The audit then checks the complete chart union across reused and new reports.
+A pull request builds a pack only when something that affects it has changed. After each run the audit job saves the reports of every verified chart, world shapes and world terrain pack as `verified-packs-<key>`. The key covers the routing switch, `generator.sha`, the region definitions, licence notices, the build scripts, `build.yml` and every tool that the input fingerprint covers. The next pull request run with the same key downloads the other upstream catalogues again and compares their digests with the saved manifests. An exact match reuses the report. The audit then checks the complete chart union across reused and new reports.
 
 Any difference means a normal build. That includes a new ISO week for world terrain, a result more than seven days old and an unavailable catalogue. The digests of the [stored NOAA release](#stored-noaa-release) take the place of the live ones, so pull requests build the NOAA packs again only after it is replaced. Raster and harmonic packs take seconds and always run. Edits to reviews, documentation, tests, `publish.cpp` or the batch planner do not change the key.
 
@@ -114,7 +114,7 @@ cmake -S . -B native -G Ninja -DCMAKE_BUILD_TYPE=Release
 cmake --build native -j "$(nproc)"
 ctest --test-dir native -j "$(nproc)" --output-on-failure
 native/bbn-pack jobs region:japan
-native/bbn-pack build --binary bin/chartplotter --id osea-japan --incremental
+native/bbn-pack build --binary bin/chartplotter --id osea-japan --incremental --routing
 ```
 
 Keep a separate empty output directory for each attempt. Set `--output` and `--report` to change the defaults of `dist` and `report`. The isolated temporary cache is removed when the build exits. All public generation must run in GitHub Actions. Never publish a rehearsal build or a user's cache.

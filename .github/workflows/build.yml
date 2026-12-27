@@ -41,6 +41,9 @@ on:
     - cron: '23 5 * * *'
 permissions:
   contents: read
+env:
+  # Chart packs carry routing outlines unless the variable says false.
+  BBN_ROUTING_INDEX: ${{ vars.BBN_ROUTING_INDEX || 'true' }}
 concurrency:
   group: native-pack-release-v2-${{ github.ref }}-${{ inputs.pending_terrain && 'pending-terrain' || (inputs.publish || github.event_name == 'schedule' || github.event_name == 'push') && 'release' || inputs.selection }}
   # Replace stale PR trials. Never interrupt scheduled builds or release promotion.
@@ -381,7 +384,6 @@ jobs:
         shell: bash
         env:
           REBUILD: ${{ inputs.rebuild }}
-          BBN_ROUTING_INDEX: ${{ vars.BBN_ROUTING_INDEX }}
           PUBLISH: ${{ github.job == 'build' && needs.plan.outputs.publish || 'false' }}
           # Only regional trial jobs on main can save private drafts.
           STAGED_PACKS: ${{ join(fromJSON(needs.plan.outputs.staged), ' ') }}

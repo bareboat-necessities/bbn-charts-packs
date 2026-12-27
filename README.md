@@ -66,8 +66,12 @@ native/bbn-pack benchmark /path/to/closed/cache --level 9
 
 Set `BBN_READER` to the absolute path of the chartplotter executable before running CTest to include interrupted update, corruption, relocation and removal tests.
 
-## Optional routing data
+## Routing data
 
-After pinning a Chartplotter generator with the routing commands, set the Actions variable `BBN_ROUTING_INDEX=true` or add `--routing` to `bbn-pack build`. Leave the variable unset with older pins. This adds vessel-independent search outlines to vector packs. The Linux generator scans the prepared feature store offline and verifies checksums before packaging. See the routing and routing-verify timing logs and routing_bytes in the metrics report. Changing the option changes the vector input digest. Standard pack checksums, volume limits, activation and attribution still apply.
+Chart packs built by the workflow include `routing.sqlite`. It holds simplified chart geometry that speeds up route search in Chartplotter and does not depend on the vessel. Entries are keyed by source fingerprint and geometry hash, and Chartplotter always checks a route against the full chart data. Readers from before this component ignore the file. Packs without it still work, because Chartplotter can prepare the outlines itself.
 
-The optional routing.sqlite contains simplified geometry keyed by source fingerprint and geometry hash. Readers use the original feature databases to validate routes. Earlier packs continue to support local outline generation. Generators supporting mesh_v1 also store portable triangle connectivity. The pack metrics include routing_mesh_schema, routing_triangles and routing_mesh_bytes when present. The last field measures the graph payload before SQLite overhead and pack compression. The generator pin controls availability. Older generators still produce outline-only packs.
+The generator prepares the data offline after the charts and verifies every checksum before packaging. The reports contain the `routing` and `routing-verify` times and `routing_bytes`. The manifest carries `routing_outline_schema`.
+
+Generators that support `mesh_v1` also store portable triangle connectivity. The metrics then include `routing_mesh_schema`, `routing_triangles` and `routing_mesh_bytes`. The last one measures the graph payload before SQLite overhead and pack compression. Older generators produce outlines only.
+
+Set the Actions variable `BBN_ROUTING_INDEX=false` to build without routing data. For a local build, add `--routing` to `bbn-pack build` to include it. Either choice changes the input digest of the chart packs, so they need a new review.
