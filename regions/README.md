@@ -166,29 +166,30 @@ The December 22 repartition uses the existing v6 grid, logical band pairs,
 source archive sizes and feature counts to distribute the work. A densely
 charted Dutch tile can contain far more features than an offshore tile.
 The [enriched European catalogue](../docs/results/europe-72.md) contains 19,283 IDs.
-The masks retain all five bands and all depth references across 20,093 regional
-entries, including 810 shared references. The eight vectors and their eight
+The masks retain all five bands and all depth references across 20,061 regional
+entries, including 778 shared references. The eight vectors and their eight
 relief packs use identical paired masks. Earlier tables above describe prior snapshots.
 These counts use the December 24 catalogue
 `ffd0c7f5ef7efdee1c501836795ee35771252deb6d7a0d27db0e3e2fe0784260`.
-The OSEA 7 catalogue of December 25 has the same chart IDs.
+The OSEA 7 catalogue of December 25 has the same chart IDs. The counts use the
+borders of December 27.
 
 | Selection | Chart IDs |
 | --- | ---: |
-| Norway | 1,171 |
+| Norway | 1,378 |
 | Norway North | 3,455 |
 | Straits | 1,369 |
 | Finland | 1,872 |
-| Britain | 3,583 |
+| Britain | 3,344 |
 | North Sea | 444 |
 | Southwest | 5,702 |
 | Southeast | 2,497 |
 
-* Norway covers the Norwegian coast and offshore waters south of 65° N, including Trøndelag. It also covers Shetland, Fair Isle and the Faroes north of 59.5° N.
+* Norway covers the Norwegian coast and offshore waters south of 65° N, including Trøndelag. It also covers Scotland north of 57.5° N, Orkney, Shetland and the Faroes. The Moray Firth, the Pentland Firth, Lewis and Harris are part of it.
 * Norway North covers the Norwegian coast north of 65° N, Iceland, Jan Mayen and East Greenland. It also covers eastern Finnmark, Murmansk and the Barents and Kara Seas north of 68° N. The former Norway selection reached 2,478,959,548 compressed bytes with the December 23 tiles, so it was divided at 65° N. Select both for the whole Norwegian coast.
 * Straits includes both shores of the Skagerrak, Oslofjord, Denmark, Sweden and the western Baltic. It ends at 68° N. Stavanger and its approaches stay in Norway.
 * Finland covers the eastern Baltic, Finnish lakes, Ladoga, Onega and the White Sea south of 68° N.
-* Britain includes Orkney, Ireland, the Channel, northern France and Paris. It also covers the western Dutch approaches off Zeeland and Rotterdam west of 4° E.
+* Britain covers Great Britain south of 57.5° N, Ireland, the Channel, northern France and Paris. Inverness and most of Skye are part of it. Select Norway as well for a passage around Scotland. It also covers the western Dutch approaches off Zeeland and Rotterdam west of 4° E.
 * North Sea covers Amsterdam, the Dutch coast east of 4° E, Germany and central European waterways. For all [Dutch grid coverage](../docs/results/north-sea-967.md), select both Britain and North Sea.
 * Southwest includes Iberia, the Atlantic islands and the western Mediterranean.
 * Southeast includes the Adriatic, Black Sea, Africa and the Middle East.
@@ -198,6 +199,13 @@ On December 24 upstream added deeper contour levels and the packs grew by about
 2,000,603,494 and Finland 1,980,595,980. The three gave their northern strips to
 the two Norway selections, which had room. No area was lost and no selection was
 added.
+
+On December 27 the routing data made the other European packs 10 to 19% larger. Britain
+then exceeded 2 GB at the normal compression level. The slower second attempt
+reached 1,952,381,851 bytes. Britain gave its strip between 57.5° N and 59.5° N
+to Norway, which was the smallest neighbour. The border follows the edge of the
+0.25° chart grid. `former.json` holds the previous definitions until all four
+packs are replaced.
 
 The former North, Northwest and Africa/Middle East pilots predate the first
 public catalogue. Their sizes cannot be used as download sizes for these
