@@ -22143,6 +22143,14 @@
         "gmrt-2026"
       ]
     },
-    "packs": {}
+    "packs": {},
+    "platform_reports": {
+      "windows-amd64": "https://github.com/bareboat-necessities/bbn-chartplotter/actions/runs/52132644265/job/161205616020",
+      "linux-arm64": "https://github.com/bareboat-necessities/bbn-chartplotter/actions/runs/52132644265/job/161205616093",
+      "windows-arm64": "https://github.com/bareboat-necessities/bbn-chartplotter/actions/runs/52132644265/job/161205616091",
+      "linux-amd64": "https://github.com/bareboat-necessities/bbn-chartplotter/actions/runs/52132644265/job/161205616085"
+    },
+    "reference_sha256": "49416654446971505b7fb3d08d65c71d95d7f11be1ededfdcfba33d8c9b56e0a",
+    "reference_manifest_list_sha256": "78624e53a94488102254584001ed97f7a3798b77a8fcb5f940da5f1245a444aa"
   }
 }
