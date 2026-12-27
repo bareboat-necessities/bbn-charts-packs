@@ -268,7 +268,7 @@ void assemble(const Options& opts, const fs::path& work, const Snapshot& data, J
         if (opts.routing) {
             timed(opts.report, "routing", {opts.binary, "--prepare-routing-cached", "--cache-dir", cache, "--offline"});
             timed(opts.report, "routing-verify", {opts.binary, "--verify-routing", "--cache-dir", cache, "--offline"});
-            metrics["routing_bytes"] = fs::file_size(cache / "routing.sqlite");
+            metrics.update(routingMetrics(cache / "routing.sqlite"));
         }
         item.update(metrics);
         writeText(opts.report / "metrics.json", metrics.dump());

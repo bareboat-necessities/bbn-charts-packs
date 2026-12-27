@@ -112,6 +112,21 @@ public:
     }
 };
 
+// A previous generator may provide only outlines. Never advertise a mesh
+// based on the command-line option or the presence of routing.sqlite alone.
+inline Json routingMetrics(const fs::path& db) {
+    Json result = {{"routing_bytes", fs::file_size(db)}};
+    if (!Query(db, "SELECT count(*) FROM sqlite_schema WHERE type='table' AND name='mesh_v1'").count())
+        return result;
+    if (Query(db, "SELECT count(*) FROM mesh_v1 WHERE typeof(portals)!='blob' OR length(portals)=0 "
+                  "OR length(portals)%24!=0 OR typeof(checksum)!='integer'").count())
+        throw std::runtime_error("Invalid routing mesh record");
+    result["routing_mesh_schema"] = 1;
+    result["routing_triangles"] = Query(db, "SELECT coalesce(sum(length(portals)/24),0) FROM mesh_v1").count();
+    result["routing_mesh_bytes"] = Query(db, "SELECT coalesce(sum(length(portals)),0) FROM mesh_v1").count();
+    return result;
+}
+
 inline Json verifyInventory(const fs::path& cache, const Ids& expected) {
     Query query(cache / "chart-inventory.sqlite", R"(
         SELECT h.identity, r.generation_manifest, r.fingerprint FROM head h
