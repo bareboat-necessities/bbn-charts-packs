@@ -91,12 +91,12 @@ void catalog() {
         {"noaa-pacific", {{-157.84,21.3},{144.75,13.4}}},
         {"osea-europe-norway", {{5.73,58.97},{10.4,63.43},{0,65},{14,65},{-6.77,62.01},{-1.14,60.15},{-0.86,60.75},{-2.96,58.98},{-3.09,58.44},{-6.38,58.21},{-3,57.5}}},
         {"osea-europe-norway-north", {{-21.94,64.15},{14.38,67.28},{18.96,69.65},{-5,64},{0,65},{14,65},{30.05,69.73},{33.05,69}}},
-        {"osea-europe-straits", {{12.57,55.68},{18.07,59.33},{10.75,59.91},{8.01,58.15},{9.66,59.14},{22.15,65.58}}},
-        {"osea-europe-finland", {{27.8,58},{31.6,61},{35.5,62},{24.93,60.17},{40.5,64.55}}},
+        {"osea-europe-straits", {{18.66,54.38},{18.55,54.53},{16.86,54.59},{18.8,54.61},{12.57,55.68},{18.07,59.33},{10.75,59.91},{8.01,58.15},{9.66,59.14},{22.15,65.58}}},
+        {"osea-europe-finland", {{21.77,54.04},{21.57,53.8},{27.8,58},{31.6,61},{35.5,62},{24.93,60.17},{40.5,64.55}}},
         {"osea-europe-britain", {{2.33,48.85},{-2.2,53.48},{-6.26,53.35},{-4.22,57.49},{-6.19,57.41},{-3,57.5}}},
-        {"osea-europe-north-sea", {{14.4,50.08},{4.9,52.4},{9.99,53.55}}},
+        {"osea-europe-north-sea", {{14.27,53.91},{14.55,53.42},{14.4,50.08},{4.9,52.4},{9.99,53.55}}},
         {"osea-europe-southwest", {{6.1,46.2},{8.5,47.4},{-27,38.6},{-17,28}}},
-        {"osea-europe-southeast", {{12.34,45.43},{23.7,37.9},{36.5,46},{34.7,32.1},{52,26}}},
+        {"osea-europe-southeast", {{21.03,52.24},{12.34,45.43},{23.7,37.9},{36.5,46},{34.7,32.1},{52,26}}},
 
         {"osea-australia-east", {{145,-37.8},{147.3,-42.9}}},
         {"osea-australia-west", {{138,-35},{115.85,-31.95}}},
@@ -171,6 +171,20 @@ void oseaCases(const fs::path& source) {
         named["assets"][std::string(64,'d') + "." + end] = named["assets"][depths];
         save(named);
         rejects([&]{ plan("japan",source); }, "Invalid OSEA asset");
+    }
+    // Check both logical views at opposite ends of the Polish coast. An
+    // overlapping overview tile in another pack must not confer detail.
+    auto baltic = doc;
+    baltic["releases"]["charts"] = releases + "tiles-europe-v7-";
+    for (auto& asset : baltic["assets"]) asset["square"] = "n45-e015";
+    for (const auto& [origin, owner] : std::map<std::string, std::string>{
+            {"185000000_542500000", "osea-europe-straits"},
+            {"145000000_532500000", "osea-europe-north-sea"}}) {
+        baltic["tiles"][0]["id"] = "b4_" + origin + ".osea";
+        save(baltic);
+        const auto selection = plan("europe", source);
+        require(selection.at("packs").at(owner) == Json::array({"b4_" + origin, "b5_" + origin}) &&
+                selection.at("shared_references") == 0, "Wrong Polish detail assignment");
     }
     auto changed = doc;
     changed["releases"]["charts"] = releases + "tiles-europe-v7-";

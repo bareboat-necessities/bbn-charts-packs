@@ -194,6 +194,17 @@ borders of December 27.
 * Southwest includes Iberia, the Atlantic islands and the western Mediterranean.
 * Southeast includes the Adriatic, Black Sea, Africa and the Middle East.
 
+### Finding Polish charts
+
+| Location | Pack containing the location |
+| --- | --- |
+| Świnoujście and Szczecin | `osea-europe-north-sea` |
+| Ustka, Hel, Gdynia and Gdańsk | `osea-europe-straits` |
+| Giżycko and Mikołajki | `osea-europe-finland` |
+| Warsaw | `osea-europe-southeast` |
+
+Choose both North Sea and Straits for the Polish coast. The masks describe regional selection. Detail depends on which quarter-degree tiles OSEA publishes in that edition. A B4 tile supplies separate Approach and Harbor views. B1 and B2 tiles span 15° and 5° respectively and can be shared across several packs. Their presence alone does not imply B4 or B5 coverage.
+
 On December 24 upstream added deeper contour levels and the packs grew by about
 2 to 3%. Britain then reached 2,026,471,890 bytes, Straits 1,999,212,847 to
 2,000,603,494 and Finland 1,980,595,980. The three gave their northern strips to
