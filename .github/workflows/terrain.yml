@@ -2,12 +2,41 @@ name: Regional terrain validation
 on:
   push:
     branches: [main]
-    paths: [generator.sha, .github/workflows/terrain.yml]
+    paths: [generator.sha, reviews.json, .github/workflows/terrain.yml]
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
+  pending:
+    runs-on: ubuntu-24.04
+    outputs:
+      validate: ${{ steps.select.outputs.validate }}
+    steps:
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - id: select
+        name: Check for regional terrain returning to review
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          set -eu
+          # Ordinary approvals must not cancel a running trial. A new source
+          # review can retire old terrain reports without changing the compiler.
+          if [ "$GITHUB_EVENT_NAME" = push ] && git cat-file -e "$BEFORE^{commit}" &&
+             git diff --quiet "$BEFORE" HEAD -- generator.sha .github/workflows/terrain.yml; then
+            git show "$BEFORE:reviews.json" > "$RUNNER_TEMP/previous.json"
+            jq -r --arg pin "$(cat generator.sha)" --slurpfile prior "$RUNNER_TEMP/previous.json" '
+              ((($prior[0][$pin].packs // {}) | keys) - ((.[$pin].packs // {}) | keys)) |
+              any(.[]; endswith("-3d") and . != "world-3d") | "validate=\(.)"
+            ' reviews.json >> "$GITHUB_OUTPUT"
+          else
+            echo "validate=true" >> "$GITHUB_OUTPUT"
+          fi
   regional:
+    needs: pending
+    if: needs.pending.outputs.validate == 'true'
     # Main-only trials save verified regional packs as private drafts.
     # Public promotion remains gated by exact review records.
     permissions:
