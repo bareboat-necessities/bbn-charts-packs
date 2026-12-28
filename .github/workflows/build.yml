@@ -41,7 +41,6 @@ on:
     - cron: '23 5 * * *'
 permissions:
   contents: read
-env:
 concurrency:
   group: native-pack-release-v5-${{ github.ref }}-${{ inputs.pending_terrain && 'pending-terrain' || (inputs.publish || github.event_name == 'schedule' || github.event_name == 'push') && 'release' || inputs.selection }}
   # Replace stale PR trials. Never interrupt scheduled builds or release promotion.
