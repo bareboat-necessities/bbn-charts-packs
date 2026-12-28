@@ -75,6 +75,8 @@ void review(const Json& item,const fs::path& path,const Json& ledger,const std::
     const auto& prior=approval.at("sources");
     const auto& report=path.parent_path();
     check(path.filename()==manifestName(item),"Wrong weekly manifest name");
+    check(field(item,"revision").substr(15)==field(item,"input_sha256").substr(0,12),
+          "Weekly revision does not match its input");
     verifiedReport(report,item);
     if (item.at("type")=="vector") {
         bbnpack::generation::ChartRevisions{}.report(item,report);
@@ -135,9 +137,7 @@ void stage(const fs::path& dir,const Json& ledger) {
     review(item,copy,ledger,currentWeek());
     upload(item,path);
 }
-}
 
-namespace weekly {
 // A regional mask can intersect several chart collections. Follow those
 // dependencies in both directions before the batch planner splits the work.
 // Shoreline editions stay pinned. They cannot roll in this weekly path.
@@ -156,6 +156,27 @@ Json expand(const Json& selected,const Json& review) {
             for (const auto& group:groups)
                 if (pack.at("sources").contains(group)) ids.insert(id);
         if (size==ids.size()) return ids;
+    }
+}
+
+// If one incremental lookup failed, a runner may have rebuilt an already
+// public vector while peers returned only a revision. Keep the existing
+// publication in that case. A real change still needs the entire collection.
+void retainDuplicateBuilds(const Index& active,const std::set<std::string>& mixed,
+                           Index& changes,std::map<std::string,std::string>& unchanged) {
+    for (auto it=changes.begin();it!=changes.end();) {
+        const auto& [id,item]=*it;
+        if (item.at("type")!="vector" || !mixed.contains(field(item,"collection"))) {
+            ++it;
+            continue;
+        }
+        const auto& published=active.at(id);
+        for (const auto key:{"generator","sources","input_sha256","chart_count","chart_inventory_sha256"})
+            check(published.at(key)==item.at(key),"Incomplete weekly collection for "+id);
+        // promote() rechecks this exact revision and the retained public assets.
+        unchanged.emplace(id,field(published,"revision"));
+        std::cout<<"Keeping identical public inputs for "<<id<<'\n';
+        it=changes.erase(it);
     }
 }
 
@@ -185,6 +206,21 @@ void finish(const fs::path& reports,const Json& ledger,const Json& planned,bool 
         review(item,path,ledger,currentWeek());
         paths.emplace(id,path);
         if (spec.at("type")=="vector") groups.insert(field(spec,"collection"));
+    }
+    std::set<std::string> mixed;
+    for (const auto& [id,revision]:unchanged) {
+        const auto& spec=definitions().at(id);
+        const auto group=field(spec,"collection");
+        if (spec.at("type")=="vector" && groups.contains(group)) mixed.insert(group);
+    }
+    if (!mixed.empty()) {
+        // A local rehearsal may supply a copy of the active catalogue. Only
+        // GitHub's digest-checked release is accepted during promotion.
+        Workspace work;
+        auto active=publishChanges ? getCatalogue(findRelease(stable),work)
+                                   : indexPacks(readJson(reports/"catalog.json"));
+        retainDuplicateBuilds(active,mixed,changes,unchanged);
+        for (const auto& group:mixed) groups.erase(group);
     }
     // All vectors sharing a changed catalogue have a new input digest. Require
     // the full installed union, including shared cells, before releasing any.

@@ -116,7 +116,7 @@ The workflow stages private drafts after verification. Before publication it che
 
 A missing report, failed validation or change outside this scope stops the scheduled update. Review new generator pins, source terms, providers, hydrography inventories, region definitions, basemap editions and harmonic editions separately. After reviewing an OSEA source change, run `native/bbn-pack publish weekly-profiles` with the updated ledger and review its output before replacing the profile file. Never derive a new trusted profile from an unreviewed update.
 
-For a read-only rehearsal, collect one run’s build reports in `reports/report-<id>` and pass its planned JSON array of IDs on standard input to `native/bbn-pack publish weekly-check --folder reports`. This repeats candidate checks and the changed vector unions. The live job additionally checks retained revisions and remote release assets. Neither manual dispatch nor pull requests enable scheduled approval.
+For a read-only rehearsal, collect one run’s build reports in `reports/report-<id>` and pass its planned JSON array of IDs on standard input to `native/bbn-pack publish weekly-check --folder reports`. This repeats candidate checks and the changed vector unions. If a transient lookup rebuilt a vector while peers stayed unchanged, put the public `catalog.json` in the reports directory for the rehearsal. The publisher retains the active revision only when generator, sources, input digest, chart count and inventory digest match. A real change requires a full collection audit. The live job loads the catalogue from GitHub, verifies its digest and checks retained revisions and remote release assets. Neither manual dispatch nor pull requests enable scheduled approval.
 
 ## Manual builds
 

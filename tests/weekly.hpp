@@ -42,6 +42,19 @@ void weeklyTests(auto reject) {
         check(rights.at("emodnet-dtm-2024").at("catalogue_sha256")==updated.at("sha256"),
               "European supplement pin did not follow verified catalogue");
     }
+    Json vector={{"type","vector"},{"collection","noaa"},{"generator",pin()},
+                 {"sources",initial},{"input_sha256","same"},{"chart_inventory_sha256","charts"},
+                 {"chart_count",2},{"revision","active"}};
+    Index active{{"noaa-east",vector}}, changes=active;
+    changes.at("noaa-east")["revision"]="redundant";
+    std::map<std::string,std::string> retained{{"noaa-gulf","unchanged"}};
+    retainDuplicateBuilds(active,{"noaa"},changes,retained);
+    check(changes.empty() && retained.at("noaa-east")=="active","Lost the public revision of a duplicate build");
+    for (auto key:{"input_sha256","chart_inventory_sha256","generator","sources","chart_count"}) {
+        changes=active;
+        changes.at("noaa-east")[key]="different";
+        reject([&]{retainDuplicateBuilds(active,{"noaa"},changes,retained);});
+    }
     check(expand(Json::array(),record).empty(),"Sunday must remain idle");
     reject([&]{expand(Json::array({"unknown"}),record);});
     if (packs.size()!=definitions().size()) return;
