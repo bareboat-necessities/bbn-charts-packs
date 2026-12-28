@@ -353,7 +353,7 @@ set -eu
 test -z "${NOAA_CACHE_TOKEN:-}${RELIEF_CACHE_TOKEN:-}"
 mkdir cache
 if [[ ${BBN_NOAA_LISTS:-} ]]; then test -s "$BBN_NOAA_LISTS/stored"; echo "$3 lists" >> "$STORE/log"; fi
-if [[ $3 != *-3d || $3 == noaa-* ]]; then "$5" --cache-dir "$PWD/cache" --download-noaa-usa; fi
+if [[ $3 != *-3d ]]; then "$5" --cache-dir "$PWD/cache" --download-noaa-usa; fi
 # Packs drop the charts they do not need.
 rm -r cache
 echo '{"sources":{}}' > "dist/$3.manifest.json"
@@ -380,7 +380,7 @@ noaa noaa-east
 [[ $(logged) == 'downloaded,' ]]
 echo now > noaa-lists/stored
 noaa noaa-lakes-rivers-3d
-[[ $(logged) == "charts,linked,noaa-lakes-rivers-3d lists," ]]
+[[ $(logged) == "noaa-lakes-rivers-3d lists," ]]
 noaa noaa-east noaa-west new-3d
 [[ $(logged) == 'charts,linked,linked,new-3d lists,noaa-east lists,noaa-west lists,' ]]
 [[ -s .noaa-charts/US1AAAAA.zip ]]
