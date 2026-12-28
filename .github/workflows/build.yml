@@ -85,6 +85,7 @@ jobs:
           cmake -S . -B native -G Ninja -DCMAKE_BUILD_TYPE=Release
           cmake --build native -j "$(nproc)"
           ctest --test-dir native -j "$(nproc)" --output-on-failure
+          native/bbn-pack publish weekly-profiles
           find native -maxdepth 1 -type f -executable -print0 | tar --null -T - -czf tools.tar.gz
           echo "checksum=$(sha256sum tools.tar.gz | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9

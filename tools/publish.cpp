@@ -899,6 +899,8 @@ void verifiedReport(const fs::path& dir, const Json& item) {
 
 // The normal publisher still requires the exact review and all platform
 // evidence. Only private regional drafts may be saved before that review.
+#include "../ci/weekly-osea.hpp"
+
 void stageTerrain(const fs::path& dir, const Json& reviews) {
     const auto dist=dir/"dist", report=dir/"report";
     unsigned staged=0;
@@ -1439,6 +1441,10 @@ int publish(int argc, char** argv) {
     check(argc == 3 || (argc == 5 && std::string(argv[3]) == "--folder"),
           "Usage: publish inventory|reviewed|check|upload|stage-terrain|verify-staged|promote|maintain|prune|prune-preview|verify-public|verify-bytes|selftest [--folder DIR]");
     const std::string op = argv[2];
+    if (op=="weekly-profiles") {
+        std::cout<<weekly::profiles(readJson(bbnpack::root()/"reviews.json").at(pin())).dump()<<std::endl;
+        return 0;
+    }
     if (op=="verify-public" || op=="verify-bytes") {
         check(argc==3,"Public checks only use published data");
         verifyPublic(op=="verify-bytes");
