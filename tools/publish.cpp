@@ -395,6 +395,12 @@ void consistent(const Index& packs) {
     for (const auto& [id, item] : packs) {
         for (const auto& dep : item.at("dependencies"))
             check(packs.contains(dep.get<std::string>()), "Missing dependency for " + id);
+        if (regionalTerrain(item) && item.contains("chart_inventory_sha256")) {
+            const auto charts=field(item,"charts");
+            if (packs.contains(charts))
+                check(item.at("chart_inventory_sha256")==packs.at(charts).at("chart_inventory_sha256"),
+                      "Relief built from other chart generations for "+id);
+        }
         const auto group = field(item, "collection");
         const auto& inputs = item.at("sources");
         // Terrain can use adjoining charts from other collections, including
@@ -886,6 +892,14 @@ void prune(bool preview) {
 }
 
 void installedTerrainReport(const Json& item, const Json& installed) {
+    if (regionalTerrain(item)) {
+        const auto& depths=item.at("chart_depths");
+        check(depths==installed.at("chart_depths") && depths.at("schema")==1 &&
+              depths.at("cells")>0 && depths.at("records")>0 &&
+              std::regex_match(field(depths,"sha256"),digestPattern) &&
+              std::regex_match(field(item,"chart_inventory_sha256"),digestPattern),
+              "Missing or inconsistent installed chart depths");
+    }
     // Require every field from verifyTerrain, including the source and datum
     // inventory read back from the installed database.
     for (const char* key:{"maximum_zoom","terrain_index_sha256","terrain_tiles","tiles_per_zoom","terrain_sources"})
@@ -1305,6 +1319,8 @@ void selftest() {
         auto pack=definitions().at(id);
         auto installed=bbnpack::terrainCoverage(bbnpack::terrainRuns(pack.at("coverage"),12));
         installed["terrain_sources"]=Json::array({Json::array({"fixture","1","test datum"})});
+        installed["chart_depths"]={{"schema",1},{"cells",1},{"records",1},{"sha256",hash}};
+        pack["chart_inventory_sha256"]=hash;
         pack.update(installed);
         const Json enc={{"terms_url",bbnpack::encTerms},{"terms_sha256",bbnpack::reviewedEncTerms()},
                         {"original_terms_sha256",bbnpack::encOriginalTermsSha256},{"sha256",hash}};
