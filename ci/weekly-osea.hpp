@@ -25,12 +25,12 @@ std::string profile(const Json& cat) {
 }
 
 std::string profileFor(const std::string& group,const Json& source) {
-    static std::map<std::pair<std::string,std::string>,std::string> cache;
+    static std::map<std::string,std::string> cache;
     const auto sha=field(source,"sha256");
     const auto prefix=std::string(bbnpack::oseaBase)+"tiles-"+group+"-catalog-v7/";
     check(std::regex_match(sha,digestPattern) && source.at("url")==prefix+"charts.json.zst",
           "Unexpected OSEA source");
-    const auto key=std::make_pair(sha,field(source,"generation"));
+    const auto key=group+"/"+sha+"/"+field(source,"generation");
     if (cache.contains(key)) return cache.at(key);
     Workspace w;
     auto path=w.path/"charts.json.zst";

@@ -53,7 +53,7 @@ void weeklyTests(auto reject) {
     const auto staged=bbnpack::root()/"docs/results/staged"/id;
     auto item=readJson(staged/manifestName(definitions().at(id)));
     auto sources=item.at("sources");
-    check(inputHash(item,sources)==item.at("input_sha256"),"Baseline fingerprint mismatch");
+    check(inputHash(item,sources)==field(item,"input_sha256"),"Baseline fingerprint mismatch");
     sources["refresh_week"]="2027-W01";
     sources["noaa"]["sha256"]=std::string(64,'e');
     item["sources"]=sources;

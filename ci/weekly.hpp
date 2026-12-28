@@ -54,7 +54,7 @@ void editions(const Json& before,const Json& after,const std::string& week) {
 void bindProfile(Json& rights,const std::string& group,const Json& source,
                  const Json& baseline,const std::string& actual) {
     auto& reviewed=rights.at("osea-v7").at("catalogue_sha256").at(group);
-    check(reviewed==baseline.at("catalogue") && actual==baseline.at("profile"),
+    check(reviewed==baseline.at("catalogue") && actual==field(baseline,"profile"),
           "Changed OSEA attribution, profile or hydrography requires review");
     if (group=="europe") {
         for (auto& record:rights)
@@ -78,7 +78,7 @@ void review(const Json& item,const fs::path& path,const Json& ledger,const std::
     verifiedReport(report,item);
     if (item.at("type")=="vector") {
         bbnpack::generation::ChartRevisions{}.report(item,report);
-        check(bbnpack::sha256(report/"prepared.json")==item.at("chart_inventory_sha256"),
+        check(bbnpack::sha256(report/"prepared.json")==field(item,"chart_inventory_sha256"),
               "Changed chart inventory");
         const auto visual=readJson(report/"visual.json");
         check(visual.is_object() && !visual.empty(),"Missing chart comparisons");
@@ -90,8 +90,8 @@ void review(const Json& item,const fs::path& path,const Json& ledger,const std::
     }
     if (item.at("type")=="vector" || item.at("type")=="terrain") {
         editions(prior,current,week);
-        check(inputHash(item,prior)==approval.at("input_sha256") &&
-              inputHash(item,current)==item.at("input_sha256"),"Recipe or reviewed input changed for "+id);
+        check(inputHash(item,prior)==field(approval,"input_sha256") &&
+              inputHash(item,current)==field(item,"input_sha256"),"Recipe or reviewed input changed for "+id);
         auto& rights=record.at("source_reviews");
         for (const auto group:{"europe","japan","australia"}) {
             if (!prior.contains(group) || prior.at(group)==current.at(group)) continue;
