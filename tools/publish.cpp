@@ -7,6 +7,7 @@
 #include <nlohmann/json.hpp>
 #include <algorithm>
 #include <chrono>
+#include <cmath>
 #include <filesystem>
 #include <fstream>
 #include <iomanip>
@@ -891,6 +892,40 @@ void installedTerrainReport(const Json& item, const Json& installed) {
         check(installed.at(key)==item.at(key), "Installed terrain mismatch for "+field(item,"id")+" / "+key);
 }
 
+// Matching the upstream union cannot detect a missing upstream destination.
+// Check the actual installed IDs, using the same southwest quarter-degree
+// origin as the OSEA catalogue. A shared overview never satisfies this test.
+void verifyOseaDetail(const Json& item, const Json& installed) {
+    using namespace bbnpack::geo;
+    const auto id = field(item, "id");
+    for (const auto& [key, digest] : installed.items()) {
+        if (!key.starts_with("openseamap:b4_") && !key.starts_with("openseamap:b5_")) continue;
+        auto other = key;
+        auto& band = other[std::string_view("openseamap:b").size()];
+        band = band == '4' ? '5' : '4';
+        check(installed.contains(other), id + " missing paired view " + other);
+    }
+    struct Location { const char* name; double lon, lat; };
+    static constexpr Location locations[] = {
+        {"Gdansk",18.66,54.38}, {"Gdynia",18.55,54.53}, {"Szczecin",14.55,53.42},
+        {"Gizycko",21.77,54.04}, {"Mikolajki",21.57,53.8}, {"Warsaw",21.03,52.24},
+        {"Portsmouth",-1.1,50.8}, {"Reykjavik",-21.94,64.15}, {"Stavanger",5.73,58.97},
+        {"Amsterdam",4.9,52.38}, {"Helsinki",24.96,60.17}, {"Venice",12.34,45.43},
+        {"Palma",2.65,39.56}, {"Hamburg",9.99,53.55}, {"Bremen",8.8,53.08},
+        {"Manchester",-2.29,53.47}, {"Dublin",-6.26,53.35}, {"Brussels",4.35,50.86},
+        {"Seville",-6.01,37.37}, {"Rome",12.47,41.89}, {"Belgrade",20.45,44.82},
+        {"Tampere",23.76,61.5}, {"Tokyo",139.78,35.64}, {"Osaka",135.42,34.63},
+        {"Cocos",96.85,-12.16}, {"Sydney",151.21,-33.86}, {"Fremantle",115.74,-32.05}
+    };
+    const Mask mask(read(item.at("coverage")));
+    const auto origin = [](double x) { return std::to_string(static_cast<int>(std::floor(x * 4)) * 2500000); };
+    for (const auto& [name, lon, lat] : locations) {
+        if (!mask.covers(checked(GEOSGeom_createPointFromXY_r(ctx(),lon,lat)))) continue;
+        const auto key = "openseamap:b4_" + origin(lon) + "_" + origin(lat);
+        check(installed.contains(key), id + " missing detail at " + name + " (" + key + ")");
+    }
+}
+
 void verifiedReport(const fs::path& dir, const Json& item) {
     const auto id=field(item,"id");
     const auto path=dir/"verified.txt";
@@ -899,6 +934,8 @@ void verifiedReport(const fs::path& dir, const Json& item) {
     std::ifstream record(path,std::ios::binary);
     const std::string bytes{std::istreambuf_iterator<char>(record),{}};
     check(bytes==id+"\n","Incorrect verification record for "+id);
+    if (item.at("type")=="vector" && item.at("provider")=="osea")
+        verifyOseaDetail(item,readJson(dir/"installed.json"));
     if (item.at("type")=="terrain") installedTerrainReport(item,readJson(dir/"installed.json"));
 }
 
@@ -1070,6 +1107,20 @@ void selftest() {
     Json reviews;
     item["disclosure"]="Not for navigation";
     ChartRevisions revisions;
+    {
+        const auto& chart = definitions().at("osea-japan");
+        Json cells = {{"openseamap:b1_1350000000_300000000",hash}};
+        reject([&]{ verifyOseaDetail(chart,cells); });
+        for (auto origin : {"1397500000_355000000","1352500000_345000000"})
+            for (auto band : {"openseamap:b4_","openseamap:b5_"})
+                cells[std::string(band)+origin] = hash;
+        verifyOseaDetail(chart,cells);
+        auto missing = cells;
+        missing.erase("openseamap:b5_1352500000_345000000");
+        reject([&]{ verifyOseaDetail(chart,missing); });
+        cells.erase("openseamap:b4_1397500000_355000000");
+        reject([&]{ verifyOseaDetail(chart,cells); });
+    }
     revisions.add("noaa",Json{{"shared",hash}});
     revisions.add("noaa",Json{{"shared",hash},{"inland",hash}});
     revisions.add("europe",Json{{"shared",std::string(64,'b')}});
