@@ -1,6 +1,6 @@
 # Generating and releasing a pack
 
-The C++20 generator uses GEOS to select intersecting vector sources, SQLite to check prepared inventories and up to four concurrent downloads for OSEA assets. The [generation workflow](../.github/workflows/build.yml) runs the Linux amd64 compiler identified by [generator.sha](../generator.sha). The planning job compiles the generation tool once, runs its tests and transfers the same SHA-256-checked executable to each build and publication job. For nonempty matrices it also compiles the pinned Chartplotter and support exporter once for all regions. Its checksum-verified bundle includes the existing GEBCO offline fixture, bootstrap database and notice in `share/bbn-chartplotter`, the same relative data location used by BBN's installed binaries. A missing asset or failed terrain smoke test stops the build before source acquisition. Each runner processes its assigned packs in separate scratch directories, up to four chart packs at a time. PR jobs also acquire Brazil and Peru raster data directly and verify offline relocation and removal. No raster files enter the artifacts. The input to native installation is the same manifest and ordered sequence of volumes on every consumer. The [canonical definitions](../regions/catalog.json) contain all 41 selections. Only released and validated entries belong in the [public catalogue](https://github.com/bareboat-necessities/bbn-charts-packs/releases/download/catalog-v3/catalog.json).
+The C++20 generator uses GEOS to select intersecting vector sources, SQLite to check prepared inventories and up to four concurrent downloads for OSEA assets. The [generation workflow](../.github/workflows/build.yml) runs the Linux amd64 compiler identified by [generator.sha](../generator.sha). The planning job compiles the generation tool once, runs its tests and transfers the same SHA-256-checked executable to each build and publication job. For nonempty matrices it also compiles the pinned Chartplotter and support exporter once for all regions. Its checksum-verified bundle includes the existing GEBCO offline fixture, bootstrap database and notice in `share/bbn-chartplotter`, the same relative data location used by BBN's installed binaries. A missing asset or failed terrain smoke test stops the build before source acquisition. Each runner processes its assigned packs in separate scratch directories, up to four chart packs at a time. PR jobs also acquire Brazil and Peru raster data directly and verify offline relocation and removal. No raster files enter the artifacts. The input to native installation is the same manifest and ordered sequence of volumes on every consumer. The [canonical definitions](../regions/catalog.json) contain all 41 selections. Only released and validated entries belong in the [public catalogue](https://github.com/bareboat-necessities/bbn-charts-packs/releases/download/catalog-v5/catalog.json).
 
 The first attempt uses the official Debian Trixie image on Docker Hub. A GitHub Actions rerun uses the public ECR mirror if the first registry is unavailable or throttled. Use **Re-run failed jobs** to preserve successful jobs.
 
@@ -118,7 +118,7 @@ cmake -S . -B native -G Ninja -DCMAKE_BUILD_TYPE=Release
 cmake --build native -j "$(nproc)"
 ctest --test-dir native -j "$(nproc)" --output-on-failure
 native/bbn-pack jobs region:japan
-native/bbn-pack build --binary bin/chartplotter --id osea-japan --incremental --routing
+native/bbn-pack build --binary bin/chartplotter --id osea-japan --incremental
 ```
 
 Keep a separate empty output directory for each attempt. Set `--output` and `--report` to change the defaults of `dist` and `report`. The isolated temporary cache is removed when the build exits. All public generation must run in GitHub Actions. Never publish a rehearsal build or a user's cache.
@@ -173,20 +173,14 @@ points for the new region and its boundaries, check the full source union
 and verify identical masks for the pair. Run the native inventory and
 terrain tests. Keep the 41 and 19 checks when only moving a boundary.
 
-When splitting a public region or moving its border, also record its former
-chart and terrain definitions in `regions/former.json` with the IDs of all packs
-that now cover its area. The publisher then still accepts the former public pack
-until it is replaced. New builds must match the current definition. A region that
-gives up area can only be published together with the new edition of the pack
-that takes it over. Remove the record once neither `catalog.json` nor
-`previous.json` in the public catalogue uses it.
+Publish all affected regions together when moving a boundary. Each manifest must match the current definition.
 
 Preview the map with `native/region_map --preview < regions/catalog.json > preview.svg`.
 The legend expands for additional regions in a collection. Regenerate
 `regions/coverage.svg` with `native/region_map` before running CTest.
 The definitions file plans
-builds. Only the verified release manifests enter the version 3 catalogue at
-`releases/download/catalog-v3/catalog.json`. Each manifest includes the ID,
+builds. Only the verified release manifests enter the version 5 catalogue at
+`releases/download/catalog-v5/catalog.json`. Each manifest includes the ID,
 region, collection, coverage, revision, volumes and checksums. The reader
 derives release URLs from these fields and the fixed repository origin.
 

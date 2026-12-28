@@ -112,19 +112,22 @@ public:
     }
 };
 
-// A previous generator may provide only outlines. Never advertise a mesh
-// based on the command-line option or the presence of routing.sqlite alone.
+// Count actual stored references. A compact triangle has variable length.
 inline Json routingMetrics(const fs::path& db) {
-    Json result = {{"routing_bytes", fs::file_size(db)}};
-    if (!Query(db, "SELECT count(*) FROM sqlite_schema WHERE type='table' AND name='mesh_v1'").count())
-        return result;
-    if (Query(db, "SELECT count(*) FROM mesh_v1 WHERE typeof(portals)!='blob' OR length(portals)=0 "
-                  "OR length(portals)%24!=0 OR typeof(checksum)!='integer'").count())
-        throw std::runtime_error("Invalid routing mesh record");
-    result["routing_mesh_schema"] = 1;
-    result["routing_triangles"] = Query(db, "SELECT coalesce(sum(length(portals)/24),0) FROM mesh_v1").count();
-    result["routing_mesh_bytes"] = Query(db, "SELECT coalesce(sum(length(portals)),0) FROM mesh_v1").count();
-    return result;
+    if (Query(db,"PRAGMA user_version").count()!=5 ||
+        Query(db,R"(SELECT count(*) FROM geometry g LEFT JOIN sources s ON g.source=s.id
+                    WHERE s.id IS NULL OR typeof(g.hash)!='integer' OR typeof(g.checksum)!='integer'
+                    OR typeof(triangles)!='integer' OR (outline IS NULL AND mesh IS NULL)
+                    OR (outline IS NOT NULL AND (typeof(outline)!='blob' OR length(outline)<=9))
+                    OR (mesh IS NULL AND triangles!=0) OR (mesh IS NOT NULL AND
+                    (typeof(mesh)!='blob' OR length(mesh)<9+triangles*3 OR triangles NOT BETWEEN 1 AND 349525)))").count())
+        throw std::runtime_error("Invalid compact routing index");
+    Query stats(db, "SELECT count(outline),coalesce(sum(length(outline)),0),"
+                    "coalesce(sum(triangles),0),coalesce(sum(length(mesh)),0) FROM geometry");
+    if (!stats.next()) throw std::runtime_error("Missing routing statistics");
+    return {{"routing_bytes",fs::file_size(db)}, {"routing_outlines",std::stoll(stats.text(0))},
+            {"routing_outline_bytes",std::stoll(stats.text(1))}, {"routing_triangles",std::stoll(stats.text(2))},
+            {"routing_mesh_bytes",std::stoll(stats.text(3))}};
 }
 
 inline Json verifyInventory(const fs::path& cache, const Ids& expected) {

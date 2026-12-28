@@ -14,11 +14,11 @@ A Linux amd64 offline test used the bundled GEBCO grid to export all 349,525 wor
 
 The pack carries only the following terrain files.
 
-- `normalized-terrain-v3/pack.sqlite3` stores terrain schema 3 samples, classifications, error metadata and source contributions. The tile generation key is `bbn-pack-v1` within this immutable revision.
-- Regional packs include `normalized-terrain-v3/depths.sqlite`. Its spatial index holds the companion charts’ soundings, contours, depth ranges, coverage and barriers. The renderer samples these separately at close zoom.
-- `normalized-terrain-v3/runs.txt` lists inclusive horizontal spans as four decimal integers per line in zoom, row, first column, last column order. The generator compares every database key to the expected spans. Workers use the index before opening a database, with at most two cached handles per worker.
+- `normalized-terrain-v5/pack.sqlite3` stores terrain schema 3 samples, classifications, error metadata and source contributions. The tile generation key is `bbn-pack-v5` within this immutable revision.
+- The vector chart supplies `depths.sqlite`, a spatial index into its own feature store. Regional terrain has no copy of chart geometry. Missing charts or unreadable references use the matching tile from `world-3d` at its finest available detail.
+- `normalized-terrain-v5/runs.txt` lists inclusive horizontal spans as four decimal integers per line in zoom, row, first column, last column order. The generator compares every database key to the expected spans. Workers use the index before opening a database, with at most two cached handles per worker.
 
-The [v3 release review](results/v3.md) covers 8,013,267 installed tile references across the 18 regional packs through zoom 12 and the world base through zoom 9, including shared tiles and halos. The generator checks every child interval against its parent before requesting elevation data and again when validating the database.
+The [December release review](results/release-20261228.md) covers 8,013,267 installed tile references across the 18 regional packs through zoom 12 and the world base through zoom 9, including shared tiles and halos. The generator checks every child interval against its parent before requesting elevation data and again when validating the database.
 
 The regional export defaults to zoom 12. `BBN_TERRAIN_ZOOM` controls the level used for generation experiments. BBN still applies mutable chart surface information at display time and can sample other terrain for finer levels. This preserves chart observations closer together than the zoom-12 grid. Where a chart identifies its Great Lakes low-water plane, the reader subtracts depth from that elevation. Missing or ambiguous references leave the underlying elevation unchanged. The result is approximate and unsuitable for navigation.
 

@@ -6,7 +6,6 @@ cd "$2"
 mkdir report dist
 mode=()
 if [[ $REBUILD != true && $GITHUB_EVENT_NAME != pull_request ]]; then mode=(--incremental); fi
-if [[ ${BBN_ROUTING_INDEX:-false} == true ]]; then mode+=(--routing); fi
 if [[ $id == tides-currents ]]; then
     "$root/native/harmonic-pack" "$root/bin/chartplotter"
 else

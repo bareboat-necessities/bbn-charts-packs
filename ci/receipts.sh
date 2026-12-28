@@ -24,9 +24,7 @@ key() {
     local files
     mapfile -t files < <(recipe_files)
     (( ${#files[@]} > 20 )) || die "Run from the repository root"
-    # The workflow sets this outside the repository. It decides whether chart
-    # packs contain routing outlines, as in one-pack.sh.
-    { sha256sum -- "${files[@]}"; echo "routing=$([[ ${BBN_ROUTING_INDEX:-false} == true ]] && echo true || echo false)"; } |
+    sha256sum -- "${files[@]}" |
         sha256sum | cut -d' ' -f1
 }
 

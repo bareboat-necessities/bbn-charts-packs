@@ -31,7 +31,7 @@ namespace fs = std::filesystem;
 const std::string repo = "bareboat-necessities/bbn-charts-packs";
 const std::string releases = "repos/" + repo + "/releases";
 const std::string marker =
-    "BBN universal chart packs v3\n\n"
+    "BBN universal chart packs v5\n\n"
     "**This product is not to be used for navigation.** Free, unofficial evaluation data.\n\n"
     "[Source credits, licences and disclaimers](https://github.com/bareboat-necessities/bbn-charts-packs/blob/main/docs/release-notices.md). "
     "See the matching manifest for pack-specific data.\n\n"
@@ -80,7 +80,7 @@ const Index& definitions() {
 }
 
 std::string tag(const Json& item) {
-    return field(item, "id") + "-v3-" + field(item, "revision");
+    return field(item, "id") + "-v5-" + field(item, "revision");
 }
 
 std::string manifestName(const Json& item) { return field(item, "id") + ".manifest.json"; }
@@ -88,63 +88,21 @@ std::string manifestName(const Json& item) { return field(item, "id") + ".manife
 constexpr std::string_view emptyContent =
     "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855";
 
-// When the mesh format changes, keep the previous version here while the reader
-// still opens it. A public pack may then keep it until it is rebuilt. candidate()
-// requires the current version from the pinned compiler.
-bool retainedMesh(std::string_view version) {
-    return version == bbnpack::meshFormat;
-}
-
-// A public pack may keep the definition from before its region was split until
-// the parts replace it. candidate() requires the current definition.
-const Json& formerRegions() {
-    static const Json splits = readJson(bbnpack::root() / "regions/former.json").at("splits");
-    return splits;
-}
-
-bool matches(const Json& item, const Json& definition) {
-    for (const auto& [key, value] : definition.items())
-        if (!item.contains(key) || item.at(key) != value) return false;
-    return true;
-}
-
-bool formerRegion(const Json& item) {
-    for (const auto& split : formerRegions())
-        if (matches(item, split.at("definition"))) return true;
-    return false;
-}
-
-// Every part keeps a public ID, so publishing the smaller region alone would
-// drop the area that moved to another pack from the catalogue.
-void completeSplits(const Index& current, const Index& proposed) {
-    for (const auto& split : formerRegions()) {
-        const auto& definition = split.at("definition");
-        const auto id = field(definition, "id");
-        if (!current.contains(id) || !matches(current.at(id), definition) ||
-            (proposed.contains(id) && matches(proposed.at(id), definition))) continue;
-        for (const auto& part : split.at("into")) {
-            const auto name = part.get<std::string>();
-            check(proposed.contains(name) && !formerRegion(proposed.at(name)),
-                  "Publish every part of the former " + id + " together, missing " + name);
-        }
-    }
-}
-
 void validateFormat(const Json& item) {
     const auto id = field(item, "id");
     const auto& expected = definitions().at(id);
-    if (!formerRegion(item))
-        for (const auto& [key, value] : expected.items())
-            check(item.at(key) == value, "Catalogue mismatch for " + id + " field " + key);
+    for (const auto& [key, value] : expected.items())
+        check(item.at(key) == value, "Catalogue mismatch for " + id + " field " + key);
     for (auto key : {"architecture", "os", "platform", "gpu"})
         check(!item.contains(key), "Non-universal pack");
-    check(item.at("version") == bbnpack::packVersion && item.at("compatibility") == "bbn-cache-1" &&
+    check(item.at("version") == bbnpack::packVersion && item.at("compatibility") == "bbn-cache-5" &&
           std::regex_match(field(item, "revision"), revisionPattern), "Invalid version, revision or compatibility");
     for (auto key : {"input_sha256", "content_sha256"})
         check(std::regex_match(field(item, key), digestPattern), "Invalid digest");
     if (item.at("type") == "vector") {
         check(item.at("feature_schema") == 11 && item.at("inventory_schema") == 5 &&
-              retainedMesh(field(item, "mesh_format")) &&
+              field(item, "mesh_format")==bbnpack::meshFormat && item.at("routing_schema")==5 &&
+              item.at("depth_reference_schema")==5 &&
               item.at("portrayal_catalogue") == "33cd0ac8bb883eb4484ab8c7e538f6701247e28ce02abd45326d50412bbbce6c" &&
               item.at("safety_profile") == Json{{"shallow_contour",5},{"safety_contour",30},
                                                {"safety_depth",30},{"deep_contour",30}},
@@ -230,7 +188,6 @@ void validateEntry(const Json& item) {
 void candidate(const Json& item) {
     validateEntry(item);
     check(field(item,"generator")==pin(), "Mismatched compiler");
-    check(matches(item,definitions().at(field(item,"id"))), "Outdated region definition");
     if (item.at("type")=="vector")
         check(field(item,"mesh_format")==bbnpack::meshFormat, "Outdated prepared mesh format");
     if (item.at("type")!="virtual") {
@@ -395,12 +352,6 @@ void consistent(const Index& packs) {
     for (const auto& [id, item] : packs) {
         for (const auto& dep : item.at("dependencies"))
             check(packs.contains(dep.get<std::string>()), "Missing dependency for " + id);
-        if (regionalTerrain(item) && item.contains("chart_inventory_sha256")) {
-            const auto charts=field(item,"charts");
-            if (packs.contains(charts))
-                check(item.at("chart_inventory_sha256")==packs.at(charts).at("chart_inventory_sha256"),
-                      "Relief built from other chart generations for "+id);
-        }
         const auto group = field(item, "collection");
         const auto& inputs = item.at("sources");
         // Terrain can use adjoining charts from other collections, including
@@ -435,7 +386,7 @@ std::string resource(const Json& object) {
 }
 
 std::string releaseBody(const std::string& tag) {
-    if (tag.starts_with("tides-currents-v3-"))
+    if (tag.starts_with("tides-currents-v5-"))
         return "Harmonic station data for on-demand tide and current calculations.\n\n"+marker;
     return marker;
 }
@@ -454,7 +405,7 @@ struct PackTag { std::string id, revision; };
 
 // Split the tag of a defined pack. Any other tag gives an empty ID.
 PackTag packTag(const std::string& name) {
-    static const std::regex pattern("([a-z0-9-]+)-v3-([0-9]{14}-[a-f0-9]{12})");
+    static const std::regex pattern("([a-z0-9-]+)-v5-([0-9]{14}-[a-f0-9]{12})");
     std::smatch parsed;
     if (!std::regex_match(name,parsed,pattern) || !definitions().contains(parsed[1].str())) return {};
     return {parsed[1].str(),parsed[2].str()};
@@ -701,7 +652,6 @@ void promote(const Index& changes, const std::map<std::string, fs::path>& files)
             check(field(item,"revision") > field(current.at(id),"revision"), "Refusing catalogue regression " + id);
         proposed[id] = item;
     }
-    completeSplits(current, proposed);
     std::vector<Json> drafts;
     for (const auto& [id,item]:changes) {
         auto staged=findRelease(tag(item));
@@ -892,14 +842,8 @@ void prune(bool preview) {
 }
 
 void installedTerrainReport(const Json& item, const Json& installed) {
-    if (regionalTerrain(item)) {
-        const auto& depths=item.at("chart_depths");
-        check(depths==installed.at("chart_depths") && depths.at("schema")==1 &&
-              depths.at("cells")>0 && depths.at("records")>0 &&
-              std::regex_match(field(depths,"sha256"),digestPattern) &&
-              std::regex_match(field(item,"chart_inventory_sha256"),digestPattern),
-              "Missing or inconsistent installed chart depths");
-    }
+    check(!item.contains("chart_inventory_sha256") && !item.contains("chart_depths") &&
+          !installed.contains("chart_depths"), "Unexpected chart data in terrain pack");
     // Require every field from verifyTerrain, including the source and datum
     // inventory read back from the installed database.
     for (const char* key:{"maximum_zoom","terrain_index_sha256","terrain_tiles","tiles_per_zoom","terrain_sources"})
@@ -1075,10 +1019,10 @@ void selftest() {
           iwlsNotice("[insert User's name or corporate name]",licensee)==licensee,
           "Missing warning or Canadian licensee");
     reject([&]{iwlsNotice("missing name",licensee);});
-    check(releaseBody("tides-currents-v3-test").find("Harmonic station data")!=std::string::npos &&
-          releaseBody("world-shapes-v3-test")==marker,"Incorrect notice scope");
-    check(packTag("world-shapes-v3-20261222000000-abcdefabcdef").id=="world-shapes" &&
-          packTag("unknown-v3-20261222000000-abcdefabcdef").id.empty() && packTag(stable).id.empty() &&
+    check(releaseBody("tides-currents-v5-test").find("Harmonic station data")!=std::string::npos &&
+          releaseBody("world-shapes-v5-test")==marker,"Incorrect notice scope");
+    check(packTag("world-shapes-v5-20261222000000-abcdefabcdef").id=="world-shapes" &&
+          packTag("unknown-v5-20261222000000-abcdefabcdef").id.empty() && packTag(stable).id.empty() &&
           packTag("world-shapes-v2-20261222000000-abcdefabcdef").id.empty() &&
           packTag("world-shapes-v1-20261222000000-abcdefabcdef").id.empty(),"Unexpected managed tag");
     Json encItem{{"id","noaa-east"},{"sources",{{"noaa",{{"terms_url",bbnpack::encTerms},{"terms_sha256",bbnpack::reviewedEncTerms()},{"original_terms_sha256",bbnpack::encOriginalTermsSha256}}}}}};
@@ -1116,7 +1060,7 @@ void selftest() {
     auto item = definitions().at("brazil-raster");
     const std::string hash(64,'a');
     item.update({{"generator",pin()}, {"revision","20261221000000-abcdefabcdef"},
-                 {"input_sha256",hash}, {"content_sha256",std::string(emptyContent)}, {"compatibility","bbn-cache-1"},
+                 {"input_sha256",hash}, {"content_sha256",std::string(emptyContent)}, {"compatibility","bbn-cache-5"},
                  {"components",Json::object()},{"redistribution",false},
                  {"volumes",Json::array()}, {"compressed_size",0}, {"installed_size",0}, {"file_count",0}});
     Json reviews;
@@ -1163,7 +1107,7 @@ void selftest() {
     {
         auto chart=definitions().at("osea-japan");
         chart.update({{"generator",pin()},{"revision","20261221000000-abcdefabcdef"},{"input_sha256",hash},
-                      {"content_sha256",hash},{"compatibility","bbn-cache-1"},{"feature_schema",11},
+                      {"content_sha256",hash},{"compatibility","bbn-cache-5"},{"feature_schema",11},
                       {"inventory_schema",5},{"mesh_format",bbnpack::meshFormat},
                       {"portrayal_catalogue","33cd0ac8bb883eb4484ab8c7e538f6701247e28ce02abd45326d50412bbbce6c"},
                       {"safety_profile",{{"shallow_contour",5},{"safety_contour",30},{"safety_depth",30},{"deep_contour",30}}},
@@ -1177,92 +1121,13 @@ void selftest() {
         chart["mesh_format"]="enc-pages-17";
         reject([&]{validateEntry(chart);});
         chart["mesh_format"]=bbnpack::meshFormat;
-        chart["version"]=2;
-        reject([&]{validateEntry(chart);});
-        chart["version"]=1;
-        reject([&]{validateEntry(chart);});
+        for (int version : {1,2,3,4,6}) {
+            chart["version"]=version;
+            reject([&]{validateEntry(chart);});
+        }
         chart["version"]=bbnpack::packVersion;
-        for (const auto& split:formerRegions()) {
-            // The parts must cover the whole former region.
-            using namespace bbnpack::geo;
-            const auto& former=split.at("definition");
-            const auto id=field(former,"id");
-            Parts parts;
-            Index complete;
-            for (const auto& part:split.at("into")) {
-                const auto name=part.get<std::string>();
-                complete[name]=definitions().at(name);
-                parts.push_back(read(complete.at(name).at("coverage")));
-            }
-            check(complete.contains(id) &&
-                  GEOSCovers_r(ctx(),combine(std::move(parts)).get(),read(former.at("coverage")).get())==1,
-                  "Former region exceeds its parts");
-            const Index current{{id,former}};
-            completeSplits(current,current);
-            completeSplits(current,complete);
-            completeSplits({},{{id,definitions().at(id)}});
-            if (complete.size()>1)
-                reject([&]{completeSplits(current,{{id,definitions().at(id)}});});
-            if (former.at("type")=="terrain") {
-                auto relief=chart;
-                for (auto key:{"mesh_format","terrain","charts"}) relief.erase(key);
-                const auto built=[&](const Json& definition) {
-                    relief.update(definition);
-                    relief["terrain_schema"]=3;
-                    relief["maximum_zoom"]=12;
-                    relief["sources"]["maximum_zoom"]=12;
-                    relief["terrain_sources"]=Json::array({"fixture"});
-                    relief["volumes"][0]["name"]=id+".bbnpak.001";
-                    relief.update(bbnpack::terrainCoverage(bbnpack::terrainRuns(relief.at("coverage"),12)));
-                };
-                built(definitions().at(id));
-                candidate(relief);
-                built(former);
-                validateEntry(relief);
-                reject([&]{candidate(relief);});
-                continue;
-            }
-            // Retain the former public pack, but never build it again.
-            auto region=chart;
-            region.update(definitions().at(id));
-            region["volumes"][0]["name"]=id+".bbnpak.001";
-            candidate(region);
-            region.update(former);
-            validateEntry(region);
-            reject([&]{candidate(region);});
-            region["name"]="Changed";
-            reject([&]{validateEntry(region);});
-        }
-        // Replace every former chart and terrain entry in one promotion, as the
-        // public catalogue requires. A region that shrinks needs the new edition
-        // of the one that takes over the area. A region that only grows does not.
-        Index retained, replacements;
-        for (const auto& split:formerRegions()) {
-            retained[field(split.at("definition"),"id")]=split.at("definition");
-            for (const auto& part:split.at("into"))
-                replacements[part.get<std::string>()]=definitions().at(part.get<std::string>());
-        }
-        const auto promoted=[&](const Index& changes) {
-            auto proposed=retained;
-            for (const auto& [id,item]:changes) proposed[id]=item;
-            completeSplits(retained,proposed);
-        };
-        promoted({});
-        promoted(replacements);
-        int required=0;
-        for (const auto& [id,item]:replacements) {
-            bool receives=false;
-            for (const auto& split:formerRegions())
-                if (field(split.at("definition"),"id")!=id)
-                    for (const auto& part:split.at("into")) receives=receives || part==id;
-            auto partial=replacements;
-            partial.erase(id);
-            if (receives) {
-                ++required;
-                reject([&]{promoted(partial);});
-            } else promoted(partial);
-        }
-        check(formerRegions().empty() || required>0,"No region receives area");
+        chart.erase("routing_schema");
+        reject([&]{validateEntry(chart);});
     }
     const Index proposed{{"brazil-raster",item}};
     verifySnapshot(proposed,&proposed);
@@ -1319,13 +1184,11 @@ void selftest() {
         auto pack=definitions().at(id);
         auto installed=bbnpack::terrainCoverage(bbnpack::terrainRuns(pack.at("coverage"),12));
         installed["terrain_sources"]=Json::array({Json::array({"fixture","1","test datum"})});
-        installed["chart_depths"]={{"schema",1},{"cells",1},{"records",1},{"sha256",hash}};
-        pack["chart_inventory_sha256"]=hash;
         pack.update(installed);
         const Json enc={{"terms_url",bbnpack::encTerms},{"terms_sha256",bbnpack::reviewedEncTerms()},
                         {"original_terms_sha256",bbnpack::encOriginalTermsSha256},{"sha256",hash}};
         pack.update({{"generator",pin()},{"revision","20261221000000-abcdefabcdef"},
-                     {"compatibility","bbn-cache-1"},{"terrain_schema",3},
+                     {"compatibility","bbn-cache-5"},{"terrain_schema",3},
                      {"input_sha256",hash},{"content_sha256",hash},{"attribution","Fixture"},
                      {"disclosure","Not for navigation"},{"sources",{{"maximum_zoom",12},{"noaa",enc}}},
                      {"volumes",Json::array({{{"name",id+".bbnpak.001"},{"sha256",hash},{"size",1u}}})},
@@ -1510,7 +1373,7 @@ void selftest() {
     other["sources"]["shapes"]["sha256"] = std::string(64,'b');
     reject([&]{ consistent({{"noaa-east-3d",other},{"osea-japan-3d",terrain}}); });
     const std::string ancient="2000-01-01T00:00:00Z", future="2999-01-01T00:00:00Z";
-    Json retired{{"body",marker},{"tag_name","brazil-raster-v3-20000101000000-abcdefabcdef"},
+    Json retired{{"body",marker},{"tag_name","brazil-raster-v5-20000101000000-abcdefabcdef"},
                  {"draft",true},{"created_at",ancient},{"updated_at",ancient}};
     check(obsolete(retired,{},{},{}), "Old managed draft retained");
     check(!obsolete(retired,{},{},{field(retired,"tag_name")}), "Rollback asset unprotected");
@@ -1534,7 +1397,7 @@ void selftest() {
         return Json{{"tag_name",name},{"body",releaseBody(name)},{"draft",isDraft}};
     };
     auto revision=[](const std::string& id,int day) {
-        return id+"-v3-200001"+std::to_string(day)+"000000-abcdefabcdef";
+        return id+"-v5-200001"+std::to_string(day)+"000000-abcdefabcdef";
     };
     auto selected=[](const std::vector<Json>& all,const std::set<std::string>& keep) {
         std::set<std::string> names;

@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://raw.githubusercontent.com/bareboat-necessities/bbn-charts-packs/main/schemas/manifest-v3.json",
+  "$id": "https://raw.githubusercontent.com/bareboat-necessities/bbn-charts-packs/main/schemas/manifest-v5.json",
   "title": "BBN universal release manifest",
   "type": "object",
   "$defs": {
@@ -25,9 +25,9 @@
   ],
   "properties": {
     "architecture": false, "platform": false, "os": false, "gpu": false,
-    "format": {"const": "bbn-pack"}, "version": {"const": 3}, "portable": {"const": true},
+    "format": {"const": "bbn-pack"}, "version": {"const": 5}, "portable": {"const": true},
     "byte_order": {"const": "little"}, "feature_shards": {"const": 4}, "depth_shades": {"const": 4},
-    "compatibility": {"const": "bbn-cache-1"},
+    "compatibility": {"const": "bbn-cache-5"},
     "id": {"type": "string", "pattern": "^[a-z0-9-]{1,100}$"},
     "type": {"enum": ["vector", "terrain", "hydro", "shapes", "virtual"]},
     "name": {"$ref": "#/$defs/label"}, "provider": {"$ref": "#/$defs/label"},
@@ -42,11 +42,12 @@
     "dependencies": {"const": []},
     "input_sha256": {"$ref": "#/$defs/sha"}, "content_sha256": {"$ref": "#/$defs/sha"},
     "chart_inventory_sha256": {"$ref": "#/$defs/sha"},
+    "routing_schema": {"const": 5}, "depth_reference_schema": {"const": 5},
     "chart_depths": {
       "type": "object",
       "required": ["schema", "sha256", "records", "cells", "lake_cells", "unresolved", "features"],
       "properties": {
-        "schema": {"const": 1}, "sha256": {"$ref": "#/$defs/sha"},
+        "schema": {"const": 5}, "sha256": {"$ref": "#/$defs/sha"},
         "records": {"type": "integer", "minimum": 1}, "cells": {"type": "integer", "minimum": 1},
         "lake_cells": {"type": "integer", "minimum": 0}, "unresolved": {"type": "integer", "minimum": 0},
         "features": {"type": "object", "additionalProperties": {"type": "integer", "minimum": 1}}
@@ -106,7 +107,7 @@
     },
     {
       "if": {"properties": {"type": {"const": "vector"}}},
-      "then": {"required": ["chart_inventory_sha256", "chart_count", "feature_schema", "inventory_schema", "mesh_format", "portrayal_catalogue", "safety_profile"],
+      "then": {"required": ["routing_schema", "depth_reference_schema", "chart_depths", "chart_inventory_sha256", "chart_count", "feature_schema", "inventory_schema", "mesh_format", "portrayal_catalogue", "safety_profile"],
         "properties": {"chart_count": {"type": "integer", "minimum": 1}}}
     },
     {
@@ -124,10 +125,9 @@
     {
       "if": {"properties": {"type": {"const": "terrain"}}},
       "then": {
-        "if": {"properties": {"id": {"const": "world-3d"}}},
-        "else": {"required": ["chart_inventory_sha256", "chart_depths"]},
         "required": ["terrain_schema", "terrain_index_sha256", "terrain_tiles", "maximum_zoom", "tiles_per_zoom", "terrain_sources"],
         "properties": {
+          "chart_depths": false, "chart_inventory_sha256": false,
           "terrain_index_sha256": {"$ref": "#/$defs/sha"},
           "terrain_tiles": {"type": "integer", "minimum": 1},
           "maximum_zoom": {"type": "integer", "minimum": 9, "maximum": 17},

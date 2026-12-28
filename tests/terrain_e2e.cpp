@@ -39,7 +39,7 @@ void check(bool condition, const char* reason) {
 void test(const fs::path& viewer, const fs::path& exporter) {
     const Workspace work;
     const auto cache = work.path / "cache";
-    const auto folder = "normalized-terrain-v3";
+    const auto folder = "normalized-terrain-v5";
     const auto terrain = cache / folder;
     fs::create_directories(terrain);
     const auto index = terrain / "runs.txt";
@@ -92,7 +92,7 @@ void test(const fs::path& viewer, const fs::path& exporter) {
     std::string generator;
     std::ifstream(root()/"generator.sha") >> generator;
     meta.update(details);
-    meta.update({{"generator",generator},{"compatibility","bbn-cache-1"},{"terrain_schema",3},
+    meta.update({{"generator",generator},{"compatibility","bbn-cache-5"},{"terrain_schema",3},
                  {"sources",{{"fixture","bundled GEBCO"}}},{"revision","local-test"},
                  {"attribution","GEBCO. Local automated test only. Unsafe for navigation."}});
     const auto payload = work.path/"payload";
@@ -157,7 +157,7 @@ void test(const fs::path& viewer, const fs::path& exporter) {
 void cohort(const fs::path& viewer, const fs::path& exporter) {
     const Workspace work;
     const auto output = work.path / "volumes";
-    const auto folder = "normalized-terrain-v3";
+    const auto folder = "normalized-terrain-v5";
     const auto catalog = Json::parse(std::ifstream(root()/"regions/catalog.json"));
     std::string generator;
     std::ifstream(root()/"generator.sha") >> generator;
@@ -181,7 +181,7 @@ void cohort(const fs::path& viewer, const fs::path& exporter) {
         run({exporter.string(),cache.string(),"terrain",index.string()});
         const auto exported=Clock::now();
         meta.update(verifyTerrain(terrain,spans));
-        meta.update({{"generator",generator},{"compatibility","bbn-cache-1"},{"terrain_schema",3},
+        meta.update({{"generator",generator},{"compatibility","bbn-cache-5"},{"terrain_schema",3},
                      {"sources",{{"fixture","bundled GEBCO"}}},{"revision","local-test"},
                      {"attribution","GEBCO fixture only. Unsafe for navigation."}});
         const auto manifest=package(cache,meta,output,6,32*1024*1024);

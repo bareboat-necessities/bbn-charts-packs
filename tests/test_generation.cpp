@@ -461,11 +461,15 @@ int main(int argc,char** argv) {
                 check(sqlite3_exec(db, sql, nullptr, nullptr, nullptr) == SQLITE_OK, "Write routing fixture");
             };
             run("CREATE TABLE outlines_v1(key TEXT)");
-            check(!routingMetrics(index).contains("routing_mesh_schema"), "Invented mesh for legacy index");
-            run("CREATE TABLE mesh_v1(portals BLOB,checksum INTEGER);INSERT INTO mesh_v1 VALUES(zeroblob(48),1)");
+            reject([&] { routingMetrics(index); });
+            run("DROP TABLE outlines_v1; PRAGMA user_version=5;"
+                "CREATE TABLE sources(id INTEGER PRIMARY KEY,fingerprint TEXT);INSERT INTO sources VALUES(1,'chart');"
+                "CREATE TABLE geometry(source INTEGER,hash INTEGER,outline BLOB,mesh BLOB,triangles INTEGER,checksum INTEGER);"
+                "INSERT INTO geometry VALUES(1,1,zeroblob(17),zeroblob(15),2,42)");
             auto metrics = routingMetrics(index);
-            check(metrics.at("routing_triangles")==2 && metrics.at("routing_mesh_bytes")==48, "Wrong mesh metrics");
-            run("UPDATE mesh_v1 SET portals=zeroblob(23)");
+            check(metrics.at("routing_triangles")==2 && metrics.at("routing_mesh_bytes")==15 &&
+                  metrics.at("routing_outline_bytes")==17, "Wrong compact geometry metrics");
+            run("UPDATE geometry SET mesh=zeroblob(14)");
             reject([&] { routingMetrics(index); });
             sqlite3_close(db);
         }

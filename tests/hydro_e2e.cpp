@@ -49,7 +49,7 @@ int main(int argc, char** argv) try {
     std::string generator;
     std::ifstream(bbnpack::root()/"generator.sha") >> generator;
     meta.update(details);
-    meta.update({{"revision","pilot-only"},{"generator",generator},{"compatibility","bbn-cache-1"},
+    meta.update({{"revision","pilot-only"},{"generator",generator},{"compatibility","bbn-cache-5"},
                  {"sources",{{"pilot","NOAA CO-OPS + CHS IWLS"}}},{"attribution","NOAA CO-OPS and CHS IWLS. Bareboat Necessities. Not for navigation."}});
     std::ifstream notice(bbnpack::iwlsNoticePath());
     meta["disclosure"]=std::string(std::istreambuf_iterator<char>(notice),{});

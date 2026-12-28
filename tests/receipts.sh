@@ -15,7 +15,6 @@ cp "$source/.github/workflows/build.yml" "$work/repo/.github/workflows/"
 mkdir "$work/repo/docs"
 cp "$source/docs/CHS-NOTICE.txt" "$work/repo/docs/"
 cd "$work/repo"
-unset BBN_ROUTING_INDEX
 original=$(bash ci/receipts.sh key)
 [[ $original =~ ^[0-9a-f]{64}$ ]]
 [[ $(cd "$source" && bash ci/receipts.sh key) == "$original" ]]
@@ -30,9 +29,6 @@ for file in generator.sha CMakeLists.txt regions/catalog.json tools/build.cpp to
     [[ $(bash ci/receipts.sh key) != "$original" ]]
     cp "$work/saved" "$file"
 done
-# Packs with and without routing outlines are different results.
-[[ $(BBN_ROUTING_INDEX=true bash ci/receipts.sh key) != "$original" ]]
-[[ $(BBN_ROUTING_INDEX=false bash ci/receipts.sh key) == "$original" ]]
 touch tools/new.cpp
 [[ $(bash ci/receipts.sh key) != "$original" ]]
 if (cd "$work" && bash "$receipts" key) 2> /dev/null; then exit 1; fi

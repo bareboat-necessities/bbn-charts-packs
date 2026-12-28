@@ -2,7 +2,7 @@
 
 This repository builds portable caches for [BBN Chartplotter](https://github.com/bareboat-necessities/bbn-chartplotter). A Linux amd64 worker generates one set of volumes per revision. Linux, Windows, Raspberry Pi 4 and Raspberry Pi 5 all receive those exact bytes. No CPU, OS, driver or GPU selector exists in the catalogue.
 
-**Development status.** The [41 definitions](regions/catalog.json) describe the target inventory. Only validated revisions may appear in the [release catalogue](https://github.com/bareboat-necessities/bbn-charts-packs/releases/download/catalog-v3/catalog.json). Until the first promotion that URL can return 404. Check [Releases](https://github.com/bareboat-necessities/bbn-charts-packs/releases) for actual availability. No release sizes or hardware acceptance results are implied by the definitions.
+**Development status.** The [41 definitions](regions/catalog.json) describe the target inventory. Only validated revisions may appear in the [release catalogue](https://github.com/bareboat-necessities/bbn-charts-packs/releases/download/catalog-v5/catalog.json). Until the first promotion that URL can return 404. Check [Releases](https://github.com/bareboat-necessities/bbn-charts-packs/releases) for actual availability. No release sizes or hardware acceptance results are implied by the definitions.
 
 **This product is not to be used for navigation.** Use official charts and publications for navigation. Check chart dates, survey quality, datum, prediction validity and each source's restrictions. OSEA is a community product. The EMODnet layer is for visual context and should never be used for navigation or safety at sea.
 
@@ -31,7 +31,7 @@ chartplotter --verify-packs
 chartplotter --offline
 ```
 
-**Version 3.** The current Chartplotter reads only v3 packs. Update your installed v1 and v2 packs while online, then verify them before going offline. Earlier releases and their catalogues remain available for older Chartplotter builds.
+**Pack v5** requires a matching Chartplotter build and a new catalogue. Replace earlier packs before using the new reader offline.
 
 ```sh
 chartplotter --update-packs
@@ -72,12 +72,14 @@ native/bbn-pack benchmark /path/to/closed/cache --level 9
 
 Set `BBN_READER` to the absolute path of the chartplotter executable before running CTest to include interrupted update, corruption, relocation and removal tests.
 
-## Routing data
+## Routing and relief
 
-Chart packs built by the workflow include `routing.sqlite`. It holds simplified chart geometry that speeds up route search in Chartplotter and does not depend on the vessel. Entries are keyed by source fingerprint and geometry hash, and Chartplotter always checks a route against the full chart data. Readers from before this component ignore the file. Packs without it still work, because Chartplotter can prepare the outlines itself.
+All v5 vector packs include compact routing data. Generation prepares and
+verifies it offline, then records file bytes, encoded outline and mesh
+bytes, triangle counts and elapsed time. The original chart is the source
+for both routing validation and 3D depth observations.
 
-The generator prepares the data offline after the charts and verifies every checksum before packaging. The reports contain the `routing` and `routing-verify` times and `routing_bytes`. The manifest carries `routing_outline_schema`.
-
-Generators that support `mesh_v1` also store portable triangle connectivity. The metrics then include `routing_mesh_schema`, `routing_triangles` and `routing_mesh_bytes`. The last one measures the graph payload before SQLite overhead and pack compression. Older generators produce outlines only.
-
-Set the Actions variable `BBN_ROUTING_INDEX=false` to build without routing data. For a local build, add `--routing` to `bbn-pack build` to include it. Either choice changes the input digest of the chart packs, so they need a new review.
+A regional 3D build prepares terrain once. It needs no second chart build,
+standalone soundings database or copy of the world grid. Install the matching
+chart for regional detail and `world-3d` for global coverage. See the
+[storage format](docs/format.md).

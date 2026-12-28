@@ -216,14 +216,14 @@ Json terrainCoverage(const std::vector<TerrainRun>& expected) {
 Json chartDepthMetrics(const fs::path& file) {
     const auto db=openReadOnly(file);
     const auto records=scalar(db,"SELECT count(*) FROM shapes");
-    if (scalar(db,"PRAGMA user_version")!=1 || !records ||
+    if (scalar(db,"PRAGMA user_version")!=5 || !records ||
         scalar(db,"SELECT count(*) FROM bounds")!=records)
         throw std::runtime_error("Incomplete chart depth spatial index");
-    Json result={{"schema",1},{"sha256",sha256(file)},{"records",records},
+    Json result={{"schema",5},{"sha256",sha256(file)},{"records",records},
         {"cells",scalar(db,"SELECT count(*) FROM cells")},
         {"lake_cells",scalar(db,"SELECT count(*) FROM cells WHERE datum='S57:25' AND plane>0")},
         {"unresolved",scalar(db,"SELECT count(*) FROM cells WHERE plane IS NULL")}};
-    Statement groups(db,"SELECT kind,count(*) FROM shapes GROUP BY kind");
+    Statement groups(db,"SELECT k.name,count(*) FROM shapes s JOIN kinds k ON k.id=s.kind GROUP BY k.name");
     while (groups.next()) result["features"][groups.text(0)]=groups.integer(1);
     return result;
 }
@@ -242,7 +242,7 @@ Json verifyTerrain(const fs::path& directory,const std::vector<TerrainRun>& expe
     for (auto [z,y,first,last]:expected) {
         for (int x=first; x<=last; ++x) {
             if (!rows.next() || rows.integer(0)!=z || rows.integer(1)!=y || rows.integer(2)!=x ||
-                rows.text(3)!="bbn-pack-v1")
+                rows.text(3)!="bbn-pack-v5")
                 throw std::runtime_error(std::format("Missing terrain tile {}/{}/{}",z,x,y));
             ++count;
         }
@@ -254,7 +254,7 @@ Json verifyTerrain(const fs::path& directory,const std::vector<TerrainRun>& expe
     if (count!=result.at("terrain_tiles").get<std::int64_t>()) throw std::runtime_error("Incorrect terrain tile count");
     result["terrain_sources"]=std::move(items);
     if (fs::is_regular_file(directory/"depths.sqlite"))
-        result["chart_depths"]=chartDepthMetrics(directory/"depths.sqlite");
+        throw std::runtime_error("Terrain cannot carry a copy of chart depths");
     return result;
 }
 
@@ -537,7 +537,7 @@ Json prepareSupport(const fs::path& binary,const fs::path& cache,const Json& ite
 
     const int zoom=item.at("sources").at("maximum_zoom").get<int>();
     auto spans=terrainRuns(item.at("coverage"),zoom);
-    const auto directory=cache/"normalized-terrain-v3";
+    const auto directory=cache/"normalized-terrain-v5";
     fs::create_directories(directory);
     const auto index=directory/"runs.txt";
     std::ofstream out(index);

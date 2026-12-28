@@ -201,13 +201,13 @@ json package(const fs::path& root,json meta,const fs::path& output,int level,std
         if(rel.empty() || *rel.begin()!=".." || fs::is_symlink(root))
             throw std::invalid_argument("Invalid cache or output location");
         if(meta.at("type")=="vector") {
-            for(auto name:{"chart-inventory.sqlite","features.sqlite","features.sqlite.part-0.sqlite",
+            for(auto name:{"routing.sqlite","depths.sqlite","chart-inventory.sqlite","features.sqlite","features.sqlite.part-0.sqlite",
                            "features.sqlite.part-1.sqlite","features.sqlite.part-2.sqlite","features.sqlite.part-3.sqlite"})
                 if(!fs::is_regular_file(root/name)) throw std::runtime_error(std::string("Missing ")+name);
         }
         const auto files=snapshot(root);
         validateDatabases(root,files);
-        encoder.send("BBNPAK1",8);
+        encoder.send("BBNPAK5",8);
         std::vector<char> block(256<<10);
         for(auto& path:files) {
             const auto& name=path.native();
