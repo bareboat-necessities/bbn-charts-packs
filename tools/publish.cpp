@@ -6,7 +6,6 @@
 
 #include <nlohmann/json.hpp>
 #include <algorithm>
-#include <chrono>
 #include <ctime>
 #include <cstdlib>
 #include <cmath>
@@ -719,36 +718,6 @@ void promote(const Index& changes, const std::map<std::string, fs::path>& files,
     verifyPublic(false,&proposed);
 }
 
-bool obsolete(const Json& release, const Index& current, const Index& previous,
-              const std::set<std::string>& retained) {
-    if (!managedBody(release,field(release,"tag_name"))) return false;
-    const auto name = field(release, "tag_name");
-    const auto [id, revision] = packTag(name);
-    if (id.empty() || retained.contains(name)) return false;
-    // created_at may predate the upload by months. Drafts have no publication
-    // timestamp, so retain them until both build and last edit are old enough.
-    using namespace std::chrono;
-    auto oldEnough = [](const std::string& stamp, bool compact=false) {
-        if (stamp.size()!=(compact ? 14u : 20u)) return false;
-        std::tm utc{};
-        std::istringstream time(stamp);
-        time >> std::get_time(&utc, compact ? "%Y%m%d%H%M%S" : "%Y-%m-%dT%H:%M:%SZ");
-        if (time.fail() || time.peek()!=std::char_traits<char>::eof()) return false;
-        auto date=year{utc.tm_year+1900}/(utc.tm_mon+1)/utc.tm_mday;
-        if (!date.ok() || utc.tm_sec>59) return false;
-        auto when=sys_days(date)+hours(utc.tm_hour)+minutes(utc.tm_min)+seconds(utc.tm_sec);
-        return when + days(14) <= floor<seconds>(system_clock::now());
-    };
-    if (!release.contains("draft") || !release.at("draft").is_boolean()) return false;
-    const bool draft=release.at("draft");
-    auto stamp=release.find(draft ? "updated_at" : "published_at");
-    if (stamp==release.end() || !stamp->is_string() || !oldEnough(stamp->get<std::string>())) return false;
-    if (draft) return oldEnough(revision.substr(0,14),true);
-    if (!current.contains(id) || !previous.contains(id)) return false;
-    const auto a = field(current.at(id), "revision"), b = field(previous.at(id), "revision");
-    return release.at("draft") == false && a != b && revision < std::min(a,b);
-}
-
 void maintain() {
     auto info = findRelease(stable);
     if (info.is_null()) return;
@@ -761,27 +730,14 @@ void maintain() {
         check(readJson(manifest) == item, "Manifest mismatch " + id);
         checkRelease(item, manifest);
     }
-    if (!assets(info).contains("previous.json")) return;
-    auto previous = getCatalogue(info, work, "previous.json");
-    std::set<std::string> retained;
-    for (const auto* index : {&current, &previous})
-        for (const auto& [id, item] : *index) retained.insert(tag(item));
-    // Bound cleanup to one page and recheck ownership immediately before deletion.
-    auto page = api("?per_page=100");
-    check(page.is_array() && page.size() <= 100, "Invalid maintenance response");
-    for (const auto& release : page) {
-        if (!obsolete(release, current, previous, retained)) continue;
-        auto latest = api(resource(release));
-        managed(latest, field(release, "tag_name"));
-        if (obsolete(latest, current, previous, retained)) api(resource(release), {"-X", "DELETE"});
-    }
+    if (assets(info).contains("previous.json")) getCatalogue(info, work, "previous.json");
 }
 
-// Select every managed release older than the newest two of its pack. Drafts
+// Select every managed release older than the newest three of its pack. Drafts
 // use storage too and count the same as public releases. The build time in the
 // revision gives the order, since GitHub reports a commit date as created_at.
-// Retained tags stay in addition to those two, whatever their age.
-constexpr std::size_t keptRevisions=2;
+// Retained tags stay in addition to those three, whatever their age.
+constexpr std::size_t keptRevisions=3;
 std::vector<Json> superseded(const std::vector<Json>& all, const std::set<std::string>& retained) {
     // Keyed by revision, so that a release listed twice is counted once.
     std::map<std::string,std::map<std::string,Json,std::greater<>>> packs;
@@ -1383,27 +1339,7 @@ void selftest() {
     consistent({{"noaa-east-3d",other},{"osea-japan-3d",terrain}});
     other["sources"]["shapes"]["sha256"] = std::string(64,'b');
     reject([&]{ consistent({{"noaa-east-3d",other},{"osea-japan-3d",terrain}}); });
-    const std::string ancient="2000-01-01T00:00:00Z", future="2999-01-01T00:00:00Z";
-    Json retired{{"body",marker},{"tag_name","brazil-raster-v5-20000101000000-abcdefabcdef"},
-                 {"draft",true},{"created_at",ancient},{"updated_at",ancient}};
-    check(obsolete(retired,{},{},{}), "Old managed draft retained");
-    check(!obsolete(retired,{},{},{field(retired,"tag_name")}), "Rollback asset unprotected");
-    retired["updated_at"]=future;
-    check(!obsolete(retired,{},{},{}),"Active draft targeted");
-    retired["draft"]=false;
-    Index current{{"brazil-raster",{{"revision","20020101000000-abcdefabcdef"}}}};
-    Index previous{{"brazil-raster",{{"revision","20010101000000-abcdefabcdef"}}}};
-    for (const auto& stamp:Json::array({nullptr,"invalid","2000-02-31T00:00:00Z",future})) {
-        retired["published_at"]=stamp;
-        check(!obsolete(retired,current,previous,{}),"Uncertain or recent publication targeted");
-    }
-    retired["published_at"]=ancient;
-    check(obsolete(retired,current,previous,{}),"Old superseded release retained");
-    retired["draft"]=true;
-    retired["updated_at"]=ancient;
-    retired["body"] = "unrelated";
-    check(!obsolete(retired,{},{},{}), "Foreign release targeted");
-    // Only the newest two revisions of each pack survive, in any listed order.
+    // Select only revisions older than the newest three per pack.
     auto listed=[](const std::string& name,bool isDraft=false) {
         return Json{{"tag_name",name},{"body",releaseBody(name)},{"draft",isDraft}};
     };
@@ -1419,19 +1355,24 @@ void selftest() {
     const std::string pack="osea-japan", relief="osea-japan-3d";
     std::vector<Json> history{listed(revision(pack,12)),listed(revision(pack,14)),listed(stable),
                               listed(revision(pack,11)),listed(revision(pack,13)),
-                              listed(revision(relief,10)),listed(revision(relief,11))};
-    check(selected(history,{})==Names{revision(pack,11),revision(pack,12)},"Incorrect superseded releases");
-    // Drafts take part, but cannot displace the release users download.
-    history={listed(revision(relief,12),true),listed(revision(relief,13),true),
-             listed(revision(relief,11)),listed(revision(relief,10))};
+                              listed(revision(relief,10)),listed(revision(relief,11)),
+                              listed(revision(relief,12))};
+    check(selected(history,{})==Names{revision(pack,11)},"Incorrect superseded releases");
+    // Newer drafts count toward retention while referenced releases stay available.
+    history={listed(revision(relief,14),true),listed(revision(relief,12),true),
+             listed(revision(relief,13),true),listed(revision(relief,11)),
+             listed(revision(relief,10))};
     check(selected(history,{revision(relief,11)})==Names{revision(relief,10)},"Catalogue release unprotected");
-    // A page boundary can repeat a release. It must not count as a second one.
-    history={listed(revision(pack,12)),listed(revision(pack,12)),listed(revision(pack,11))};
+    // A page boundary can repeat a release without using a retention slot.
+    history={listed(revision(pack,14)),listed(revision(pack,14)),
+             listed(revision(pack,13)),listed(revision(pack,12))};
     check(selected(history,{}).empty(),"Repeated release counted twice");
     history={listed(revision(pack,14)),listed(revision(pack,13)),listed(revision(pack,12)),
-             listed(revision("unknown",12)),listed(revision("unknown",13)),listed(revision("unknown",14)),
-             listed("v1.0"),listed("v1.1"),listed("v1.2")};
-    history[2]["body"]="custom notes";
+             listed(revision(pack,11)),
+             listed(revision("unknown",12)),listed(revision("unknown",13)),
+             listed(revision("unknown",14)),listed(revision("unknown",15)),
+             listed("v1.0"),listed("v1.1"),listed("v1.2"),listed("v1.3")};
+    history[3]["body"]="custom notes";
     check(selected(history,{}).empty(),"Foreign or edited release targeted");
     weeklyTests(reject);
     std::cout << "Release review, digest, source cohort and retention tests passed\n";
