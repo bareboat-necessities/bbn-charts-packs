@@ -233,6 +233,8 @@ void rights() {
 
 void schedule() {
     const auto packs = catalogue();
+    for (const auto& pack : packs)
+        check(pack.at("version") == bbnpack::packVersion, "Definition and writer versions differ");
     for (const auto& [id, item] : packs.items())
         check(bbnpack::hasSnapshots(id) == (item.at("type") == "vector"), "Unexpected visual test coverage");
     Ids ids;

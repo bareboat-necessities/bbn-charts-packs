@@ -101,15 +101,12 @@
     {
       "if": {"properties": {"type": {"const": "hydro"}}},
       "then": {
-        "required": ["forecast_days", "valid_from", "expires", "station_counts", "unavailable", "hydro_provider", "tide_datum", "iwls_datum", "iwls_quality"],
+        "required": ["harmonic_schema", "station_counts"],
         "properties": {
-          "forecast_days": {"type": "integer", "minimum": 1, "maximum": 90},
-          "valid_from": {"type": "integer", "minimum": 1, "maximum": 253402300799},
-          "expires": {"type": "integer", "minimum": 1, "maximum": 253402300799},
-          "station_counts": {"type": "object", "required": ["0", "1", "2"],
-            "additionalProperties": {"type": "integer", "minimum": 1}},
-          "unavailable": {"type": "integer", "minimum": 0},
-          "iwls_datum": {"const": "station datum"}, "hydro_provider": {"const": "NOAA CO-OPS + CHS IWLS"}, "tide_datum": {"const": "MLLW"}
+          "harmonic_schema": {"const": 1},
+          "station_counts": {"const": {"tides": 3349, "currents": 4715, "subordinate": 3979}},
+          "sources": {"required": ["xtide"], "maxProperties": 1},
+          "forecast_days": false, "valid_from": false, "expires": false
         }
       }
     },
