@@ -1,0 +1,14 @@
+{
+  "australia": {
+    "catalogue": "ebfdf300d9092868b4016ff88fe6341cb550fb1b4e8d20c22b530a83ca49671b",
+    "profile": "8d9c04694ad5e6bcbfdc3eea9b81fe6559eabdd3f1a362cd99bcec041301b5fa"
+  },
+  "europe": {
+    "catalogue": "3638ef3602567bc10365ec04ed946225939f89b666265f9f776f993e0a7130fc",
+    "profile": "daf4860bbc4e743fb97aac77a1d3c8ab2040e0f1d6f8bb2a905a8144494f8469"
+  },
+  "japan": {
+    "catalogue": "39f4f16eb366892fd2b618ae5a870d599543d8e0624e40c45a2a2382299cb929",
+    "profile": "80d8124bd3983cb53e276adcb779c0b2cd2d552dcc05ad1f3e0d6922923bfba5"
+  }
+}

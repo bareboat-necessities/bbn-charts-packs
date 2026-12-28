@@ -124,9 +124,13 @@ build_pack() {
         fi
     elif generate; then
         if [[ $PUBLISH == true && ! -s $scratch/report/unchanged ]]; then
-            if native/bbn-pack publish check --folder "$scratch/dist"; then
+            if [[ $GITHUB_EVENT_NAME == schedule ]]; then
+                # Only verified reports from this run can authorize a new
+                # edition. The catalogue job repeats all checks before release.
+                GH_TOKEN="$token" native/bbn-pack publish weekly-stage --folder "$scratch" && result=passed
+            elif native/bbn-pack publish check --folder "$scratch/dist"; then
                 GH_TOKEN="$token" native/bbn-pack publish upload --folder "$scratch/dist" && result=passed
-            elif [[ $? == 3 && ( $GITHUB_EVENT_NAME == schedule || $GITHUB_EVENT_NAME == push ) ]]; then
+            elif [[ $? == 3 && $GITHUB_EVENT_NAME == push ]]; then
                 printf '%s\n' "$id" > "$scratch/report/held.txt"
                 echo "::warning::$id verified but awaiting release review"
                 result=held
@@ -170,7 +174,7 @@ build_pack() {
     done
     # Verified rasters help the next attempt even if a later step failed. The
     # reports come first, and the job needs a few minutes to upload them.
-    if [[ -d $scratch/relief/new ]]; then
+    if [[ ${GITHUB_EVENT_NAME:-} != schedule && -d $scratch/relief/new ]]; then
         relief_cache "$((deadline-SECONDS+600))" save "$(relief_name)" "$scratch/relief/new" ||
             echo "::warning::Could not save the relief inputs of $id"
     fi
