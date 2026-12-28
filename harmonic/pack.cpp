@@ -56,7 +56,7 @@ int main(int argc,char** argv) try {
     std::string pin;
     std::ifstream(root()/"generator.sha")>>pin;
     item["generator"]=pin;
-    item["compatibility"]="bbn-cache-1";
+    item["compatibility"]="bbn-cache-5";
     item["sources"]={{"xtide",{{"url",url},{"sha256",archiveHash},{"tcd_sha256",tcdHash}}}};
     item["harmonic_schema"]=1;
     item["station_counts"]={{"tides",3349},{"currents",4715},{"subordinate",3979}};

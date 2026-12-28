@@ -58,7 +58,7 @@ struct Scratch {
 struct Options {
     std::string id;
     fs::path binary, output = "dist", report = "report";
-    bool incremental = false, routing = false;
+    bool incremental = false;
 };
 
 struct Snapshot {
@@ -265,12 +265,17 @@ void assemble(const Options& opts, const fs::path& work, const Snapshot& data, J
         for (auto& count : counts) features += count.get();
         Json metrics = {{"download_seconds", elapsed}, {"source_bytes", bytes},
                         {"chart_count", actual.size()}, {"feature_count", features}};
-        if (opts.routing) {
+        {
             // NOAA East alone exceeds the onboard default of 2 GiB.
             timed(opts.report, "routing", {opts.binary, "--prepare-routing-cached", "--cache-dir", cache,
                                            "--disk-cache-mib", "8192", "--offline"});
             timed(opts.report, "routing-verify", {opts.binary, "--verify-routing", "--cache-dir", cache, "--offline"});
             metrics.update(routingMetrics(cache / "routing.sqlite"));
+            timed(opts.report, "depths", {opts.binary.parent_path()/"bbn-support-export",
+                                         cache, "chart-depths", cache/"depths.sqlite"});
+            item["chart_depths"] = chartDepthMetrics(cache/"depths.sqlite");
+            metrics["depth_reference_bytes"] = fs::file_size(cache/"depths.sqlite");
+            writeText(opts.report/"depths.json", item.at("chart_depths").dump());
         }
         item.update(metrics);
         writeText(opts.report / "metrics.json", metrics.dump());
@@ -282,13 +287,12 @@ void exportCache(const fs::path& cache, const fs::path& payload, const std::stri
     std::vector<std::string> paths;
     if (type == "vector") {
         paths = {"features.sqlite", "chart-inventory.sqlite", "dataset-generations"};
-        if (fs::is_regular_file(cache / "routing.sqlite")) paths.emplace_back("routing.sqlite");
+        paths.emplace_back("routing.sqlite");
+        paths.emplace_back("depths.sqlite");
         for (int i = 0; i < 4; ++i) paths.push_back("features.sqlite.part-" + std::to_string(i) + ".sqlite");
         for (auto name : {"noaa", "providers/openseamap"}) if (fs::exists(cache / name)) paths.emplace_back(name);
     } else if (type == "terrain") {
-        paths = {"normalized-terrain-v3/pack.sqlite3", "normalized-terrain-v3/runs.txt"};
-        if (fs::exists(cache/"normalized-terrain-v3/depths.sqlite"))
-            paths.emplace_back("normalized-terrain-v3/depths.sqlite");
+        paths = {"normalized-terrain-v5/pack.sqlite3", "normalized-terrain-v5/runs.txt"};
     } else if (type == "shapes") paths = {"basemap/prepared"};
     else if (type == "hydro") paths = {"hydro"};
     else throw std::runtime_error("Unknown pack type");
@@ -312,7 +316,7 @@ void exportCache(const fs::path& cache, const fs::path& payload, const std::stri
     fs::copy(root() / "LICENSES", payload / "LICENSES", fs::copy_options::recursive);
 }
 
-void build(const Options& opts, const fs::path& depthIndex = {}) {
+void build(const Options& opts) {
 #if !defined(__linux__) || !defined(__x86_64__)
     throw std::runtime_error("Production exporter requires Linux amd64");
 #endif
@@ -329,7 +333,7 @@ void build(const Options& opts, const fs::path& depthIndex = {}) {
     writeText(opts.report / "coverage.json", data.coverage.dump());
     writeText(opts.report / "expected.json", data.selected.dump());
     item.update(Json{
-        {"generator", generator}, {"compatibility", "bbn-cache-1"}, {"sources", data.sources},
+        {"generator", generator}, {"compatibility", "bbn-cache-5"}, {"sources", data.sources},
         {"feature_schema", 11}, {"inventory_schema", 5}, {"mesh_format", meshFormat}, {"terrain_schema", 3},
         {"portrayal_catalogue", "33cd0ac8bb883eb4484ab8c7e538f6701247e28ce02abd45326d50412bbbce6c"},
         {"safety_profile", {{"shallow_contour", 5}, {"safety_depth", 30}, {"safety_contour", 30}, {"deep_contour", 30}}},
@@ -371,7 +375,6 @@ void build(const Options& opts, const fs::path& depthIndex = {}) {
                 fingerprints[file.path().lexically_relative(root()).generic_string()] = sha256(file.path());
         }
     }
-    if (opts.routing && item.at("type") == "vector") item["routing_outline_schema"] = 1;
     writeText(work / "source.json", Json::array({item, fingerprints}).dump());
     const auto digest = sha256(work / "source.json");
     item["input_sha256"] = digest;
@@ -400,28 +403,10 @@ void build(const Options& opts, const fs::path& depthIndex = {}) {
     const auto revision = timestamp("%Y%m%d%H%M%S") + "-" + digest.substr(0, 12);
     item["revision"] = revision;
     fs::path payload;
-    const bool compare = depthIndex.empty() && item.at("type")=="vector" && std::getenv("BBN_COMPARE") &&
+    const bool compare = item.at("type")=="vector" && std::getenv("BBN_COMPARE") &&
                          std::string_view(std::getenv("BBN_COMPARE"))=="1";
     if (item.at("type") == "virtual") item["redistribution"] = false;
     else {
-        if (item.at("type")=="terrain" && opts.id!="world-3d") {
-            // Each runner has isolated storage. Prepare the companion from
-            // the same upstream snapshot and use only its verified install.
-            const auto charts=item.at("charts").get<std::string>();
-            if (index.at(charts).at("type")!="vector" || index.at(charts).at("terrain")!=opts.id)
-                throw std::runtime_error("Missing reciprocal chart definition");
-            const auto path=work/"cache/normalized-terrain-v3/depths.sqlite";
-            fs::create_directories(path.parent_path());
-            const auto dir=work/"companion";
-            fs::create_directories(dir/"dist");
-            build({charts,opts.binary,dir/"dist",dir/"report"},path);
-            const auto companion=readJson(dir/"report"/(charts+".manifest.json"));
-            const auto group=item.at("collection").get<std::string>();
-            if (companion.at("sources").at(group)!=data.sources.at(group))
-                throw std::runtime_error("Chart source changed during terrain build");
-            item["chart_inventory_sha256"]=sha256(dir/"report/installed.json");
-            fs::remove_all(dir);
-        }
         assemble(opts, work, data, item);
         if (compare) snapshots(opts.binary,opts.id,work/"cache",{},opts.report);
         payload = work / "payload";
@@ -464,7 +449,7 @@ void build(const Options& opts, const fs::path& depthIndex = {}) {
                 if (manifest.at(key) != value) throw std::runtime_error("Installed hydro metadata mismatch for " + key);
         }
         if (item.at("type") == "terrain") {
-            const auto folder=location / opts.id / revision / "normalized-terrain-v3";
+            const auto folder=location / opts.id / revision / "normalized-terrain-v5";
             const auto installed=verifyTerrain(folder,terrainRuns(item.at("coverage"),item.at("maximum_zoom").get<int>()));
             for (const auto& [key,value]:installed.items())
                 if (manifest.at(key)!=value) throw std::runtime_error("Installed terrain differs for "+key);
@@ -477,22 +462,18 @@ void build(const Options& opts, const fs::path& depthIndex = {}) {
             writeText(opts.report / "installed.json", installed.dump());
             if (installed != readJson(opts.report / "prepared.json"))
                 throw std::runtime_error("Installed inventory differs from prepared data");
-            // PRs exercise extraction against every production chart pack
-            // before the longer private terrain jobs can run on main.
-            const auto* event=std::getenv("GITHUB_EVENT_NAME");
-            if (!depthIndex.empty() || (event && std::string_view(event)=="pull_request")) {
-                const auto output=depthIndex.empty()?work/"depths.sqlite":depthIndex;
-                timed(opts.report,"depths",{opts.binary.parent_path()/"bbn-support-export",
-                      location/opts.id/revision,"chart-depths",output});
-                Query cells(output,"SELECT name,fingerprint FROM cells");
-                Json indexed=Json::object();
-                while (cells.next()) indexed[cells.text(0)]=cells.text(1);
-                if (installed!=indexed) throw std::runtime_error("Depth index differs from installed inventory");
-                auto details=chartDepthMetrics(output);
-                if (opts.id=="noaa-lakes-rivers" && details.at("lake_cells")==0)
+            const auto root = location/opts.id/revision;
+            const auto output = root/"depths.sqlite";
+            Query cells(output,"SELECT name,fingerprint FROM cells");
+            Json indexed=Json::object();
+            while (cells.next()) indexed[cells.text(0)]=cells.text(1);
+            if (installed!=indexed || chartDepthMetrics(output)!=manifest.at("chart_depths"))
+                throw std::runtime_error("Chart references differ from installed inventory");
+            if (opts.id=="noaa-lakes-rivers") {
+                if (manifest.at("chart_depths").at("lake_cells")==0)
                     throw std::runtime_error("No Great Lakes datum planes");
-                std::cout << opts.id << " depth index " << details.dump() << '\n';
-                writeText(opts.report/"depths.json",details.dump());
+                timed(opts.report,"depths-verify",{opts.binary.parent_path()/"bbn-support-export",
+                      root,"check-chart-depths",output});
             }
         }
         if (compare) snapshots(opts.binary,opts.id,work/"cache",location,opts.report);
@@ -538,7 +519,6 @@ int generate(int argc, char** argv) {
     for (int i = 2; i < argc; ++i) {
         std::string arg = argv[i];
         if (arg == "--incremental") opts.incremental = true;
-        else if (arg == "--routing") opts.routing = true;
         else if (++i == argc) throw std::invalid_argument("Missing argument for " + arg);
         else if (arg == "--id") opts.id = argv[i];
         else if (arg == "--binary") opts.binary = fs::absolute(argv[i]);

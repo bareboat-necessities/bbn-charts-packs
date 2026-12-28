@@ -115,13 +115,30 @@ void testCompressionRetry(const fs::path& base) {
                       "features.sqlite.part-1.sqlite","features.sqlite.part-2.sqlite","features.sqlite.part-3.sqlite"})
         station(cache / name);
     json meta{{"id","test-north"},{"type","vector"},{"collection","europe"}};
+    rejected("missing vector indexes", [&] { bbnpack::package(cache, meta, base/"missing", 9); });
+    const auto index = [&](const char* name, const char* sql) {
+        auto db = open(cache/name,SQLITE_OPEN_READWRITE|SQLITE_OPEN_CREATE);
+        expect(sqlite3_exec(db.get(),sql,nullptr,nullptr,nullptr)==SQLITE_OK,"Cannot create chart fixture");
+    };
+    index("depths.sqlite","PRAGMA user_version=5;CREATE TABLE shapes(id,cell,kind,ordinal,datum);"
+          "CREATE TABLE cells(id,name,fingerprint,source,member,band,datum,plane);"
+          "CREATE TABLE kinds(id,name);CREATE TABLE datums(id,name);"
+          "CREATE VIRTUAL TABLE bounds USING rtree(id,w,e,s,n)");
+    rejected("missing routing", [&] { bbnpack::package(cache,meta,base/"missing-routing",9); });
     station(cache / "routing.sqlite");
-    const auto indexed = bbnpack::package(cache, meta, base/"indexed", 9);
-    expect(indexed.at("components").at("routing.sqlite") == fs::file_size(cache/"routing.sqlite"),
-           "Optional routing component missing from pack");
+    rejected("unversioned routing", [&] { bbnpack::package(cache,meta,base/"old-routing",9); });
+    index("routing.sqlite","PRAGMA user_version=5");
+    rejected("unrelated routing schema", [&] { bbnpack::package(cache,meta,base/"invalid-routing",9); });
     fs::remove(cache / "routing.sqlite");
+    index("routing.sqlite","PRAGMA user_version=5;CREATE TABLE sources(id,fingerprint);"
+          "CREATE TABLE geometry(source,hash,outline,mesh,triangles,checksum)");
+    const auto indexed = bbnpack::package(cache, meta, base/"indexed", 9);
+    expect(indexed.at("components").at("routing.sqlite") == fs::file_size(cache/"routing.sqlite") &&
+           indexed.at("routing_schema")==5 && indexed.at("depth_reference_schema")==5,
+           "Required chart index metadata missing");
+    index("routing.sqlite","INSERT INTO sources VALUES(1,'test')");
     const auto original = bbnpack::package(cache, meta, base/"standard", 9);
-    expect(indexed.at("content_sha256") != original.at("content_sha256"), "Routing bytes outside content digest");
+    expect(indexed.at("content_sha256") != original.at("content_sha256"), "Routing data outside content digest");
     const auto dense = bbnpack::package(cache, meta, base/"dense", 19);
     const auto size = original.at("compressed_size").get<std::uint64_t>();
     const auto out = base / "retry";
@@ -156,7 +173,7 @@ json metadata() {
     auto catalog = json::parse(std::ifstream(bbnpack::root() / "regions/catalog.json"));
     for (auto& entry : catalog.at("packs")) {
         if (entry.at("id") != "tides-currents") continue;
-        entry.update({{"compatibility", "bbn-cache-1"}, {"revision", "test-1"},
+        entry.update({{"compatibility", "bbn-cache-5"}, {"revision", "test-1"},
                       {"generator", std::string(40, 'a')}, {"sources", json::array({"test"})},
                       {"attribution", "Synthetic"}});
         return entry;
@@ -212,7 +229,7 @@ void testWriter(const fs::path& base, const fs::path& cache, const fs::path& usb
 // Build records independently of the writer. Both hashes are
 // correct, so these exercise the reader's own path and length checks.
 void customFrame(const fs::path& usb, json manifest, const std::vector<std::string>& names) {
-    std::string raw("BBNPAK1\0", 8);
+    std::string raw("BBNPAK5\0", 8);
     auto append = [&](std::uint64_t value, int bytes) {
         for (int i = 0; i < bytes; ++i) raw.push_back(static_cast<char>((value >> (i*8)) & 255));
     };

@@ -67,6 +67,18 @@ static void checkpoint(const fs::path& file) {
     };
     expect("PRAGMA wal_checkpoint(TRUNCATE)","0");
     expect("PRAGMA journal_mode=DELETE","delete");
+    if (file.filename()=="routing.sqlite" || file.filename()=="depths.sqlite") {
+        expect("PRAGMA user_version","5");
+        // Preparing the projection checks all required columns without another table scan.
+        if (file.filename()=="routing.sqlite") {
+            expect("SELECT count(*) FROM (SELECT s.fingerprint,g.hash,g.outline,g.mesh,g.triangles,g.checksum "
+                   "FROM geometry g JOIN sources s ON s.id=g.source LIMIT 0)","0");
+        } else {
+            expect("SELECT count(*) FROM (SELECT c.name,c.fingerprint,c.source,c.member,c.band,c.datum,c.plane,"
+                   "k.name,s.ordinal,d.name,b.w,b.e,b.s,b.n FROM shapes s JOIN cells c ON s.cell=c.id "
+                   "JOIN kinds k ON k.id=s.kind JOIN datums d ON d.id=s.datum JOIN bounds b ON s.id=b.id LIMIT 0)","0");
+        }
+    }
     expect("PRAGMA integrity_check","ok");
 }
 
@@ -201,13 +213,19 @@ json package(const fs::path& root,json meta,const fs::path& output,int level,std
         if(rel.empty() || *rel.begin()!=".." || fs::is_symlink(root))
             throw std::invalid_argument("Invalid cache or output location");
         if(meta.at("type")=="vector") {
-            for(auto name:{"chart-inventory.sqlite","features.sqlite","features.sqlite.part-0.sqlite",
+            meta["routing_schema"]=5;
+            meta["depth_reference_schema"]=5;
+            for(auto name:{"routing.sqlite","depths.sqlite","chart-inventory.sqlite","features.sqlite","features.sqlite.part-0.sqlite",
                            "features.sqlite.part-1.sqlite","features.sqlite.part-2.sqlite","features.sqlite.part-3.sqlite"})
                 if(!fs::is_regular_file(root/name)) throw std::runtime_error(std::string("Missing ")+name);
         }
         const auto files=snapshot(root);
+        if (meta.at("type")!="vector")
+            for (const auto& path : files)
+                if (path.filename()=="depths.sqlite" || path.filename()=="routing.sqlite")
+                    throw std::runtime_error("Chart indexes belong only in vector packs");
         validateDatabases(root,files);
-        encoder.send("BBNPAK1",8);
+        encoder.send("BBNPAK5",8);
         std::vector<char> block(256<<10);
         for(auto& path:files) {
             const auto& name=path.native();

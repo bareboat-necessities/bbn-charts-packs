@@ -104,7 +104,7 @@ void terrain() {
         PRAGMA user_version=3;
         PRAGMA application_id=0x42424e54;
         CREATE TABLE terrain_tiles(id INTEGER PRIMARY KEY,zoom,y,x,generation,source,version,datum);
-        INSERT INTO terrain_tiles VALUES(1,0,0,0,'bbn-pack-v1','GEBCO','2026','MSL');
+        INSERT INTO terrain_tiles VALUES(1,0,0,0,'bbn-pack-v5','GEBCO','2026','MSL');
     )");
     std::vector<TerrainRun> spans{{0,0,0,0}};
     std::ofstream(fixture.path/"runs.txt")<<"0 0 0 0\n";

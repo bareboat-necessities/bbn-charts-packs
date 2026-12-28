@@ -36,11 +36,11 @@ The [private validation run](https://github.com/bareboat-necessities/bbn-charts-
 
 | Relief pack | Tile references | Zoom 12 | Compressed bytes |
 | --- | ---: | ---: | ---: |
-| [`osea-europe-britain-3d`](staged/osea-europe-britain-3d/review.md) | 182,076 | 135,473 | 272,045,840 |
-| [`osea-europe-finland-3d`](staged/osea-europe-finland-3d/review.md) | 279,154 | 207,863 | 360,166,571 |
-| [`osea-europe-north-sea-3d`](staged/osea-europe-north-sea-3d/review.md) | 34,233 | 24,897 | 49,561,439 |
-| [`osea-europe-norway-3d`](staged/osea-europe-norway-3d/review.md) | 55,794 | 41,023 | 76,383,324 |
-| [`osea-europe-norway-north-3d`](staged/osea-europe-norway-north-3d/review.md) | 704,710 | 525,837 | 743,576,872 |
-| [`osea-europe-southeast-3d`](staged/osea-europe-southeast-3d/review.md) | 721,051 | 537,762 | 1,071,901,926 |
-| [`osea-europe-southwest-3d`](staged/osea-europe-southwest-3d/review.md) | 269,880 | 200,682 | 479,040,581 |
-| [`osea-europe-straits-3d`](staged/osea-europe-straits-3d/review.md) | 53,729 | 39,305 | 80,401,363 |
+| [`osea-europe-britain-3d`](https://github.com/bareboat-necessities/bbn-charts-packs/blob/49efc44242f6c505890a977a52a062f3065ea816/docs/results/staged/osea-europe-britain-3d/review.md) | 182,076 | 135,473 | 272,045,840 |
+| [`osea-europe-finland-3d`](https://github.com/bareboat-necessities/bbn-charts-packs/blob/49efc44242f6c505890a977a52a062f3065ea816/docs/results/staged/osea-europe-finland-3d/review.md) | 279,154 | 207,863 | 360,166,571 |
+| [`osea-europe-north-sea-3d`](https://github.com/bareboat-necessities/bbn-charts-packs/blob/49efc44242f6c505890a977a52a062f3065ea816/docs/results/staged/osea-europe-north-sea-3d/review.md) | 34,233 | 24,897 | 49,561,439 |
+| [`osea-europe-norway-3d`](https://github.com/bareboat-necessities/bbn-charts-packs/blob/49efc44242f6c505890a977a52a062f3065ea816/docs/results/staged/osea-europe-norway-3d/review.md) | 55,794 | 41,023 | 76,383,324 |
+| [`osea-europe-norway-north-3d`](https://github.com/bareboat-necessities/bbn-charts-packs/blob/49efc44242f6c505890a977a52a062f3065ea816/docs/results/staged/osea-europe-norway-north-3d/review.md) | 704,710 | 525,837 | 743,576,872 |
+| [`osea-europe-southeast-3d`](https://github.com/bareboat-necessities/bbn-charts-packs/blob/49efc44242f6c505890a977a52a062f3065ea816/docs/results/staged/osea-europe-southeast-3d/review.md) | 721,051 | 537,762 | 1,071,901,926 |
+| [`osea-europe-southwest-3d`](https://github.com/bareboat-necessities/bbn-charts-packs/blob/49efc44242f6c505890a977a52a062f3065ea816/docs/results/staged/osea-europe-southwest-3d/review.md) | 269,880 | 200,682 | 479,040,581 |
+| [`osea-europe-straits-3d`](https://github.com/bareboat-necessities/bbn-charts-packs/blob/49efc44242f6c505890a977a52a062f3065ea816/docs/results/staged/osea-europe-straits-3d/review.md) | 53,729 | 39,305 | 80,401,363 |

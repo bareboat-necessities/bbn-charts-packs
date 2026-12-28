@@ -82,11 +82,11 @@ restore_relief() {
     ) 9> "$logs/relief.lock" || :
     wait "$!" || :
 }
-# Packs of one run use the lists of one NOAA release. NOAA charts and matching terrain need its
+# Packs of one run use the lists of one NOAA release. Only NOAA vector packs need its
 # charts too. Without them, a build downloads lists and charts from NOAA.
 restore_noaa() {
     if [[ ! -s noaa-lists/stored || $id != *-3d && $id != noaa-* ]]; then return 0; fi
-    if [[ $id == noaa-* ]]; then
+    if [[ $id == noaa-* && $id != *-3d ]]; then
         export BBN_NOAA_CHARTS="$PWD/.noaa-charts"
         (
             flock 9

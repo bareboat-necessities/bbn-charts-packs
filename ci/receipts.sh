@@ -24,9 +24,7 @@ key() {
     local files
     mapfile -t files < <(recipe_files)
     (( ${#files[@]} > 20 )) || die "Run from the repository root"
-    # The workflow sets this outside the repository. It decides whether chart
-    # packs contain routing outlines, as in one-pack.sh.
-    { sha256sum -- "${files[@]}"; echo "routing=$([[ ${BBN_ROUTING_INDEX:-false} == true ]] && echo true || echo false)"; } |
+    sha256sum -- "${files[@]}" |
         sha256sum | cut -d' ' -f1
 }
 
@@ -67,7 +65,7 @@ current() {
         ' "$manifest" > /dev/null 2>&1 || return 1
     if [[ $(jq -r .type "$manifest") == vector ]]; then
         reason='incomplete result'
-        [[ -s $dir/coverage.json && -s $dir/prepared.json && -s $dir/visual.json ]] || return 1
+        [[ -s $dir/coverage.json && -s $dir/prepared.json && -s $dir/visual.json && -s $dir/routing.time ]] || return 1
         cmp -s "$dir/prepared.json" "$dir/installed.json" || return 1
     fi
     # NOAA records its second catalogue as a digest beside the first URL.
@@ -116,7 +114,7 @@ save() {
         # Virtual and harmonic packs take seconds and check live downloads.
         jq -e '.type | IN("vector","terrain","shapes")' "$dir/$id.manifest.json" > /dev/null || continue
         mkdir -p "$store/report-$id"
-        for file in "$id.manifest.json" verified.txt {coverage,prepared,installed,visual,metrics}.json; do
+        for file in "$id.manifest.json" verified.txt routing.time {coverage,prepared,installed,visual,metrics}.json; do
             if [[ -f $dir/$file ]]; then cp -- "$dir/$file" "$store/report-$id/"; fi
         done
         echo "Saved $id"

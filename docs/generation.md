@@ -1,6 +1,6 @@
 # Generating and releasing a pack
 
-The C++20 generator uses GEOS to select intersecting vector sources, SQLite to check prepared inventories and up to four concurrent downloads for OSEA assets. The [generation workflow](../.github/workflows/build.yml) runs the Linux amd64 compiler identified by [generator.sha](../generator.sha). The planning job compiles the generation tool once, runs its tests and transfers the same SHA-256-checked executable to each build and publication job. For nonempty matrices it also compiles the pinned Chartplotter and support exporter once for all regions. Its checksum-verified bundle includes the existing GEBCO offline fixture, bootstrap database and notice in `share/bbn-chartplotter`, the same relative data location used by BBN's installed binaries. A missing asset or failed terrain smoke test stops the build before source acquisition. Each runner processes its assigned packs in separate scratch directories, up to four chart packs at a time. PR jobs also acquire Brazil and Peru raster data directly and verify offline relocation and removal. No raster files enter the artifacts. The input to native installation is the same manifest and ordered sequence of volumes on every consumer. The [canonical definitions](../regions/catalog.json) contain all 41 selections. Only released and validated entries belong in the [public catalogue](https://github.com/bareboat-necessities/bbn-charts-packs/releases/download/catalog-v3/catalog.json).
+The C++20 generator uses GEOS to select intersecting vector sources, SQLite to check prepared inventories and up to four concurrent downloads for OSEA assets. The [generation workflow](../.github/workflows/build.yml) runs the Linux amd64 compiler identified by [generator.sha](../generator.sha). The planning job compiles the generation tool once, runs its tests and transfers the same SHA-256-checked executable to each build and publication job. For nonempty matrices it also compiles the pinned Chartplotter and support exporter once for all regions. Its checksum-verified bundle includes the existing GEBCO offline fixture, bootstrap database and notice in `share/bbn-chartplotter`, the same relative data location used by BBN's installed binaries. A missing asset or failed terrain smoke test stops the build before source acquisition. Each runner processes its assigned packs in separate scratch directories, up to four chart packs at a time. PR jobs also acquire Brazil and Peru raster data directly and verify offline relocation and removal. No raster files enter the artifacts. The input to native installation is the same manifest and ordered sequence of volumes on every consumer. The [canonical definitions](../regions/catalog.json) contain all 41 selections. Only released and validated entries belong in the [public catalogue](https://github.com/bareboat-necessities/bbn-charts-packs/releases/download/catalog-v5/catalog.json).
 
 The first attempt uses the official Debian Trixie image on Docker Hub. A GitHub Actions rerun uses the public ECR mirror if the first registry is unavailable or throttled. Use **Re-run failed jobs** to preserve successful jobs.
 
@@ -24,7 +24,7 @@ The budget decides how many charts are prepared at once, not what they contain. 
 
 ### Reusing verified pull request results
 
-A pull request builds a pack only when something that affects it has changed. After each run the audit job saves the reports of every verified chart, world shapes and world terrain pack as `verified-packs-<key>`. The key covers the routing switch, `generator.sha`, the region definitions, licence notices, the build scripts, `build.yml` and every tool that the input fingerprint covers. The next pull request run with the same key downloads the other upstream catalogues again and compares their digests with the saved manifests. An exact match reuses the report. The audit then checks the complete chart union across reused and new reports.
+A pull request builds a pack only when something that affects it has changed. After each run the audit job saves the reports of every verified chart, world shapes and world terrain pack as `verified-packs-<key>`. The key covers `generator.sha`, the region definitions, licence notices, the build scripts, `build.yml` and every tool that the input fingerprint covers. The next pull request run with the same key downloads the other upstream catalogues again and compares their digests with the saved manifests. An exact match reuses the report. The audit then checks the complete chart union across reused and new reports.
 
 Any difference means a normal build. That includes a new ISO week for world terrain, a result more than seven days old and an unavailable catalogue. The digests of the [stored NOAA release](#stored-noaa-release) take the place of the live ones, so pull requests build the NOAA packs again only after it is replaced. Raster and harmonic packs take seconds and always run. Edits to reviews, documentation, tests, `publish.cpp` or the batch planner do not change the key.
 
@@ -40,7 +40,7 @@ Generation shares a 330-minute clock per batch within the 350-minute job. This r
 
 The exporter checks the SHA-256 of the downloaded native GEBCO 2026 file before reusing it. Large plans with at least 8,192 GEBCO requests can also stage a verified identifier grid if space permits. The original subset service remains available for fallback. Plans with at least 32,768 GEBCO requests are split over two to four processes, because GDAL reads and writes NetCDF under one lock per process. Copernicus requests that share a source file run together on 8 to 32 workers. Composition decodes each raster once and shares it between its workers.
 
-For each regional 3D pack, the worker first prepares its companion charts, packages them in a separate scratch directory, installs them offline and verifies the installation. It compares the installed cell IDs and fingerprints with both the prepared inventory and the new depth index. The same source snapshot must be present in both manifests. A different chart inventory digest blocks joint publication. This lets regional workers run independently of public chart releases. The NOAA agreement also applies to terrain containing NOAA data.
+Every vector build creates and verifies the compact routing database. It builds a spatial depth reference index from its own features, then compares cell IDs and fingerprints after installation. The Great Lakes check exercises the chart data off Chicago. Regional terrain jobs produce elevation tiles directly without a second vector build or a copy of the chart geometry.
 
 The generator verifies the raw cache and the persisted source catalogue, then composes the pack database directly. This avoids building a second copy in the viewer’s prewarmed cache. The installed pack still goes through coverage checks and a full offline decode. Logs report acquisition, verification and composition times separately.
 
@@ -74,7 +74,7 @@ Each NOAA chart pack used to download the same 800 MB archive. NOAA's servers ca
 
 The **Store the current NOAA release** job in [build.yml](../.github/workflows/build.yml) runs [noaa-files.sh](../ci/noaa-files.sh) on `main`. It replaces the release at the start of the scheduled Monday and Friday builds. It also runs when a build on `main` contains NOAA chart packs and no usable release is stored. For a manual replacement, choose **refresh_noaa** in the manual build together with a selection that contains NOAA chart packs. The job stores a release only if the edition and the latest update of every active chart match the catalogues. It deletes a release after ten days, when no build can use it anymore, and uses the same checks for a private package as the relief cache.
 
-All jobs of a run take their catalogues from the plan. NOAA vector packs and their regional 3D counterparts restore the matching charts. Chartplotter verifies each one offline. Other regions whose acquisition margins intersect NOAA coverage need only the catalogues. The agreement and coverage checks stay in place.
+All jobs of a run take their catalogues from the plan. NOAA vector packs restore the matching charts. Chartplotter verifies each one offline. Other regions whose acquisition margins intersect NOAA coverage need only the catalogues. The agreement and coverage checks stay in place.
 
 When the stored release is missing, more than eight days old or from another Chartplotter revision, the pull request planner obtains a single pair of NOAA lists. Each runner verifies its archive against that pair before preparing any NOAA chart. Pull requests from this repository can read the private package. Only main can update it. Forks use NOAA directly.
 
@@ -118,7 +118,7 @@ cmake -S . -B native -G Ninja -DCMAKE_BUILD_TYPE=Release
 cmake --build native -j "$(nproc)"
 ctest --test-dir native -j "$(nproc)" --output-on-failure
 native/bbn-pack jobs region:japan
-native/bbn-pack build --binary bin/chartplotter --id osea-japan --incremental --routing
+native/bbn-pack build --binary bin/chartplotter --id osea-japan --incremental
 ```
 
 Keep a separate empty output directory for each attempt. Set `--output` and `--report` to change the defaults of `dist` and `report`. The isolated temporary cache is removed when the build exits. All public generation must run in GitHub Actions. Never publish a rehearsal build or a user's cache.
@@ -173,20 +173,14 @@ points for the new region and its boundaries, check the full source union
 and verify identical masks for the pair. Run the native inventory and
 terrain tests. Keep the 41 and 19 checks when only moving a boundary.
 
-When splitting a public region or moving its border, also record its former
-chart and terrain definitions in `regions/former.json` with the IDs of all packs
-that now cover its area. The publisher then still accepts the former public pack
-until it is replaced. New builds must match the current definition. A region that
-gives up area can only be published together with the new edition of the pack
-that takes it over. Remove the record once neither `catalog.json` nor
-`previous.json` in the public catalogue uses it.
+Publish all affected regions together when moving a boundary. Each manifest must match the current definition.
 
 Preview the map with `native/region_map --preview < regions/catalog.json > preview.svg`.
 The legend expands for additional regions in a collection. Regenerate
 `regions/coverage.svg` with `native/region_map` before running CTest.
 The definitions file plans
-builds. Only the verified release manifests enter the version 3 catalogue at
-`releases/download/catalog-v3/catalog.json`. Each manifest includes the ID,
+builds. Only the verified release manifests enter the version 5 catalogue at
+`releases/download/catalog-v5/catalog.json`. Each manifest includes the ID,
 region, collection, coverage, revision, volumes and checksums. The reader
 derives release URLs from these fields and the fixed repository origin.
 
@@ -210,3 +204,14 @@ Both virtual manifests must declare the matching built-in operation, forbid redi
 Run `native/bbn-pack publish verify-public` with GitHub CLI read access. It fetches the public catalogue and manifests over unauthenticated HTTPS, compares every item to the local definitions and checks GitHub's uploaded asset states, canonical URLs, byte sizes and SHA-256 digests. It requires one instruction manifest and no volumes for each virtual raster operation. It checks that the catalogue digest still matches at the end. A partial rollout prints the verified entries as JSON lines and exits unsuccessfully with missing IDs. Drafts and prereleases fail.
 
 Use `native/bbn-pack publish verify-bytes` to independently download and hash every public volume too. Budget for the entire collection's network traffic and one volume of temporary space. Neither command writes to GitHub.
+
+### Measuring compact packs
+
+The full chart audit writes a per-region table to the Actions summary.
+Run `bash ci/storage-report.sh reports` against the extracted build reports
+to reproduce it. The comparison uses installed file sizes recorded by the
+writer after checkpointing. The 18-region baseline is 17,679,077,376 bytes
+of routing data. Compare the same inputs when interpreting a size change.
+The routing column times the offline preparation command separately from
+verification. Adding those times across parallel runners measures aggregate
+work and may exceed the duration of the workflow.
