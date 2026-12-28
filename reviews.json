@@ -21207,7 +21207,7 @@
     "reference_manifest_list_sha256": "8058f574ccf7e895bab986cdd6e8cf47438756d7ba8db5d41cc8cd548d73e2bc"
   },
   "8dfd3df207e27dbd1deef222a8e935fa4c2a4a84": {
-    "reviewed_on": "2026-12-27",
+    "reviewed_on": "2026-12-28",
     "source_reviews": {
       "brazil-instructions": {
         "decision": "approved",
@@ -21263,10 +21263,10 @@
         "catalogue_sha256": {
           "australia": "ebfdf300d9092868b4016ff88fe6341cb550fb1b4e8d20c22b530a83ca49671b",
           "japan": "1cfee870040d0f58b7533baaeb3fc2b3d914ac6549df0e2d716b8695b51097e6",
-          "europe": "fd2f3316289b453532aa65950899e04eba63df82e77f4b01a5df5da85b0a9490"
+          "europe": "3638ef3602567bc10365ec04ed946225939f89b666265f9f776f993e0a7130fc"
         },
         "pacific_review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/main/docs/results/depth-sources-76.md",
-        "europe_review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/main/docs/results/depth-sources-76.md"
+        "europe_review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/main/docs/results/europe-101.md"
       },
       "portrayal": {
         "decision": "approved",
@@ -21356,8 +21356,8 @@
         "scope": "Eleven Norwegian windows of the public 50 m model",
         "conditions": "Credit Kartverket under CC BY 4.0. Preserve vertical uncertainty and exclude finer restricted data. Retain changes and warnings. Context only. Not for navigation or safety at sea.",
         "review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/149f3ad9a2b9a2c90b711a79afb85699606e472e/docs/results/europe-74.md",
-        "catalogue_sha256": "fd2f3316289b453532aa65950899e04eba63df82e77f4b01a5df5da85b0a9490",
-        "catalogue_review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/main/docs/results/depth-sources-76.md",
+        "catalogue_sha256": "3638ef3602567bc10365ec04ed946225939f89b666265f9f776f993e0a7130fc",
+        "catalogue_review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/main/docs/results/europe-101.md",
         "depth_sources_review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/main/docs/results/depth-sources-76.md"
       },
       "fi-syke-2016": {
@@ -21366,8 +21366,8 @@
         "scope": "Syke 2016 inland contours from Järvien ja jokien syvyysaineisto",
         "conditions": "Credit Syke and dataset under CC BY 4.0 and preserve the unverified local lake reference. Retain changes and warnings. Context only. Not for navigation or safety at sea.",
         "review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/149f3ad9a2b9a2c90b711a79afb85699606e472e/docs/results/europe-74.md",
-        "catalogue_sha256": "fd2f3316289b453532aa65950899e04eba63df82e77f4b01a5df5da85b0a9490",
-        "catalogue_review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/main/docs/results/depth-sources-76.md"
+        "catalogue_sha256": "3638ef3602567bc10365ec04ed946225939f89b666265f9f776f993e0a7130fc",
+        "catalogue_review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/main/docs/results/europe-101.md"
       },
       "pangaea-938628": {
         "decision": "approved",
@@ -21375,8 +21375,8 @@
         "scope": "Fehmarn RV Littorina L13-20 gridded derivative only",
         "conditions": "Credit Mohrmann and Kampmeier under CC BY 4.0 and preserve the unverified survey reference. Retain changes and warnings. Context only. Not for navigation or safety at sea.",
         "review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/149f3ad9a2b9a2c90b711a79afb85699606e472e/docs/results/europe-74.md",
-        "catalogue_sha256": "fd2f3316289b453532aa65950899e04eba63df82e77f4b01a5df5da85b0a9490",
-        "catalogue_review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/main/docs/results/depth-sources-76.md"
+        "catalogue_sha256": "3638ef3602567bc10365ec04ed946225939f89b666265f9f776f993e0a7130fc",
+        "catalogue_review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/main/docs/results/europe-101.md"
       },
       "es-socib-2026": {
         "decision": "approved",
@@ -21384,8 +21384,8 @@
         "scope": "Three reviewed SOCIB v1.0.0 coastal survey slices",
         "conditions": "Retain CC BY 4.0 attribution, quality mask, local geoid reference and survey provenance. Retain changes and warnings. Context only. Not for navigation or safety at sea.",
         "review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/149f3ad9a2b9a2c90b711a79afb85699606e472e/docs/results/europe-74.md",
-        "catalogue_sha256": "fd2f3316289b453532aa65950899e04eba63df82e77f4b01a5df5da85b0a9490",
-        "catalogue_review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/main/docs/results/depth-sources-76.md"
+        "catalogue_sha256": "3638ef3602567bc10365ec04ed946225939f89b666265f9f776f993e0a7130fc",
+        "catalogue_review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/main/docs/results/europe-101.md"
       },
       "emodnet-dtm-2024": {
         "decision": "approved",
@@ -21393,8 +21393,8 @@
         "scope": "Thirteen interpolated LAT windows of the European DTM 2024 composite only",
         "conditions": "Free redistribution with consortium credit and interpolation warnings. No legal use or separate surveys. Retain changes and warnings. Context only. Not for navigation or safety at sea.",
         "review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/149f3ad9a2b9a2c90b711a79afb85699606e472e/docs/results/europe-74.md",
-        "catalogue_sha256": "fd2f3316289b453532aa65950899e04eba63df82e77f4b01a5df5da85b0a9490",
-        "catalogue_review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/main/docs/results/depth-sources-76.md"
+        "catalogue_sha256": "3638ef3602567bc10365ec04ed946225939f89b666265f9f776f993e0a7130fc",
+        "catalogue_review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/main/docs/results/europe-101.md"
       },
       "nl-rws-grids": {
         "decision": "approved",
@@ -21402,8 +21402,8 @@
         "scope": "Only the five reviewed Rijkswaterstaat channel grids in the bound European OSEA catalogue, including the three specified one-metre windows.",
         "conditions": "Credit Rijkswaterstaat and describe the resampling and clipping. Preserve NAP and LAT separately and retain partial survey warnings. Not for navigation or safety at sea. No Inland ENC exchanges.",
         "review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/4f718f8c8ad82e86d3e757dec3ae013792710fcc/docs/results/europe-72.md",
-        "catalogue_sha256": "fd2f3316289b453532aa65950899e04eba63df82e77f4b01a5df5da85b0a9490",
-        "catalogue_review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/main/docs/results/depth-sources-76.md"
+        "catalogue_sha256": "3638ef3602567bc10365ec04ed946225939f89b666265f9f776f993e0a7130fc",
+        "catalogue_review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/main/docs/results/europe-101.md"
       },
       "gmrt-2026": {
         "decision": "approved",
@@ -21460,7 +21460,8 @@
         "scope": "BSH North Sea and Baltic 50 m models and the Baltic Sea 10 m model.",
         "conditions": "Datenlizenz Deutschland Namensnennung 2.0 for the 50 m models and CC BY 4.0 for the 10 m model. Credit Bundesamt fuer Seeschifffahrt und Hydrographie and state the changes. Retain licence links, changes, survey dates, source datum and uncertainty. Contextual derivatives only. Not for navigation or safety at sea. No soundings or endorsement claims.",
         "review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/main/docs/results/depth-sources-76.md",
-        "catalogue_sha256": "fd2f3316289b453532aa65950899e04eba63df82e77f4b01a5df5da85b0a9490"
+        "catalogue_sha256": "3638ef3602567bc10365ec04ed946225939f89b666265f9f776f993e0a7130fc",
+        "catalogue_review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/main/docs/results/europe-101.md"
       },
       "baw-trave-2023": {
         "decision": "approved",
@@ -21468,7 +21469,8 @@
         "scope": "DGM Trave 2023. Terms reviewed only: the bound catalogue leaves it out.",
         "conditions": "CC BY 4.0. Credit Dr. Guntram Seiss, Bundesanstalt fuer Wasserbau. Retain licence links, changes, survey dates, source datum and uncertainty. Contextual derivatives only. Not for navigation or safety at sea. No soundings or endorsement claims.",
         "review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/main/docs/results/depth-sources-76.md",
-        "catalogue_sha256": "fd2f3316289b453532aa65950899e04eba63df82e77f4b01a5df5da85b0a9490"
+        "catalogue_sha256": "3638ef3602567bc10365ec04ed946225939f89b666265f9f776f993e0a7130fc",
+        "catalogue_review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/main/docs/results/europe-101.md"
       },
       "trilawatt-2021": {
         "decision": "approved",
@@ -21476,7 +21478,8 @@
         "scope": "TrilaWatt topography for Germany and the Netherlands 2021 and Denmark 2020. Terms reviewed only: the bound catalogue leaves it out.",
         "conditions": "CC BY 4.0. Credit Peter Milbradt and Diego Pineda, BAW. Retain licence links, changes, survey dates, source datum and uncertainty. Contextual derivatives only. Not for navigation or safety at sea. No soundings or endorsement claims.",
         "review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/main/docs/results/depth-sources-76.md",
-        "catalogue_sha256": "fd2f3316289b453532aa65950899e04eba63df82e77f4b01a5df5da85b0a9490"
+        "catalogue_sha256": "3638ef3602567bc10365ec04ed946225939f89b666265f9f776f993e0a7130fc",
+        "catalogue_review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/main/docs/results/europe-101.md"
       },
       "emodnet-hr-2026": {
         "decision": "approved",
@@ -21484,7 +21487,8 @@
         "scope": "EMODnet high-resolution products for the Kiel approach, Corinth Gulf and Venice Lagoon.",
         "conditions": "CC BY 4.0. Retain the EMODnet ownership statement and the BSH, HCMR/HNODC and Deltares credits. Retain licence links, changes, survey dates, source datum and uncertainty. Contextual derivatives only. Not for navigation or safety at sea. No soundings or endorsement claims.",
         "review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/main/docs/results/depth-sources-76.md",
-        "catalogue_sha256": "fd2f3316289b453532aa65950899e04eba63df82e77f4b01a5df5da85b0a9490"
+        "catalogue_sha256": "3638ef3602567bc10365ec04ed946225939f89b666265f9f776f993e0a7130fc",
+        "catalogue_review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/main/docs/results/europe-101.md"
       },
       "shom-coastal-2026": {
         "decision": "approved",
@@ -21492,7 +21496,8 @@
         "scope": "Ten public Shom coastal topo-bathymetric models listed in the review.",
         "conditions": "Licence Ouverte 2.0. Credit Shom with each title and edition. Retain licence links, changes, survey dates, source datum and uncertainty. Contextual derivatives only. Not for navigation or safety at sea. No soundings or endorsement claims.",
         "review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/main/docs/results/depth-sources-76.md",
-        "catalogue_sha256": "fd2f3316289b453532aa65950899e04eba63df82e77f4b01a5df5da85b0a9490"
+        "catalogue_sha256": "3638ef3602567bc10365ec04ed946225939f89b666265f9f776f993e0a7130fc",
+        "catalogue_review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/main/docs/results/europe-101.md"
       },
       "infomar-2026": {
         "decision": "approved",
@@ -21500,7 +21505,8 @@
         "scope": "INFOMAR bathymetry grids in the bound European catalogue.",
         "conditions": "CC BY 4.0. Contains Irish Public Sector Data (Geological Survey Ireland and Marine Institute). Retain licence links, changes, survey dates, source datum and uncertainty. Contextual derivatives only. Not for navigation or safety at sea. No soundings or endorsement claims.",
         "review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/main/docs/results/depth-sources-76.md",
-        "catalogue_sha256": "fd2f3316289b453532aa65950899e04eba63df82e77f4b01a5df5da85b0a9490"
+        "catalogue_sha256": "3638ef3602567bc10365ec04ed946225939f89b666265f9f776f993e0a7130fc",
+        "catalogue_review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/main/docs/results/europe-101.md"
       },
       "jncc-bassurelle-2013": {
         "decision": "approved",
@@ -21508,7 +21514,8 @@
         "scope": "Two processed 2 m grids from the Bassurelle Sandbank survey.",
         "conditions": "Open Government Licence v3.0. Credit JNCC and Cefas. Retain licence links, changes, survey dates, source datum and uncertainty. Contextual derivatives only. Not for navigation or safety at sea. No soundings or endorsement claims.",
         "review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/main/docs/results/depth-sources-76.md",
-        "catalogue_sha256": "fd2f3316289b453532aa65950899e04eba63df82e77f4b01a5df5da85b0a9490"
+        "catalogue_sha256": "3638ef3602567bc10365ec04ed946225939f89b666265f9f776f993e0a7130fc",
+        "catalogue_review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/main/docs/results/europe-101.md"
       }
     },
     "source_requirements": {
@@ -23746,1188 +23753,6 @@
         ],
         "staged_manifest_sha256": "e01ca97b908850724a2499be4833bca333b81ec1fe6ecebe562aee262ca255c7",
         "review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/main/docs/results/staged/osea-australia-west-3d/review.md"
-      },
-      "osea-europe-britain": {
-        "review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/main/docs/results/chart-union-133.md",
-        "input_sha256": "0fdfef6570d6dd8c9c38317ef188daa7d79a629bfd1804eb3a4ba4bfa0dbd536",
-        "sources": {
-          "europe": {
-            "generation": "b2c11a77409cd616842f444b7fe92cf18f6b18dbb38eb08124385f18eb10546e",
-            "sha256": "fd2f3316289b453532aa65950899e04eba63df82e77f4b01a5df5da85b0a9490",
-            "url": "https://github.com/bareboat-necessities/osm-chart-tiles/releases/download/tiles-europe-catalog-v7/charts.json.zst"
-          }
-        },
-        "source_ids": [
-          "osm-odbl",
-          "osea-v7",
-          "portrayal",
-          "osmshp",
-          "pangaea-972152",
-          "pangaea-972153",
-          "no-kartverket-50m",
-          "fi-syke-2016",
-          "pangaea-938628",
-          "es-socib-2026",
-          "emodnet-dtm-2024",
-          "gebco-2026",
-          "nl-rws-grids",
-          "bsh-terrain-2026",
-          "baw-trave-2023",
-          "trilawatt-2021",
-          "emodnet-hr-2026",
-          "shom-coastal-2026",
-          "infomar-2026",
-          "jncc-bassurelle-2013",
-          "gmrt-2026"
-        ]
-      },
-      "osea-europe-britain-3d": {
-        "input_sha256": "4cdb8daf65323b41a949c0ce9ffac75b25245eb2b86819cceb0b86940ff9f530",
-        "sources": {
-          "europe": {
-            "generation": "b2c11a77409cd616842f444b7fe92cf18f6b18dbb38eb08124385f18eb10546e",
-            "sha256": "fd2f3316289b453532aa65950899e04eba63df82e77f4b01a5df5da85b0a9490",
-            "url": "https://github.com/bareboat-necessities/osm-chart-tiles/releases/download/tiles-europe-catalog-v7/charts.json.zst"
-          },
-          "maximum_zoom": 12,
-          "refresh_week": "2026-W52",
-          "shapes": {
-            "sha256": "0119302102ff115f239371dd155f2dd7103e2d62c01cede74ca3d024a9311266",
-            "url": "https://raw.githubusercontent.com/chartcatalogs/catalogs/master/OSMSHP_Catalog.xml"
-          }
-        },
-        "terrain_sources": [
-          [
-            "Copernicus GLO-30 Public",
-            "2021 (AWS COG)",
-            "Approximate visual sea level"
-          ],
-          [
-            "Copernicus GLO-30 Public",
-            "2021 (AWS COG)",
-            "EGM2008"
-          ],
-          [
-            "Copernicus GLO-30 Public / Copernicus GLO-90",
-            "2021 (AWS COG) / 2021 (AWS COG)",
-            "Approximate visual sea level"
-          ],
-          [
-            "Copernicus GLO-30 Public / Copernicus GLO-90",
-            "2021 (AWS COG) / 2021 (AWS COG)",
-            "EGM2008"
-          ],
-          [
-            "Copernicus GLO-30 Public / Copernicus GLO-90 / GEBCO",
-            "2021 (AWS COG) / 2021 (AWS COG) / 2026",
-            "Approximate visual sea level"
-          ],
-          [
-            "Copernicus GLO-30 Public / GEBCO",
-            "2021 (AWS COG) / 2026",
-            "Approximate visual sea level"
-          ],
-          [
-            "Copernicus GLO-90",
-            "2021 (AWS COG)",
-            "EGM2008"
-          ],
-          [
-            "Copernicus GLO-90 / GEBCO",
-            "2021 (AWS COG) / 2026",
-            "Approximate visual sea level"
-          ],
-          [
-            "GEBCO",
-            "2026",
-            "Approximate mean sea level"
-          ],
-          [
-            "GEBCO",
-            "2026",
-            "Approximate visual sea level"
-          ],
-          [
-            "GEBCO",
-            "2026",
-            "regional:GEBCO:2026_NOMINAL_MSL"
-          ],
-          [
-            "GEBCO / Copernicus GLO-90 / GEBCO",
-            "2026 / 2021 (AWS COG) / 2026",
-            "Approximate visual sea level"
-          ],
-          [
-            "GEBCO / GEBCO",
-            "2026 / 2026",
-            "Approximate visual sea level"
-          ]
-        ],
-        "source_ids": [
-          "osm-odbl",
-          "osea-v7",
-          "portrayal",
-          "gebco-2026",
-          "regional-relief",
-          "osmshp",
-          "pangaea-972152",
-          "pangaea-972153",
-          "copernicus-dem",
-          "no-kartverket-50m",
-          "fi-syke-2016",
-          "pangaea-938628",
-          "es-socib-2026",
-          "emodnet-dtm-2024",
-          "nl-rws-grids",
-          "bsh-terrain-2026",
-          "baw-trave-2023",
-          "trilawatt-2021",
-          "emodnet-hr-2026",
-          "shom-coastal-2026",
-          "infomar-2026",
-          "jncc-bassurelle-2013",
-          "gmrt-2026"
-        ],
-        "staged_manifest_sha256": "4e3483d91e30bf997e16dc1f454b99dcdebba785da96a9d067eaf107669c13a8",
-        "review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/main/docs/results/staged/osea-europe-britain-3d/review.md"
-      },
-      "osea-europe-finland": {
-        "review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/main/docs/results/chart-union-130.md",
-        "input_sha256": "e8692d622e867ecf5449ea31205e0f61e618d58cdcd573c81d19a57aef18d2c2",
-        "sources": {
-          "europe": {
-            "generation": "b2c11a77409cd616842f444b7fe92cf18f6b18dbb38eb08124385f18eb10546e",
-            "sha256": "fd2f3316289b453532aa65950899e04eba63df82e77f4b01a5df5da85b0a9490",
-            "url": "https://github.com/bareboat-necessities/osm-chart-tiles/releases/download/tiles-europe-catalog-v7/charts.json.zst"
-          }
-        },
-        "source_ids": [
-          "osm-odbl",
-          "osea-v7",
-          "portrayal",
-          "osmshp",
-          "pangaea-972152",
-          "pangaea-972153",
-          "no-kartverket-50m",
-          "fi-syke-2016",
-          "pangaea-938628",
-          "es-socib-2026",
-          "emodnet-dtm-2024",
-          "gebco-2026",
-          "nl-rws-grids",
-          "bsh-terrain-2026",
-          "baw-trave-2023",
-          "trilawatt-2021",
-          "emodnet-hr-2026",
-          "shom-coastal-2026",
-          "infomar-2026",
-          "jncc-bassurelle-2013",
-          "gmrt-2026"
-        ]
-      },
-      "osea-europe-finland-3d": {
-        "input_sha256": "51af3a57485dda167dfa9f701062a6a9482d455d1ffbd45862c5a932842c8f6a",
-        "sources": {
-          "europe": {
-            "generation": "b2c11a77409cd616842f444b7fe92cf18f6b18dbb38eb08124385f18eb10546e",
-            "sha256": "fd2f3316289b453532aa65950899e04eba63df82e77f4b01a5df5da85b0a9490",
-            "url": "https://github.com/bareboat-necessities/osm-chart-tiles/releases/download/tiles-europe-catalog-v7/charts.json.zst"
-          },
-          "maximum_zoom": 12,
-          "refresh_week": "2026-W52",
-          "shapes": {
-            "sha256": "0119302102ff115f239371dd155f2dd7103e2d62c01cede74ca3d024a9311266",
-            "url": "https://raw.githubusercontent.com/chartcatalogs/catalogs/master/OSMSHP_Catalog.xml"
-          }
-        },
-        "terrain_sources": [
-          [
-            "Copernicus GLO-30 Public",
-            "2021 (AWS COG)",
-            "Approximate visual sea level"
-          ],
-          [
-            "Copernicus GLO-30 Public",
-            "2021 (AWS COG)",
-            "EGM2008"
-          ],
-          [
-            "Copernicus GLO-30 Public / Copernicus GLO-90",
-            "2021 (AWS COG) / 2021 (AWS COG)",
-            "Approximate visual sea level"
-          ],
-          [
-            "Copernicus GLO-30 Public / Copernicus GLO-90",
-            "2021 (AWS COG) / 2021 (AWS COG)",
-            "EGM2008"
-          ],
-          [
-            "Copernicus GLO-30 Public / Copernicus GLO-90 / GEBCO",
-            "2021 (AWS COG) / 2021 (AWS COG) / 2026",
-            "Approximate visual sea level"
-          ],
-          [
-            "Copernicus GLO-30 Public / GEBCO",
-            "2021 (AWS COG) / 2026",
-            "Approximate visual sea level"
-          ],
-          [
-            "Copernicus GLO-90",
-            "2021 (AWS COG)",
-            "EGM2008"
-          ],
-          [
-            "Copernicus GLO-90 / GEBCO",
-            "2021 (AWS COG) / 2026",
-            "Approximate visual sea level"
-          ],
-          [
-            "GEBCO",
-            "2026",
-            "Approximate mean sea level"
-          ],
-          [
-            "GEBCO",
-            "2026",
-            "Approximate visual sea level"
-          ],
-          [
-            "GEBCO",
-            "2026",
-            "regional:GEBCO:2026_NOMINAL_MSL"
-          ],
-          [
-            "GEBCO / Copernicus GLO-90",
-            "2026 / 2021 (AWS COG)",
-            "Approximate visual sea level"
-          ],
-          [
-            "GEBCO / Copernicus GLO-90 / GEBCO",
-            "2026 / 2021 (AWS COG) / 2026",
-            "Approximate visual sea level"
-          ],
-          [
-            "GEBCO / GEBCO",
-            "2026 / 2026",
-            "Approximate visual sea level"
-          ]
-        ],
-        "source_ids": [
-          "osm-odbl",
-          "osea-v7",
-          "portrayal",
-          "gebco-2026",
-          "regional-relief",
-          "osmshp",
-          "pangaea-972152",
-          "pangaea-972153",
-          "copernicus-dem",
-          "no-kartverket-50m",
-          "fi-syke-2016",
-          "pangaea-938628",
-          "es-socib-2026",
-          "emodnet-dtm-2024",
-          "nl-rws-grids",
-          "bsh-terrain-2026",
-          "baw-trave-2023",
-          "trilawatt-2021",
-          "emodnet-hr-2026",
-          "shom-coastal-2026",
-          "infomar-2026",
-          "jncc-bassurelle-2013",
-          "gmrt-2026"
-        ],
-        "staged_manifest_sha256": "d8a4b6ac5a2f7c76bf3150a9536ddf19a1df1472ba914679cee4390a36cf2001",
-        "review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/main/docs/results/staged/osea-europe-finland-3d/review.md"
-      },
-      "osea-europe-north-sea": {
-        "review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/main/docs/results/chart-union-130.md",
-        "input_sha256": "5d1f62bd44ed9158df6ad244fbd3ed0bf429b68cdc6e292c7ae0593ca1aecd7a",
-        "sources": {
-          "europe": {
-            "generation": "b2c11a77409cd616842f444b7fe92cf18f6b18dbb38eb08124385f18eb10546e",
-            "sha256": "fd2f3316289b453532aa65950899e04eba63df82e77f4b01a5df5da85b0a9490",
-            "url": "https://github.com/bareboat-necessities/osm-chart-tiles/releases/download/tiles-europe-catalog-v7/charts.json.zst"
-          }
-        },
-        "source_ids": [
-          "osm-odbl",
-          "osea-v7",
-          "portrayal",
-          "osmshp",
-          "pangaea-972152",
-          "pangaea-972153",
-          "no-kartverket-50m",
-          "fi-syke-2016",
-          "pangaea-938628",
-          "es-socib-2026",
-          "emodnet-dtm-2024",
-          "gebco-2026",
-          "nl-rws-grids",
-          "bsh-terrain-2026",
-          "baw-trave-2023",
-          "trilawatt-2021",
-          "emodnet-hr-2026",
-          "shom-coastal-2026",
-          "infomar-2026",
-          "jncc-bassurelle-2013",
-          "gmrt-2026"
-        ]
-      },
-      "osea-europe-north-sea-3d": {
-        "input_sha256": "319360a39cd09d19315d4817208df572244a0a50c077f20ff4c8d6accc5c4d61",
-        "sources": {
-          "europe": {
-            "generation": "b2c11a77409cd616842f444b7fe92cf18f6b18dbb38eb08124385f18eb10546e",
-            "sha256": "fd2f3316289b453532aa65950899e04eba63df82e77f4b01a5df5da85b0a9490",
-            "url": "https://github.com/bareboat-necessities/osm-chart-tiles/releases/download/tiles-europe-catalog-v7/charts.json.zst"
-          },
-          "maximum_zoom": 12,
-          "refresh_week": "2026-W52",
-          "shapes": {
-            "sha256": "0119302102ff115f239371dd155f2dd7103e2d62c01cede74ca3d024a9311266",
-            "url": "https://raw.githubusercontent.com/chartcatalogs/catalogs/master/OSMSHP_Catalog.xml"
-          }
-        },
-        "terrain_sources": [
-          [
-            "Copernicus GLO-30 Public",
-            "2021 (AWS COG)",
-            "Approximate visual sea level"
-          ],
-          [
-            "Copernicus GLO-30 Public",
-            "2021 (AWS COG)",
-            "EGM2008"
-          ],
-          [
-            "Copernicus GLO-30 Public / Copernicus GLO-90",
-            "2021 (AWS COG) / 2021 (AWS COG)",
-            "Approximate visual sea level"
-          ],
-          [
-            "Copernicus GLO-30 Public / Copernicus GLO-90",
-            "2021 (AWS COG) / 2021 (AWS COG)",
-            "EGM2008"
-          ],
-          [
-            "Copernicus GLO-30 Public / Copernicus GLO-90 / GEBCO",
-            "2021 (AWS COG) / 2021 (AWS COG) / 2026",
-            "Approximate visual sea level"
-          ],
-          [
-            "Copernicus GLO-30 Public / GEBCO",
-            "2021 (AWS COG) / 2026",
-            "Approximate visual sea level"
-          ],
-          [
-            "Copernicus GLO-90",
-            "2021 (AWS COG)",
-            "EGM2008"
-          ],
-          [
-            "Copernicus GLO-90 / GEBCO",
-            "2021 (AWS COG) / 2026",
-            "Approximate visual sea level"
-          ],
-          [
-            "GEBCO",
-            "2026",
-            "Approximate mean sea level"
-          ],
-          [
-            "GEBCO",
-            "2026",
-            "Approximate visual sea level"
-          ],
-          [
-            "GEBCO",
-            "2026",
-            "regional:GEBCO:2026_NOMINAL_MSL"
-          ],
-          [
-            "GEBCO / Copernicus GLO-90 / GEBCO",
-            "2026 / 2021 (AWS COG) / 2026",
-            "Approximate visual sea level"
-          ],
-          [
-            "GEBCO / GEBCO",
-            "2026 / 2026",
-            "Approximate visual sea level"
-          ]
-        ],
-        "source_ids": [
-          "osm-odbl",
-          "osea-v7",
-          "portrayal",
-          "gebco-2026",
-          "regional-relief",
-          "osmshp",
-          "pangaea-972152",
-          "pangaea-972153",
-          "copernicus-dem",
-          "no-kartverket-50m",
-          "fi-syke-2016",
-          "pangaea-938628",
-          "es-socib-2026",
-          "emodnet-dtm-2024",
-          "nl-rws-grids",
-          "bsh-terrain-2026",
-          "baw-trave-2023",
-          "trilawatt-2021",
-          "emodnet-hr-2026",
-          "shom-coastal-2026",
-          "infomar-2026",
-          "jncc-bassurelle-2013",
-          "gmrt-2026"
-        ],
-        "staged_manifest_sha256": "003da269ad29a5d7d276e7afa6d684090ed9bd3220ee9f9f56987f5cd8142e6a",
-        "review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/main/docs/results/staged/osea-europe-north-sea-3d/review.md"
-      },
-      "osea-europe-norway": {
-        "review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/main/docs/results/chart-union-133.md",
-        "input_sha256": "fead480364f52fb8bd34107c1fe50b1a7b9506aa9187ef2a8bf74c3eb1674ad5",
-        "sources": {
-          "europe": {
-            "generation": "b2c11a77409cd616842f444b7fe92cf18f6b18dbb38eb08124385f18eb10546e",
-            "sha256": "fd2f3316289b453532aa65950899e04eba63df82e77f4b01a5df5da85b0a9490",
-            "url": "https://github.com/bareboat-necessities/osm-chart-tiles/releases/download/tiles-europe-catalog-v7/charts.json.zst"
-          }
-        },
-        "source_ids": [
-          "osm-odbl",
-          "osea-v7",
-          "portrayal",
-          "osmshp",
-          "pangaea-972152",
-          "pangaea-972153",
-          "no-kartverket-50m",
-          "fi-syke-2016",
-          "pangaea-938628",
-          "es-socib-2026",
-          "emodnet-dtm-2024",
-          "gebco-2026",
-          "nl-rws-grids",
-          "bsh-terrain-2026",
-          "baw-trave-2023",
-          "trilawatt-2021",
-          "emodnet-hr-2026",
-          "shom-coastal-2026",
-          "infomar-2026",
-          "jncc-bassurelle-2013",
-          "gmrt-2026"
-        ]
-      },
-      "osea-europe-norway-3d": {
-        "input_sha256": "3e976b61d3525af60f48cbff6bdb49a4d1f31579a6677ec05308f43989b87f05",
-        "sources": {
-          "europe": {
-            "generation": "b2c11a77409cd616842f444b7fe92cf18f6b18dbb38eb08124385f18eb10546e",
-            "sha256": "fd2f3316289b453532aa65950899e04eba63df82e77f4b01a5df5da85b0a9490",
-            "url": "https://github.com/bareboat-necessities/osm-chart-tiles/releases/download/tiles-europe-catalog-v7/charts.json.zst"
-          },
-          "maximum_zoom": 12,
-          "refresh_week": "2026-W52",
-          "shapes": {
-            "sha256": "0119302102ff115f239371dd155f2dd7103e2d62c01cede74ca3d024a9311266",
-            "url": "https://raw.githubusercontent.com/chartcatalogs/catalogs/master/OSMSHP_Catalog.xml"
-          }
-        },
-        "terrain_sources": [
-          [
-            "Copernicus GLO-30 Public",
-            "2021 (AWS COG)",
-            "Approximate visual sea level"
-          ],
-          [
-            "Copernicus GLO-30 Public",
-            "2021 (AWS COG)",
-            "EGM2008"
-          ],
-          [
-            "Copernicus GLO-30 Public / Copernicus GLO-90",
-            "2021 (AWS COG) / 2021 (AWS COG)",
-            "Approximate visual sea level"
-          ],
-          [
-            "Copernicus GLO-30 Public / Copernicus GLO-90",
-            "2021 (AWS COG) / 2021 (AWS COG)",
-            "EGM2008"
-          ],
-          [
-            "Copernicus GLO-30 Public / Copernicus GLO-90 / GEBCO",
-            "2021 (AWS COG) / 2021 (AWS COG) / 2026",
-            "Approximate visual sea level"
-          ],
-          [
-            "Copernicus GLO-30 Public / GEBCO",
-            "2021 (AWS COG) / 2026",
-            "Approximate visual sea level"
-          ],
-          [
-            "Copernicus GLO-90",
-            "2021 (AWS COG)",
-            "EGM2008"
-          ],
-          [
-            "Copernicus GLO-90 / GEBCO",
-            "2021 (AWS COG) / 2026",
-            "Approximate visual sea level"
-          ],
-          [
-            "GEBCO",
-            "2026",
-            "Approximate mean sea level"
-          ],
-          [
-            "GEBCO",
-            "2026",
-            "Approximate visual sea level"
-          ],
-          [
-            "GEBCO",
-            "2026",
-            "regional:GEBCO:2026_NOMINAL_MSL"
-          ],
-          [
-            "GEBCO / Copernicus GLO-90 / GEBCO",
-            "2026 / 2021 (AWS COG) / 2026",
-            "Approximate visual sea level"
-          ],
-          [
-            "GEBCO / GEBCO",
-            "2026 / 2026",
-            "Approximate visual sea level"
-          ]
-        ],
-        "source_ids": [
-          "osm-odbl",
-          "osea-v7",
-          "portrayal",
-          "gebco-2026",
-          "regional-relief",
-          "osmshp",
-          "pangaea-972152",
-          "pangaea-972153",
-          "copernicus-dem",
-          "no-kartverket-50m",
-          "fi-syke-2016",
-          "pangaea-938628",
-          "es-socib-2026",
-          "emodnet-dtm-2024",
-          "nl-rws-grids",
-          "bsh-terrain-2026",
-          "baw-trave-2023",
-          "trilawatt-2021",
-          "emodnet-hr-2026",
-          "shom-coastal-2026",
-          "infomar-2026",
-          "jncc-bassurelle-2013",
-          "gmrt-2026"
-        ],
-        "staged_manifest_sha256": "f28158fda7fa16aa01fc58b708598652de2ac7163b0de21d4855cf0b990560a3",
-        "review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/main/docs/results/staged/osea-europe-norway-3d/review.md"
-      },
-      "osea-europe-norway-north": {
-        "review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/main/docs/results/chart-union-130.md",
-        "input_sha256": "0d815e751a03064ef1dc5a3d475a6183abff310dc78c4709357dcda7cee89aff",
-        "sources": {
-          "europe": {
-            "generation": "b2c11a77409cd616842f444b7fe92cf18f6b18dbb38eb08124385f18eb10546e",
-            "sha256": "fd2f3316289b453532aa65950899e04eba63df82e77f4b01a5df5da85b0a9490",
-            "url": "https://github.com/bareboat-necessities/osm-chart-tiles/releases/download/tiles-europe-catalog-v7/charts.json.zst"
-          }
-        },
-        "source_ids": [
-          "osm-odbl",
-          "osea-v7",
-          "portrayal",
-          "osmshp",
-          "pangaea-972152",
-          "pangaea-972153",
-          "no-kartverket-50m",
-          "fi-syke-2016",
-          "pangaea-938628",
-          "es-socib-2026",
-          "emodnet-dtm-2024",
-          "gebco-2026",
-          "nl-rws-grids",
-          "bsh-terrain-2026",
-          "baw-trave-2023",
-          "trilawatt-2021",
-          "emodnet-hr-2026",
-          "shom-coastal-2026",
-          "infomar-2026",
-          "jncc-bassurelle-2013",
-          "gmrt-2026"
-        ]
-      },
-      "osea-europe-norway-north-3d": {
-        "input_sha256": "0bc19a68e0952af0d52245fc095f74f75c38efcfdb7d8c37dd90099f9d7eb3ed",
-        "sources": {
-          "europe": {
-            "generation": "b2c11a77409cd616842f444b7fe92cf18f6b18dbb38eb08124385f18eb10546e",
-            "sha256": "fd2f3316289b453532aa65950899e04eba63df82e77f4b01a5df5da85b0a9490",
-            "url": "https://github.com/bareboat-necessities/osm-chart-tiles/releases/download/tiles-europe-catalog-v7/charts.json.zst"
-          },
-          "maximum_zoom": 12,
-          "refresh_week": "2026-W52",
-          "shapes": {
-            "sha256": "0119302102ff115f239371dd155f2dd7103e2d62c01cede74ca3d024a9311266",
-            "url": "https://raw.githubusercontent.com/chartcatalogs/catalogs/master/OSMSHP_Catalog.xml"
-          }
-        },
-        "terrain_sources": [
-          [
-            "Copernicus GLO-30 Public",
-            "2021 (AWS COG)",
-            "Approximate visual sea level"
-          ],
-          [
-            "Copernicus GLO-30 Public",
-            "2021 (AWS COG)",
-            "EGM2008"
-          ],
-          [
-            "Copernicus GLO-30 Public / Copernicus GLO-90",
-            "2021 (AWS COG) / 2021 (AWS COG)",
-            "Approximate visual sea level"
-          ],
-          [
-            "Copernicus GLO-30 Public / Copernicus GLO-90",
-            "2021 (AWS COG) / 2021 (AWS COG)",
-            "EGM2008"
-          ],
-          [
-            "Copernicus GLO-30 Public / Copernicus GLO-90 / GEBCO",
-            "2021 (AWS COG) / 2021 (AWS COG) / 2026",
-            "Approximate visual sea level"
-          ],
-          [
-            "Copernicus GLO-30 Public / GEBCO",
-            "2021 (AWS COG) / 2026",
-            "Approximate visual sea level"
-          ],
-          [
-            "Copernicus GLO-90",
-            "2021 (AWS COG)",
-            "Approximate visual sea level"
-          ],
-          [
-            "Copernicus GLO-90",
-            "2021 (AWS COG)",
-            "EGM2008"
-          ],
-          [
-            "Copernicus GLO-90 / GEBCO",
-            "2021 (AWS COG) / 2026",
-            "Approximate visual sea level"
-          ],
-          [
-            "GEBCO",
-            "2026",
-            "Approximate mean sea level"
-          ],
-          [
-            "GEBCO",
-            "2026",
-            "Approximate visual sea level"
-          ],
-          [
-            "GEBCO",
-            "2026",
-            "regional:GEBCO:2026_NOMINAL_MSL"
-          ],
-          [
-            "GEBCO / Copernicus GLO-90",
-            "2026 / 2021 (AWS COG)",
-            "Approximate visual sea level"
-          ],
-          [
-            "GEBCO / Copernicus GLO-90 / GEBCO",
-            "2026 / 2021 (AWS COG) / 2026",
-            "Approximate visual sea level"
-          ],
-          [
-            "GEBCO / GEBCO",
-            "2026 / 2026",
-            "Approximate visual sea level"
-          ]
-        ],
-        "source_ids": [
-          "osm-odbl",
-          "osea-v7",
-          "portrayal",
-          "gebco-2026",
-          "regional-relief",
-          "osmshp",
-          "pangaea-972152",
-          "pangaea-972153",
-          "copernicus-dem",
-          "no-kartverket-50m",
-          "fi-syke-2016",
-          "pangaea-938628",
-          "es-socib-2026",
-          "emodnet-dtm-2024",
-          "nl-rws-grids",
-          "bsh-terrain-2026",
-          "baw-trave-2023",
-          "trilawatt-2021",
-          "emodnet-hr-2026",
-          "shom-coastal-2026",
-          "infomar-2026",
-          "jncc-bassurelle-2013",
-          "gmrt-2026"
-        ],
-        "staged_manifest_sha256": "2e045be68562f40a69f4c05fc245280f0de77fb2beeb740e92748ea2bc8904e0",
-        "review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/main/docs/results/staged/osea-europe-norway-north-3d/review.md"
-      },
-      "osea-europe-southeast": {
-        "review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/main/docs/results/chart-union-130.md",
-        "input_sha256": "bf704a4f451616d9cd9db195d7dd2e9a090d6e8484c0e03f969bbb6279dc16e2",
-        "sources": {
-          "europe": {
-            "generation": "b2c11a77409cd616842f444b7fe92cf18f6b18dbb38eb08124385f18eb10546e",
-            "sha256": "fd2f3316289b453532aa65950899e04eba63df82e77f4b01a5df5da85b0a9490",
-            "url": "https://github.com/bareboat-necessities/osm-chart-tiles/releases/download/tiles-europe-catalog-v7/charts.json.zst"
-          }
-        },
-        "source_ids": [
-          "osm-odbl",
-          "osea-v7",
-          "portrayal",
-          "osmshp",
-          "pangaea-972152",
-          "pangaea-972153",
-          "no-kartverket-50m",
-          "fi-syke-2016",
-          "pangaea-938628",
-          "es-socib-2026",
-          "emodnet-dtm-2024",
-          "gebco-2026",
-          "nl-rws-grids",
-          "bsh-terrain-2026",
-          "baw-trave-2023",
-          "trilawatt-2021",
-          "emodnet-hr-2026",
-          "shom-coastal-2026",
-          "infomar-2026",
-          "jncc-bassurelle-2013",
-          "gmrt-2026"
-        ]
-      },
-      "osea-europe-southeast-3d": {
-        "input_sha256": "b4e172565cb7ad416b4c730edae998396dd29bcd0b49be4ea78a0ce7d0137032",
-        "sources": {
-          "europe": {
-            "generation": "b2c11a77409cd616842f444b7fe92cf18f6b18dbb38eb08124385f18eb10546e",
-            "sha256": "fd2f3316289b453532aa65950899e04eba63df82e77f4b01a5df5da85b0a9490",
-            "url": "https://github.com/bareboat-necessities/osm-chart-tiles/releases/download/tiles-europe-catalog-v7/charts.json.zst"
-          },
-          "maximum_zoom": 12,
-          "refresh_week": "2026-W52",
-          "shapes": {
-            "sha256": "0119302102ff115f239371dd155f2dd7103e2d62c01cede74ca3d024a9311266",
-            "url": "https://raw.githubusercontent.com/chartcatalogs/catalogs/master/OSMSHP_Catalog.xml"
-          }
-        },
-        "terrain_sources": [
-          [
-            "Copernicus GLO-30 Public",
-            "2021 (AWS COG)",
-            "Approximate visual sea level"
-          ],
-          [
-            "Copernicus GLO-30 Public",
-            "2021 (AWS COG)",
-            "EGM2008"
-          ],
-          [
-            "Copernicus GLO-30 Public / Copernicus GLO-90",
-            "2021 (AWS COG) / 2021 (AWS COG)",
-            "Approximate visual sea level"
-          ],
-          [
-            "Copernicus GLO-30 Public / Copernicus GLO-90",
-            "2021 (AWS COG) / 2021 (AWS COG)",
-            "EGM2008"
-          ],
-          [
-            "Copernicus GLO-30 Public / Copernicus GLO-90 / GEBCO",
-            "2021 (AWS COG) / 2021 (AWS COG) / 2026",
-            "Approximate visual sea level"
-          ],
-          [
-            "Copernicus GLO-30 Public / GEBCO",
-            "2021 (AWS COG) / 2026",
-            "Approximate visual sea level"
-          ],
-          [
-            "Copernicus GLO-90",
-            "2021 (AWS COG)",
-            "Approximate visual sea level"
-          ],
-          [
-            "Copernicus GLO-90",
-            "2021 (AWS COG)",
-            "EGM2008"
-          ],
-          [
-            "Copernicus GLO-90 / GEBCO",
-            "2021 (AWS COG) / 2026",
-            "Approximate visual sea level"
-          ],
-          [
-            "GEBCO",
-            "2026",
-            "Approximate mean sea level"
-          ],
-          [
-            "GEBCO",
-            "2026",
-            "Approximate visual sea level"
-          ],
-          [
-            "GEBCO",
-            "2026",
-            "regional:GEBCO:2026_NOMINAL_MSL"
-          ],
-          [
-            "GEBCO / Copernicus GLO-90",
-            "2026 / 2021 (AWS COG)",
-            "Approximate visual sea level"
-          ],
-          [
-            "GEBCO / Copernicus GLO-90 / GEBCO",
-            "2026 / 2021 (AWS COG) / 2026",
-            "Approximate visual sea level"
-          ],
-          [
-            "GEBCO / GEBCO",
-            "2026 / 2026",
-            "Approximate visual sea level"
-          ]
-        ],
-        "source_ids": [
-          "osm-odbl",
-          "osea-v7",
-          "portrayal",
-          "gebco-2026",
-          "regional-relief",
-          "osmshp",
-          "pangaea-972152",
-          "pangaea-972153",
-          "copernicus-dem",
-          "no-kartverket-50m",
-          "fi-syke-2016",
-          "pangaea-938628",
-          "es-socib-2026",
-          "emodnet-dtm-2024",
-          "nl-rws-grids",
-          "bsh-terrain-2026",
-          "baw-trave-2023",
-          "trilawatt-2021",
-          "emodnet-hr-2026",
-          "shom-coastal-2026",
-          "infomar-2026",
-          "jncc-bassurelle-2013",
-          "gmrt-2026"
-        ],
-        "staged_manifest_sha256": "4802e5d3a3922f54627bf9fad51331ef2c89dfd3a0fd578bbc1a681dd9f0f27b",
-        "review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/main/docs/results/staged/osea-europe-southeast-3d/review.md"
-      },
-      "osea-europe-southwest": {
-        "review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/main/docs/results/chart-union-130.md",
-        "input_sha256": "4bdf6447fb41c656141e745d901214a41b80ff77d946bcf19b9fcb0789ff527c",
-        "sources": {
-          "europe": {
-            "generation": "b2c11a77409cd616842f444b7fe92cf18f6b18dbb38eb08124385f18eb10546e",
-            "sha256": "fd2f3316289b453532aa65950899e04eba63df82e77f4b01a5df5da85b0a9490",
-            "url": "https://github.com/bareboat-necessities/osm-chart-tiles/releases/download/tiles-europe-catalog-v7/charts.json.zst"
-          }
-        },
-        "source_ids": [
-          "osm-odbl",
-          "osea-v7",
-          "portrayal",
-          "osmshp",
-          "pangaea-972152",
-          "pangaea-972153",
-          "no-kartverket-50m",
-          "fi-syke-2016",
-          "pangaea-938628",
-          "es-socib-2026",
-          "emodnet-dtm-2024",
-          "gebco-2026",
-          "nl-rws-grids",
-          "bsh-terrain-2026",
-          "baw-trave-2023",
-          "trilawatt-2021",
-          "emodnet-hr-2026",
-          "shom-coastal-2026",
-          "infomar-2026",
-          "jncc-bassurelle-2013",
-          "gmrt-2026"
-        ]
-      },
-      "osea-europe-southwest-3d": {
-        "input_sha256": "471872b9b6654060c653ca501a7cebcbceb60f3a4253eb867a45ae9680f1711a",
-        "sources": {
-          "europe": {
-            "generation": "b2c11a77409cd616842f444b7fe92cf18f6b18dbb38eb08124385f18eb10546e",
-            "sha256": "fd2f3316289b453532aa65950899e04eba63df82e77f4b01a5df5da85b0a9490",
-            "url": "https://github.com/bareboat-necessities/osm-chart-tiles/releases/download/tiles-europe-catalog-v7/charts.json.zst"
-          },
-          "maximum_zoom": 12,
-          "refresh_week": "2026-W52",
-          "shapes": {
-            "sha256": "0119302102ff115f239371dd155f2dd7103e2d62c01cede74ca3d024a9311266",
-            "url": "https://raw.githubusercontent.com/chartcatalogs/catalogs/master/OSMSHP_Catalog.xml"
-          }
-        },
-        "terrain_sources": [
-          [
-            "Copernicus GLO-30 Public",
-            "2021 (AWS COG)",
-            "Approximate visual sea level"
-          ],
-          [
-            "Copernicus GLO-30 Public",
-            "2021 (AWS COG)",
-            "EGM2008"
-          ],
-          [
-            "Copernicus GLO-30 Public / Copernicus GLO-90",
-            "2021 (AWS COG) / 2021 (AWS COG)",
-            "Approximate visual sea level"
-          ],
-          [
-            "Copernicus GLO-30 Public / Copernicus GLO-90",
-            "2021 (AWS COG) / 2021 (AWS COG)",
-            "EGM2008"
-          ],
-          [
-            "Copernicus GLO-30 Public / Copernicus GLO-90 / GEBCO",
-            "2021 (AWS COG) / 2021 (AWS COG) / 2026",
-            "Approximate visual sea level"
-          ],
-          [
-            "Copernicus GLO-30 Public / GEBCO",
-            "2021 (AWS COG) / 2026",
-            "Approximate visual sea level"
-          ],
-          [
-            "Copernicus GLO-90",
-            "2021 (AWS COG)",
-            "EGM2008"
-          ],
-          [
-            "Copernicus GLO-90 / GEBCO",
-            "2021 (AWS COG) / 2026",
-            "Approximate visual sea level"
-          ],
-          [
-            "GEBCO",
-            "2026",
-            "Approximate mean sea level"
-          ],
-          [
-            "GEBCO",
-            "2026",
-            "Approximate visual sea level"
-          ],
-          [
-            "GEBCO",
-            "2026",
-            "regional:GEBCO:2026_NOMINAL_MSL"
-          ],
-          [
-            "GEBCO / Copernicus GLO-90",
-            "2026 / 2021 (AWS COG)",
-            "Approximate visual sea level"
-          ],
-          [
-            "GEBCO / Copernicus GLO-90 / GEBCO",
-            "2026 / 2021 (AWS COG) / 2026",
-            "Approximate visual sea level"
-          ],
-          [
-            "GEBCO / GEBCO",
-            "2026 / 2026",
-            "Approximate visual sea level"
-          ]
-        ],
-        "source_ids": [
-          "osm-odbl",
-          "osea-v7",
-          "portrayal",
-          "gebco-2026",
-          "regional-relief",
-          "osmshp",
-          "pangaea-972152",
-          "pangaea-972153",
-          "copernicus-dem",
-          "no-kartverket-50m",
-          "fi-syke-2016",
-          "pangaea-938628",
-          "es-socib-2026",
-          "emodnet-dtm-2024",
-          "nl-rws-grids",
-          "bsh-terrain-2026",
-          "baw-trave-2023",
-          "trilawatt-2021",
-          "emodnet-hr-2026",
-          "shom-coastal-2026",
-          "infomar-2026",
-          "jncc-bassurelle-2013",
-          "gmrt-2026"
-        ],
-        "staged_manifest_sha256": "317cf849f499bd13e1322b3291fb55e22f6e7ff488f98c2d7b850ac4cd433c60",
-        "review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/main/docs/results/staged/osea-europe-southwest-3d/review.md"
-      },
-      "osea-europe-straits": {
-        "review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/main/docs/results/chart-union-130.md",
-        "input_sha256": "c91a1269ce7e5f142c50e51b534dba60c6dcbd9a52c84d25fef768be2c006a45",
-        "sources": {
-          "europe": {
-            "generation": "b2c11a77409cd616842f444b7fe92cf18f6b18dbb38eb08124385f18eb10546e",
-            "sha256": "fd2f3316289b453532aa65950899e04eba63df82e77f4b01a5df5da85b0a9490",
-            "url": "https://github.com/bareboat-necessities/osm-chart-tiles/releases/download/tiles-europe-catalog-v7/charts.json.zst"
-          }
-        },
-        "source_ids": [
-          "osm-odbl",
-          "osea-v7",
-          "portrayal",
-          "osmshp",
-          "pangaea-972152",
-          "pangaea-972153",
-          "no-kartverket-50m",
-          "fi-syke-2016",
-          "pangaea-938628",
-          "es-socib-2026",
-          "emodnet-dtm-2024",
-          "gebco-2026",
-          "nl-rws-grids",
-          "bsh-terrain-2026",
-          "baw-trave-2023",
-          "trilawatt-2021",
-          "emodnet-hr-2026",
-          "shom-coastal-2026",
-          "infomar-2026",
-          "jncc-bassurelle-2013",
-          "gmrt-2026"
-        ]
-      },
-      "osea-europe-straits-3d": {
-        "input_sha256": "18b05dc2929c9efc898418e9f9e9f52762d586bbc51e9a55786373800f08bf06",
-        "sources": {
-          "europe": {
-            "generation": "b2c11a77409cd616842f444b7fe92cf18f6b18dbb38eb08124385f18eb10546e",
-            "sha256": "fd2f3316289b453532aa65950899e04eba63df82e77f4b01a5df5da85b0a9490",
-            "url": "https://github.com/bareboat-necessities/osm-chart-tiles/releases/download/tiles-europe-catalog-v7/charts.json.zst"
-          },
-          "maximum_zoom": 12,
-          "refresh_week": "2026-W52",
-          "shapes": {
-            "sha256": "0119302102ff115f239371dd155f2dd7103e2d62c01cede74ca3d024a9311266",
-            "url": "https://raw.githubusercontent.com/chartcatalogs/catalogs/master/OSMSHP_Catalog.xml"
-          }
-        },
-        "terrain_sources": [
-          [
-            "Copernicus GLO-30 Public",
-            "2021 (AWS COG)",
-            "Approximate visual sea level"
-          ],
-          [
-            "Copernicus GLO-30 Public",
-            "2021 (AWS COG)",
-            "EGM2008"
-          ],
-          [
-            "Copernicus GLO-30 Public / Copernicus GLO-90",
-            "2021 (AWS COG) / 2021 (AWS COG)",
-            "Approximate visual sea level"
-          ],
-          [
-            "Copernicus GLO-30 Public / Copernicus GLO-90",
-            "2021 (AWS COG) / 2021 (AWS COG)",
-            "EGM2008"
-          ],
-          [
-            "Copernicus GLO-30 Public / Copernicus GLO-90 / GEBCO",
-            "2021 (AWS COG) / 2021 (AWS COG) / 2026",
-            "Approximate visual sea level"
-          ],
-          [
-            "Copernicus GLO-30 Public / GEBCO",
-            "2021 (AWS COG) / 2026",
-            "Approximate visual sea level"
-          ],
-          [
-            "Copernicus GLO-90",
-            "2021 (AWS COG)",
-            "EGM2008"
-          ],
-          [
-            "Copernicus GLO-90 / GEBCO",
-            "2021 (AWS COG) / 2026",
-            "Approximate visual sea level"
-          ],
-          [
-            "GEBCO",
-            "2026",
-            "Approximate mean sea level"
-          ],
-          [
-            "GEBCO",
-            "2026",
-            "Approximate visual sea level"
-          ],
-          [
-            "GEBCO",
-            "2026",
-            "regional:GEBCO:2026_NOMINAL_MSL"
-          ],
-          [
-            "GEBCO / Copernicus GLO-90 / GEBCO",
-            "2026 / 2021 (AWS COG) / 2026",
-            "Approximate visual sea level"
-          ],
-          [
-            "GEBCO / GEBCO",
-            "2026 / 2026",
-            "Approximate visual sea level"
-          ]
-        ],
-        "source_ids": [
-          "osm-odbl",
-          "osea-v7",
-          "portrayal",
-          "gebco-2026",
-          "regional-relief",
-          "osmshp",
-          "pangaea-972152",
-          "pangaea-972153",
-          "copernicus-dem",
-          "no-kartverket-50m",
-          "fi-syke-2016",
-          "pangaea-938628",
-          "es-socib-2026",
-          "emodnet-dtm-2024",
-          "nl-rws-grids",
-          "bsh-terrain-2026",
-          "baw-trave-2023",
-          "trilawatt-2021",
-          "emodnet-hr-2026",
-          "shom-coastal-2026",
-          "infomar-2026",
-          "jncc-bassurelle-2013",
-          "gmrt-2026"
-        ],
-        "staged_manifest_sha256": "96f1f6709f273f58a733f74e9e4e3aec731e37eef91019b011177a66e3abb509",
-        "review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/main/docs/results/staged/osea-europe-straits-3d/review.md"
       },
       "osea-japan": {
         "review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/main/docs/results/chart-union-130.md",
