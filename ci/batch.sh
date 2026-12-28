@@ -92,7 +92,11 @@ restore_noaa() {
             flock 9
             if [[ -e $BBN_NOAA_CHARTS ]]; then exit 0; fi
             RELIEF_CACHE_TOKEN=$noaa_token timeout -k 30s 600s bash ci/noaa-files.sh charts noaa-lists "$BBN_NOAA_CHARTS"
-        ) 9> "$logs/noaa.lock" || { unset BBN_NOAA_CHARTS; return 0; }
+        ) 9> "$logs/noaa.lock" || {
+            unset BBN_NOAA_CHARTS
+            if [[ $(< noaa-lists/stored) == trial ]]; then return 1; fi
+            return 0
+        }
     fi
     export BBN_NOAA_LISTS="$PWD/noaa-lists"
 }

@@ -26,6 +26,8 @@ Use an isolated closed cache. The writer checkpoints SQLite, returns databases t
 
 ## Terrain coverage
 
+Regional relief and its companion vector pack share `chart_inventory_sha256`, the SHA-256 of the sorted JSON object mapping installed chart identities to fingerprints. The regional `chart_depths` object records the schema and digest of `depths.sqlite`, counts by feature class, cells scanned, cells with unresolved reference or units, and resolved Great Lakes planes. The global relief has no chart companion.
+
 The SHA-256 in `terrain_index_sha256` covers the exact bytes of `normalized-terrain-v3/runs.txt`. Each ASCII line has four decimal integers separated by one space and ends with LF. Fields are zoom, row, first column and last column (inclusive). Canonical ranges are sorted, disjoint and merged. Every child range has a complete parent range up to the single world root. `tiles_per_zoom` lists counts from zoom zero through `maximum_zoom`.
 
 The publisher reconstructs these ranges from the catalogue geometry with the same edge halo and checks the digest and counts. The native installer checks the index, zoom counts and unique database coordinates before activation. A relocated installation undergoes a second independent check in the producer job. These checks establish coordinate coverage. Elevation accuracy and the visual continuity of adjacent rendered regions require separate validation.

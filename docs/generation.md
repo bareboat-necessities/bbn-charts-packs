@@ -40,7 +40,7 @@ Generation shares a 330-minute clock per batch within the 350-minute job. This r
 
 The exporter checks the SHA-256 of the downloaded native GEBCO 2026 file before reusing it. Large plans with at least 8,192 GEBCO requests can also stage a verified identifier grid if space permits. The original subset service remains available for fallback. Plans with at least 32,768 GEBCO requests are split over two to four processes, because GDAL reads and writes NetCDF under one lock per process. Copernicus requests that share a source file run together on 8 to 32 workers. Composition decodes each raster once and shares it between its workers.
 
-Terrain packs contain elevations only, so a terrain build neither prepares charts nor installs the basemap. The manifest still names the chart collections around the region and the NOAA agreement still applies to it.
+For each regional 3D pack, the worker first prepares its companion charts, packages them in a separate scratch directory, installs them offline and verifies the installation. It compares the installed cell IDs and fingerprints with both the prepared inventory and the new depth index. The same source snapshot must be present in both manifests. A different chart inventory digest blocks joint publication. This lets regional workers run independently of public chart releases. The NOAA agreement also applies to terrain containing NOAA data.
 
 The generator verifies the raw cache and the persisted source catalogue, then composes the pack database directly. This avoids building a second copy in the viewer’s prewarmed cache. The installed pack still goes through coverage checks and a full offline decode. Logs report acquisition, verification and composition times separately.
 

@@ -266,7 +266,9 @@ void assemble(const Options& opts, const fs::path& work, const Snapshot& data, J
         Json metrics = {{"download_seconds", elapsed}, {"source_bytes", bytes},
                         {"chart_count", actual.size()}, {"feature_count", features}};
         if (opts.routing) {
-            timed(opts.report, "routing", {opts.binary, "--prepare-routing-cached", "--cache-dir", cache, "--offline"});
+            // NOAA East alone exceeds the onboard default of 2 GiB.
+            timed(opts.report, "routing", {opts.binary, "--prepare-routing-cached", "--cache-dir", cache,
+                                           "--disk-cache-mib", "8192", "--offline"});
             timed(opts.report, "routing-verify", {opts.binary, "--verify-routing", "--cache-dir", cache, "--offline"});
             metrics.update(routingMetrics(cache / "routing.sqlite"));
         }

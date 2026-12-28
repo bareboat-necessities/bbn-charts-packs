@@ -131,6 +131,13 @@ jobs:
         run: |
           if timeout -k 30s 180s bash ci/noaa-files.sh lists noaa-lists; then
             echo "checksum=$(bash ci/noaa-files.sh checksum noaa-lists)" >> "$GITHUB_OUTPUT"
+          elif [ "$GITHUB_EVENT_NAME" = pull_request ]; then
+            # A generator change invalidates the stored release. Use one
+            # pair of lists in all jobs and verify archives against it.
+            rm -rf noaa-lists
+            native/bbn-pack noaa-lists noaa-lists
+            echo trial > noaa-lists/stored
+            echo "checksum=$(bash ci/noaa-files.sh checksum noaa-lists)" >> "$GITHUB_OUTPUT"
           else
             rm -rf noaa-lists
           fi
@@ -330,7 +337,7 @@ jobs:
           df -h .
           apt-get -o Acquire::Retries=3 update -qq
           apt-get -o Acquire::Retries=3 install -y --no-install-recommends \
-            ca-certificates curl fonts-dejavu-core fonts-noto-cjk git gh jq time xz-utils xvfb xauth zstd mesa-vulkan-drivers \
+            ca-certificates curl fonts-dejavu-core fonts-noto-cjk git gh jq time unzip xz-utils xvfb xauth zstd mesa-vulkan-drivers \
             libarchive13t64 liblzma5 libcairo2 libcurl4t64 libgdal36 libgeos-c1t64 libhdf5-310 liblua5.4-0 \
             libnetcdf22 libpng16-16t64 libpango-1.0-0 libpangocairo-1.0-0 libfribidi0 librsvg2-2 \
             libsdl2-2.0-0 libsqlite3-0 libssl3t64 libvulkan1 libxml2 libxxhash0 libzstd1 libproj25 proj-data zlib1g
