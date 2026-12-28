@@ -29108,7 +29108,7 @@
       "linux-amd64": "https://github.com/bareboat-necessities/bbn-chartplotter/actions/runs/52270158971/job/161650130749"
     }
   },
-  "87a94b851400357d739364b994922c0f50400b82": {
+  "aaa752fb4fba3c4114655fb4fd3115caafabb0ea": {
     "source_reviews": {
       "brazil-instructions": {
         "decision": "approved",
@@ -29163,7 +29163,7 @@
         "review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/d09c2b603667519b6d4b0e0a254ff36d36889581/docs/december-source-review.md#osea",
         "catalogue_sha256": {
           "australia": "ebfdf300d9092868b4016ff88fe6341cb550fb1b4e8d20c22b530a83ca49671b",
-          "japan": "1cfee870040d0f58b7533baaeb3fc2b3d914ac6549df0e2d716b8695b51097e6",
+          "japan": "39f4f16eb366892fd2b618ae5a870d599543d8e0624e40c45a2a2382299cb929",
           "europe": "3638ef3602567bc10365ec04ed946225939f89b666265f9f776f993e0a7130fc"
         },
         "pacific_review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/main/docs/results/depth-sources-76.md",
