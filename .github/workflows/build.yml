@@ -85,7 +85,6 @@ jobs:
           cmake -S . -B native -G Ninja -DCMAKE_BUILD_TYPE=Release
           cmake --build native -j "$(nproc)"
           ctest --test-dir native -j "$(nproc)" --output-on-failure
-          native/bbn-pack publish weekly-profiles
           find native -maxdepth 1 -type f -executable -print0 | tar --null -T - -czf tools.tar.gz
           echo "checksum=$(sha256sum tools.tar.gz | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
@@ -149,7 +148,6 @@ jobs:
       - id: select
         shell: bash
         env:
-          GH_TOKEN: ${{ github.event_name == 'schedule' && github.token || '' }}
           TRIAL: ${{ inputs.pending_terrain || false }}
           SELECTION: ${{ inputs.selection || 'weekly' }}
           # Only main stores a release. Weekly NOAA builds start from a new one.
@@ -186,8 +184,9 @@ jobs:
               rm -rf noaa-lists
             fi
             if [ "$GITHUB_EVENT_NAME" = schedule ]; then
-              trials=$(echo "$selected" | bash ci/weekly-terrain.sh | native/pack-batches)
-              selected=$(echo "$selected" | jq -c 'map(select(. == "world-3d" or (endswith("-3d") | not)))')
+              # Refresh NOAA only on its own days. Include every adjacent
+              # region sharing a rolling source in the same promotion.
+              selected=$(echo "$selected" | native/bbn-pack publish weekly-plan)
             fi
           fi
           matrix=$(printf '%s\n' "$selected" | native/pack-batches)
@@ -200,14 +199,6 @@ jobs:
           echo "matrix=$matrix" >> "$GITHUB_OUTPUT"
           echo "pin=$(cat generator.sha)" >> "$GITHUB_OUTPUT"
           echo "publish=$PUBLISH" >> "$GITHUB_OUTPUT"
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
-        if: github.event_name == 'schedule'
-        with:
-          name: weekly-terrain-deferred
-          path: deferred.json
-          if-no-files-found: error
-          overwrite: true
-          retention-days: 14
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: hashFiles('reused/**/verified.txt') != ''
         with:
@@ -308,7 +299,7 @@ jobs:
   build:
     name: Build ${{ matrix.name }}
     needs: [plan, noaa]
-    if: "!cancelled() && needs.plan.result == 'success' && needs.plan.outputs.matrix != '[]'"
+    if: "!cancelled() && needs.plan.result == 'success' && needs.plan.outputs.matrix != '[]' && (needs.noaa.result == 'success' || needs.noaa.result == 'skipped')"
     # Configure BBN_LARGE_X64_RUNNER with a Linux amd64 label for large cohorts.
     runs-on: ${{ vars.BBN_LARGE_X64_RUNNER || 'ubuntu-24.04' }}
     container: ${{ github.run_attempt == '1' && 'docker.io/library/debian:trixie' || 'public.ecr.aws/docker/library/debian:trixie' }}
@@ -390,14 +381,14 @@ jobs:
         env:
           REBUILD: ${{ inputs.rebuild }}
           PUBLISH: ${{ github.job == 'build' && needs.plan.outputs.publish || 'false' }}
-          # Only regional trial jobs on main can save private drafts.
+          # Manual reviews may reuse an exact previously validated draft.
           STAGED_PACKS: ${{ join(fromJSON(needs.plan.outputs.staged), ' ') }}
-          STAGE_TERRAIN: ${{ (inputs.pending_terrain || (github.job == 'trials' && github.event_name == 'schedule')) && github.ref == 'refs/heads/main' && github.repository == 'bareboat-necessities/bbn-charts-packs' }}
-          # Only those jobs may read or extend the private relief cache.
-          RELIEF_CACHE_TOKEN: ${{ github.job == 'trials' && github.ref == 'refs/heads/main' && github.repository == 'bareboat-necessities/bbn-charts-packs' && github.token || '' }}
+          STAGE_TERRAIN: ${{ inputs.pending_terrain && github.ref == 'refs/heads/main' && github.repository == 'bareboat-necessities/bbn-charts-packs' }}
+          # Scheduled builds can restore the private cache. Only trials extend it.
+          RELIEF_CACHE_TOKEN: ${{ (github.job == 'trials' || github.event_name == 'schedule') && github.ref == 'refs/heads/main' && github.repository == 'bareboat-necessities/bbn-charts-packs' && github.token || '' }}
           # Reads the charts of the stored NOAA release.
           NOAA_CACHE_TOKEN: ${{ github.repository == 'bareboat-necessities/bbn-charts-packs' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && github.token || '' }}
-          GH_TOKEN: ${{ ((github.job == 'build' && needs.plan.outputs.publish == 'true') || ((inputs.pending_terrain || (github.job == 'trials' && github.event_name == 'schedule')) && github.ref == 'refs/heads/main' && github.repository == 'bareboat-necessities/bbn-charts-packs')) && github.token || '' }}
+          GH_TOKEN: ${{ ((github.job == 'build' && needs.plan.outputs.publish == 'true') || (inputs.pending_terrain && github.ref == 'refs/heads/main' && github.repository == 'bareboat-necessities/bbn-charts-packs')) && github.token || '' }}
         run: |
           set -eu
           export VK_DRIVER_FILES=$(find /usr/share/vulkan/icd.d -name "lvp_icd*.json" -print -quit)
@@ -450,6 +441,10 @@ jobs:
           # Another run can store one while this job waits for it.
           if [ "$REPLACE" = true ] || ! bash ci/noaa-files.sh lists noaa-lists; then
             if ! bash ci/noaa-files.sh refresh noaa-lists; then
+              if [ "$GITHUB_EVENT_NAME" = schedule ]; then
+                echo "::error::Cannot publish a scheduled update without one verified NOAA release"
+                exit 1
+              fi
               echo "::warning::No new NOAA release stored. Builds use the previous one or NOAA's servers."
               exit 0
             fi
@@ -529,7 +524,7 @@ jobs:
         run: |
           apt-get -o Acquire::Retries=3 update -qq
           apt-get -o Acquire::Retries=3 install -y --no-install-recommends \
-            ca-certificates git gh libcurl4t64 libssl3t64 libgeos-c1t64 libxml2 libsqlite3-0 libxxhash0 libzstd1
+            ca-certificates git gh jq libcurl4t64 libssl3t64 libgeos-c1t64 libxml2 libsqlite3-0 libxxhash0 libzstd1
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0
         with:
           persist-credentials: false
@@ -552,9 +547,13 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           MAINTAIN: ${{ needs.plan.outputs.matrix == '[]' }}
+          MATRIX: ${{ needs.plan.outputs.matrix }}
         run: |
           if [ "$MAINTAIN" = true ]; then
             native/bbn-pack publish maintain
+          elif [ "$GITHUB_EVENT_NAME" = schedule ]; then
+            echo "$MATRIX" | jq -ce '[.[].packs[]]' > weekly-ids.json
+            native/bbn-pack publish weekly-promote --folder reports < weekly-ids.json
           else
             native/bbn-pack publish promote --folder reports
           fi

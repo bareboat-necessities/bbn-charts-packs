@@ -7,6 +7,8 @@
 #include <nlohmann/json.hpp>
 #include <algorithm>
 #include <chrono>
+#include <ctime>
+#include <cstdlib>
 #include <cmath>
 #include <filesystem>
 #include <fstream>
@@ -638,12 +640,16 @@ void renameAsset(const Json& asset, const std::string& name) {
 
 using bbnpack::generation::ChartRevisions;
 
-void promote(const Index& changes, const std::map<std::string, fs::path>& files) {
+void promote(const Index& changes, const std::map<std::string, fs::path>& files,
+             const std::map<std::string,std::string>& unchanged={}) {
     Workspace work;
     auto info = findRelease(stable);
     Index current;
     if (!info.is_null() && (info.at("draft") == false || assets(info).contains("catalog.json")))
         current = getCatalogue(info, work);
+    for (const auto& [id,revision]:unchanged)
+        check(current.contains(id) && current.at(id).at("revision")==revision,
+              "Weekly report no longer matches the public revision of "+id);
     auto proposed = current;
     ChartRevisions revisions;
     for (const auto& [id, item] : changes) {
@@ -897,10 +903,11 @@ void verifiedReport(const fs::path& dir, const Json& item) {
     if (item.at("type")=="terrain") installedTerrainReport(item,readJson(dir/"installed.json"));
 }
 
+#include "../ci/weekly-osea.hpp"
+#include "../ci/weekly.hpp"
+
 // The normal publisher still requires the exact review and all platform
 // evidence. Only private regional drafts may be saved before that review.
-#include "../ci/weekly-osea.hpp"
-
 void stageTerrain(const fs::path& dir, const Json& reviews) {
     const auto dist=dir/"dist", report=dir/"report";
     unsigned staged=0;
@@ -1004,6 +1011,8 @@ std::string iwlsNotice(std::string text, const std::string& licensee) {
           "Invalid CHS licensee or notice template");
     return text.replace(pos,slot.size(),licensee);
 }
+
+#include "../tests/weekly.hpp"
 
 void selftest() {
     auto reject = [](auto test) {
@@ -1424,6 +1433,7 @@ void selftest() {
              listed("v1.0"),listed("v1.1"),listed("v1.2")};
     history[2]["body"]="custom notes";
     check(selected(history,{}).empty(),"Foreign or edited release targeted");
+    weeklyTests(reject);
     std::cout << "Release review, digest, source cohort and retention tests passed\n";
 }
 } // namespace
@@ -1439,8 +1449,25 @@ int publish(int argc, char** argv) {
         return 0;
     }
     check(argc == 3 || (argc == 5 && std::string(argv[3]) == "--folder"),
-          "Usage: publish inventory|reviewed|check|upload|stage-terrain|verify-staged|promote|maintain|prune|prune-preview|verify-public|verify-bytes|selftest [--folder DIR]");
+          "Usage: publish inventory|reviewed|weekly-plan|weekly-stage|weekly-promote|weekly-check|weekly-profiles|check|upload|stage-terrain|verify-staged|promote|maintain|prune|prune-preview|verify-public|verify-bytes|selftest [--folder DIR]");
     const std::string op = argv[2];
+    if (op=="weekly-plan") {
+        Json ids;
+        std::cin>>ids;
+        std::cout<<weekly::expand(ids,readJson(bbnpack::root()/"reviews.json").at(pin())).dump()<<'\n';
+        return 0;
+    }
+    if (op=="weekly-stage" || op=="weekly-promote" || op=="weekly-check") {
+        check(argc==5,"Missing weekly report directory");
+        const auto ledger=readJson(bbnpack::root()/"reviews.json");
+        if (op=="weekly-stage") weekly::stage(argv[4],ledger);
+        else {
+            Json ids;
+            std::cin>>ids;
+            weekly::finish(argv[4],ledger,ids,op=="weekly-promote");
+        }
+        return 0;
+    }
     if (op=="weekly-profiles") {
         std::cout<<weekly::profiles(readJson(bbnpack::root()/"reviews.json").at(pin())).dump()<<std::endl;
         return 0;
