@@ -67,6 +67,7 @@ make() {
     echo '{"chart":"revision"}' | tee "$dir/prepared.json" > "$dir/installed.json"
     echo '{}' | tee "$dir/coverage.json" > "$dir/visual.json"
     echo image > "$dir/screenshots/local/frame.png"
+    if [[ $2 == vector ]]; then echo "wall=1.25 rss_kib=512" > "$dir/routing.time"; fi
 }
 noaa=$(jq -nc --arg a "$(digest ENCProdCat_19115.xml)" --arg b "$(digest ENCProdCat.xml)" \
     '{noaa:{url:"https://example.test/ENCs/ENCProdCat_19115.xml",sha256:$a,active_sha256:$b}}')
@@ -97,6 +98,7 @@ reset
 [[ $(rebuilt) == "$fresh" ]]
 [[ $(ls reused | wc -l) == 5 ]]
 cmp reports/report-noaa-east/installed.json reused/report-noaa-east/installed.json
+cmp reports/report-noaa-east/routing.time reused/report-noaa-east/routing.time
 test -z "$(find store reused -name '*.png')"
 # Both NOAA packs share one transfer of each catalogue.
 [[ $(sort "$WEB/requests" | uniq -d | wc -l) == 0 && $(wc -l < "$WEB/requests") == 4 ]]
@@ -125,6 +127,7 @@ reset; echo old > reports/report-osea-japan/unchanged; expect_japan
 reset; echo osea-japan > reports/report-osea-japan/held.txt; expect_japan
 reset; rm reports/report-osea-japan/coverage.json; expect_japan
 reset; rm reports/report-osea-japan/visual.json; expect_japan
+reset; rm reports/report-osea-japan/routing.time; expect_japan
 reset; echo '{"chart":"other"}' > reports/report-osea-japan/installed.json; expect_japan
 reset; echo 'not json' > reports/report-osea-japan/osea-japan.manifest.json; expect_japan
 
@@ -139,3 +142,21 @@ reset; make world-3d terrain "$week" '.sources.refresh_week="2026-W01"'
 if echo '["../escape"]' | bash "$receipts" select store reused 2> /dev/null; then exit 1; fi
 if echo 'invalid' | bash "$receipts" select store reused 2> /dev/null; then exit 1; fi
 if bash "$receipts" unknown 2> /dev/null; then exit 1; fi
+
+# The audit must include all vector packs, including reused ones. A subset
+# cannot be compared against the full 18-region baseline.
+reset
+[[ $(rebuilt) == "$fresh" ]]
+mkdir -p regions
+jq -s '{packs:.}' reused/report-*/*.manifest.json > regions/catalog.json
+for id in noaa-east noaa-west osea-japan; do
+    file="reused/report-$id/$id.manifest.json"
+    jq '. + {version:5,routing_schema:5,depth_reference_schema:5,
+             components:{"routing.sqlite":4096,"depths.sqlite":8192},installed_size:32768}' "$file" > tmp
+    mv tmp "$file"
+done
+bash "$source/ci/storage-report.sh" reused > storage.md
+grep -Fq '| **Total** | 12288 | 24576 | 98304 | 3.75 |' storage.md
+if grep -q 'baseline' storage.md; then exit 1; fi
+rm reused/report-noaa-west/routing.time
+if bash "$source/ci/storage-report.sh" reused > /dev/null 2>&1; then exit 1; fi

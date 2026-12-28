@@ -204,3 +204,14 @@ Both virtual manifests must declare the matching built-in operation, forbid redi
 Run `native/bbn-pack publish verify-public` with GitHub CLI read access. It fetches the public catalogue and manifests over unauthenticated HTTPS, compares every item to the local definitions and checks GitHub's uploaded asset states, canonical URLs, byte sizes and SHA-256 digests. It requires one instruction manifest and no volumes for each virtual raster operation. It checks that the catalogue digest still matches at the end. A partial rollout prints the verified entries as JSON lines and exits unsuccessfully with missing IDs. Drafts and prereleases fail.
 
 Use `native/bbn-pack publish verify-bytes` to independently download and hash every public volume too. Budget for the entire collection's network traffic and one volume of temporary space. Neither command writes to GitHub.
+
+### Measuring compact packs
+
+The full chart audit writes a per-region table to the Actions summary.
+Run `bash ci/storage-report.sh reports` against the extracted build reports
+to reproduce it. The comparison uses installed file sizes recorded by the
+writer after checkpointing. The 18-region baseline is 17,679,077,376 bytes
+of routing data. Compare the same inputs when interpreting a size change.
+The routing column times the offline preparation command separately from
+verification. Adding those times across parallel runners measures aggregate
+work and may exceed the duration of the workflow.
