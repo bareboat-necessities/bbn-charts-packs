@@ -547,7 +547,7 @@ jobs:
           pattern: build-report-*
           merge-multiple: true
           path: reports
-      - name: Promote verified snapshot or perform Sunday maintenance
+      - name: Promote verified snapshot or verify the catalogue
         env:
           GH_TOKEN: ${{ github.token }}
           MAINTAIN: ${{ needs.plan.outputs.matrix == '[]' }}

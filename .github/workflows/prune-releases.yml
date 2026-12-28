@@ -1,8 +1,7 @@
 name: Prune old chart pack releases
 on:
   schedule:
-    # Every two weeks. Cron has no 14-day step, so use fixed days of the month.
-    - cron: '41 19 1,15 * *'
+    - cron: '41 19 * * *'
   workflow_dispatch:
     inputs:
       dry_run:
@@ -41,7 +40,7 @@ jobs:
           cmake -S . -B native -G Ninja -DCMAKE_BUILD_TYPE=Release
           cmake --build native -j "$(nproc)" --target bbn-pack
           native/bbn-pack publish selftest
-      - name: Keep the newest two releases of each pack
+      - name: Keep the newest three releases of each pack
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
