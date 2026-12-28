@@ -2,7 +2,7 @@
 
 This repository builds portable caches for [BBN Chartplotter](https://github.com/bareboat-necessities/bbn-chartplotter). A Linux amd64 worker generates one set of volumes per revision. Linux, Windows, Raspberry Pi 4 and Raspberry Pi 5 all receive those exact bytes. No CPU, OS, driver or GPU selector exists in the catalogue.
 
-**Development status.** The [41 definitions](regions/catalog.json) describe the target inventory. Only validated revisions may appear in the [release catalogue](https://github.com/bareboat-necessities/bbn-charts-packs/releases/download/catalog-v2/catalog.json). Until the first promotion that URL can return 404. Check [Releases](https://github.com/bareboat-necessities/bbn-charts-packs/releases) for actual availability. No release sizes or hardware acceptance results are implied by the definitions.
+**Development status.** The [41 definitions](regions/catalog.json) describe the target inventory. Only validated revisions may appear in the [release catalogue](https://github.com/bareboat-necessities/bbn-charts-packs/releases/download/catalog-v3/catalog.json). Until the first promotion that URL can return 404. Check [Releases](https://github.com/bareboat-necessities/bbn-charts-packs/releases) for actual availability. No release sizes or hardware acceptance results are implied by the definitions.
 
 **This product is not to be used for navigation.** Use official charts and publications for navigation. Check chart dates, survey quality, datum, prediction validity and each source's restrictions. OSEA is a community product. The EMODnet layer is for visual context and should never be used for navigation or safety at sea.
 
@@ -31,7 +31,7 @@ chartplotter --verify-packs
 chartplotter --offline
 ```
 
-**Version 2.** Packs now contain the v7 community charts. Chartplotter reads version 2 only and ignores installed version 1 packs until you update them. The version 1 releases stay available for older Chartplotter builds, but get no further updates.
+**Version 3.** The current Chartplotter reads only v3 packs. Update your installed v1 and v2 packs while online, then verify them before going offline. Earlier releases and their catalogues remain available for older Chartplotter builds.
 
 ```sh
 chartplotter --update-packs

@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://raw.githubusercontent.com/bareboat-necessities/bbn-charts-packs/main/schemas/manifest-v2.json",
+  "$id": "https://raw.githubusercontent.com/bareboat-necessities/bbn-charts-packs/main/schemas/manifest-v3.json",
   "title": "BBN universal release manifest",
   "type": "object",
   "$defs": {
@@ -25,7 +25,7 @@
   ],
   "properties": {
     "architecture": false, "platform": false, "os": false, "gpu": false,
-    "format": {"const": "bbn-pack"}, "version": {"const": 2}, "portable": {"const": true},
+    "format": {"const": "bbn-pack"}, "version": {"const": 3}, "portable": {"const": true},
     "byte_order": {"const": "little"}, "feature_shards": {"const": 4}, "depth_shades": {"const": 4},
     "compatibility": {"const": "bbn-cache-1"},
     "id": {"type": "string", "pattern": "^[a-z0-9-]{1,100}$"},
