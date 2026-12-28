@@ -38,6 +38,15 @@ restore_lists() {
 
 restore_charts() {
     [[ -n $charts ]] || exit 2
+    if [[ $(< "$lists/stored") == trial ]]; then
+        # No registry write or chart upload from a pull request.
+        work=$(mktemp -d "$PWD/.noaa-XXXXXX")
+        trap 'rm -rf -- "$work"' EXIT
+        download_release || return 1
+        find "$work/cache/noaa" -type f \( -name '*.lock' -o -name '*.incoming*' \) -delete
+        mv "$work/cache/noaa" "$charts"
+        return
+    fi
     store restore "noaa-charts-$(release_id)" "$charts" && [[ -s $charts/catalog-v1.txt ]]
 }
 

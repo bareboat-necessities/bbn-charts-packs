@@ -213,6 +213,21 @@ Json terrainCoverage(const std::vector<TerrainRun>& expected) {
             {"maximum_zoom",expected.back().zoom}};
 }
 
+Json chartDepthMetrics(const fs::path& file) {
+    const auto db=openReadOnly(file);
+    const auto records=scalar(db,"SELECT count(*) FROM shapes");
+    if (scalar(db,"PRAGMA user_version")!=1 || !records ||
+        scalar(db,"SELECT count(*) FROM bounds")!=records)
+        throw std::runtime_error("Incomplete chart depth spatial index");
+    Json result={{"schema",1},{"sha256",sha256(file)},{"records",records},
+        {"cells",scalar(db,"SELECT count(*) FROM cells")},
+        {"lake_cells",scalar(db,"SELECT count(*) FROM cells WHERE datum='S57:25' AND plane>0")},
+        {"unresolved",scalar(db,"SELECT count(*) FROM cells WHERE plane IS NULL")}};
+    Statement groups(db,"SELECT kind,count(*) FROM shapes GROUP BY kind");
+    while (groups.next()) result["features"][groups.text(0)]=groups.integer(1);
+    return result;
+}
+
 Json verifyTerrain(const fs::path& directory,const std::vector<TerrainRun>& expected) {
     auto result=terrainCoverage(expected);
     if (sha256(directory/"runs.txt")!=result.at("terrain_index_sha256").get<std::string>())
@@ -238,6 +253,8 @@ Json verifyTerrain(const fs::path& directory,const std::vector<TerrainRun>& expe
     while (sources.next()) items.push_back({sources.text(0),sources.text(1),sources.text(2)});
     if (count!=result.at("terrain_tiles").get<std::int64_t>()) throw std::runtime_error("Incorrect terrain tile count");
     result["terrain_sources"]=std::move(items);
+    if (fs::is_regular_file(directory/"depths.sqlite"))
+        result["chart_depths"]=chartDepthMetrics(directory/"depths.sqlite");
     return result;
 }
 

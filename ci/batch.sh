@@ -82,17 +82,21 @@ restore_relief() {
     ) 9> "$logs/relief.lock" || :
     wait "$!" || :
 }
-# Packs of one run use the lists of one NOAA release. Chart packs need its
+# Packs of one run use the lists of one NOAA release. NOAA charts and matching terrain need its
 # charts too. Without them, a build downloads lists and charts from NOAA.
 restore_noaa() {
     if [[ ! -s noaa-lists/stored || $id != *-3d && $id != noaa-* ]]; then return 0; fi
-    if [[ $id != *-3d ]]; then
+    if [[ $id == noaa-* ]]; then
         export BBN_NOAA_CHARTS="$PWD/.noaa-charts"
         (
             flock 9
             if [[ -e $BBN_NOAA_CHARTS ]]; then exit 0; fi
             RELIEF_CACHE_TOKEN=$noaa_token timeout -k 30s 600s bash ci/noaa-files.sh charts noaa-lists "$BBN_NOAA_CHARTS"
-        ) 9> "$logs/noaa.lock" || { unset BBN_NOAA_CHARTS; return 0; }
+        ) 9> "$logs/noaa.lock" || {
+            unset BBN_NOAA_CHARTS
+            if [[ $(< noaa-lists/stored) == trial ]]; then return 1; fi
+            return 0
+        }
     fi
     export BBN_NOAA_LISTS="$PWD/noaa-lists"
 }
@@ -151,10 +155,10 @@ build_pack() {
             printf 'Generation stopped after %d seconds (exit %d)\n' "$((stopped-started))" "$code" > "$report/timeout.txt"
         fi
     fi
-    for file in "$scratch"/report/{*.manifest.json,*.time,metrics.json,coverage.json,prepared.json,installed.json,visual.json,unchanged,verified.txt,held.txt}; do
+    for file in "$scratch"/report/{*.manifest.json,*.time,metrics.json,depths.json,coverage.json,prepared.json,installed.json,visual.json,unchanged,verified.txt,held.txt}; do
         if [[ -f $file ]]; then mv "$file" "$report/"; fi
     done
-    for file in "$report"/{*.time,metrics.json,coverage.json,visual.json}; do
+    for file in "$report"/{*.time,metrics.json,depths.json,coverage.json,visual.json}; do
         if [[ -f $file ]]; then echo "$file"; cat "$file"; echo; fi
     done
     for phase in local installed; do

@@ -107,6 +107,12 @@ test -s "$charts/ENC_ROOT/US1AAAAA/US1AAAAA.002"
 noaa lists restored
 noaa charts restored charts
 diff -r "$charts" charts
+cp -r restored trial
+echo trial > trial/stored
+noaa charts trial trial-charts
+diff -r charts trial-charts
+[[ $(logged) == *"download identity,download gzip,download br," ]]
+clean
 [[ $(bash ci/noaa-files.sh checksum restored) == "$(bash ci/noaa-files.sh checksum noaa-lists)" ]]
 echo x >> restored/ENCProdCat.xml
 [[ $(bash ci/noaa-files.sh checksum restored) != "$(bash ci/noaa-files.sh checksum noaa-lists)" ]]

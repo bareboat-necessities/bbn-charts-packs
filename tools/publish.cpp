@@ -31,7 +31,7 @@ namespace fs = std::filesystem;
 const std::string repo = "bareboat-necessities/bbn-charts-packs";
 const std::string releases = "repos/" + repo + "/releases";
 const std::string marker =
-    "BBN universal chart packs v2\n\n"
+    "BBN universal chart packs v3\n\n"
     "**This product is not to be used for navigation.** Free, unofficial evaluation data.\n\n"
     "[Source credits, licences and disclaimers](https://github.com/bareboat-necessities/bbn-charts-packs/blob/main/docs/release-notices.md). "
     "See the matching manifest for pack-specific data.\n\n"
@@ -80,7 +80,7 @@ const Index& definitions() {
 }
 
 std::string tag(const Json& item) {
-    return field(item, "id") + "-v2-" + field(item, "revision");
+    return field(item, "id") + "-v3-" + field(item, "revision");
 }
 
 std::string manifestName(const Json& item) { return field(item, "id") + ".manifest.json"; }
@@ -395,6 +395,12 @@ void consistent(const Index& packs) {
     for (const auto& [id, item] : packs) {
         for (const auto& dep : item.at("dependencies"))
             check(packs.contains(dep.get<std::string>()), "Missing dependency for " + id);
+        if (regionalTerrain(item) && item.contains("chart_inventory_sha256")) {
+            const auto charts=field(item,"charts");
+            if (packs.contains(charts))
+                check(item.at("chart_inventory_sha256")==packs.at(charts).at("chart_inventory_sha256"),
+                      "Relief built from other chart generations for "+id);
+        }
         const auto group = field(item, "collection");
         const auto& inputs = item.at("sources");
         // Terrain can use adjoining charts from other collections, including
@@ -429,7 +435,7 @@ std::string resource(const Json& object) {
 }
 
 std::string releaseBody(const std::string& tag) {
-    if (tag.starts_with("tides-currents-v2-"))
+    if (tag.starts_with("tides-currents-v3-"))
         return "Harmonic station data for on-demand tide and current calculations.\n\n"+marker;
     return marker;
 }
@@ -448,7 +454,7 @@ struct PackTag { std::string id, revision; };
 
 // Split the tag of a defined pack. Any other tag gives an empty ID.
 PackTag packTag(const std::string& name) {
-    static const std::regex pattern("([a-z0-9-]+)-v2-([0-9]{14}-[a-f0-9]{12})");
+    static const std::regex pattern("([a-z0-9-]+)-v3-([0-9]{14}-[a-f0-9]{12})");
     std::smatch parsed;
     if (!std::regex_match(name,parsed,pattern) || !definitions().contains(parsed[1].str())) return {};
     return {parsed[1].str(),parsed[2].str()};
@@ -886,6 +892,14 @@ void prune(bool preview) {
 }
 
 void installedTerrainReport(const Json& item, const Json& installed) {
+    if (regionalTerrain(item)) {
+        const auto& depths=item.at("chart_depths");
+        check(depths==installed.at("chart_depths") && depths.at("schema")==1 &&
+              depths.at("cells")>0 && depths.at("records")>0 &&
+              std::regex_match(field(depths,"sha256"),digestPattern) &&
+              std::regex_match(field(item,"chart_inventory_sha256"),digestPattern),
+              "Missing or inconsistent installed chart depths");
+    }
     // Require every field from verifyTerrain, including the source and datum
     // inventory read back from the installed database.
     for (const char* key:{"maximum_zoom","terrain_index_sha256","terrain_tiles","tiles_per_zoom","terrain_sources"})
@@ -1061,10 +1075,11 @@ void selftest() {
           iwlsNotice("[insert User's name or corporate name]",licensee)==licensee,
           "Missing warning or Canadian licensee");
     reject([&]{iwlsNotice("missing name",licensee);});
-    check(releaseBody("tides-currents-v2-test").find("Harmonic station data")!=std::string::npos &&
-          releaseBody("world-shapes-v2-test")==marker,"Incorrect notice scope");
-    check(packTag("world-shapes-v2-20261222000000-abcdefabcdef").id=="world-shapes" &&
-          packTag("unknown-v2-20261222000000-abcdefabcdef").id.empty() && packTag(stable).id.empty() &&
+    check(releaseBody("tides-currents-v3-test").find("Harmonic station data")!=std::string::npos &&
+          releaseBody("world-shapes-v3-test")==marker,"Incorrect notice scope");
+    check(packTag("world-shapes-v3-20261222000000-abcdefabcdef").id=="world-shapes" &&
+          packTag("unknown-v3-20261222000000-abcdefabcdef").id.empty() && packTag(stable).id.empty() &&
+          packTag("world-shapes-v2-20261222000000-abcdefabcdef").id.empty() &&
           packTag("world-shapes-v1-20261222000000-abcdefabcdef").id.empty(),"Unexpected managed tag");
     Json encItem{{"id","noaa-east"},{"sources",{{"noaa",{{"terms_url",bbnpack::encTerms},{"terms_sha256",bbnpack::reviewedEncTerms()},{"original_terms_sha256",bbnpack::encOriginalTermsSha256}}}}}};
     checkEncAgreement(encItem);
@@ -1162,6 +1177,8 @@ void selftest() {
         chart["mesh_format"]="enc-pages-17";
         reject([&]{validateEntry(chart);});
         chart["mesh_format"]=bbnpack::meshFormat;
+        chart["version"]=2;
+        reject([&]{validateEntry(chart);});
         chart["version"]=1;
         reject([&]{validateEntry(chart);});
         chart["version"]=bbnpack::packVersion;
@@ -1302,6 +1319,8 @@ void selftest() {
         auto pack=definitions().at(id);
         auto installed=bbnpack::terrainCoverage(bbnpack::terrainRuns(pack.at("coverage"),12));
         installed["terrain_sources"]=Json::array({Json::array({"fixture","1","test datum"})});
+        installed["chart_depths"]={{"schema",1},{"cells",1},{"records",1},{"sha256",hash}};
+        pack["chart_inventory_sha256"]=hash;
         pack.update(installed);
         const Json enc={{"terms_url",bbnpack::encTerms},{"terms_sha256",bbnpack::reviewedEncTerms()},
                         {"original_terms_sha256",bbnpack::encOriginalTermsSha256},{"sha256",hash}};
@@ -1491,7 +1510,7 @@ void selftest() {
     other["sources"]["shapes"]["sha256"] = std::string(64,'b');
     reject([&]{ consistent({{"noaa-east-3d",other},{"osea-japan-3d",terrain}}); });
     const std::string ancient="2000-01-01T00:00:00Z", future="2999-01-01T00:00:00Z";
-    Json retired{{"body",marker},{"tag_name","brazil-raster-v2-20000101000000-abcdefabcdef"},
+    Json retired{{"body",marker},{"tag_name","brazil-raster-v3-20000101000000-abcdefabcdef"},
                  {"draft",true},{"created_at",ancient},{"updated_at",ancient}};
     check(obsolete(retired,{},{},{}), "Old managed draft retained");
     check(!obsolete(retired,{},{},{field(retired,"tag_name")}), "Rollback asset unprotected");
@@ -1515,7 +1534,7 @@ void selftest() {
         return Json{{"tag_name",name},{"body",releaseBody(name)},{"draft",isDraft}};
     };
     auto revision=[](const std::string& id,int day) {
-        return id+"-v2-200001"+std::to_string(day)+"000000-abcdefabcdef";
+        return id+"-v3-200001"+std::to_string(day)+"000000-abcdefabcdef";
     };
     auto selected=[](const std::vector<Json>& all,const std::set<std::string>& keep) {
         std::set<std::string> names;

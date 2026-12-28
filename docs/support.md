@@ -15,11 +15,12 @@ A Linux amd64 offline test used the bundled GEBCO grid to export all 349,525 wor
 The pack carries only the following terrain files.
 
 - `normalized-terrain-v3/pack.sqlite3` stores terrain schema 3 samples, classifications, error metadata and source contributions. The tile generation key is `bbn-pack-v1` within this immutable revision.
+- Regional packs include `normalized-terrain-v3/depths.sqlite`. Its spatial index holds the companion charts’ soundings, contours, depth ranges, coverage and barriers. The renderer samples these separately at close zoom.
 - `normalized-terrain-v3/runs.txt` lists inclusive horizontal spans as four decimal integers per line in zoom, row, first column, last column order. The generator compares every database key to the expected spans. Workers use the index before opening a database, with at most two cached handles per worker.
 
 The default regional zoom-12 and global zoom-9 masks contain 30,449 merged ranges covering 8,014,042 tile references across 18 regional packs and the world base, including shared tiles and halos. The generator verifies every child interval against its parent row before requesting elevation data and again when validating the database. These counts describe planned coverage. They do not establish that any source has been downloaded or that adjacent heightfields agree.
 
-The regional export defaults to zoom 12. `BBN_TERRAIN_ZOOM` controls the level used for generation experiments. BBN still applies mutable chart surface information at display time and can sample other terrain for finer levels. The current exporter does not bake vector-derived depth adjustments into the heightfields. Full-scale coverage, seam comparisons, resource use, and higher-detail acceptance remain unverified.
+The regional export defaults to zoom 12. `BBN_TERRAIN_ZOOM` controls the level used for generation experiments. BBN still applies mutable chart surface information at display time and can sample other terrain for finer levels. This preserves chart observations closer together than the zoom-12 grid. Where a chart identifies its Great Lakes low-water plane, the reader subtracts depth from that elevation. Missing or ambiguous references leave the underlying elevation unchanged. The result is approximate and unsuitable for navigation.
 
 ## Tides and currents
 
