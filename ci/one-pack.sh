@@ -13,8 +13,25 @@ else
     mkdir bin
     ln -s "$root/ci/chartplotter.sh" bin/chartplotter
     ln -s "$root/ci/support-export.sh" bin/bbn-support-export
-    BBN_GENERATOR="$root/bin/chartplotter" BBN_EXPORTER="$root/bin/bbn-support-export" xvfb-run -a -s "-screen 0 1280x800x24 -noreset" -n "${3:-99}" \
-        "$root/native/bbn-pack" build --id "$id" --binary "$PWD/bin/chartplotter" "${mode[@]}"
+    display=${3:-99}
+    build_pack_files() {
+        BBN_GENERATOR="$root/bin/chartplotter" BBN_EXPORTER="$root/bin/bbn-support-export" xvfb-run -a -s "-screen 0 1280x800x24 -noreset" -n "$display" \
+            "$root/native/bbn-pack" build --id "$id" --binary "$PWD/bin/chartplotter" "$@"
+    }
+    build_pack_files "${mode[@]}"
+    # A reviewed vector reissue applies to one published revision. The
+    # incremental check supplies the actual revision and confirms that the
+    # inputs still match. All normal build, install and release gates follow.
+    if [[ $GITHUB_EVENT_NAME == push && $PUBLISH == true && -s report/unchanged &&
+          $id != *-3d && ( $id == noaa-* || $id == osea-* ) ]]; then
+        requested=$(jq -r --arg pin "$(< "$root/generator.sha")" --arg id "$id" \
+            '.[$pin].packs[$id].reissue_revision // empty' "$root/reviews.json")
+        if [[ -n $requested && $requested == "$(< report/unchanged)" ]]; then
+            echo "Reissuing $id from $requested"
+            rm report/unchanged
+            build_pack_files
+        fi
+    fi
 fi
 # User and system time of this shell, then of the build. Batch planning needs
 # CPU use as well as wall time to decide how many packs can share a runner.

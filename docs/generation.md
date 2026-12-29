@@ -30,6 +30,14 @@ Any difference means a normal build. That includes a new ISO week for world terr
 
 Only pull requests reuse results. Scheduled builds, manual builds and publication never read them. Results uploaded by forks are ignored. Use **Re-run all jobs** to rebuild every pack of a pull request from scratch.
 
+To reissue one reviewed vector pack without refreshing its sources, set
+`reissue_revision` on its entry under the pinned generator in `reviews.json`
+to the exact public revision being replaced. On a publication push the
+incremental build must first confirm identical inputs and that revision.
+The new build repeats installation, verification and publication checks.
+The request expires when the catalogue advances. Scheduled runs ignore it.
+Regional terrain continues to require its exact reviewed manifest.
+
 ### Batch planning and retries
 
 Run `native/bbn-pack jobs all | native/pack-batches` to inspect the exact matrix. Substitute any supported selection for `all`. Empty weekly selections skip generation. Each runner installs dependencies and downloads the shared executables once. The native generator still uses its own CPU and download parallelism. Each pack gets its own verification marker and measurements in `reports/report-<id>/` inside the batch artifact. Both audit and catalogue jobs merge these directories. A failed pack marks the job failed while allowing later packs to run. Rerunning a failed job repeats that batch. On release runs the publisher checks each changed pack and uploads it before cleanup. Catalogue promotion requires the selected jobs to succeed.

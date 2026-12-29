@@ -75,7 +75,15 @@ echo "$3 $(nice)" >> "${PRIORITIES:-/dev/null}"
 # Only the preparation command may change on its way to the generator.
 [[ $("$5" --offline --prepare-cached --prepare-jobs 4) == "--offline --prepare-cached --prepare-jobs 4 --prepare-memory-mib 1024" ]]
 [[ $("$5" --offline --verify-pack "$3") == "--offline --verify-pack $3" ]]
-test "$6" = --incremental
+if [[ $3 == osea-japan && -n ${REISSUE_TEST:-} ]]; then
+    if [[ ${6:-} == --incremental ]]; then
+        echo "$REISSUE_TEST" > report/unchanged
+        exit 0
+    fi
+    test "$#" = 5
+else
+    test "$6" = --incremental
+fi
 touch report/private.log dist/volume
 case $3 in
   test-timeout) echo "Regional inputs 256/777 private provider name" >&2; sleep 10 ;;
@@ -117,6 +125,24 @@ PUBLISH=false bash ci/batch.sh noaa-east
 test -s reports/report-noaa-east/unchanged
 test ! -e reports/report-noaa-east/verified.txt
 test -z "$(find . -name '.batch-*' -o -name private.log -o -name volume)"
+
+# Only a matching revision on a publishing push can reissue a vector.
+echo fixture > generator.sha
+echo '{"fixture":{"packs":{"osea-japan":{"reissue_revision":"original"}}}}' > reviews.json
+for scenario in matching superseded scheduled; do
+    revision=original event=push
+    if [[ $scenario == superseded ]]; then revision=next; fi
+    if [[ $scenario == scheduled ]]; then event=schedule; fi
+    mkdir "$scenario"
+    REISSUE_TEST=$revision GITHUB_EVENT_NAME=$event GH_TOKEN= bash ci/one-pack.sh osea-japan "$scenario"
+    if [[ $scenario == matching ]]; then
+        test -s "$scenario/report/verified.txt"
+        test ! -f "$scenario/report/unchanged"
+    else
+        test -s "$scenario/report/unchanged"
+        test ! -f "$scenario/report/verified.txt"
+    fi
+done
 
 # Automatic publication isolates review holds. Corrupt inputs and explicit
 # requests for unapproved releases must still fail.
