@@ -37,6 +37,12 @@ incremental build must first confirm identical inputs and that revision.
 The new build repeats installation, verification and publication checks.
 The request expires when the catalogue advances. Scheduled runs ignore it.
 Regional terrain continues to require its exact reviewed manifest.
+To rebuild a regional terrain archive with unchanged inputs, return that
+entry to review by removing it from the active pin's approved packs. The
+regional validation workflow forces a fresh generation for pending regions
+on main. The existing catalogue stays active during validation. Check the
+new draft's manifest, installed report and verification record before
+restoring the approval with the exact staged manifest digest.
 
 ### Batch planning and retries
 

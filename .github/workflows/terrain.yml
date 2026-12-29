@@ -48,3 +48,6 @@ jobs:
     with:
       selection: terrain
       pending_terrain: true
+      # Returning an unchanged public pack to review still needs an actual
+      # archive and installed report for the next exact manifest approval.
+      rebuild: true
