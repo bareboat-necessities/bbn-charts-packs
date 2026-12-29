@@ -30104,6 +30104,7 @@
       },
       "noaa-lakes-rivers": {
         "review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/main/docs/results/v5-charts.md",
+        "reissue_revision": "20261228213343-37d6b284d38b",
         "input_sha256": "37d6b284d38b33b8461dfdd131a694fa1d7b896d6eb4279756f90b0e993de900",
         "sources": {
           "noaa": {
