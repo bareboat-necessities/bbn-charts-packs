@@ -1,4 +1,3 @@
-// Copyright (c) 2026 Mikhail Grushinskiy
 #include "generation.hpp"
 #include "package.hpp"
 #include <format>
