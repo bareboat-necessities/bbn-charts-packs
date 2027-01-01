@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Mikhail Grushinskiy
 #include "package.hpp"
 #include "common.hpp"
 #include "digest.hpp"

@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Mikhail Grushinskiy
 #include "coverage.hpp"
 #include "coverage_geometry.hpp"
 #include "common.hpp"
