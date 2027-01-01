@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Mikhail Grushinskiy
 #include "generation.hpp"
 #include "audit.hpp"
 #include "visual.hpp"

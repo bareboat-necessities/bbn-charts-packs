@@ -1,4 +1,5 @@
 #!/bin/bash
+# Copyright (c) 2026 Mikhail Grushinskiy
 # The support exporter that pack builds run in CI. Regional terrain takes its
 # inputs from the private relief cache when batch.sh restored them, and leaves
 # new ones behind for the next build. The exporter still downloads whatever is

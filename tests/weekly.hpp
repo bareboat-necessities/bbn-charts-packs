@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Mikhail Grushinskiy
 // Exercise the production review path offline using the already reviewed
 // regional fixture. No release token, provider traffic or clock dependency.
 void weeklyTests(auto reject) {

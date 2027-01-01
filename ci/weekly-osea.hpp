@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Mikhail Grushinskiy
 // Included in the publisher only. A weekly chart edition may change tile
 // bytes, but cannot silently add an unreviewed supplement or change its datum.
 namespace weekly {

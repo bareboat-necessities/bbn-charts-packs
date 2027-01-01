@@ -1,4 +1,5 @@
 #!/bin/bash
+# Copyright (c) 2026 Mikhail Grushinskiy
 # A reused result skips a real build. Anything short of an exact match with
 # the current recipe and upstream catalogues has to be rejected.
 set -euo pipefail

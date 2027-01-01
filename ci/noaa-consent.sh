@@ -1,4 +1,5 @@
 #!/bin/bash
+# Copyright (c) 2026 Mikhail Grushinskiy
 # Use a fresh offline registry with no accessible volume beside the test
 # manifest. Both decisions must precede any attempt to extract a volume.
 set -euo pipefail

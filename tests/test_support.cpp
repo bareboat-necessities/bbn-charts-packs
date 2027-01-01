@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Mikhail Grushinskiy
 #include "support.hpp"
 #include "common.hpp"
 #include <sqlite3.h>
