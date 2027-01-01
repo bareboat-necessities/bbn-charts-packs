@@ -29162,9 +29162,9 @@
         "conditions": "Ship catalogue, ODbL notices, visible attribution and reusable database. Separate decisions required for supplements. Exclude rendered tiles and restricted exchanges.",
         "review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/d09c2b603667519b6d4b0e0a254ff36d36889581/docs/december-source-review.md#osea",
         "catalogue_sha256": {
-          "australia": "ebfdf300d9092868b4016ff88fe6341cb550fb1b4e8d20c22b530a83ca49671b",
+          "australia": "b2d1dbbec5aece11af0e9448f82fb0306b04029dc3a607f08db6e5b11e963b69",
           "japan": "39f4f16eb366892fd2b618ae5a870d599543d8e0624e40c45a2a2382299cb929",
-          "europe": "3638ef3602567bc10365ec04ed946225939f89b666265f9f776f993e0a7130fc"
+          "europe": "07cb8f16715c1d4fc904207e3503a02742700b3d560ee1c211730d885c70a3d0"
         },
         "pacific_review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/main/docs/results/depth-sources-76.md",
         "europe_review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/main/docs/results/europe-101.md"
@@ -29257,7 +29257,7 @@
         "scope": "Eleven Norwegian windows of the public 50 m model",
         "conditions": "Credit Kartverket under CC BY 4.0. Preserve vertical uncertainty and exclude finer restricted data. Retain changes and warnings. Context only. Not for navigation or safety at sea.",
         "review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/149f3ad9a2b9a2c90b711a79afb85699606e472e/docs/results/europe-74.md",
-        "catalogue_sha256": "3638ef3602567bc10365ec04ed946225939f89b666265f9f776f993e0a7130fc",
+        "catalogue_sha256": "07cb8f16715c1d4fc904207e3503a02742700b3d560ee1c211730d885c70a3d0",
         "catalogue_review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/main/docs/results/europe-101.md",
         "depth_sources_review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/main/docs/results/depth-sources-76.md"
       },
@@ -29267,7 +29267,7 @@
         "scope": "Syke 2016 inland contours from Järvien ja jokien syvyysaineisto",
         "conditions": "Credit Syke and dataset under CC BY 4.0 and preserve the unverified local lake reference. Retain changes and warnings. Context only. Not for navigation or safety at sea.",
         "review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/149f3ad9a2b9a2c90b711a79afb85699606e472e/docs/results/europe-74.md",
-        "catalogue_sha256": "3638ef3602567bc10365ec04ed946225939f89b666265f9f776f993e0a7130fc",
+        "catalogue_sha256": "07cb8f16715c1d4fc904207e3503a02742700b3d560ee1c211730d885c70a3d0",
         "catalogue_review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/main/docs/results/europe-101.md"
       },
       "pangaea-938628": {
@@ -29276,7 +29276,7 @@
         "scope": "Fehmarn RV Littorina L13-20 gridded derivative only",
         "conditions": "Credit Mohrmann and Kampmeier under CC BY 4.0 and preserve the unverified survey reference. Retain changes and warnings. Context only. Not for navigation or safety at sea.",
         "review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/149f3ad9a2b9a2c90b711a79afb85699606e472e/docs/results/europe-74.md",
-        "catalogue_sha256": "3638ef3602567bc10365ec04ed946225939f89b666265f9f776f993e0a7130fc",
+        "catalogue_sha256": "07cb8f16715c1d4fc904207e3503a02742700b3d560ee1c211730d885c70a3d0",
         "catalogue_review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/main/docs/results/europe-101.md"
       },
       "es-socib-2026": {
@@ -29285,7 +29285,7 @@
         "scope": "Three reviewed SOCIB v1.0.0 coastal survey slices",
         "conditions": "Retain CC BY 4.0 attribution, quality mask, local geoid reference and survey provenance. Retain changes and warnings. Context only. Not for navigation or safety at sea.",
         "review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/149f3ad9a2b9a2c90b711a79afb85699606e472e/docs/results/europe-74.md",
-        "catalogue_sha256": "3638ef3602567bc10365ec04ed946225939f89b666265f9f776f993e0a7130fc",
+        "catalogue_sha256": "07cb8f16715c1d4fc904207e3503a02742700b3d560ee1c211730d885c70a3d0",
         "catalogue_review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/main/docs/results/europe-101.md"
       },
       "emodnet-dtm-2024": {
@@ -29294,7 +29294,7 @@
         "scope": "Thirteen interpolated LAT windows of the European DTM 2024 composite only",
         "conditions": "Free redistribution with consortium credit and interpolation warnings. No legal use or separate surveys. Retain changes and warnings. Context only. Not for navigation or safety at sea.",
         "review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/149f3ad9a2b9a2c90b711a79afb85699606e472e/docs/results/europe-74.md",
-        "catalogue_sha256": "3638ef3602567bc10365ec04ed946225939f89b666265f9f776f993e0a7130fc",
+        "catalogue_sha256": "07cb8f16715c1d4fc904207e3503a02742700b3d560ee1c211730d885c70a3d0",
         "catalogue_review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/main/docs/results/europe-101.md"
       },
       "nl-rws-grids": {
@@ -29303,7 +29303,7 @@
         "scope": "Only the five reviewed Rijkswaterstaat channel grids in the bound European OSEA catalogue, including the three specified one-metre windows.",
         "conditions": "Credit Rijkswaterstaat and describe the resampling and clipping. Preserve NAP and LAT separately and retain partial survey warnings. Not for navigation or safety at sea. No Inland ENC exchanges.",
         "review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/4f718f8c8ad82e86d3e757dec3ae013792710fcc/docs/results/europe-72.md",
-        "catalogue_sha256": "3638ef3602567bc10365ec04ed946225939f89b666265f9f776f993e0a7130fc",
+        "catalogue_sha256": "07cb8f16715c1d4fc904207e3503a02742700b3d560ee1c211730d885c70a3d0",
         "catalogue_review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/main/docs/results/europe-101.md"
       },
       "gmrt-2026": {
@@ -29361,7 +29361,7 @@
         "scope": "BSH North Sea and Baltic 50 m models and the Baltic Sea 10 m model.",
         "conditions": "Datenlizenz Deutschland Namensnennung 2.0 for the 50 m models and CC BY 4.0 for the 10 m model. Credit Bundesamt fuer Seeschifffahrt und Hydrographie and state the changes. Retain licence links, changes, survey dates, source datum and uncertainty. Contextual derivatives only. Not for navigation or safety at sea. No soundings or endorsement claims.",
         "review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/main/docs/results/depth-sources-76.md",
-        "catalogue_sha256": "3638ef3602567bc10365ec04ed946225939f89b666265f9f776f993e0a7130fc",
+        "catalogue_sha256": "07cb8f16715c1d4fc904207e3503a02742700b3d560ee1c211730d885c70a3d0",
         "catalogue_review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/main/docs/results/europe-101.md"
       },
       "baw-trave-2023": {
@@ -29370,7 +29370,7 @@
         "scope": "DGM Trave 2023. Terms reviewed only: the bound catalogue leaves it out.",
         "conditions": "CC BY 4.0. Credit Dr. Guntram Seiss, Bundesanstalt fuer Wasserbau. Retain licence links, changes, survey dates, source datum and uncertainty. Contextual derivatives only. Not for navigation or safety at sea. No soundings or endorsement claims.",
         "review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/main/docs/results/depth-sources-76.md",
-        "catalogue_sha256": "3638ef3602567bc10365ec04ed946225939f89b666265f9f776f993e0a7130fc",
+        "catalogue_sha256": "07cb8f16715c1d4fc904207e3503a02742700b3d560ee1c211730d885c70a3d0",
         "catalogue_review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/main/docs/results/europe-101.md"
       },
       "trilawatt-2021": {
@@ -29379,7 +29379,7 @@
         "scope": "TrilaWatt topography for Germany and the Netherlands 2021 and Denmark 2020. Terms reviewed only: the bound catalogue leaves it out.",
         "conditions": "CC BY 4.0. Credit Peter Milbradt and Diego Pineda, BAW. Retain licence links, changes, survey dates, source datum and uncertainty. Contextual derivatives only. Not for navigation or safety at sea. No soundings or endorsement claims.",
         "review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/main/docs/results/depth-sources-76.md",
-        "catalogue_sha256": "3638ef3602567bc10365ec04ed946225939f89b666265f9f776f993e0a7130fc",
+        "catalogue_sha256": "07cb8f16715c1d4fc904207e3503a02742700b3d560ee1c211730d885c70a3d0",
         "catalogue_review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/main/docs/results/europe-101.md"
       },
       "emodnet-hr-2026": {
@@ -29388,7 +29388,7 @@
         "scope": "EMODnet high-resolution products for the Kiel approach, Corinth Gulf and Venice Lagoon.",
         "conditions": "CC BY 4.0. Retain the EMODnet ownership statement and the BSH, HCMR/HNODC and Deltares credits. Retain licence links, changes, survey dates, source datum and uncertainty. Contextual derivatives only. Not for navigation or safety at sea. No soundings or endorsement claims.",
         "review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/main/docs/results/depth-sources-76.md",
-        "catalogue_sha256": "3638ef3602567bc10365ec04ed946225939f89b666265f9f776f993e0a7130fc",
+        "catalogue_sha256": "07cb8f16715c1d4fc904207e3503a02742700b3d560ee1c211730d885c70a3d0",
         "catalogue_review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/main/docs/results/europe-101.md"
       },
       "shom-coastal-2026": {
@@ -29397,7 +29397,7 @@
         "scope": "Ten public Shom coastal topo-bathymetric models listed in the review.",
         "conditions": "Licence Ouverte 2.0. Credit Shom with each title and edition. Retain licence links, changes, survey dates, source datum and uncertainty. Contextual derivatives only. Not for navigation or safety at sea. No soundings or endorsement claims.",
         "review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/main/docs/results/depth-sources-76.md",
-        "catalogue_sha256": "3638ef3602567bc10365ec04ed946225939f89b666265f9f776f993e0a7130fc",
+        "catalogue_sha256": "07cb8f16715c1d4fc904207e3503a02742700b3d560ee1c211730d885c70a3d0",
         "catalogue_review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/main/docs/results/europe-101.md"
       },
       "infomar-2026": {
@@ -29406,7 +29406,7 @@
         "scope": "INFOMAR bathymetry grids in the bound European catalogue.",
         "conditions": "CC BY 4.0. Contains Irish Public Sector Data (Geological Survey Ireland and Marine Institute). Retain licence links, changes, survey dates, source datum and uncertainty. Contextual derivatives only. Not for navigation or safety at sea. No soundings or endorsement claims.",
         "review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/main/docs/results/depth-sources-76.md",
-        "catalogue_sha256": "3638ef3602567bc10365ec04ed946225939f89b666265f9f776f993e0a7130fc",
+        "catalogue_sha256": "07cb8f16715c1d4fc904207e3503a02742700b3d560ee1c211730d885c70a3d0",
         "catalogue_review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/main/docs/results/europe-101.md"
       },
       "jncc-bassurelle-2013": {
@@ -29415,7 +29415,7 @@
         "scope": "Two processed 2 m grids from the Bassurelle Sandbank survey.",
         "conditions": "Open Government Licence v3.0. Credit JNCC and Cefas. Retain licence links, changes, survey dates, source datum and uncertainty. Contextual derivatives only. Not for navigation or safety at sea. No soundings or endorsement claims.",
         "review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/main/docs/results/depth-sources-76.md",
-        "catalogue_sha256": "3638ef3602567bc10365ec04ed946225939f89b666265f9f776f993e0a7130fc",
+        "catalogue_sha256": "07cb8f16715c1d4fc904207e3503a02742700b3d560ee1c211730d885c70a3d0",
         "catalogue_review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/main/docs/results/europe-101.md"
       }
     },
@@ -30054,7 +30054,7 @@
     "packs": {
       "brazil-raster": {
         "review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/main/docs/results/v5-charts.md",
-        "input_sha256": "1464829420a52d5cd9d34da4aa226b95c81b4e6e77530c1a346945d5c28bde31",
+        "input_sha256": "a86d161239600783256817e5cf14e58a2e66a005edac3cb5ce8e8363f4ef82f1",
         "sources": {
           "catalogues": [
             "https://github.com/chartcatalogs/br_rnc_archive/releases/tag/2025-11-13"
@@ -30066,7 +30066,7 @@
       },
       "noaa-east": {
         "review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/main/docs/results/v5-charts.md",
-        "input_sha256": "2c40ec9ffd8983dece72f0f36703cfb9716b3591870012f447a9162bb1c3de35",
+        "input_sha256": "5c6e398fcf7de07988ad0e90896622678cf18cf1e072c115310aa44a7464c98b",
         "sources": {
           "noaa": {
             "active_sha256": "cf8112fdc53f77871c4d42d1de435ca14266fd48d4335317d8f043dacbb2b93b",
@@ -30085,7 +30085,7 @@
       },
       "noaa-gulf": {
         "review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/main/docs/results/v5-charts.md",
-        "input_sha256": "fe01a4e1cc5c9f9e26cbe5874c25f2c89a2e3f3d11cc9e04cbeb7384b5337bdc",
+        "input_sha256": "79b8769528bbac0b94a80757de876445595f4f8d5a72bdd5930568618ff16566",
         "sources": {
           "noaa": {
             "active_sha256": "cf8112fdc53f77871c4d42d1de435ca14266fd48d4335317d8f043dacbb2b93b",
@@ -30104,8 +30104,7 @@
       },
       "noaa-lakes-rivers": {
         "review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/main/docs/results/v5-charts.md",
-        "reissue_revision": "20261229012541-37d6b284d38b",
-        "input_sha256": "37d6b284d38b33b8461dfdd131a694fa1d7b896d6eb4279756f90b0e993de900",
+        "input_sha256": "992407ac5fcea88a75340e1147fcdba347be7acbba6c7123cbfba76a9e8f5bb0",
         "sources": {
           "noaa": {
             "active_sha256": "cf8112fdc53f77871c4d42d1de435ca14266fd48d4335317d8f043dacbb2b93b",
@@ -30124,7 +30123,7 @@
       },
       "noaa-north": {
         "review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/main/docs/results/v5-charts.md",
-        "input_sha256": "0d8c9e43b7a6a8a4e9a7aff6edbdbe15478de0be58e56a5b0717a4f96c19dfbc",
+        "input_sha256": "98298b1cebbe9dc422def2175c97e426e92ddea709d63f82c13530c0d882aa7f",
         "sources": {
           "noaa": {
             "active_sha256": "cf8112fdc53f77871c4d42d1de435ca14266fd48d4335317d8f043dacbb2b93b",
@@ -30143,7 +30142,7 @@
       },
       "noaa-pacific": {
         "review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/main/docs/results/v5-charts.md",
-        "input_sha256": "f3fffe628500cd9583138f740c1345c872b89253e5b7c2229e6cb754f100fe2c",
+        "input_sha256": "0a2304b139d07f8676d49a76004c6fa862eb20306f057e189edd9ffc8bca84fb",
         "sources": {
           "noaa": {
             "active_sha256": "cf8112fdc53f77871c4d42d1de435ca14266fd48d4335317d8f043dacbb2b93b",
@@ -30162,7 +30161,7 @@
       },
       "noaa-west": {
         "review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/main/docs/results/v5-charts.md",
-        "input_sha256": "079ee27eb10dc77f3c104ea63a8d9e84726a2f48906c11403c1a935b61e648ba",
+        "input_sha256": "163257275ea4fa074be483058ec657a712c1bafbd7885ff0e7271e43af0e9d06",
         "sources": {
           "noaa": {
             "active_sha256": "cf8112fdc53f77871c4d42d1de435ca14266fd48d4335317d8f043dacbb2b93b",
@@ -30181,11 +30180,11 @@
       },
       "osea-europe-britain": {
         "review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/main/docs/results/v5-charts.md",
-        "input_sha256": "1eb0b85590303f64c7975969cba9b0263bdd14134e22355dd29c90411045087f",
+        "input_sha256": "1e9ce8ca030813ed579d83846cd8bfafee77d60d67ef6e2d0f4e3dd3cecd1f55",
         "sources": {
           "europe": {
-            "generation": "04ba95c4fb0e783b069b4371ead0a6758297c04455c7ff3f6eb9a1a83fdaae69",
-            "sha256": "3638ef3602567bc10365ec04ed946225939f89b666265f9f776f993e0a7130fc",
+            "generation": "b122670869374a8e8cee5007eba9b1ed2ace7e3599b95e254b03a469e0bc3f97",
+            "sha256": "07cb8f16715c1d4fc904207e3503a02742700b3d560ee1c211730d885c70a3d0",
             "url": "https://github.com/bareboat-necessities/osm-chart-tiles/releases/download/tiles-europe-catalog-v7/charts.json.zst"
           }
         },
@@ -30215,11 +30214,11 @@
       },
       "osea-europe-finland": {
         "review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/main/docs/results/v5-charts.md",
-        "input_sha256": "8568d0532b5cfe6851974fda6e5585faabdbd43eef98fbcf59cdb729448b2747",
+        "input_sha256": "e47cf4e4128f9c0a4ee96ce8781bbdf759e26b635fb4fdd68a9da413ecd103a3",
         "sources": {
           "europe": {
-            "generation": "04ba95c4fb0e783b069b4371ead0a6758297c04455c7ff3f6eb9a1a83fdaae69",
-            "sha256": "3638ef3602567bc10365ec04ed946225939f89b666265f9f776f993e0a7130fc",
+            "generation": "b122670869374a8e8cee5007eba9b1ed2ace7e3599b95e254b03a469e0bc3f97",
+            "sha256": "07cb8f16715c1d4fc904207e3503a02742700b3d560ee1c211730d885c70a3d0",
             "url": "https://github.com/bareboat-necessities/osm-chart-tiles/releases/download/tiles-europe-catalog-v7/charts.json.zst"
           }
         },
@@ -30249,11 +30248,11 @@
       },
       "osea-europe-north-sea": {
         "review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/main/docs/results/v5-charts.md",
-        "input_sha256": "76b45f1cc42a65bf828aa85df0a2e95ecab77a738b3c1999e24baf90d839def3",
+        "input_sha256": "9dd101d4565afef27f46035053e6ec0b65b54454e371d9cd07fd7846a2805a5c",
         "sources": {
           "europe": {
-            "generation": "04ba95c4fb0e783b069b4371ead0a6758297c04455c7ff3f6eb9a1a83fdaae69",
-            "sha256": "3638ef3602567bc10365ec04ed946225939f89b666265f9f776f993e0a7130fc",
+            "generation": "b122670869374a8e8cee5007eba9b1ed2ace7e3599b95e254b03a469e0bc3f97",
+            "sha256": "07cb8f16715c1d4fc904207e3503a02742700b3d560ee1c211730d885c70a3d0",
             "url": "https://github.com/bareboat-necessities/osm-chart-tiles/releases/download/tiles-europe-catalog-v7/charts.json.zst"
           }
         },
@@ -30279,16 +30278,15 @@
           "infomar-2026",
           "jncc-bassurelle-2013",
           "gmrt-2026"
-        ],
-        "reissue_revision": "20261228212245-76b45f1cc42a"
+        ]
       },
       "osea-europe-norway": {
         "review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/main/docs/results/v5-charts.md",
-        "input_sha256": "6cf79006a3ac5acb0b5ee031e542df87be6fbcc414180b11b8822be6dd870298",
+        "input_sha256": "3b89196f9b6e3409ab6cc4bc9d5710bcc20182dc5c5c133d954d92843029dde2",
         "sources": {
           "europe": {
-            "generation": "04ba95c4fb0e783b069b4371ead0a6758297c04455c7ff3f6eb9a1a83fdaae69",
-            "sha256": "3638ef3602567bc10365ec04ed946225939f89b666265f9f776f993e0a7130fc",
+            "generation": "b122670869374a8e8cee5007eba9b1ed2ace7e3599b95e254b03a469e0bc3f97",
+            "sha256": "07cb8f16715c1d4fc904207e3503a02742700b3d560ee1c211730d885c70a3d0",
             "url": "https://github.com/bareboat-necessities/osm-chart-tiles/releases/download/tiles-europe-catalog-v7/charts.json.zst"
           }
         },
@@ -30318,11 +30316,11 @@
       },
       "osea-europe-norway-north": {
         "review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/main/docs/results/v5-charts.md",
-        "input_sha256": "bdd375c79bd9586eba5eb5f2ec458c53edfbe54ac0f86c207295df2106bcc344",
+        "input_sha256": "bf5e8d0f56dececce7ba36493c0dee8b0fdb800206fd418679a1a8734dbca5fc",
         "sources": {
           "europe": {
-            "generation": "04ba95c4fb0e783b069b4371ead0a6758297c04455c7ff3f6eb9a1a83fdaae69",
-            "sha256": "3638ef3602567bc10365ec04ed946225939f89b666265f9f776f993e0a7130fc",
+            "generation": "b122670869374a8e8cee5007eba9b1ed2ace7e3599b95e254b03a469e0bc3f97",
+            "sha256": "07cb8f16715c1d4fc904207e3503a02742700b3d560ee1c211730d885c70a3d0",
             "url": "https://github.com/bareboat-necessities/osm-chart-tiles/releases/download/tiles-europe-catalog-v7/charts.json.zst"
           }
         },
@@ -30352,11 +30350,11 @@
       },
       "osea-europe-southeast": {
         "review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/main/docs/results/v5-charts.md",
-        "input_sha256": "7fb4df1c21c54897ca003f0f2e2423ecd84e0bfd6abbb84b77c5b2331cc63ce5",
+        "input_sha256": "5a567d70ead9656f45246357bfeaff4322b1dab80cdad89d840103b99b217366",
         "sources": {
           "europe": {
-            "generation": "04ba95c4fb0e783b069b4371ead0a6758297c04455c7ff3f6eb9a1a83fdaae69",
-            "sha256": "3638ef3602567bc10365ec04ed946225939f89b666265f9f776f993e0a7130fc",
+            "generation": "b122670869374a8e8cee5007eba9b1ed2ace7e3599b95e254b03a469e0bc3f97",
+            "sha256": "07cb8f16715c1d4fc904207e3503a02742700b3d560ee1c211730d885c70a3d0",
             "url": "https://github.com/bareboat-necessities/osm-chart-tiles/releases/download/tiles-europe-catalog-v7/charts.json.zst"
           }
         },
@@ -30386,11 +30384,11 @@
       },
       "osea-europe-southwest": {
         "review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/main/docs/results/v5-charts.md",
-        "input_sha256": "9b2a2553baae671e37ee5f8242f5948fd0dad1292fc0729317b88f71efa28568",
+        "input_sha256": "0b5e9d2cdc365fdd7ab3e62e59d6bdfd15ab764026ef4b8ee43c638f9b51d2ac",
         "sources": {
           "europe": {
-            "generation": "04ba95c4fb0e783b069b4371ead0a6758297c04455c7ff3f6eb9a1a83fdaae69",
-            "sha256": "3638ef3602567bc10365ec04ed946225939f89b666265f9f776f993e0a7130fc",
+            "generation": "b122670869374a8e8cee5007eba9b1ed2ace7e3599b95e254b03a469e0bc3f97",
+            "sha256": "07cb8f16715c1d4fc904207e3503a02742700b3d560ee1c211730d885c70a3d0",
             "url": "https://github.com/bareboat-necessities/osm-chart-tiles/releases/download/tiles-europe-catalog-v7/charts.json.zst"
           }
         },
@@ -30420,11 +30418,11 @@
       },
       "osea-europe-straits": {
         "review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/main/docs/results/v5-charts.md",
-        "input_sha256": "2b6eedc5234ac3d4557b2509fdf408dc67f00674cd797952f827c50b1e4b1f24",
+        "input_sha256": "1d959e4995984efa059dabd3df58620b996865810049eb88b1d3f72aec83c4ef",
         "sources": {
           "europe": {
-            "generation": "04ba95c4fb0e783b069b4371ead0a6758297c04455c7ff3f6eb9a1a83fdaae69",
-            "sha256": "3638ef3602567bc10365ec04ed946225939f89b666265f9f776f993e0a7130fc",
+            "generation": "b122670869374a8e8cee5007eba9b1ed2ace7e3599b95e254b03a469e0bc3f97",
+            "sha256": "07cb8f16715c1d4fc904207e3503a02742700b3d560ee1c211730d885c70a3d0",
             "url": "https://github.com/bareboat-necessities/osm-chart-tiles/releases/download/tiles-europe-catalog-v7/charts.json.zst"
           }
         },
@@ -30450,12 +30448,11 @@
           "infomar-2026",
           "jncc-bassurelle-2013",
           "gmrt-2026"
-        ],
-        "reissue_revision": "20261228212347-2b6eedc5234a"
+        ]
       },
       "osea-japan": {
         "review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/main/docs/results/v5-charts.md",
-        "input_sha256": "488e6acbdb5439cd6bd4b24339338b77393ba845952667347c5d494dee24b6c7",
+        "input_sha256": "46ae4c4603591ccd0828341ecc231b8827df6a8ca3652c241ba1390546edf19d",
         "sources": {
           "japan": {
             "generation": "9943813780f3ce9375709332b5d1f6ca98c94ef1a26c1d3ca21ba2c85ed29259",
@@ -30475,13 +30472,13 @@
       },
       "peru-raster": {
         "review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/main/docs/results/v5-charts.md",
-        "input_sha256": "e361246b3bc8e731ccd1b532834583b7542e23a20b5907e8157321c05f4c495e",
+        "input_sha256": "513de60fa4a4d3c8e51fe5d0e8b297e2356434b285e946e78d90f7a58ab1e366",
         "sources": {
           "catalogues": [
             "https://www.dhn.mil.pe/portal/cartas-raster",
             "https://www.dhn.mil.pe/sehinav/index.php?seccion=carta_bsb"
           ],
-          "page_0": "b4c7c29e14185e912ba2c43355b857c9439cc81f1a46c9e448178d2c33725138",
+          "page_0": "94466ce127d8d21a4bad2d4f4d847fcf8eb37d19cc2158fa03ef1112253d98b3",
           "page_1": "4137e232b2b92bffb91fa707a8947bfc0362f7e4abf46f3c6e7d44e4bde69c43"
         },
         "source_ids": [
@@ -30490,7 +30487,7 @@
       },
       "tides-currents": {
         "review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/main/docs/results/v5-charts.md",
-        "input_sha256": "a00d011ccba81a901e51b234a15ab45216414f76a6e417af262398d6820f47b9",
+        "input_sha256": "54604f6cbe3f3e9eb08670bafae4639452e5dbfe888fa4201238c8a163221f3a",
         "sources": {
           "xtide": {
             "sha256": "7639d4bb8311a66d75e1de45c69c908c46b26b24c6a305c0050b6cc16933f980",
@@ -30504,7 +30501,7 @@
       },
       "world-3d": {
         "review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/main/docs/results/v5-charts.md",
-        "input_sha256": "2ded4afca2320af59adbe2bcd0061568525cf9540ee31797a5bbe344d1cfc00b",
+        "input_sha256": "2b0c907f2130445544cdf4cf9891416915a7afd800de4cb70fceaba30890b244",
         "sources": {
           "maximum_zoom": 9,
           "refresh_week": "2026-W53",
@@ -30523,7 +30520,7 @@
       },
       "world-shapes": {
         "review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/main/docs/results/v5-charts.md",
-        "input_sha256": "b593f595a3f17fbd1880bfe58b9cb5ff042f35ee4a5f64e36ea4980d1c791822",
+        "input_sha256": "32a82b139aa173ab773ba7ec4d8fc95304b3b75bea0594d5d3f04ade75582760",
         "sources": {
           "shapes": {
             "sha256": "0119302102ff115f239371dd155f2dd7103e2d62c01cede74ca3d024a9311266",
