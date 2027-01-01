@@ -1,4 +1,5 @@
 #!/bin/bash
+# Copyright (c) 2026 Mikhail Grushinskiy
 set -euo pipefail
 generator=$1
 planner=$2

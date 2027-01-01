@@ -1,4 +1,5 @@
 #!/bin/bash
+# Copyright (c) 2026 Mikhail Grushinskiy
 # Run up to BBN_PACK_LANES native builds at once, each in its own scratch
 # directory. Isolate failures and reclaim volume space as each pack finishes.
 # Pass the write token only to the publisher.

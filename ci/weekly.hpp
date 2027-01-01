@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Mikhail Grushinskiy
 // The build fingerprint covers the recipe, notices, region and source snapshot.
 // Verify both sides of an edition change. The old digest must still reproduce
 // from this checkout before the new one is eligible for routine review.

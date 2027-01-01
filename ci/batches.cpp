@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Mikhail Grushinskiy
 // CI scheduling only. The native generator owns selection and pack contents.
 #include <algorithm>
 #include <iostream>

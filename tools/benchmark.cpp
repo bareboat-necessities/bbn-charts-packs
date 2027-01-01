@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Mikhail Grushinskiy
 // Compare the production writer at fixed levels. Measure each run in its own
 // Linux process so that inherited allocator state cannot bias the RSS samples.
 #include "common.hpp"

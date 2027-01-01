@@ -1,4 +1,5 @@
 #!/bin/bash
+# Copyright (c) 2026 Mikhail Grushinskiy
 # Run after the chart union audit. Count installed components after SQLite
 # checkpointing, including file overhead, across the same geographic selection.
 set -euo pipefail

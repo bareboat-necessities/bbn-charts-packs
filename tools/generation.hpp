@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Mikhail Grushinskiy
 // BBN universal release orchestration. Linux amd64 generation only.
 #pragma once
 

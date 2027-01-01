@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Mikhail Grushinskiy
 #include "visual.hpp"
 #include "common.hpp"
 #include <nlohmann/json.hpp>

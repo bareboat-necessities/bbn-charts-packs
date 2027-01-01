@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Mikhail Grushinskiy
 cmake_minimum_required(VERSION 3.20)
 project(bbn_packs LANGUAGES CXX)
 set(CMAKE_CXX_STANDARD 20)

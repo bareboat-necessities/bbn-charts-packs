@@ -1,4 +1,5 @@
 #!/bin/bash
+# Copyright (c) 2026 Mikhail Grushinskiy
 # Lists and charts of the stored NOAA release always belong together. Copies of
 # different days, old releases and failures must never become a stored release.
 set -euo pipefail

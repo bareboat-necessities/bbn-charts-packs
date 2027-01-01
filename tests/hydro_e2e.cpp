@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Mikhail Grushinskiy
 // Non-publishing NOAA and CHS pilot. Only aggregate measurements may leave this job.
 #include "generation.hpp"
 #include "package.hpp"

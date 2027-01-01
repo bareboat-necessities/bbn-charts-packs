@@ -1,4 +1,5 @@
 #!/bin/bash
+# Copyright (c) 2026 Mikhail Grushinskiy
 # Reuse pull request results that were already verified with identical inputs.
 #
 # A receipt is the report of one pack that passed its complete native round

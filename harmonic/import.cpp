@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Mikhail Grushinskiy
 // Linux build tool only. The portable reader only needs SQLite.
 #include <sqlite3.h>
 #include <tcd.h>

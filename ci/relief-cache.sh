@@ -1,4 +1,5 @@
 #!/bin/bash
+# Copyright (c) 2026 Mikhail Grushinskiy
 # Keep relief inputs of fixed editions in a private registry, so that a build
 # neither waits for the providers' servers nor cuts the same rasters again.
 # noaa-files.sh keeps NOAA's charts in a second package the same way.

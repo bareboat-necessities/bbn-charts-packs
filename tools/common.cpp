@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Mikhail Grushinskiy
 #include "common.hpp"
 #include "digest.hpp"
 #include <array>

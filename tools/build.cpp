@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Mikhail Grushinskiy
 // Universal prepared packs are generated once with the pinned native BBN compiler.
 #include "generation.hpp"
 #include "audit.hpp"

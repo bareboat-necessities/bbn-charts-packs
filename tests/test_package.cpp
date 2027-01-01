@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Mikhail Grushinskiy
 // Exercise the Linux writer independently and, with BBN_READER set, consume
 // its unchanged multipart output using the native offline installer.
 #include "common.hpp"

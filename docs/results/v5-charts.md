@@ -76,3 +76,34 @@ The [release records](../../reviews.json) bind the exact inputs and source requi
 | tides-currents | 1,737,101 | 7,958,517 | `a00d011ccba81a901e51b234a15ab45216414f76a6e417af262398d6820f47b9` |
 | world-3d | 383,592,308 | 527,249,536 | `2ded4afca2320af59adbe2bcd0061568525cf9540ee31797a5bbe344d1cfc00b` |
 | world-shapes | 1,213,517,007 | 1,294,000,912 | `b593f595a3f17fbd1880bfe58b9cb5ff042f35ee4a5f64e36ea4980d1c791822` |
+
+## January 1, 2027 approval
+
+Copyright headers changed the input digest of every pack without changing generated data. The [pack build](https://github.com/bareboat-necessities/bbn-charts-packs/actions/runs/53182912273) rebuilt and verified the 20 packs below. Installed and prepared charts agree, every installed view matches its local image and the coverage audit passed. Attribution, notices and coverage are the same as in the public manifests.
+
+- All sources equal those of the public packs, except one Peru page. The DHN page changed after the last approval. Its current text still reserves the provider's rights and prohibits commercial reproduction. No copy of the earlier page was kept for a comparison. The pack still contains instructions for the same 104 charts and no provider files.
+- The live European and Australian OSEA catalogues keep the approved profiles, which cover attribution, hydrography and declared depth sources. Their catalogue pins advance to those editions.
+- Australian charts and all 18 regional terrain packs await a separate approval.
+
+| Pack | Download bytes | Installed bytes | Input SHA-256 |
+| --- | ---: | ---: | --- |
+| brazil-raster | 0 | 0 | `a86d161239600783256817e5cf14e58a2e66a005edac3cb5ce8e8363f4ef82f1` |
+| noaa-east | 2,481,158,613 | 3,822,590,245 | `5c6e398fcf7de07988ad0e90896622678cf18cf1e072c115310aa44a7464c98b` |
+| noaa-gulf | 1,075,658,154 | 1,677,154,917 | `79b8769528bbac0b94a80757de876445595f4f8d5a72bdd5930568618ff16566` |
+| noaa-lakes-rivers | 1,276,344,899 | 2,001,654,116 | `992407ac5fcea88a75340e1147fcdba347be7acbba6c7123cbfba76a9e8f5bb0` |
+| noaa-north | 1,862,613,296 | 2,703,827,989 | `98298b1cebbe9dc422def2175c97e426e92ddea709d63f82c13530c0d882aa7f` |
+| noaa-pacific | 375,993,548 | 569,598,373 | `0a2304b139d07f8676d49a76004c6fa862eb20306f057e189edd9ffc8bca84fb` |
+| noaa-west | 928,979,063 | 1,403,776,695 | `163257275ea4fa074be483058ec657a712c1bafbd7885ff0e7271e43af0e9d06` |
+| osea-europe-britain | 1,735,030,489 | 2,654,181,922 | `1e9ce8ca030813ed579d83846cd8bfafee77d60d67ef6e2d0f4e3dd3cecd1f55` |
+| osea-europe-finland | 1,735,270,904 | 2,621,660,799 | `e47cf4e4128f9c0a4ee96ce8781bbdf759e26b635fb4fdd68a9da413ecd103a3` |
+| osea-europe-north-sea | 1,955,675,626 | 3,008,247,350 | `9dd101d4565afef27f46035053e6ec0b65b54454e371d9cd07fd7846a2805a5c` |
+| osea-europe-norway | 1,605,606,813 | 2,346,464,309 | `3b89196f9b6e3409ab6cc4bc9d5710bcc20182dc5c5c133d954d92843029dde2` |
+| osea-europe-norway-north | 1,681,721,199 | 2,433,875,657 | `bf5e8d0f56dececce7ba36493c0dee8b0fdb800206fd418679a1a8734dbca5fc` |
+| osea-europe-southeast | 1,446,089,925 | 2,086,347,998 | `5a567d70ead9656f45246357bfeaff4322b1dab80cdad89d840103b99b217366` |
+| osea-europe-southwest | 1,738,080,962 | 2,520,178,514 | `0b5e9d2cdc365fdd7ab3e62e59d6bdfd15ab764026ef4b8ee43c638f9b51d2ac` |
+| osea-europe-straits | 1,717,084,712 | 2,533,151,367 | `1d959e4995984efa059dabd3df58620b996865810049eb88b1d3f72aec83c4ef` |
+| osea-japan | 1,094,051,574 | 1,634,470,220 | `46ae4c4603591ccd0828341ecc231b8827df6a8ca3652c241ba1390546edf19d` |
+| peru-raster | 0 | 0 | `513de60fa4a4d3c8e51fe5d0e8b297e2356434b285e946e78d90f7a58ab1e366` |
+| tides-currents | 1,737,101 | 7,958,517 | `54604f6cbe3f3e9eb08670bafae4639452e5dbfe888fa4201238c8a163221f3a` |
+| world-3d | 383,592,500 | 527,249,536 | `2b0c907f2130445544cdf4cf9891416915a7afd800de4cb70fceaba30890b244` |
+| world-shapes | 1,213,517,008 | 1,294,000,912 | `32a82b139aa173ab773ba7ec4d8fc95304b3b75bea0594d5d3f04ade75582760` |

@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Mikhail Grushinskiy
 // Local test only. The bundled grid exercises a New York subset without
 // requesting any regional upstream products or creating releasable assets.
 #include "common.hpp"

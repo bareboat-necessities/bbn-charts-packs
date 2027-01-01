@@ -1,4 +1,5 @@
 #!/bin/bash
+# Copyright (c) 2026 Mikhail Grushinskiy
 # The private relief cache may only save time. Damaged, unexpected or missing
 # content must leave no trace, and nothing may be uploaded to a public package.
 # Set BBN_TEST_REGISTRY to an open registry to use it in place of the fake one.

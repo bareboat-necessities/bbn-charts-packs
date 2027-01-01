@@ -1,4 +1,5 @@
 #!/bin/bash
+# Copyright (c) 2026 Mikhail Grushinskiy
 # The generator that pack builds run in CI. Its automatic preparation budget
 # suits an onboard computer and admits about one OSEA chart at a time. A runner
 # has memory to spare, so allow the largest budget the generator accepts. This

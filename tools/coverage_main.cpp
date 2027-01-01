@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Mikhail Grushinskiy
 #include "coverage.hpp"
 #include <fstream>
 #include <iostream>

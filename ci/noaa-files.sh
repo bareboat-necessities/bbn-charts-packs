@@ -1,4 +1,5 @@
 #!/bin/bash
+# Copyright (c) 2026 Mikhail Grushinskiy
 # Keep one verified release of NOAA's lists and charts in a private registry.
 #
 #   noaa-files.sh lists LISTS            Restore the two lists of that release.

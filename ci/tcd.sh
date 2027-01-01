@@ -1,4 +1,5 @@
 #!/bin/bash
+# Copyright (c) 2026 Mikhail Grushinskiy
 # Build a pinned static importer dependency on Debian Trixie.
 set -euo pipefail
 work=$(mktemp -d)
