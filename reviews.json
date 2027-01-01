@@ -30549,6 +30549,728 @@
             "version": "2024.4"
           }
         }
+      },
+      "noaa-east-3d": {
+        "review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/main/docs/results/v5-terrain.md",
+        "input_sha256": "c271090e17a790043dfa118a0f2f31d5a51d7eac372577f0edecf1a0ca39577e",
+        "sources": {
+          "maximum_zoom": 12,
+          "noaa": {
+            "active_sha256": "cf8112fdc53f77871c4d42d1de435ca14266fd48d4335317d8f043dacbb2b93b",
+            "original_terms_sha256": "27b503af0727216809c8cc9cd73a8895073f43535f4e1bdba8b0b14c599f848f",
+            "sha256": "3e0aa348f65381116e574b89fd840e5d3dfc8ac6d9036e20108c31f9d4703356",
+            "terms_sha256": "3b42f5da884a8b4bd4c93b2b22a9dd93a25c8eb1feadd3d0fcc1b9347ca677ca",
+            "terms_url": "https://charts.noaa.gov/ENCs/Agreement.shtml",
+            "url": "https://www.charts.noaa.gov/ENCs/ENCProdCat_19115.xml"
+          },
+          "refresh_week": "2026-W53",
+          "shapes": {
+            "sha256": "0119302102ff115f239371dd155f2dd7103e2d62c01cede74ca3d024a9311266",
+            "url": "https://raw.githubusercontent.com/chartcatalogs/catalogs/master/OSMSHP_Catalog.xml"
+          }
+        },
+        "source_ids": [
+          "noaa-enc",
+          "portrayal",
+          "gebco-2026",
+          "regional-relief",
+          "noaa-public-download",
+          "copernicus-dem",
+          "osm-odbl",
+          "osmshp"
+        ],
+        "terrain_sources": [
+          [
+            "Copernicus GLO-30 Public",
+            "2021 (AWS COG)",
+            "Approximate visual sea level"
+          ],
+          [
+            "Copernicus GLO-30 Public",
+            "2021 (AWS COG)",
+            "EGM2008"
+          ],
+          [
+            "Copernicus GLO-30 Public / Copernicus GLO-90",
+            "2021 (AWS COG) / 2021 (AWS COG)",
+            "Approximate visual sea level"
+          ],
+          [
+            "Copernicus GLO-30 Public / Copernicus GLO-90",
+            "2021 (AWS COG) / 2021 (AWS COG)",
+            "EGM2008"
+          ],
+          [
+            "Copernicus GLO-30 Public / Copernicus GLO-90 / GEBCO",
+            "2021 (AWS COG) / 2021 (AWS COG) / 2026",
+            "Approximate visual sea level"
+          ],
+          [
+            "Copernicus GLO-30 Public / Copernicus GLO-90 / NOAA Coastal Relief Models",
+            "2021 (AWS COG) / 2021 (AWS COG) / 2023 and 2025",
+            "Approximate visual sea level"
+          ],
+          [
+            "Copernicus GLO-30 Public / Copernicus GLO-90 / NOAA Coastal Relief Models",
+            "2021 (AWS COG) / 2021 (AWS COG) / 2023 and 2025",
+            "EGM2008"
+          ],
+          [
+            "Copernicus GLO-30 Public / GEBCO",
+            "2021 (AWS COG) / 2026",
+            "Approximate visual sea level"
+          ],
+          [
+            "Copernicus GLO-30 Public / NOAA Coastal Relief Models",
+            "2021 (AWS COG) / 2023 and 2025",
+            "Approximate visual sea level"
+          ],
+          [
+            "Copernicus GLO-30 Public / NOAA Coastal Relief Models",
+            "2021 (AWS COG) / 2023 and 2025",
+            "EGM2008"
+          ],
+          [
+            "Copernicus GLO-30 Public / NOAA Coastal Relief Models / Copernicus GLO-90",
+            "2021 (AWS COG) / 2023 and 2025 / 2021 (AWS COG)",
+            "Approximate visual sea level"
+          ],
+          [
+            "Copernicus GLO-30 Public / NOAA Coastal Relief Models / Copernicus GLO-90",
+            "2021 (AWS COG) / 2023 and 2025 / 2021 (AWS COG)",
+            "EGM2008"
+          ],
+          [
+            "Copernicus GLO-30 Public / NOAA Coastal Relief Models / Copernicus GLO-90 / GEBCO",
+            "2021 (AWS COG) / 2023 and 2025 / 2021 (AWS COG) / 2026",
+            "Approximate visual sea level"
+          ],
+          [
+            "Copernicus GLO-30 Public / NOAA Coastal Relief Models / GEBCO",
+            "2021 (AWS COG) / 2023 and 2025 / 2026",
+            "Approximate visual sea level"
+          ],
+          [
+            "Copernicus GLO-90",
+            "2021 (AWS COG)",
+            "Approximate visual sea level"
+          ],
+          [
+            "Copernicus GLO-90",
+            "2021 (AWS COG)",
+            "EGM2008"
+          ],
+          [
+            "Copernicus GLO-90 / GEBCO",
+            "2021 (AWS COG) / 2026",
+            "Approximate visual sea level"
+          ],
+          [
+            "Copernicus GLO-90 / NOAA Coastal Relief Models",
+            "2021 (AWS COG) / 2023 and 2025",
+            "Approximate visual sea level"
+          ],
+          [
+            "Copernicus GLO-90 / NOAA Coastal Relief Models",
+            "2021 (AWS COG) / 2023 and 2025",
+            "EGM2008"
+          ],
+          [
+            "Copernicus GLO-90 / NOAA Coastal Relief Models / GEBCO",
+            "2021 (AWS COG) / 2023 and 2025 / 2026",
+            "Approximate visual sea level"
+          ],
+          [
+            "GEBCO",
+            "2026",
+            "Approximate mean sea level"
+          ],
+          [
+            "GEBCO",
+            "2026",
+            "Approximate visual sea level"
+          ],
+          [
+            "GEBCO",
+            "2026",
+            "regional:GEBCO:2026_NOMINAL_MSL"
+          ],
+          [
+            "GEBCO / Copernicus GLO-90",
+            "2026 / 2021 (AWS COG)",
+            "Approximate visual sea level"
+          ],
+          [
+            "GEBCO / Copernicus GLO-90 / GEBCO",
+            "2026 / 2021 (AWS COG) / 2026",
+            "Approximate visual sea level"
+          ],
+          [
+            "GEBCO / GEBCO",
+            "2026 / 2026",
+            "Approximate visual sea level"
+          ],
+          [
+            "GEBCO / NOAA Coastal Relief Models / GEBCO",
+            "2026 / 2023 and 2025 / 2026",
+            "Approximate visual sea level"
+          ],
+          [
+            "NOAA Coastal Relief Models",
+            "2023 and 2025",
+            "Approximate visual sea level"
+          ],
+          [
+            "NOAA Coastal Relief Models",
+            "2023 and 2025",
+            "EGM2008"
+          ],
+          [
+            "NOAA Coastal Relief Models",
+            "2023 and 2025",
+            "regional:NOAA:CRM:PUERTO_RICO_MSL"
+          ],
+          [
+            "NOAA Coastal Relief Models / Copernicus GLO-30 Public",
+            "2023 and 2025 / 2021 (AWS COG)",
+            "Approximate visual sea level"
+          ],
+          [
+            "NOAA Coastal Relief Models / Copernicus GLO-30 Public",
+            "2023 and 2025 / 2021 (AWS COG)",
+            "EGM2008"
+          ],
+          [
+            "NOAA Coastal Relief Models / Copernicus GLO-30 Public / Copernicus GLO-90",
+            "2023 and 2025 / 2021 (AWS COG) / 2021 (AWS COG)",
+            "EGM2008"
+          ],
+          [
+            "NOAA Coastal Relief Models / Copernicus GLO-30 Public / Copernicus GLO-90 / GEBCO",
+            "2023 and 2025 / 2021 (AWS COG) / 2021 (AWS COG) / 2026",
+            "Approximate visual sea level"
+          ],
+          [
+            "NOAA Coastal Relief Models / Copernicus GLO-30 Public / GEBCO",
+            "2023 and 2025 / 2021 (AWS COG) / 2026",
+            "Approximate visual sea level"
+          ],
+          [
+            "NOAA Coastal Relief Models / Copernicus GLO-90",
+            "2023 and 2025 / 2021 (AWS COG)",
+            "Approximate visual sea level"
+          ],
+          [
+            "NOAA Coastal Relief Models / Copernicus GLO-90",
+            "2023 and 2025 / 2021 (AWS COG)",
+            "EGM2008"
+          ],
+          [
+            "NOAA Coastal Relief Models / Copernicus GLO-90 / GEBCO",
+            "2023 and 2025 / 2021 (AWS COG) / 2026",
+            "Approximate visual sea level"
+          ],
+          [
+            "NOAA Coastal Relief Models / GEBCO",
+            "2023 and 2025 / 2026",
+            "Approximate visual sea level"
+          ]
+        ],
+        "staged_manifest_sha256": "b1775caaf423ed1a5a7a2332391978e672c110f1528216d397592f66c7b54544"
+      },
+      "noaa-gulf-3d": {
+        "review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/main/docs/results/v5-terrain.md",
+        "input_sha256": "5fe5d74a05e0b980f9db85123258d6796a04a2de3c5c060bcd467da5fdd5255b",
+        "sources": {
+          "maximum_zoom": 12,
+          "noaa": {
+            "active_sha256": "cf8112fdc53f77871c4d42d1de435ca14266fd48d4335317d8f043dacbb2b93b",
+            "original_terms_sha256": "27b503af0727216809c8cc9cd73a8895073f43535f4e1bdba8b0b14c599f848f",
+            "sha256": "3e0aa348f65381116e574b89fd840e5d3dfc8ac6d9036e20108c31f9d4703356",
+            "terms_sha256": "3b42f5da884a8b4bd4c93b2b22a9dd93a25c8eb1feadd3d0fcc1b9347ca677ca",
+            "terms_url": "https://charts.noaa.gov/ENCs/Agreement.shtml",
+            "url": "https://www.charts.noaa.gov/ENCs/ENCProdCat_19115.xml"
+          },
+          "refresh_week": "2026-W53",
+          "shapes": {
+            "sha256": "0119302102ff115f239371dd155f2dd7103e2d62c01cede74ca3d024a9311266",
+            "url": "https://raw.githubusercontent.com/chartcatalogs/catalogs/master/OSMSHP_Catalog.xml"
+          }
+        },
+        "source_ids": [
+          "noaa-enc",
+          "portrayal",
+          "gebco-2026",
+          "regional-relief",
+          "noaa-public-download",
+          "copernicus-dem",
+          "osm-odbl",
+          "osmshp"
+        ],
+        "terrain_sources": [
+          [
+            "Copernicus GLO-30 Public",
+            "2021 (AWS COG)",
+            "Approximate visual sea level"
+          ],
+          [
+            "Copernicus GLO-30 Public",
+            "2021 (AWS COG)",
+            "EGM2008"
+          ],
+          [
+            "Copernicus GLO-30 Public / Copernicus GLO-90",
+            "2021 (AWS COG) / 2021 (AWS COG)",
+            "Approximate visual sea level"
+          ],
+          [
+            "Copernicus GLO-30 Public / Copernicus GLO-90",
+            "2021 (AWS COG) / 2021 (AWS COG)",
+            "EGM2008"
+          ],
+          [
+            "Copernicus GLO-30 Public / Copernicus GLO-90 / GEBCO",
+            "2021 (AWS COG) / 2021 (AWS COG) / 2026",
+            "Approximate visual sea level"
+          ],
+          [
+            "Copernicus GLO-30 Public / GEBCO",
+            "2021 (AWS COG) / 2026",
+            "Approximate visual sea level"
+          ],
+          [
+            "Copernicus GLO-90",
+            "2021 (AWS COG)",
+            "EGM2008"
+          ],
+          [
+            "Copernicus GLO-90 / GEBCO",
+            "2021 (AWS COG) / 2026",
+            "Approximate visual sea level"
+          ],
+          [
+            "GEBCO",
+            "2026",
+            "Approximate mean sea level"
+          ],
+          [
+            "GEBCO",
+            "2026",
+            "Approximate visual sea level"
+          ],
+          [
+            "GEBCO",
+            "2026",
+            "regional:GEBCO:2026_NOMINAL_MSL"
+          ],
+          [
+            "GEBCO / Copernicus GLO-90 / GEBCO",
+            "2026 / 2021 (AWS COG) / 2026",
+            "Approximate visual sea level"
+          ],
+          [
+            "GEBCO / GEBCO",
+            "2026 / 2026",
+            "Approximate visual sea level"
+          ]
+        ],
+        "staged_manifest_sha256": "5a7ef59dfd14251bb8b9fa35bb5ab75123e5363704ff2c4379b427b054433df5"
+      },
+      "noaa-lakes-rivers-3d": {
+        "review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/main/docs/results/v5-terrain.md",
+        "input_sha256": "669f716df095e7df2c53557e5bcf3f6b03713dcf5fa40b60692d0db989c8a886",
+        "sources": {
+          "maximum_zoom": 12,
+          "noaa": {
+            "active_sha256": "cf8112fdc53f77871c4d42d1de435ca14266fd48d4335317d8f043dacbb2b93b",
+            "original_terms_sha256": "27b503af0727216809c8cc9cd73a8895073f43535f4e1bdba8b0b14c599f848f",
+            "sha256": "3e0aa348f65381116e574b89fd840e5d3dfc8ac6d9036e20108c31f9d4703356",
+            "terms_sha256": "3b42f5da884a8b4bd4c93b2b22a9dd93a25c8eb1feadd3d0fcc1b9347ca677ca",
+            "terms_url": "https://charts.noaa.gov/ENCs/Agreement.shtml",
+            "url": "https://www.charts.noaa.gov/ENCs/ENCProdCat_19115.xml"
+          },
+          "refresh_week": "2026-W53",
+          "shapes": {
+            "sha256": "0119302102ff115f239371dd155f2dd7103e2d62c01cede74ca3d024a9311266",
+            "url": "https://raw.githubusercontent.com/chartcatalogs/catalogs/master/OSMSHP_Catalog.xml"
+          }
+        },
+        "source_ids": [
+          "noaa-enc",
+          "portrayal",
+          "gebco-2026",
+          "regional-relief",
+          "noaa-public-download",
+          "copernicus-dem",
+          "osm-odbl",
+          "osmshp"
+        ],
+        "terrain_sources": [
+          [
+            "Copernicus GLO-30 Public",
+            "2021 (AWS COG)",
+            "Approximate visual sea level"
+          ],
+          [
+            "Copernicus GLO-30 Public",
+            "2021 (AWS COG)",
+            "EGM2008"
+          ],
+          [
+            "Copernicus GLO-30 Public / Copernicus GLO-90",
+            "2021 (AWS COG) / 2021 (AWS COG)",
+            "Approximate visual sea level"
+          ],
+          [
+            "Copernicus GLO-30 Public / Copernicus GLO-90",
+            "2021 (AWS COG) / 2021 (AWS COG)",
+            "EGM2008"
+          ],
+          [
+            "Copernicus GLO-30 Public / Copernicus GLO-90 / GEBCO",
+            "2021 (AWS COG) / 2021 (AWS COG) / 2026",
+            "Approximate visual sea level"
+          ],
+          [
+            "Copernicus GLO-30 Public / Copernicus GLO-90 / NOAA Coastal Relief Models",
+            "2021 (AWS COG) / 2021 (AWS COG) / 2023 and 2025",
+            "Approximate visual sea level"
+          ],
+          [
+            "Copernicus GLO-30 Public / Copernicus GLO-90 / NOAA Coastal Relief Models",
+            "2021 (AWS COG) / 2021 (AWS COG) / 2023 and 2025",
+            "EGM2008"
+          ],
+          [
+            "Copernicus GLO-30 Public / GEBCO",
+            "2021 (AWS COG) / 2026",
+            "Approximate visual sea level"
+          ],
+          [
+            "Copernicus GLO-30 Public / NOAA Coastal Relief Models",
+            "2021 (AWS COG) / 2023 and 2025",
+            "Approximate visual sea level"
+          ],
+          [
+            "Copernicus GLO-30 Public / NOAA Coastal Relief Models",
+            "2021 (AWS COG) / 2023 and 2025",
+            "EGM2008"
+          ],
+          [
+            "Copernicus GLO-30 Public / NOAA Coastal Relief Models / Copernicus GLO-90",
+            "2021 (AWS COG) / 2023 and 2025 / 2021 (AWS COG)",
+            "Approximate visual sea level"
+          ],
+          [
+            "Copernicus GLO-30 Public / NOAA Coastal Relief Models / Copernicus GLO-90",
+            "2021 (AWS COG) / 2023 and 2025 / 2021 (AWS COG)",
+            "EGM2008"
+          ],
+          [
+            "Copernicus GLO-90",
+            "2021 (AWS COG)",
+            "Approximate visual sea level"
+          ],
+          [
+            "Copernicus GLO-90",
+            "2021 (AWS COG)",
+            "EGM2008"
+          ],
+          [
+            "Copernicus GLO-90 / GEBCO",
+            "2021 (AWS COG) / 2026",
+            "Approximate visual sea level"
+          ],
+          [
+            "Copernicus GLO-90 / NOAA Coastal Relief Models",
+            "2021 (AWS COG) / 2023 and 2025",
+            "Approximate visual sea level"
+          ],
+          [
+            "Copernicus GLO-90 / NOAA Coastal Relief Models",
+            "2021 (AWS COG) / 2023 and 2025",
+            "EGM2008"
+          ],
+          [
+            "Copernicus GLO-90 / NOAA Coastal Relief Models / GEBCO",
+            "2021 (AWS COG) / 2023 and 2025 / 2026",
+            "Approximate visual sea level"
+          ],
+          [
+            "GEBCO",
+            "2026",
+            "Approximate mean sea level"
+          ],
+          [
+            "GEBCO",
+            "2026",
+            "regional:GEBCO:2026_NOMINAL_MSL"
+          ],
+          [
+            "GEBCO / Copernicus GLO-90",
+            "2026 / 2021 (AWS COG)",
+            "Approximate visual sea level"
+          ],
+          [
+            "GEBCO / Copernicus GLO-90 / GEBCO",
+            "2026 / 2021 (AWS COG) / 2026",
+            "Approximate visual sea level"
+          ],
+          [
+            "GEBCO / Copernicus GLO-90 / NOAA Coastal Relief Models / GEBCO",
+            "2026 / 2021 (AWS COG) / 2023 and 2025 / 2026",
+            "Approximate visual sea level"
+          ],
+          [
+            "GEBCO / GEBCO",
+            "2026 / 2026",
+            "Approximate visual sea level"
+          ],
+          [
+            "GEBCO / NOAA Coastal Relief Models / Copernicus GLO-90 / GEBCO",
+            "2026 / 2023 and 2025 / 2021 (AWS COG) / 2026",
+            "Approximate visual sea level"
+          ],
+          [
+            "GEBCO / NOAA Coastal Relief Models / GEBCO",
+            "2026 / 2023 and 2025 / 2026",
+            "Approximate visual sea level"
+          ],
+          [
+            "NOAA Coastal Relief Models",
+            "2023 and 2025",
+            "Approximate visual sea level"
+          ],
+          [
+            "NOAA Coastal Relief Models",
+            "2023 and 2025",
+            "EGM2008"
+          ],
+          [
+            "NOAA Coastal Relief Models / Copernicus GLO-90",
+            "2023 and 2025 / 2021 (AWS COG)",
+            "Approximate visual sea level"
+          ],
+          [
+            "NOAA Coastal Relief Models / Copernicus GLO-90",
+            "2023 and 2025 / 2021 (AWS COG)",
+            "EGM2008"
+          ],
+          [
+            "NOAA Coastal Relief Models / Copernicus GLO-90 / GEBCO",
+            "2023 and 2025 / 2021 (AWS COG) / 2026",
+            "Approximate visual sea level"
+          ],
+          [
+            "NOAA Coastal Relief Models / GEBCO",
+            "2023 and 2025 / 2026",
+            "Approximate visual sea level"
+          ]
+        ],
+        "staged_manifest_sha256": "5c3bd88fee1b741c37cdc6c426ba4e7b143fc73231fbc3a1903d49be7aea9133"
+      },
+      "noaa-west-3d": {
+        "review_url": "https://github.com/bareboat-necessities/bbn-charts-packs/blob/main/docs/results/v5-terrain.md",
+        "input_sha256": "9b359710d3bc8ee90c798b59285b6716c308d4dd1041d28b0876b4e46fe8788c",
+        "sources": {
+          "maximum_zoom": 12,
+          "noaa": {
+            "active_sha256": "cf8112fdc53f77871c4d42d1de435ca14266fd48d4335317d8f043dacbb2b93b",
+            "original_terms_sha256": "27b503af0727216809c8cc9cd73a8895073f43535f4e1bdba8b0b14c599f848f",
+            "sha256": "3e0aa348f65381116e574b89fd840e5d3dfc8ac6d9036e20108c31f9d4703356",
+            "terms_sha256": "3b42f5da884a8b4bd4c93b2b22a9dd93a25c8eb1feadd3d0fcc1b9347ca677ca",
+            "terms_url": "https://charts.noaa.gov/ENCs/Agreement.shtml",
+            "url": "https://www.charts.noaa.gov/ENCs/ENCProdCat_19115.xml"
+          },
+          "refresh_week": "2026-W53",
+          "shapes": {
+            "sha256": "0119302102ff115f239371dd155f2dd7103e2d62c01cede74ca3d024a9311266",
+            "url": "https://raw.githubusercontent.com/chartcatalogs/catalogs/master/OSMSHP_Catalog.xml"
+          }
+        },
+        "source_ids": [
+          "noaa-enc",
+          "portrayal",
+          "gebco-2026",
+          "regional-relief",
+          "noaa-public-download",
+          "copernicus-dem",
+          "osm-odbl",
+          "osmshp"
+        ],
+        "terrain_sources": [
+          [
+            "Copernicus GLO-30 Public",
+            "2021 (AWS COG)",
+            "Approximate visual sea level"
+          ],
+          [
+            "Copernicus GLO-30 Public",
+            "2021 (AWS COG)",
+            "EGM2008"
+          ],
+          [
+            "Copernicus GLO-30 Public / Copernicus GLO-90",
+            "2021 (AWS COG) / 2021 (AWS COG)",
+            "Approximate visual sea level"
+          ],
+          [
+            "Copernicus GLO-30 Public / Copernicus GLO-90",
+            "2021 (AWS COG) / 2021 (AWS COG)",
+            "EGM2008"
+          ],
+          [
+            "Copernicus GLO-30 Public / Copernicus GLO-90 / GEBCO",
+            "2021 (AWS COG) / 2021 (AWS COG) / 2026",
+            "Approximate visual sea level"
+          ],
+          [
+            "Copernicus GLO-30 Public / Copernicus GLO-90 / NOAA Coastal Relief Models",
+            "2021 (AWS COG) / 2021 (AWS COG) / 2023 and 2025",
+            "Approximate visual sea level"
+          ],
+          [
+            "Copernicus GLO-30 Public / Copernicus GLO-90 / NOAA Coastal Relief Models",
+            "2021 (AWS COG) / 2021 (AWS COG) / 2023 and 2025",
+            "EGM2008"
+          ],
+          [
+            "Copernicus GLO-30 Public / GEBCO",
+            "2021 (AWS COG) / 2026",
+            "Approximate visual sea level"
+          ],
+          [
+            "Copernicus GLO-30 Public / NOAA Coastal Relief Models",
+            "2021 (AWS COG) / 2023 and 2025",
+            "Approximate visual sea level"
+          ],
+          [
+            "Copernicus GLO-30 Public / NOAA Coastal Relief Models",
+            "2021 (AWS COG) / 2023 and 2025",
+            "EGM2008"
+          ],
+          [
+            "Copernicus GLO-30 Public / NOAA Coastal Relief Models / Copernicus GLO-90",
+            "2021 (AWS COG) / 2023 and 2025 / 2021 (AWS COG)",
+            "Approximate visual sea level"
+          ],
+          [
+            "Copernicus GLO-30 Public / NOAA Coastal Relief Models / Copernicus GLO-90",
+            "2021 (AWS COG) / 2023 and 2025 / 2021 (AWS COG)",
+            "EGM2008"
+          ],
+          [
+            "Copernicus GLO-30 Public / NOAA Coastal Relief Models / Copernicus GLO-90 / GEBCO",
+            "2021 (AWS COG) / 2023 and 2025 / 2021 (AWS COG) / 2026",
+            "Approximate visual sea level"
+          ],
+          [
+            "Copernicus GLO-30 Public / NOAA Coastal Relief Models / GEBCO",
+            "2021 (AWS COG) / 2023 and 2025 / 2026",
+            "Approximate visual sea level"
+          ],
+          [
+            "Copernicus GLO-90",
+            "2021 (AWS COG)",
+            "Approximate visual sea level"
+          ],
+          [
+            "Copernicus GLO-90",
+            "2021 (AWS COG)",
+            "EGM2008"
+          ],
+          [
+            "Copernicus GLO-90 / GEBCO",
+            "2021 (AWS COG) / 2026",
+            "Approximate visual sea level"
+          ],
+          [
+            "Copernicus GLO-90 / NOAA Coastal Relief Models",
+            "2021 (AWS COG) / 2023 and 2025",
+            "Approximate visual sea level"
+          ],
+          [
+            "Copernicus GLO-90 / NOAA Coastal Relief Models",
+            "2021 (AWS COG) / 2023 and 2025",
+            "EGM2008"
+          ],
+          [
+            "Copernicus GLO-90 / NOAA Coastal Relief Models / GEBCO",
+            "2021 (AWS COG) / 2023 and 2025 / 2026",
+            "Approximate visual sea level"
+          ],
+          [
+            "GEBCO",
+            "2026",
+            "Approximate mean sea level"
+          ],
+          [
+            "GEBCO",
+            "2026",
+            "Approximate visual sea level"
+          ],
+          [
+            "GEBCO",
+            "2026",
+            "regional:GEBCO:2026_NOMINAL_MSL"
+          ],
+          [
+            "GEBCO / Copernicus GLO-90",
+            "2026 / 2021 (AWS COG)",
+            "Approximate visual sea level"
+          ],
+          [
+            "GEBCO / Copernicus GLO-90 / GEBCO",
+            "2026 / 2021 (AWS COG) / 2026",
+            "Approximate visual sea level"
+          ],
+          [
+            "GEBCO / GEBCO",
+            "2026 / 2026",
+            "Approximate visual sea level"
+          ],
+          [
+            "NOAA Coastal Relief Models",
+            "2023 and 2025",
+            "Approximate visual sea level"
+          ],
+          [
+            "NOAA Coastal Relief Models",
+            "2023 and 2025",
+            "EGM2008"
+          ],
+          [
+            "NOAA Coastal Relief Models / Copernicus GLO-30 Public",
+            "2023 and 2025 / 2021 (AWS COG)",
+            "Approximate visual sea level"
+          ],
+          [
+            "NOAA Coastal Relief Models / Copernicus GLO-30 Public",
+            "2023 and 2025 / 2021 (AWS COG)",
+            "EGM2008"
+          ],
+          [
+            "NOAA Coastal Relief Models / Copernicus GLO-90",
+            "2023 and 2025 / 2021 (AWS COG)",
+            "Approximate visual sea level"
+          ],
+          [
+            "NOAA Coastal Relief Models / Copernicus GLO-90",
+            "2023 and 2025 / 2021 (AWS COG)",
+            "EGM2008"
+          ],
+          [
+            "NOAA Coastal Relief Models / Copernicus GLO-90 / GEBCO",
+            "2023 and 2025 / 2021 (AWS COG) / 2026",
+            "Approximate visual sea level"
+          ],
+          [
+            "NOAA Coastal Relief Models / GEBCO",
+            "2023 and 2025 / 2026",
+            "Approximate visual sea level"
+          ]
+        ],
+        "staged_manifest_sha256": "1d11408755f41143251986d0343fa05a6b9d347abcfaa15549dc2cd517c19fa8"
       }
     },
     "platform_reports": {
